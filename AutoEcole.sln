@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{31A71EB6-5FEE-47C6-A117-A0FF68F786CB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoEcole.Domain", "src\AutoEcole.Domain\AutoEcole.Domain.csproj", "{6DF9B30C-45B4-4DF3-A2A9-E10004530DD2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoEcole.Application", "src\AutoEcole.Application\AutoEcole.Application.csproj", "{E04FFE2D-59B1-4B07-8FE8-ED3435C40E85}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoEcole.Data.Sqlite", "src\AutoEcole.Data.Sqlite\AutoEcole.Data.Sqlite.csproj", "{6FC3403D-FDE9-45A3-A3A0-7BD397116768}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoEcole.Desktop", "src\AutoEcole.Desktop\AutoEcole.Desktop.csproj", "{B7E6EAFB-21DB-4022-9019-B2455D76E71E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{F861D7AC-69A9-4A25-B812-862849D45F4B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoEcole.Data.Sqlite.Tests", "tests\AutoEcole.Data.Sqlite.Tests\AutoEcole.Data.Sqlite.Tests.csproj", "{266080C6-CA8D-4901-B4B1-BB5F4D4DF0C9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6DF9B30C-45B4-4DF3-A2A9-E10004530DD2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6DF9B30C-45B4-4DF3-A2A9-E10004530DD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6DF9B30C-45B4-4DF3-A2A9-E10004530DD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6DF9B30C-45B4-4DF3-A2A9-E10004530DD2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E04FFE2D-59B1-4B07-8FE8-ED3435C40E85}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E04FFE2D-59B1-4B07-8FE8-ED3435C40E85}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E04FFE2D-59B1-4B07-8FE8-ED3435C40E85}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E04FFE2D-59B1-4B07-8FE8-ED3435C40E85}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6FC3403D-FDE9-45A3-A3A0-7BD397116768}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6FC3403D-FDE9-45A3-A3A0-7BD397116768}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6FC3403D-FDE9-45A3-A3A0-7BD397116768}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6FC3403D-FDE9-45A3-A3A0-7BD397116768}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7E6EAFB-21DB-4022-9019-B2455D76E71E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7E6EAFB-21DB-4022-9019-B2455D76E71E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7E6EAFB-21DB-4022-9019-B2455D76E71E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7E6EAFB-21DB-4022-9019-B2455D76E71E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{266080C6-CA8D-4901-B4B1-BB5F4D4DF0C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{266080C6-CA8D-4901-B4B1-BB5F4D4DF0C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{266080C6-CA8D-4901-B4B1-BB5F4D4DF0C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{266080C6-CA8D-4901-B4B1-BB5F4D4DF0C9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6DF9B30C-45B4-4DF3-A2A9-E10004530DD2} = {31A71EB6-5FEE-47C6-A117-A0FF68F786CB}
+		{E04FFE2D-59B1-4B07-8FE8-ED3435C40E85} = {31A71EB6-5FEE-47C6-A117-A0FF68F786CB}
+		{6FC3403D-FDE9-45A3-A3A0-7BD397116768} = {31A71EB6-5FEE-47C6-A117-A0FF68F786CB}
+		{B7E6EAFB-21DB-4022-9019-B2455D76E71E} = {31A71EB6-5FEE-47C6-A117-A0FF68F786CB}
+		{266080C6-CA8D-4901-B4B1-BB5F4D4DF0C9} = {F861D7AC-69A9-4A25-B812-862849D45F4B}
+	EndGlobalSection
+EndGlobal

@@ -10,7 +10,7 @@ Test data uses fictional people, fictional phone numbers, and round DZD amounts.
 
 ## M0 — Windows 7 spike
 
-Status: harness built on 30 November 2026. Automated checks pass on the development Mac. The Windows 7 rows are not run, so this milestone is not signed off and M1 has not started.
+Status: Windows 11 ARM run recorded on 30 November 2026. SQLite and the Arabic PDFs passed there for both process bitnesses. Windows 7 was not run. Implementation continued on the product owner's instruction. Do not describe the product as Windows 7 compatible.
 
 **Features:** none.
 
@@ -33,6 +33,8 @@ Status: harness built on 30 November 2026. Automated checks pass on the developm
 **Stop rule:** do not write "supports Windows 7" in release notes until this note records a pass. A QuestPDF failure blocks only the PDF library choice.
 
 ## M1 — Foundation
+
+Status: implemented on 30 November 2026. Six data tests pass on the development Mac. The WPF shell builds as `AutoEcoleManager.exe` for win-x64 and win-x86. It has not been launched on Windows yet.
 
 **Features:** solution layout from [architecture.md](architecture.md), empty WPF shell that starts on Windows, SQLite file created under a configurable data directory, migration runner, Serilog file log, dependency injection, fictional seed hook for tests.
 

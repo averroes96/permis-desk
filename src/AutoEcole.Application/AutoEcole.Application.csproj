@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>AutoEcole.Application</RootNamespace>
+    <AssemblyName>AutoEcole.Application</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AutoEcole.Domain\AutoEcole.Domain.csproj" />
+  </ItemGroup>
+</Project>

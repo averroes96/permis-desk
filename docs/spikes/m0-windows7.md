@@ -1,6 +1,6 @@
 # M0 Windows 7 spike
 
-Status: not signed off. The harness builds, and its automated checks passed on the development Mac on 30 November 2026. None of the Windows 7 rows below have been executed. This note does not say that AutoEcoleManager supports Windows 7.
+Status: not signed off. The harness builds. Automated checks passed on the development Mac, and both Windows builds ran on a Windows 11 ARM virtual machine on 30 November 2026. The Windows 7 rows have not been executed. This note does not say that AutoEcoleManager supports Windows 7.
 
 ## What was built
 
@@ -37,6 +37,25 @@ Result: solution build succeeded with 0 warnings. Tests: 4 passed, 0 failed.
 | Installer script contains Windows 7 SP1, both languages, and the offline runtime file name | Passed as a source check. Inno Setup is not installed here, so the setup was not compiled or launched | No |
 | WPF right-to-left window | The project compiled. The window was not opened | No |
 | Offline .NET Framework 4.8 install | Not run | No |
+
+## Windows 11 ARM virtual machine
+
+The machine reports `OSDescription=Microsoft Windows 10.0.26300`. That is a Windows 11 build number. `Environment.OSVersion` prints `6.2.9200.0` because .NET Framework hides the real version unless the program declares Windows 11 support; the `OSDescription` line is the one that counts. The 32-bit run reports `OSArchitecture=Arm64`, so this is Windows on ARM, with the 32-bit and 64-bit programs running through emulation.
+
+Both Release builds succeeded with 0 warnings. The operator opened both Arabic PDFs and reported that they look fine.
+
+| Check | win-x64 process | win-x86 process |
+| --- | --- | --- |
+| Process architecture | X64 | X86 |
+| .NET Framework | 4.8.10008.0 | 4.8.10008.0 |
+| SQLite Arabic and Latin round-trip | Passed | Passed |
+| QuestPDF file written | Passed, 13644 bytes | Passed, 13645 bytes |
+| Arabic PDF read by a person | Looks fine | Looks fine |
+| WPF window launched | Yes, the check button produced the report. Right-to-left layout was not separately described | Same |
+| Installer | Not run | Not run |
+| Offline .NET Framework 4.8 install | Not applicable; Windows 11 already has 4.8 | Not applicable |
+
+This shows that the Windows x64 and x86 builds, SQLite, and QuestPDF Arabic output work on this Windows 11 ARM machine. It does not show that the same native libraries load on Windows 7.
 
 ## Windows 7 checklist
 

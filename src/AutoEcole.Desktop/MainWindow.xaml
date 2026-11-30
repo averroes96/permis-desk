@@ -1,0 +1,12 @@
+<Window x:Class="AutoEcole.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AutoEcoleManager"
+        Height="280"
+        Width="640"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="16">
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Top" FontSize="20" />
+        <TextBlock x:Name="DetailText" Margin="0,12,0,0" TextWrapping="Wrap" />
+    </DockPanel>
+</Window>
