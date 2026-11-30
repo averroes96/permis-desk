@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+*.suo
+artifacts/
+spikes/m0-windows7/out/

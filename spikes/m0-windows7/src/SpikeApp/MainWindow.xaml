@@ -1,0 +1,37 @@
+<Window x:Class="AutoEcole.Spike.M0.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="M0 — اختبار العربية"
+        Height="560"
+        Width="760"
+        FlowDirection="RightToLeft"
+        xml:lang="ar-DZ"
+        FontSize="16">
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top"
+                   FontSize="24"
+                   TextWrapping="Wrap"
+                   Text="مدرسة تعليم السياقة" />
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"
+                   Text="المترشح: Amine بن علي" />
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="0,4,0,0"
+                   TextWrapping="Wrap"
+                   Text="هذه نافذة تجريبية للتحقق من الاتجاه من اليمين إلى اليسار." />
+        <Button DockPanel.Dock="Bottom"
+                Margin="0,12,0,0"
+                Padding="12,8"
+                Click="RunChecks_Click"
+                Content="تشغيل الفحوصات وحفظ التقرير" />
+        <TextBox x:Name="ReportBox"
+                 Margin="0,16,0,0"
+                 IsReadOnly="True"
+                 FlowDirection="LeftToRight"
+                 FontFamily="Consolas"
+                 FontSize="13"
+                 VerticalScrollBarVisibility="Auto"
+                 TextWrapping="Wrap" />
+    </DockPanel>
+</Window>
