@@ -1,0 +1,478 @@
+# Database design
+
+Status: approved on 30 November 2026. The first migration creates this schema. Later changes are new migrations. Applied migrations are not edited.
+
+The engine is SQLite. Types below are the logical types. SQLite stores them as INTEGER, TEXT, or BLOB. Boolean values are INTEGER 0 or 1. Instants and civil date-times are ISO-8601 text in school-local time (`YYYY-MM-DDTHH:MM:SS`). Calendar dates are `YYYY-MM-DD`. Money is an INTEGER count of centimes.
+
+Primary keys are GUID text (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`). Human-facing numbers are separate columns generated from `number_sequences`.
+
+Foreign keys are declared and enforced with `PRAGMA foreign_keys = ON`.
+
+## 1. Relationship overview
+
+```mermaid
+erDiagram
+  candidates ||--o{ enrolments : has
+  licence_categories ||--o{ training_programmes : versions
+  training_programmes ||--o{ enrolments : binds
+  enrolments ||--o{ candidate_documents : requires
+  enrolments ||--o{ lessons : schedules
+  enrolments ||--o{ examinations : attempts
+  enrolments ||--o{ financial_transactions : ledger
+  instructors ||--o{ lessons : teaches
+  vehicles ||--o{ lessons : assigned
+  users ||--o{ financial_transactions : records
+  financial_transactions ||--o| receipts : may_issue
+  financial_transactions ||--o| financial_transactions : reverses
+```
+
+A candidate has many enrolments over time. Each enrolment has its own programme version, documents, lessons, examinations, and ledger.
+
+## 2. Identity and access
+
+### users
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| username | Unique, used at sign-in |
+| display_name | |
+| password_hash | PBKDF2-HMAC-SHA256 |
+| password_salt | |
+| password_iterations | |
+| role_id | FK roles |
+| is_active | |
+| created_at | |
+| deactivated_at | Nullable |
+
+### roles
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| code | `owner`, `receptionist`, `instructor`, `accountant` |
+| name_fr, name_ar | |
+| is_system | System roles can have their permissions edited, except the lock-out guard in the architecture document |
+
+### permissions
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| code | Stable token such as `candidates.write`, `finance.reverse`, `backup.restore` |
+
+### role_permissions
+
+Composite primary key `(role_id, permission_id)`.
+
+There is no per-user permission override in the first release. Administrators edit the role.
+
+## 3. School settings and sequences
+
+### school_settings
+
+One row per key.
+
+| Column | Notes |
+| --- | --- |
+| key | PK. Examples: `school.name`, `school.wilaya_code`, `school.commune`, `school.phone`, `school.email`, `school.logo_path`, `ui.language`, `ui.idle_lock_minutes`, `backup.daily_retention`, `backup.weekly_retention`, `backup.monthly_retention`, `docs.receipt_prefix` |
+| value | Text |
+
+### number_sequences
+
+| Column | Notes |
+| --- | --- |
+| key | PK. `candidate`, `enrolment`, `receipt`, `transaction` |
+| prefix | |
+| next_value | INTEGER |
+| year | Reset policy is per key. Candidate codes include the year. |
+
+Candidate public codes look like `AE-2026-000123`. The prefix is a setting. The year and the counter are data.
+
+### wilayas
+
+Reference data only. The shipped list is unverified against the current official découpage and can be replaced without a code change.
+
+| Column | Notes |
+| --- | --- |
+| code | PK, text |
+| name_fr, name_ar | |
+| is_active | |
+
+Commune is free text on the candidate and on the school profile in the first release.
+
+## 4. Programmes
+
+### licence_categories
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| code | Unique. Seed row `B` |
+| name_fr, name_ar | |
+| is_active | |
+| sort_order | |
+
+No table, check constraint, or query treats `B` as the only category.
+
+### training_programmes
+
+A category has many versions. An enrolment points at one version and keeps that pointer if a newer version is published later.
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| category_id | FK |
+| version_label | For example `2026-01` |
+| effective_from | Date |
+| effective_to | Nullable |
+| theory_minutes_required | INTEGER. Proposed default for category B: 1800 (30 hours). The setup screen shows this figure and saves whatever the administrator confirms. |
+| practical_minutes_required | INTEGER. Proposed default for category B: 1800 (30 hours), same confirmation step. |
+| default_lesson_minutes | INTEGER. Proposed default: 60. The 2024 programme states hourly volume, not the length of one booking. |
+| is_current | At most one current row per category |
+| defaults_source | `proposed` until the administrator saves the setup screen, then `school`. Later edits stay `school`. |
+| notes | |
+
+### programme_document_requirements
+
+| Column | Notes |
+| --- | --- |
+| programme_id | FK |
+| document_type_id | FK |
+| is_mandatory | |
+
+Primary key `(programme_id, document_type_id)`.
+
+### programme_exam_requirements
+
+| Column | Notes |
+| --- | --- |
+| programme_id | FK |
+| exam_type | `theory` or `practical` |
+| is_mandatory | |
+| theory_minutes_required | Nullable override; otherwise the programme total applies |
+| practical_minutes_required | Nullable override |
+
+Primary key `(programme_id, exam_type)`.
+
+### document_types
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| code | Unique |
+| label_fr, label_ar | Schools may add rows |
+| has_expiry | |
+| is_active | |
+
+Setup proposes the checklist below for a category B enrolment file. The administrator unchecks, renames, or adds lines before the programme is saved. Settings can change the list later. A new programme version keeps the checklist that was in force for enrolments already opened.
+
+Proposed as mandatory for the school file:
+
+| Code | French label | Arabic label | Why it is on the list |
+| --- | --- | --- | --- |
+| residence_certificate | Certificat de résidence | شهادة الإقامة | Usual school file. This is the commune residence certificate (fiche or certificat de résidence), not a foreign residence permit. |
+| national_id_copy | Copie de la carte nationale d'identité | نسخة من بطاقة التعريف الوطني | Usual school file. |
+| blood_group_card | Copie de la carte de groupe sanguin | نسخة من بطاقة فصيلة الدم | Usual school file, and also listed by the Interior Ministry for the licence application. |
+| birth_certificate | Extrait de naissance | شهادة الميلاد | Usual school file. |
+| medical_certificate | Certificat médical d'aptitude à la conduite | شهادة طبية | Usual school file, and listed by the Interior Ministry. |
+| identity_photos | Photos d'identité | صور شمسية | Schools and the licence application both ask for photos. The number of prints is a note the school edits. One school publishes 7; the Interior Ministry page shows 2 for the licence deposit. |
+| sworn_statement | Déclaration sur l'honneur | تصريح شرفي | Usual school file. |
+
+Proposed as available, and not mandatory, until the school turns them on:
+
+| Code | French label | Arabic label | Why it is optional |
+| --- | --- | --- | --- |
+| parental_authorization | Autorisation parentale | تصريح أبوي | Some schools ask for it when the candidate is 18 or 19, or slightly under 18 with an age exemption. |
+| drug_screening | Analyses de dépistage | تحاليل الكشف عن المخدرات | Law 26-09 of 12 May 2026 says a candidate must present negative drug-screening analyses. Schools do not all collect this the same way yet, so the line is present and unchecked. |
+
+A tax stamp and the daïra application form are part of the government deposit, not of the school's training file. They are not seeded as candidate documents.
+
+The March 2024 programme allows a category B school to place up to 20 percent of the practical hours (6 hours out of the proposed 30) on a simulator, with the rest on a real vehicle. The first release keeps one practical-hour total. The school decides whether a simulator session is recorded as a practical lesson that counts. A separate simulator quota is not a first-release rule.
+
+## 5. People and enrolments
+
+### candidates
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| public_code | Unique |
+| family_name, given_name | |
+| arabic_family_name, arabic_given_name | Nullable |
+| date_of_birth | |
+| phone | Text. Validation is a product rule, not a legal format |
+| address_line | |
+| wilaya_code | FK wilayas, nullable until chosen |
+| commune | Text |
+| photo_relative_path | Nullable |
+| status | `active` or `archived` |
+| notes | |
+| created_at, updated_at, archived_at | |
+
+Archiving hides the person from the default list. It does not delete enrolments or money.
+
+### enrolments
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| public_code | Unique |
+| candidate_id | FK |
+| category_id | FK, copied from the programme for direct filtering |
+| programme_id | FK training_programmes |
+| registered_on | Date |
+| status | `draft`, `active`, `training_complete`, `exam_ready`, `passed`, `closed`, `suspended`, `archived` |
+| notes | |
+| created_at, updated_at | |
+
+`exam_ready` is set only by the eligibility service. A second `active` enrolment for the same candidate and category is rejected by the application service. Historical enrolments in terminal statuses stay.
+
+### candidate_documents
+
+Documents belong to the enrolment, because the requirement set belongs to the programme version. When a receptionist opens a new enrolment, the application may copy a previous file reference into a new document row. The rows stay independent.
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| enrolment_id | FK |
+| document_type_id | FK |
+| status | `missing`, `submitted`, `under_review`, `validated`, `rejected`, `expired` |
+| submitted_on | Nullable |
+| verified_on | Nullable |
+| verified_by_user_id | Nullable FK users |
+| expiry_on | Nullable |
+| comments | |
+| file_relative_path | Nullable |
+| file_sha256 | Nullable |
+| updated_at | |
+
+A daily check inside the application marks a validated document `expired` when `expiry_on` is before today. Eligibility treats `expired` as not satisfied.
+
+## 6. Instructors and vehicles
+
+### instructors
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| family_name, given_name | |
+| phone, address_line | |
+| qualifications | Text |
+| employment_status | `active`, `inactive` |
+| notes | |
+
+### instructor_categories
+
+Primary key `(instructor_id, category_id)`.
+
+### instructor_availability
+
+Optional weekly windows. A lesson outside a window produces a warning. It does not block. Double-booking does block.
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| instructor_id | FK |
+| weekday | 0 Monday through 6 Sunday |
+| starts_at | Time |
+| ends_at | Time |
+
+### vehicles
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| registration_number | Unique |
+| brand, model | |
+| vehicle_type | Text, school-defined |
+| transmission | `manual` or `automatic` |
+| insurance_expires_on | Nullable |
+| inspection_expires_on | Nullable |
+| status | `available`, `in_use`, `under_maintenance`, `unavailable` |
+| notes | |
+
+The dashboard and scheduling screen warn when insurance or inspection expires within 30 days or is already past. The 30-day window is a setting.
+
+### vehicle_categories
+
+Primary key `(vehicle_id, category_id)`.
+
+A practical lesson's vehicle must be allowed for the enrolment's category, and its transmission is recorded on the lesson so a later change to the vehicle does not rewrite history.
+
+## 7. Lessons and examinations
+
+### lessons
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| enrolment_id | FK |
+| instructor_id | FK |
+| vehicle_id | Nullable. Required by the application when `lesson_type` is `practical` |
+| lesson_type | `theory` or `practical` |
+| status | `scheduled`, `completed`, `cancelled`, `candidate_absent`, `instructor_absent` |
+| starts_at, ends_at | School-local date-time. `ends_at` is exclusive for overlap tests |
+| duration_minutes | Stored so a later edit of the clock times is an explicit change |
+| counts_toward_hours | 1 only when status is `completed` |
+| transmission | Nullable copy for practical lessons |
+| comments | |
+| updated_at | |
+
+Overlap rule, enforced in the application service inside the same transaction that inserts or updates: two lessons conflict when their intervals overlap and they share an enrolment, an instructor, or a non-null vehicle, and both statuses are `scheduled` or `completed`. Cancelled and absent lessons do not occupy the slot.
+
+Completed minutes for an enrolment are the sum of `duration_minutes` of rows with `counts_toward_hours = 1`, split by `lesson_type`.
+
+### examinations
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| enrolment_id | FK |
+| category_id | FK |
+| exam_type | `theory` or `practical` |
+| exam_on | Date |
+| centre_name | Text |
+| attempt_number | INTEGER, unique per `(enrolment_id, exam_type, attempt_number)` |
+| result | `pending`, `passed`, `failed`, `cancelled` |
+| comments | |
+| recorded_by_user_id | FK |
+| created_at | |
+
+Creating a `pending` or `passed` attempt runs the eligibility service. A failed eligibility check aborts the insert. `cancelled` attempts do not consume eligibility and do not count as a failed result.
+
+## 8. Ledger
+
+Student finance is a ledger. The first release writes only student-related kinds. The table is wider on purpose.
+
+### payment_methods
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| code | Seed `cash`, `bank_transfer` |
+| label_fr, label_ar | |
+| is_active | |
+
+### financial_transactions
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| public_code | Unique |
+| enrolment_id | Nullable FK. Required for every kind the first release can write |
+| kind | `charge`, `discount`, `payment`, `refund`, `reversal`. Reserved for later, and rejected by the application until that phase: `instructor_payment`, `salary`, `expense` |
+| charge_code | Nullable. Student codes in v1: `registration_fee`, `training_package`, `extra_lesson`, `other` |
+| amount_minor | INTEGER, strictly greater than 0. Centimes. 1 DZD = 100 centimes |
+| effect | `increase_balance` or `decrease_balance` |
+| currency_code | `DZD` |
+| occurred_on | Date |
+| payment_method_id | Nullable FK, required for `payment` and `refund` |
+| external_reference | Nullable |
+| reverses_transaction_id | Nullable FK to this table |
+| recorded_by_user_id | FK |
+| notes | |
+| created_at | |
+
+Effects of the implemented kinds:
+
+| Kind | Effect on amount owed |
+| --- | --- |
+| charge | increase_balance |
+| discount | decrease_balance |
+| payment | decrease_balance |
+| refund | increase_balance |
+| reversal | the opposite effect of the row it reverses, same amount |
+
+Outstanding balance for an enrolment is the sum of signed amounts: `increase_balance` adds, `decrease_balance` subtracts. It is not stored as a mutable column.
+
+A reversal points at one prior row, and each row can be reversed only once. The application inserts the reversal in the same transaction that records why. It does not update the original amount.
+
+SQLite triggers, created in the first migration:
+
+- `BEFORE DELETE` on `financial_transactions` raises `ABORT`.
+- `BEFORE UPDATE` on `financial_transactions` raises `ABORT`.
+
+Receipts and audit rows are separate inserts, so the ledger row never needs a later update.
+
+### receipts
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| transaction_id | FK, unique. Only `payment` and `refund` rows get receipts |
+| public_number | Unique, from `number_sequences` |
+| language | `fr` or `ar`, the language used when the PDF was generated |
+| pdf_relative_path | |
+| issued_at | |
+| issued_by_user_id | FK |
+
+A replacement receipt after a reversal is a new payment or refund row and a new receipt. The old PDF file stays on disk.
+
+## 9. Audit, backup metadata, licence
+
+### audit_events
+
+Written in the first release for financial reversals, user and role changes, programme publication, backup restore, and licence activation. A general audit browser is a later release. The table is created now.
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| occurred_at | |
+| user_id | Nullable FK, null only for system actions such as the expiry sweep |
+| operation | Text token |
+| entity_type | |
+| entity_id | Text |
+| summary | JSON text. No secrets, no password hashes |
+
+`BEFORE DELETE` and `BEFORE UPDATE` on `audit_events` raise `ABORT`.
+
+### backup_records
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| kind | `automatic_daily`, `automatic_weekly`, `automatic_monthly`, `manual`, `pre_restore`, `pre_upgrade` |
+| path | |
+| size_bytes | |
+| sha256 | |
+| created_at | |
+| verified_at | Nullable until the checksum is confirmed |
+
+### licence_records
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| licence_id | From the signed payload |
+| licensee_name | |
+| payload_sha256 | |
+| machine_fingerprint | |
+| activated_at | |
+| status | `active`, `replaced` |
+
+The signed file also remains on disk under `Licence\`. The table is a local record of what was accepted. Verification always re-checks the file signature.
+
+## 10. Indexes
+
+- `candidates(public_code)`, `candidates(family_name, given_name)`, `candidates(phone)`, `candidates(arabic_family_name, arabic_given_name)`
+- `enrolments(candidate_id)`, `enrolments(status)`, `enrolments(programme_id)`
+- `lessons(enrolment_id)`, `lessons(instructor_id, starts_at)`, `lessons(vehicle_id, starts_at)`, `lessons(starts_at)`
+- `examinations(enrolment_id, exam_type)`
+- `financial_transactions(enrolment_id, occurred_on)`
+- `candidate_documents(enrolment_id, status)`
+
+Search at 10,000 candidates is a measured target, not something these indexes guarantee by themselves. The measurement is part of the Windows test pass.
+
+## 11. Migration policy
+
+- The first migration is `001_initial_schema`.
+- Seeds for roles, permissions, payment methods, category B, the proposed 30-hour / 30-hour programme, and the document checklist in section 5 live in `002_seed_reference_data`. Setup copies those proposals into the school's current programme when the administrator confirms the screen.
+- Wilaya rows ship in a later seed migration marked unverified, or wait until a confirmed list exists. The column is nullable so candidates can be entered either way.
+- A migration that has been applied in any shared build is immutable.
+- Upgrade runs migrations after the pre-upgrade backup.
+- Tests apply the full chain to an empty file on every run.
+
+## 12. Files outside the database
+
+The database stores relative paths. Bytes live under `Documents\`. Orphan files are reported by the backup verifier when a path is missing. The application does not silently delete a file that is still referenced, and it does not delete a ledger-related PDF when a receipt is reversed.
