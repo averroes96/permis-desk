@@ -48,6 +48,8 @@ Status: implemented on 30 November 2026. Six data tests pass on the development 
 
 ## M2 — Language, shell, accounts
 
+Status: implemented on 30 November 2026. Twelve portable tests pass on the development Mac (the six foundation tests plus French/Arabic key parity, password accept/reject, receptionist permissions, idle lock with an injected clock, first-run sign-in, and a language switch that leaves stored names unchanged). `AutoEcoleManager.exe` builds for win-x64 and win-x86. The wizard, RTL layout, and idle lock have not been launched on Windows, so AC-02 is not signed off.
+
 **Features:** first-run wizard collecting language, school identity, administrator account, and backup folder; French and Arabic resources; runtime language switch; RTL layout; sign-in; role permissions; idle lock; password hashing.
 
 **Depends on:** M1.

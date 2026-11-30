@@ -1,0 +1,103 @@
+using AutoEcole.Application;
+using AutoEcole.Data.Sqlite;
+using Xunit;
+
+namespace AutoEcole.Data.Sqlite.Tests;
+
+public class AccountStoreTests
+{
+    [Fact]
+    public void First_run_creates_an_owner_who_can_sign_in()
+    {
+        var store = NewStore();
+        Assert.True(store.IsFirstRun());
+        var request = Sample();
+        Assert.Empty(FirstRunValidator.Validate(request, store.UsernameExists(request.Username)));
+        store.SaveFirstRun(request, PasswordHasher.Hash(request.Password));
+
+        Assert.False(store.IsFirstRun());
+        Assert.Equal("École El Amel", store.Get("school.name"));
+        Assert.Equal("ar", store.Get("ui.language"));
+        var session = new SignInService(store).SignIn("amina", request.Password);
+        Assert.NotNull(session);
+        Assert.Equal("owner", session.RoleCode);
+        Assert.True(session.Has("users.manage"));
+        Assert.True(session.Has("finance.reverse"));
+        Assert.Null(new SignInService(store).SignIn("amina", "wrong-password"));
+    }
+
+    [Fact]
+    public void Receptionist_cannot_reverse_payments_or_manage_users()
+    {
+        var store = NewStore();
+        var permissions = store.PermissionsForRoleCode("receptionist");
+
+        Assert.DoesNotContain("finance.reverse", permissions);
+        Assert.DoesNotContain("users.manage", permissions);
+        Assert.Contains("candidates.write", permissions);
+        Assert.Contains("finance.write", permissions);
+    }
+
+    [Fact]
+    public void Changing_the_interface_language_does_not_change_stored_names()
+    {
+        var paths = MigratedPaths();
+        var store = new SqliteSchoolStore(paths.DatabaseFile);
+        store.SaveFirstRun(Sample(), PasswordHasher.Hash("route-1842"));
+        using (var connection = SqliteSession.Open(paths.DatabaseFile))
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = @"
+INSERT INTO candidates (
+    id, public_code, family_name, given_name, arabic_family_name, arabic_given_name, date_of_birth, phone, address_line, commune, status, created_at, updated_at
+) VALUES (
+    'cccccccc-cccc-4ccc-8ccc-ccccccccccc9', 'AE-1', 'Benali', 'Amine', 'بن علي', 'أمين', '2000-01-02', '0555000000', 'Rue 1', 'وهران', 'active', '2026-11-30T10:00:00', '2026-11-30T10:00:00'
+);";
+            command.ExecuteNonQuery();
+        }
+
+        store.Set("ui.language", "fr");
+
+        using var read = SqliteSession.Open(paths.DatabaseFile);
+        using var query = read.CreateCommand();
+        query.CommandText = "SELECT arabic_family_name, family_name FROM candidates WHERE public_code = 'AE-1';";
+        using var reader = query.ExecuteReader();
+        Assert.True(reader.Read());
+        Assert.Equal("بن علي", reader.GetString(0));
+        Assert.Equal("Benali", reader.GetString(1));
+        Assert.Equal("École El Amel", store.Get("school.name"));
+    }
+
+    private static SqliteSchoolStore NewStore()
+    {
+        return new SqliteSchoolStore(MigratedPaths().DatabaseFile);
+    }
+
+    private static DataPaths MigratedPaths()
+    {
+        var paths = DataPaths.FromRoot(Path.Combine(Path.GetTempPath(), "autoecole-m2-" + Guid.NewGuid().ToString("N")));
+        paths.EnsureDirectories();
+        new SqliteMigrator(paths.DatabaseFile).MigrateUp();
+        return paths;
+    }
+
+    private static FirstRunRequest Sample()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "autoecole-backup-" + Guid.NewGuid().ToString("N"));
+        return new FirstRunRequest
+        {
+            Language = "ar",
+            SchoolName = "École El Amel",
+            AddressLine = "12 rue des Frères",
+            Wilaya = "Oran",
+            Commune = "Oran",
+            Phone = "041000000",
+            Email = "",
+            Username = "amina",
+            DisplayName = "Amina Bensalem",
+            Password = "route-1842",
+            ConfirmPassword = "route-1842",
+            BackupFolder = folder
+        };
+    }
+}

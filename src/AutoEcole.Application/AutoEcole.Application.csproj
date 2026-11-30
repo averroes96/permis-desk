@@ -7,4 +7,11 @@
   <ItemGroup>
     <ProjectReference Include="..\AutoEcole.Domain\AutoEcole.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\fr.json" />
+    <EmbeddedResource Include="Localization\ar.json" />
+  </ItemGroup>
 </Project>

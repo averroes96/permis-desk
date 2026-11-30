@@ -10,7 +10,17 @@ namespace AutoEcole.Desktop
         {
             var paths = DataPaths.Resolve();
             var report = FoundationStartup.Run(paths.Root, leaveLoggerOpen: true);
-            new MainWindow(report).Show();
+            if (!report.Succeeded)
+            {
+                MessageBox.Show(report.Detail, "AutoEcoleManager");
+                Shutdown(1);
+                return;
+            }
+
+            var store = new SqliteSchoolStore(paths.DatabaseFile);
+            var language = store.Get("ui.language");
+            var window = new ShellWindow(paths, TextCatalog.Load(string.IsNullOrEmpty(language) ? "fr" : language!));
+            window.Show();
         }
     }
 }
