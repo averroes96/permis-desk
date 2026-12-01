@@ -26,6 +26,7 @@
   "login.failed": "Nom d'utilisateur ou mot de passe incorrect.",
   "shell.ready": "Le compte de l'établissement est prêt.",
   "shell.signedIn": "Connecté :",
+  "shell.licensee": "Licence :",
   "shell.switchLanguage": "Langue",
   "lock.title": "Session verrouillée",
   "lock.password": "Mot de passe",
@@ -38,5 +39,14 @@
   "validation.backupFolder": "Le dossier de sauvegarde ne peut pas être créé.",
   "language.fr": "Français",
   "language.ar": "العربية",
-  "error.startup": "La base de données n'a pas pu être préparée."
+  "error.startup": "La base de données n'a pas pu être préparée.",
+  "licence.title": "Activation de la licence",
+  "licence.explain": "Importez le fichier de licence signé. La vérification se fait sur cet ordinateur, sans connexion.",
+  "licence.fingerprint": "Identifiant de cet ordinateur",
+  "licence.import": "Importer le fichier",
+  "licence.missing": "Aucune licence n'est installée.",
+  "licence.invalid": "Ce fichier de licence est refusé.",
+  "licence.wrongMachine": "Ce fichier est délivré pour un autre ordinateur.",
+  "licence.unsupported": "Ce fichier utilise une version que cette application ne comprend pas.",
+  "licence.fingerprintUnavailable": "L'identifiant de cet ordinateur n'a pas pu être lu."
 }

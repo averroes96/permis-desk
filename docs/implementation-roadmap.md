@@ -48,7 +48,7 @@ Status: implemented on 30 November 2026. Six data tests pass on the development 
 
 ## M2 — Language, shell, accounts
 
-Status: implemented on 30 November 2026. Twelve portable tests pass on the development Mac (the six foundation tests plus French/Arabic key parity, password accept/reject, receptionist permissions, idle lock with an injected clock, first-run sign-in, and a language switch that leaves stored names unchanged). `AutoEcoleManager.exe` builds for win-x64 and win-x86. The wizard, RTL layout, and idle lock have not been launched on Windows, so AC-02 is not signed off.
+Status: implemented on 30 November 2026. Twelve portable tests pass on the development Mac. The owner ran the wizard, sign-in, language switch, and right-to-left layout on the Windows 11 ARM virtual machine and reported that the flow works. The window is the milestone shell: stacked fields that exercise the account rules. The product layout, navigation, and visual design arrive with the operational screens from M5 onward and the dashboard in M10. AC-02 covers the language behaviour, which this run exercised. Windows 7 remains untested.
 
 **Features:** first-run wizard collecting language, school identity, administrator account, and backup folder; French and Arabic resources; runtime language switch; RTL layout; sign-in; role permissions; idle lock; password hashing.
 
@@ -61,6 +61,8 @@ Status: implemented on 30 November 2026. Twelve portable tests pass on the devel
 **PRD:** AC-02.
 
 ## M3 — Offline licence
+
+Status: implemented on 30 November 2026. Eighteen portable tests pass on the development Mac, including a signed file, a tampered file, a file for another machine, an unknown format version, a second file that replaces the first, and a check that the verifier references no network client. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The desktop embeds the development public key from `tests/keys`. The matching private key is the test key used by `AutoEcole.LicenceIssuer`. The production private key is not in the repository. The activation screen has not been clicked through on Windows, so AC-10 is not signed off. Windows 7 remains untested.
 
 **Features:** signed licence file, verifier in the desktop app, vendor issuer tool, machine fingerprint, activation screen, licence record. Operational modules stay closed until verification succeeds.
 

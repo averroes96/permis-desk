@@ -25,7 +25,13 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\tests\keys\dev-licence-public.json">
+      <LogicalName>AutoEcole.Desktop.dev-licence-public.json</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AutoEcole.Application\AutoEcole.Application.csproj" />
     <ProjectReference Include="..\AutoEcole.Data.Sqlite\AutoEcole.Data.Sqlite.csproj" />
+    <ProjectReference Include="..\AutoEcole.Licensing\AutoEcole.Licensing.csproj" />
   </ItemGroup>
 </Project>

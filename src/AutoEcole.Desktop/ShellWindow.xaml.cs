@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using AutoEcole.Application;
 using AutoEcole.Data.Sqlite;
+using AutoEcole.Licensing;
 using Microsoft.Win32;
 
 namespace AutoEcole.Desktop
@@ -18,8 +19,12 @@ namespace AutoEcole.Desktop
         private readonly TextCatalog _catalog;
         private readonly IdleLock _idle;
         private readonly DispatcherTimer _timer;
+        private readonly ILicenceVerifier _verifier;
+        private readonly LicenceActivationService _activation;
         private UserSession? _session;
         private string? _logoSource;
+        private string _fingerprint = "";
+        private string _licenseeName = "";
         private int _step;
 
         public ShellWindow(DataPaths paths, TextCatalog catalog)
@@ -27,6 +32,8 @@ namespace AutoEcole.Desktop
             _paths = paths;
             _store = new SqliteSchoolStore(paths.DatabaseFile);
             _signIn = new SignInService(_store);
+            _verifier = new RsaLicenceVerifier(DevelopmentLicenceKey.Load());
+            _activation = new LicenceActivationService(_verifier, new SqliteLicenceStore(paths.DatabaseFile));
             _catalog = catalog;
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
@@ -68,6 +75,7 @@ namespace AutoEcole.Desktop
             WizardPanel.Visibility = Visibility.Visible;
             LoginPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Collapsed;
+            LicencePanel.Visibility = Visibility.Collapsed;
             Apply();
             ShowStep();
         }
@@ -76,6 +84,7 @@ namespace AutoEcole.Desktop
         {
             WizardPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Collapsed;
+            LicencePanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
             LoginError.Text = "";
             Apply();
@@ -85,7 +94,19 @@ namespace AutoEcole.Desktop
         {
             WizardPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Collapsed;
+            LicencePanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Visible;
+            _timer.Start();
+            Apply();
+        }
+
+        private void ShowActivation(string errorKey)
+        {
+            WizardPanel.Visibility = Visibility.Collapsed;
+            LoginPanel.Visibility = Visibility.Collapsed;
+            HomePanel.Visibility = Visibility.Collapsed;
+            LicencePanel.Visibility = Visibility.Visible;
+            LicenceError.Text = string.IsNullOrEmpty(errorKey) ? "" : _catalog.Get(errorKey);
             _timer.Start();
             Apply();
         }
@@ -118,6 +139,15 @@ namespace AutoEcole.Desktop
             LanguageLabel.Text = _catalog.Get("shell.switchLanguage");
             UseFrenchButton.Content = _catalog.Get("language.fr");
             UseArabicButton.Content = _catalog.Get("language.ar");
+            LicenceTitle.Text = _catalog.Get("licence.title");
+            LicenceExplain.Text = _catalog.Get("licence.explain");
+            FingerprintLabel.Text = _catalog.Get("licence.fingerprint");
+            FingerprintBox.Text = _fingerprint;
+            LicenceImportButton.Content = _catalog.Get("licence.import");
+            LicenceLanguageLabel.Text = _catalog.Get("shell.switchLanguage");
+            LicenceFrenchButton.Content = _catalog.Get("language.fr");
+            LicenceArabicButton.Content = _catalog.Get("language.ar");
+            LicenseeText.Text = string.IsNullOrEmpty(_licenseeName) ? "" : _catalog.Get("shell.licensee") + " " + _licenseeName;
             LockTitle.Text = _catalog.Get("lock.title");
             LockPasswordLabel.Text = _catalog.Get("lock.password");
             UnlockButton.Content = _catalog.Get("lock.unlock");
@@ -261,7 +291,105 @@ namespace AutoEcole.Desktop
 
             _session = session;
             _idle.Unlock();
+            EnterApplication();
+        }
+
+        private void EnterApplication()
+        {
+            _fingerprint = WindowsMachineFingerprint.Read();
+            if (string.IsNullOrEmpty(_fingerprint))
+            {
+                ShowActivation("licence.fingerprintUnavailable");
+                return;
+            }
+
+            if (!File.Exists(_paths.LicenceFile))
+            {
+                ShowActivation("licence.missing");
+                return;
+            }
+
+            var decision = _verifier.Inspect(File.ReadAllText(_paths.LicenceFile), _fingerprint);
+            if (!decision.IsValid)
+            {
+                ShowActivation(FailureKey(decision.Failure));
+                return;
+            }
+
+            Remember(decision);
+            _licenseeName = decision.LicenseeName;
             ShowHome();
+        }
+
+        private void Remember(LicenceDecision decision)
+        {
+            if (_session == null)
+            {
+                return;
+            }
+
+            if (AlreadyRecorded(decision))
+            {
+                return;
+            }
+
+            _activation.Import(File.ReadAllText(_paths.LicenceFile), _fingerprint, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
+        }
+
+        private bool AlreadyRecorded(LicenceDecision decision)
+        {
+            return new SqliteLicenceStore(_paths.DatabaseFile).ActiveLicenceId() == decision.LicenceId;
+        }
+
+        private void LicenceImportButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_session == null || string.IsNullOrEmpty(_fingerprint))
+            {
+                LicenceError.Text = _catalog.Get("licence.fingerprintUnavailable");
+                return;
+            }
+
+            var dialog = new OpenFileDialog
+            {
+                Filter = "*.aem|*.aem"
+            };
+            if (dialog.ShowDialog(this) != true)
+            {
+                return;
+            }
+
+            var text = File.ReadAllText(dialog.FileName);
+            var decision = _activation.Import(text, _fingerprint, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
+            if (!decision.IsValid)
+            {
+                LicenceError.Text = _catalog.Get(FailureKey(decision.Failure));
+                return;
+            }
+
+            var directory = Path.GetDirectoryName(_paths.LicenceFile);
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.WriteAllText(_paths.LicenceFile, text);
+            _licenseeName = decision.LicenseeName;
+            ShowHome();
+        }
+
+        private static string FailureKey(LicenceFailure failure)
+        {
+            if (failure == LicenceFailure.WrongMachine)
+            {
+                return "licence.wrongMachine";
+            }
+
+            if (failure == LicenceFailure.UnsupportedFormat)
+            {
+                return "licence.unsupported";
+            }
+
+            return "licence.invalid";
         }
 
         private void UseFrenchButton_Click(object sender, RoutedEventArgs e)

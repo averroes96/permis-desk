@@ -26,6 +26,7 @@
   "login.failed": "اسم المستخدم أو كلمة السر غير صحيحة.",
   "shell.ready": "حساب المؤسسة جاهز.",
   "shell.signedIn": "متصل:",
+  "shell.licensee": "الرخصة:",
   "shell.switchLanguage": "اللغة",
   "lock.title": "الجلسة مقفلة",
   "lock.password": "كلمة السر",
@@ -38,5 +39,14 @@
   "validation.backupFolder": "تعذر إنشاء مجلد النسخ الاحتياطي.",
   "language.fr": "Français",
   "language.ar": "العربية",
-  "error.startup": "تعذر تجهيز قاعدة البيانات."
+  "error.startup": "تعذر تجهيز قاعدة البيانات.",
+  "licence.title": "تفعيل الرخصة",
+  "licence.explain": "استورد ملف الرخصة الموقّع. يتم التحقق على هذا الحاسوب دون اتصال.",
+  "licence.fingerprint": "معرّف هذا الحاسوب",
+  "licence.import": "استيراد الملف",
+  "licence.missing": "لا توجد رخصة مثبتة.",
+  "licence.invalid": "تم رفض ملف الرخصة.",
+  "licence.wrongMachine": "هذا الملف مخصص لحاسوب آخر.",
+  "licence.unsupported": "هذا الملف يستخدم إصدارا لا يفهمه هذا التطبيق.",
+  "licence.fingerprintUnavailable": "تعذر قراءة معرّف هذا الحاسوب."
 }

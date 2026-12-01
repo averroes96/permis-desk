@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\AutoEcole.Data.Sqlite\AutoEcole.Data.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\AutoEcole.Licensing\AutoEcole.Licensing.csproj" />
   </ItemGroup>
 </Project>

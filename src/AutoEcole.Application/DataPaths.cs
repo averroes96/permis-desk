@@ -19,6 +19,8 @@ namespace AutoEcole.Application
 
         public string LogDirectory => Path.Combine(Root, "Logs");
 
+        public string LicenceFile => Path.Combine(Root, "Licence", "licence.aem");
+
         public static DataPaths FromRoot(string root)
         {
             if (string.IsNullOrWhiteSpace(root))
