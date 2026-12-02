@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -21,11 +24,17 @@ namespace AutoEcole.Desktop
         private readonly DispatcherTimer _timer;
         private readonly ILicenceVerifier _verifier;
         private readonly LicenceActivationService _activation;
+        private readonly SqliteProgrammeStore _programmes;
+        private readonly ProgrammeEditor _programmeEditor;
+        private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
         private string? _logoSource;
         private string _fingerprint = "";
         private string _licenseeName = "";
         private int _step;
+        private ProgrammeMode _programmeMode;
+        private string _editingCategoryId = "";
+        private bool _loadingProgramme;
 
         public ShellWindow(DataPaths paths, TextCatalog catalog)
         {
@@ -34,6 +43,8 @@ namespace AutoEcole.Desktop
             _signIn = new SignInService(_store);
             _verifier = new RsaLicenceVerifier(DevelopmentLicenceKey.Load());
             _activation = new LicenceActivationService(_verifier, new SqliteLicenceStore(paths.DatabaseFile));
+            _programmes = new SqliteProgrammeStore(paths.DatabaseFile);
+            _programmeEditor = new ProgrammeEditor(_programmes);
             _catalog = catalog;
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
@@ -76,6 +87,7 @@ namespace AutoEcole.Desktop
             LoginPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Collapsed;
+            ProgrammePanel.Visibility = Visibility.Collapsed;
             Apply();
             ShowStep();
         }
@@ -85,6 +97,7 @@ namespace AutoEcole.Desktop
             WizardPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Collapsed;
+            ProgrammePanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
             LoginError.Text = "";
             Apply();
@@ -95,6 +108,7 @@ namespace AutoEcole.Desktop
             WizardPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Collapsed;
+            ProgrammePanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Visible;
             _timer.Start();
             Apply();
@@ -105,6 +119,7 @@ namespace AutoEcole.Desktop
             WizardPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Collapsed;
+            ProgrammePanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Visible;
             LicenceError.Text = string.IsNullOrEmpty(errorKey) ? "" : _catalog.Get(errorKey);
             _timer.Start();
@@ -148,6 +163,24 @@ namespace AutoEcole.Desktop
             LicenceFrenchButton.Content = _catalog.Get("language.fr");
             LicenceArabicButton.Content = _catalog.Get("language.ar");
             LicenseeText.Text = string.IsNullOrEmpty(_licenseeName) ? "" : _catalog.Get("shell.licensee") + " " + _licenseeName;
+            OpenProgrammeButton.Content = _catalog.Get("programme.open");
+            ProgrammeLine.Text = string.Join(Environment.NewLine, _programmes.CurrentProgrammes().Select(Summary));
+            ProgrammeTitle.Text = _programmeMode == ProgrammeMode.Revise ? _catalog.Get("programme.open") : _catalog.Get("wizard.step.programme");
+            ProgrammeProposal.Text = _catalog.Get("programme.proposal");
+            TheoryHoursLabel.Text = _catalog.Get("programme.theoryHours");
+            PracticalHoursLabel.Text = _catalog.Get("programme.practicalHours");
+            LessonMinutesLabel.Text = _catalog.Get("programme.lessonMinutes");
+            DocumentsLabel.Text = _catalog.Get("programme.documents");
+            MandatoryHeader.Text = _catalog.Get("programme.mandatory");
+            LabelFrHeader.Text = _catalog.Get("programme.labelFr");
+            LabelArHeader.Text = _catalog.Get("programme.labelAr");
+            AddDocumentButton.Content = _catalog.Get("programme.addDocument");
+            NewCategoryTitle.Text = _catalog.Get("programme.newCategory");
+            CategoryCodeLabel.Text = _catalog.Get("programme.categoryCode");
+            CategoryNameFrLabel.Text = _catalog.Get("programme.categoryNameFr");
+            CategoryNameArLabel.Text = _catalog.Get("programme.categoryNameAr");
+            ProgrammeBackButton.Content = _catalog.Get("wizard.back");
+            ProgrammeSaveButton.Content = _programmeMode == ProgrammeMode.Wizard ? _catalog.Get("wizard.finish") : _catalog.Get("programme.save");
             LockTitle.Text = _catalog.Get("lock.title");
             LockPasswordLabel.Text = _catalog.Get("lock.password");
             UnlockButton.Content = _catalog.Get("lock.unlock");
@@ -168,7 +201,7 @@ namespace AutoEcole.Desktop
             BackButton.Visibility = _step == 0 ? Visibility.Collapsed : Visibility.Visible;
             var titleKey = _step == 0 ? "wizard.step.language" : _step == 1 ? "wizard.step.school" : _step == 2 ? "wizard.step.admin" : "wizard.step.backup";
             WizardTitle.Text = _catalog.Get(titleKey);
-            NextButton.Content = _step == 3 ? _catalog.Get("wizard.finish") : _catalog.Get("wizard.next");
+            NextButton.Content = _catalog.Get("wizard.next");
         }
 
         private void FrenchButton_Click(object sender, RoutedEventArgs e)
@@ -209,18 +242,25 @@ namespace AutoEcole.Desktop
                 return;
             }
 
+            if (!AccountIsValid())
+            {
+                return;
+            }
+
+            ShowProgramme(ProgrammeMode.Wizard);
+        }
+
+        private bool AccountIsValid()
+        {
             var request = BuildRequest();
             var errors = FirstRunValidator.Validate(request, _store.UsernameExists(request.Username.Trim()));
             if (errors.Count > 0)
             {
                 WizardError.Text = _catalog.Get(errors[0]);
-                return;
+                return false;
             }
 
-            request.LogoRelativePath = CopyLogo();
-            _store.SaveFirstRun(request, PasswordHasher.Hash(request.Password));
-            _store.Set("ui.language", _catalog.Language);
-            ShowLogin();
+            return true;
         }
 
         private FirstRunRequest BuildRequest()
@@ -318,7 +358,7 @@ namespace AutoEcole.Desktop
 
             Remember(decision);
             _licenseeName = decision.LicenseeName;
-            ShowHome();
+            ShowAfterLicence();
         }
 
         private void Remember(LicenceDecision decision)
@@ -374,7 +414,7 @@ namespace AutoEcole.Desktop
 
             File.WriteAllText(_paths.LicenceFile, text);
             _licenseeName = decision.LicenseeName;
-            ShowHome();
+            ShowAfterLicence();
         }
 
         private static string FailureKey(LicenceFailure failure)
@@ -440,6 +480,246 @@ namespace AutoEcole.Desktop
             LockError.Text = "";
             LockPanel.Visibility = Visibility.Collapsed;
             _idle.Unlock();
+        }
+
+        private void ShowAfterLicence()
+        {
+            if (_programmes.HasProposed())
+            {
+                ShowProgramme(ProgrammeMode.Confirm);
+                return;
+            }
+
+            ShowHome();
+        }
+
+        private void OpenProgrammeButton_Click(object sender, RoutedEventArgs e)
+        {
+            ShowProgramme(ProgrammeMode.Revise);
+        }
+
+        private void ShowProgramme(ProgrammeMode mode)
+        {
+            _programmeMode = mode;
+            WizardPanel.Visibility = Visibility.Collapsed;
+            LoginPanel.Visibility = Visibility.Collapsed;
+            HomePanel.Visibility = Visibility.Collapsed;
+            LicencePanel.Visibility = Visibility.Collapsed;
+            ProgrammePanel.Visibility = Visibility.Visible;
+            ProgrammeError.Text = "";
+            var programmes = _programmes.CurrentProgrammes();
+            var selected = mode == ProgrammeMode.Wizard
+                ? programmes.First(programme => programme.IsProposed)
+                : programmes.First();
+            _loadingProgramme = true;
+            CategoryList.Items.Clear();
+            foreach (var programme in programmes)
+            {
+                CategoryList.Items.Add(new ComboBoxItem
+                {
+                    Content = _catalog.Language == "ar" ? programme.CategoryNameAr : programme.CategoryNameFr,
+                    Tag = programme
+                });
+            }
+
+            CategoryList.SelectedIndex = programmes.ToList().FindIndex(programme => programme.CategoryId == selected.CategoryId);
+            _loadingProgramme = false;
+            CategoryList.Visibility = mode == ProgrammeMode.Revise && programmes.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+            NewCategoryPanel.Visibility = mode == ProgrammeMode.Revise ? Visibility.Visible : Visibility.Collapsed;
+            ProgrammeBackButton.Visibility = mode == ProgrammeMode.Confirm ? Visibility.Collapsed : Visibility.Visible;
+            NewCategoryCodeBox.Text = "";
+            NewCategoryNameFrBox.Text = "";
+            NewCategoryNameArBox.Text = "";
+            FillProgramme(selected);
+            _timer.Start();
+            Apply();
+        }
+
+        private void CategoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loadingProgramme || CategoryList.SelectedItem is not ComboBoxItem item || item.Tag is not ProgrammeView programme)
+            {
+                return;
+            }
+
+            FillProgramme(programme);
+        }
+
+        private void FillProgramme(ProgrammeView programme)
+        {
+            _editingCategoryId = programme.CategoryId;
+            TheoryHoursBox.Text = (programme.TheoryMinutes / 60).ToString();
+            PracticalHoursBox.Text = (programme.PracticalMinutes / 60).ToString();
+            LessonMinutesBox.Text = programme.LessonMinutes.ToString();
+            ProgrammeProposal.Visibility = programme.IsProposed ? Visibility.Visible : Visibility.Collapsed;
+            DocumentList.Children.Clear();
+            _documentRows.Clear();
+            foreach (var document in programme.Documents)
+            {
+                AddDocumentRow(document);
+            }
+        }
+
+        private void AddDocumentButton_Click(object sender, RoutedEventArgs e)
+        {
+            AddDocumentRow(new DocumentLine { Mandatory = true });
+        }
+
+        private void AddDocumentRow(DocumentLine document)
+        {
+            var row = new Grid { Margin = new Thickness(0, 4, 0, 4) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var mandatory = new CheckBox { IsChecked = document.Mandatory, VerticalAlignment = VerticalAlignment.Center };
+            var french = new TextBox { Text = document.LabelFr, Margin = new Thickness(8, 0, 8, 0) };
+            var arabic = new TextBox { Text = document.LabelAr };
+            Grid.SetColumn(french, 1);
+            Grid.SetColumn(arabic, 2);
+            row.Children.Add(mandatory);
+            row.Children.Add(french);
+            row.Children.Add(arabic);
+            DocumentList.Children.Add(row);
+            _documentRows.Add(new DocumentRow { Line = document, Mandatory = mandatory, LabelFr = french, LabelAr = arabic });
+        }
+
+        private void ProgrammeBackButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_programmeMode == ProgrammeMode.Wizard)
+            {
+                _step = 3;
+                ProgrammePanel.Visibility = Visibility.Collapsed;
+                WizardPanel.Visibility = Visibility.Visible;
+                ShowStep();
+                return;
+            }
+
+            ShowHome();
+        }
+
+        private void ProgrammeSaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            ProgrammeError.Text = "";
+            var save = ReadProgramme();
+            var savedAt = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
+            var addingCategory = _programmeMode == ProgrammeMode.Revise && !string.IsNullOrWhiteSpace(NewCategoryCodeBox.Text);
+            if (!addingCategory)
+            {
+                var preview = ProgrammeRules.Validate(save);
+                if (preview.Count > 0)
+                {
+                    ProgrammeError.Text = _catalog.Get(preview[0]);
+                    return;
+                }
+            }
+
+            IReadOnlyList<string> errors;
+            if (_programmeMode == ProgrammeMode.Revise && !string.IsNullOrWhiteSpace(NewCategoryCodeBox.Text))
+            {
+                errors = _programmeEditor.AddCategory(new NewCategory
+                {
+                    Code = NewCategoryCodeBox.Text,
+                    NameFr = NewCategoryNameFrBox.Text,
+                    NameAr = NewCategoryNameArBox.Text
+                }, save, _session == null ? (Guid?)null : _session.UserId, savedAt);
+            }
+            else
+            {
+                Guid? userId = _session == null ? (Guid?)null : _session.UserId;
+                if (_programmeMode == ProgrammeMode.Wizard)
+                {
+                    if (!AccountIsValid())
+                    {
+                        ProgrammeError.Text = WizardError.Text;
+                        return;
+                    }
+
+                    if (!_store.Any())
+                    {
+                        var request = BuildRequest();
+                        request.LogoRelativePath = CopyLogo();
+                        _store.SaveFirstRun(request, PasswordHasher.Hash(request.Password));
+                        _store.Set("ui.language", _catalog.Language);
+                    }
+
+                    userId = _signIn.SignIn(UsernameBox.Text, PasswordBox.Password)?.UserId;
+                }
+
+                errors = _programmeEditor.Save(_editingCategoryId, save, userId, savedAt);
+            }
+
+            if (errors.Count > 0)
+            {
+                ProgrammeError.Text = _catalog.Get(errors[0]);
+                return;
+            }
+
+            if (_programmeMode == ProgrammeMode.Wizard)
+            {
+                ShowLogin();
+                return;
+            }
+
+            ShowHome();
+        }
+
+        private ProgrammeSave ReadProgramme()
+        {
+            return new ProgrammeSave
+            {
+                TheoryMinutes = HoursToMinutes(TheoryHoursBox.Text),
+                PracticalMinutes = HoursToMinutes(PracticalHoursBox.Text),
+                LessonMinutes = WholeNumber(LessonMinutesBox.Text),
+                Documents = _documentRows.Select(row => new DocumentLine
+                {
+                    TypeId = row.Line.TypeId,
+                    Code = row.Line.Code,
+                    LabelFr = row.LabelFr.Text,
+                    LabelAr = row.LabelAr.Text,
+                    Mandatory = row.Mandatory.IsChecked == true
+                }).ToList()
+            };
+        }
+
+        private string Summary(ProgrammeView programme)
+        {
+            var name = _catalog.Language == "ar" ? programme.CategoryNameAr : programme.CategoryNameFr;
+            return name + " : " + (programme.TheoryMinutes / 60) + " " + _catalog.Get("programme.summaryTheory")
+                + ", " + (programme.PracticalMinutes / 60) + " " + _catalog.Get("programme.summaryPractical");
+        }
+
+        private static int HoursToMinutes(string text)
+        {
+            var hours = WholeNumber(text);
+            if (hours < 1)
+            {
+                return 0;
+            }
+
+            return hours * 60;
+        }
+
+        private static int WholeNumber(string text)
+        {
+            return int.TryParse((text ?? "").Trim(), out var value) && value > 0 ? value : 0;
+        }
+
+        private enum ProgrammeMode
+        {
+            Wizard,
+            Confirm,
+            Revise
+        }
+
+        private sealed class DocumentRow
+        {
+            public DocumentLine Line { get; set; } = new DocumentLine();
+
+            public CheckBox Mandatory { get; set; } = null!;
+
+            public TextBox LabelFr { get; set; } = null!;
+
+            public TextBox LabelAr { get; set; } = null!;
         }
     }
 }

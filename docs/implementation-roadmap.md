@@ -62,7 +62,7 @@ Status: implemented on 30 November 2026. Twelve portable tests pass on the devel
 
 ## M3 — Offline licence
 
-Status: implemented on 30 November 2026. Eighteen portable tests pass on the development Mac, including a signed file, a tampered file, a file for another machine, an unknown format version, a second file that replaces the first, and a check that the verifier references no network client. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The desktop embeds the development public key from `tests/keys`. The matching private key is the test key used by `AutoEcole.LicenceIssuer`. The production private key is not in the repository. The activation screen has not been clicked through on Windows, so AC-10 is not signed off. Windows 7 remains untested.
+Status: implemented on 30 November 2026. Eighteen portable tests pass on the development Mac, including a signed file, a tampered file, a file for another machine, an unknown format version, a second file that replaces the first, and a check that the verifier references no network client. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The desktop embeds the development public key from `tests/keys`. The matching private key is the test key used by `AutoEcole.LicenceIssuer`. The production private key is not in the repository. On 2 December 2026 the owner imported that signed file on the Windows 11 ARM virtual machine and the app accepted it. Windows 7 remains untested.
 
 **Features:** signed licence file, verifier in the desktop app, vendor issuer tool, machine fingerprint, activation screen, licence record. Operational modules stay closed until verification succeeds.
 
@@ -75,6 +75,8 @@ Status: implemented on 30 November 2026. Eighteen portable tests pass on the dev
 **PRD:** AC-10.
 
 ## M4 — Categories and programmes
+
+Status: implemented on 2 December 2026. The data tests cover the proposed 1800/1800 minute defaults, an unchecked document leaving the mandatory set, a rejected empty hour total, the database refusing a second current programme for one category, an enrolment that keeps its original programme after a new version is published, and a second category added without a code change. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The confirmation screen has not been clicked through on Windows. Windows 7 remains untested.
 
 **Features:** category list, programme versions, required minutes, document requirements, exam requirements. The first-run wizard gains a confirmation step that opens with 30 hours of theory, 30 hours of practice, a 60-minute lesson, and the document checklist in [database-design.md](database-design.md). The administrator can edit every value, then save. Settings edits the same data later. A later change creates a new programme version and does not rewrite existing enrolments. Another category can be added without a code change.
 
