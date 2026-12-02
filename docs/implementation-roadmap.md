@@ -90,6 +90,8 @@ Status: implemented on 2 December 2026. The data tests cover the proposed 1800/1
 
 ## M5 — Candidates, enrolments, documents
 
+Status: implemented on 2 December 2026. The data tests cover search by Arabic name and public code, two enrolments with separate document rows, a copied file that stays on the original enrolment when the copy is rejected, and an archived candidate whose ledger row remains. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The candidate screen has not been clicked through on Windows. Windows 7 remains untested.
+
 **Features:** create, edit, search, view, archive candidates; Latin and Arabic names; photo; many enrolments; document checklist; attachment files; statuses from Missing through Expired.
 
 **Depends on:** M4.

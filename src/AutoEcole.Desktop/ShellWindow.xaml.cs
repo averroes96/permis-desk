@@ -26,6 +26,8 @@ namespace AutoEcole.Desktop
         private readonly LicenceActivationService _activation;
         private readonly SqliteProgrammeStore _programmes;
         private readonly ProgrammeEditor _programmeEditor;
+        private readonly SqliteCandidateStore _candidates;
+        private readonly CandidateEditor _candidateEditor;
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
         private string? _logoSource;
@@ -35,6 +37,9 @@ namespace AutoEcole.Desktop
         private ProgrammeMode _programmeMode;
         private string _editingCategoryId = "";
         private bool _loadingProgramme;
+        private string _openCandidateId = "";
+        private string _photoRelativePath = "";
+        private bool _loadingCandidate;
 
         public ShellWindow(DataPaths paths, TextCatalog catalog)
         {
@@ -45,6 +50,8 @@ namespace AutoEcole.Desktop
             _activation = new LicenceActivationService(_verifier, new SqliteLicenceStore(paths.DatabaseFile));
             _programmes = new SqliteProgrammeStore(paths.DatabaseFile);
             _programmeEditor = new ProgrammeEditor(_programmes);
+            _candidates = new SqliteCandidateStore(paths.DatabaseFile);
+            _candidateEditor = new CandidateEditor(_candidates);
             _catalog = catalog;
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
@@ -88,6 +95,7 @@ namespace AutoEcole.Desktop
             HomePanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
+            CandidatePanel.Visibility = Visibility.Collapsed;
             Apply();
             ShowStep();
         }
@@ -98,6 +106,7 @@ namespace AutoEcole.Desktop
             HomePanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
+            CandidatePanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
             LoginError.Text = "";
             Apply();
@@ -109,6 +118,7 @@ namespace AutoEcole.Desktop
             LoginPanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
+            CandidatePanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Visible;
             _timer.Start();
             Apply();
@@ -120,6 +130,7 @@ namespace AutoEcole.Desktop
             LoginPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
+            CandidatePanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Visible;
             LicenceError.Text = string.IsNullOrEmpty(errorKey) ? "" : _catalog.Get(errorKey);
             _timer.Start();
@@ -164,6 +175,25 @@ namespace AutoEcole.Desktop
             LicenceArabicButton.Content = _catalog.Get("language.ar");
             LicenseeText.Text = string.IsNullOrEmpty(_licenseeName) ? "" : _catalog.Get("shell.licensee") + " " + _licenseeName;
             OpenProgrammeButton.Content = _catalog.Get("programme.open");
+            OpenCandidatesButton.Content = _catalog.Get("candidate.open");
+            CandidateTitle.Text = _catalog.Get("candidate.open");
+            CandidateBackButton.Content = _catalog.Get("wizard.back");
+            CandidateSearchButton.Content = _catalog.Get("candidate.search");
+            CandidateNewButton.Content = _catalog.Get("candidate.new");
+            FamilyLabel.Text = _catalog.Get("candidate.family");
+            GivenLabel.Text = _catalog.Get("candidate.given");
+            ArabicFamilyLabel.Text = _catalog.Get("candidate.arabicFamily");
+            ArabicGivenLabel.Text = _catalog.Get("candidate.arabicGiven");
+            BirthLabel.Text = _catalog.Get("candidate.birth");
+            CandidatePhoneLabel.Text = _catalog.Get("candidate.phone");
+            CandidateAddressLabel.Text = _catalog.Get("candidate.address");
+            CandidateCommuneLabel.Text = _catalog.Get("candidate.commune");
+            CandidateNotesLabel.Text = _catalog.Get("candidate.notes");
+            CandidateCategoryLabel.Text = _catalog.Get("candidate.category");
+            CandidatePhotoButton.Content = _catalog.Get("candidate.photo");
+            CandidateSaveButton.Content = _catalog.Get("candidate.save");
+            CandidateArchiveButton.Content = _catalog.Get("candidate.archive");
+            CandidateEnrolButton.Content = _catalog.Get("candidate.enrol");
             ProgrammeLine.Text = string.Join(Environment.NewLine, _programmes.CurrentProgrammes().Select(Summary));
             ProgrammeTitle.Text = _programmeMode == ProgrammeMode.Revise ? _catalog.Get("programme.open") : _catalog.Get("wizard.step.programme");
             ProgrammeProposal.Text = _catalog.Get("programme.proposal");
@@ -506,6 +536,7 @@ namespace AutoEcole.Desktop
             HomePanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Visible;
+            CandidatePanel.Visibility = Visibility.Collapsed;
             ProgrammeError.Text = "";
             var programmes = _programmes.CurrentProgrammes();
             var selected = mode == ProgrammeMode.Wizard
@@ -567,7 +598,7 @@ namespace AutoEcole.Desktop
 
         private void AddDocumentRow(DocumentLine document)
         {
-            var row = new Grid { Margin = new Thickness(0, 4, 0, 4) };
+            var row = new Grid { Margin = new Thickness(8, 4, 8, 8) };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -589,6 +620,7 @@ namespace AutoEcole.Desktop
             {
                 _step = 3;
                 ProgrammePanel.Visibility = Visibility.Collapsed;
+            CandidatePanel.Visibility = Visibility.Collapsed;
                 WizardPanel.Visibility = Visibility.Visible;
                 ShowStep();
                 return;

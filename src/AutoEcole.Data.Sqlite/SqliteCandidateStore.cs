@@ -1,0 +1,360 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using AutoEcole.Application;
+using Dapper;
+
+namespace AutoEcole.Data.Sqlite
+{
+    public sealed class SqliteCandidateStore : ICandidateStore
+    {
+        private readonly string _databaseFile;
+
+        public SqliteCandidateStore(string databaseFile)
+        {
+            _databaseFile = databaseFile;
+        }
+
+        public IReadOnlyList<CandidateSummary> Search(string term)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Query<CandidateSummary>(@"
+SELECT id AS Id, public_code AS PublicCode, family_name AS FamilyName, given_name AS GivenName,
+       COALESCE(arabic_family_name, '') AS ArabicFamilyName, COALESCE(arabic_given_name, '') AS ArabicGivenName,
+       phone AS Phone, status AS Status
+FROM candidates
+WHERE status = 'active'
+  AND (
+        $term = ''
+        OR public_code LIKE '%' || $term || '%' COLLATE NOCASE
+        OR family_name LIKE '%' || $term || '%' COLLATE NOCASE
+        OR given_name LIKE '%' || $term || '%' COLLATE NOCASE
+        OR arabic_family_name LIKE '%' || $term || '%'
+        OR arabic_given_name LIKE '%' || $term || '%'
+        OR phone LIKE '%' || $term || '%'
+        OR family_name || ' ' || given_name LIKE '%' || $term || '%' COLLATE NOCASE
+      )
+ORDER BY family_name, given_name
+LIMIT 50;", new { term = (term ?? "").Trim() }).ToList();
+            }
+        }
+
+        public CandidateFile Load(string candidateId)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                var file = connection.QuerySingle<CandidateFile>(@"
+SELECT id AS Id, public_code AS PublicCode, family_name AS FamilyName, given_name AS GivenName,
+       COALESCE(arabic_family_name, '') AS ArabicFamilyName, COALESCE(arabic_given_name, '') AS ArabicGivenName,
+       date_of_birth AS BirthDate, phone AS Phone, address_line AS AddressLine, commune AS Commune,
+       COALESCE(notes, '') AS Notes, COALESCE(photo_relative_path, '') AS PhotoRelativePath, status AS Status
+FROM candidates WHERE id = $candidateId;", new { candidateId });
+                file.Enrolments = connection.Query<EnrolmentRecord>(@"
+SELECT e.id AS Id, e.public_code AS PublicCode, e.category_id AS CategoryId, c.code AS CategoryCode,
+       e.programme_id AS ProgrammeId, e.status AS Status
+FROM enrolments e
+JOIN licence_categories c ON c.id = e.category_id
+WHERE e.candidate_id = $candidateId
+ORDER BY e.registered_on, e.public_code;", new { candidateId }).ToList();
+                foreach (var enrolment in file.Enrolments)
+                {
+                    enrolment.Documents = connection.Query<DocumentRow>(@"
+SELECT d.id AS Id, d.document_type_id AS TypeId, t.code AS Code, t.label_fr AS LabelFr, t.label_ar AS LabelAr,
+       r.is_mandatory AS Mandatory, d.status AS Status, COALESCE(d.expiry_on, '') AS ExpiryOn,
+       COALESCE(d.file_relative_path, '') AS FileRelativePath
+FROM candidate_documents d
+JOIN document_types t ON t.id = d.document_type_id
+JOIN programme_document_requirements r ON r.programme_id = $programmeId AND r.document_type_id = d.document_type_id
+WHERE d.enrolment_id = $enrolmentId
+ORDER BY t.code;", new { enrolmentId = enrolment.Id, programmeId = enrolment.ProgrammeId }).Select(row => new EnrolmentDocument
+                    {
+                        Id = row.Id,
+                        TypeId = row.TypeId,
+                        Code = row.Code,
+                        LabelFr = row.LabelFr,
+                        LabelAr = row.LabelAr,
+                        Mandatory = row.Mandatory != 0,
+                        Status = row.Status,
+                        ExpiryOn = row.ExpiryOn,
+                        FileRelativePath = row.FileRelativePath
+                    }).ToList();
+                }
+
+                return file;
+            }
+        }
+
+        public string Register(CandidateDraft draft, Guid userId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                var candidateId = Guid.NewGuid().ToString();
+                var code = NextCode(connection, transaction, "candidate");
+                connection.Execute(@"
+INSERT INTO candidates (
+    id, public_code, family_name, given_name, arabic_family_name, arabic_given_name,
+    date_of_birth, phone, address_line, commune, photo_relative_path, status, notes, created_at, updated_at
+) VALUES (
+    $id, $code, $family, $given, $arabicFamily, $arabicGiven,
+    $birth, $phone, $address, $commune, $photo, 'active', $notes, $savedAt, $savedAt
+);", new
+                {
+                    id = candidateId,
+                    code,
+                    family = draft.FamilyName.Trim(),
+                    given = draft.GivenName.Trim(),
+                    arabicFamily = BlankToNull(draft.ArabicFamilyName),
+                    arabicGiven = BlankToNull(draft.ArabicGivenName),
+                    birth = CandidateRules.ToIsoDate(draft.BirthDate),
+                    phone = draft.Phone.Trim(),
+                    address = draft.AddressLine.Trim(),
+                    commune = draft.Commune.Trim(),
+                    photo = BlankToNull(draft.PhotoRelativePath),
+                    notes = BlankToNull(draft.Notes),
+                    savedAt
+                }, transaction);
+                OpenEnrolment(connection, transaction, candidateId, draft.CategoryId, savedAt);
+                transaction.Commit();
+                return candidateId;
+            }
+        }
+
+        public void Update(string candidateId, CandidateDraft draft, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                connection.Execute(@"
+UPDATE candidates
+SET family_name = $family, given_name = $given, arabic_family_name = $arabicFamily, arabic_given_name = $arabicGiven,
+    date_of_birth = $birth, phone = $phone, address_line = $address, commune = $commune,
+    photo_relative_path = $photo, notes = $notes, updated_at = $savedAt
+WHERE id = $id;", new
+                {
+                    id = candidateId,
+                    family = draft.FamilyName.Trim(),
+                    given = draft.GivenName.Trim(),
+                    arabicFamily = BlankToNull(draft.ArabicFamilyName),
+                    arabicGiven = BlankToNull(draft.ArabicGivenName),
+                    birth = CandidateRules.ToIsoDate(draft.BirthDate),
+                    phone = draft.Phone.Trim(),
+                    address = draft.AddressLine.Trim(),
+                    commune = draft.Commune.Trim(),
+                    photo = BlankToNull(draft.PhotoRelativePath),
+                    notes = BlankToNull(draft.Notes),
+                    savedAt
+                });
+            }
+        }
+
+        public string Enrol(string candidateId, string categoryId, Guid userId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                var open = connection.ExecuteScalar<long>(@"
+SELECT COUNT(*) FROM enrolments
+WHERE candidate_id = $candidateId AND category_id = $categoryId
+  AND status IN ('draft', 'active', 'training_complete', 'exam_ready', 'suspended');",
+                    new { candidateId, categoryId }, transaction);
+                if (open > 0)
+                {
+                    throw new InvalidOperationException("candidate.enrolmentOpen");
+                }
+
+                var enrolmentId = OpenEnrolment(connection, transaction, candidateId, categoryId, savedAt);
+                transaction.Commit();
+                return enrolmentId;
+            }
+        }
+
+        public void Archive(string candidateId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                connection.Execute(@"
+UPDATE candidates
+SET status = 'archived', archived_at = $savedAt, updated_at = $savedAt
+WHERE id = $candidateId;", new { candidateId, savedAt });
+            }
+        }
+
+        public void SetDocumentStatus(string documentId, string status, string expiryOn, Guid userId, string savedAt)
+        {
+            if (!DocumentStatuses.Known(status))
+            {
+                throw new ArgumentException("Unknown document status.", nameof(status));
+            }
+
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                connection.Execute(@"
+UPDATE candidate_documents
+SET status = $status,
+    expiry_on = $expiry,
+    verified_on = CASE WHEN $status IN ('validated', 'rejected') THEN $savedAt ELSE verified_on END,
+    verified_by_user_id = CASE WHEN $status IN ('validated', 'rejected') THEN $userId ELSE verified_by_user_id END,
+    updated_at = $savedAt
+WHERE id = $documentId;", new
+                {
+                    documentId,
+                    status,
+                    expiry = BlankToNull(expiryOn),
+                    savedAt,
+                    userId = userId.ToString()
+                });
+            }
+        }
+
+        public void AttachFile(string documentId, string relativePath, string sha256, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                connection.Execute(@"
+UPDATE candidate_documents
+SET file_relative_path = $path, file_sha256 = $sha256,
+    status = CASE WHEN status = 'missing' THEN 'submitted' ELSE status END,
+    submitted_on = COALESCE(submitted_on, $savedAt),
+    updated_at = $savedAt
+WHERE id = $documentId;", new { documentId, path = relativePath, sha256, savedAt });
+            }
+        }
+
+        public void CopyFile(string sourceDocumentId, string targetEnrolmentId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                var source = connection.QuerySingle<FileRow>(@"
+SELECT document_type_id AS TypeId, file_relative_path AS Path, file_sha256 AS Sha256
+FROM candidate_documents WHERE id = $sourceDocumentId;", new { sourceDocumentId }, transaction);
+                if (string.IsNullOrWhiteSpace(source.Path))
+                {
+                    throw new InvalidOperationException("candidate.noFile");
+                }
+
+                var updated = connection.Execute(@"
+UPDATE candidate_documents
+SET file_relative_path = $path, file_sha256 = $sha256, status = 'submitted', submitted_on = $savedAt, updated_at = $savedAt
+WHERE enrolment_id = $targetEnrolmentId AND document_type_id = $typeId;", new
+                {
+                    path = source.Path,
+                    sha256 = source.Sha256,
+                    savedAt,
+                    targetEnrolmentId,
+                    typeId = source.TypeId
+                }, transaction);
+                if (updated != 1)
+                {
+                    throw new InvalidOperationException("candidate.noFile");
+                }
+
+                transaction.Commit();
+            }
+        }
+
+        public int ExpireDue(string today, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Execute(@"
+UPDATE candidate_documents
+SET status = 'expired', updated_at = $savedAt
+WHERE status = 'validated' AND expiry_on IS NOT NULL AND expiry_on < $today;", new { today, savedAt });
+            }
+        }
+
+        private static string OpenEnrolment(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, string candidateId, string categoryId, string savedAt)
+        {
+            var programmeId = connection.QuerySingle<string>(@"
+SELECT id FROM training_programmes
+WHERE category_id = $categoryId AND is_current = 1;", new { categoryId }, transaction);
+            var enrolmentId = Guid.NewGuid().ToString();
+            var day = savedAt.Length >= 10 ? savedAt.Substring(0, 10) : savedAt;
+            connection.Execute(@"
+INSERT INTO enrolments (
+    id, public_code, candidate_id, category_id, programme_id, registered_on, status, created_at, updated_at
+) VALUES (
+    $id, $code, $candidateId, $categoryId, $programmeId, $day, 'active', $savedAt, $savedAt
+);", new
+            {
+                id = enrolmentId,
+                code = NextCode(connection, transaction, "enrolment"),
+                candidateId,
+                categoryId,
+                programmeId,
+                day,
+                savedAt
+            }, transaction);
+            var documentTypes = connection.Query<string>(
+                "SELECT document_type_id FROM programme_document_requirements WHERE programme_id = $programmeId;",
+                new { programmeId }, transaction);
+            foreach (var typeId in documentTypes)
+            {
+                connection.Execute(@"
+INSERT INTO candidate_documents (id, enrolment_id, document_type_id, status, updated_at)
+VALUES ($id, $enrolmentId, $typeId, 'missing', $savedAt);", new
+                {
+                    id = Guid.NewGuid().ToString(),
+                    enrolmentId,
+                    typeId,
+                    savedAt
+                }, transaction);
+            }
+            return enrolmentId;
+        }
+
+        private static string NextCode(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, string key)
+        {
+            var row = connection.QuerySingle<SequenceRow>(
+                "SELECT prefix AS Prefix, next_value AS NextValue FROM number_sequences WHERE key = $key;",
+                new { key }, transaction);
+            connection.Execute("UPDATE number_sequences SET next_value = next_value + 1 WHERE key = $key;", new { key }, transaction);
+            return row.Prefix + "-" + row.NextValue.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static string? BlankToNull(string value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        }
+
+        private sealed class SequenceRow
+        {
+            public string Prefix { get; set; } = "";
+
+            public long NextValue { get; set; }
+        }
+
+        private sealed class DocumentRow
+        {
+            public string Id { get; set; } = "";
+
+            public string TypeId { get; set; } = "";
+
+            public string Code { get; set; } = "";
+
+            public string LabelFr { get; set; } = "";
+
+            public string LabelAr { get; set; } = "";
+
+            public long Mandatory { get; set; }
+
+            public string Status { get; set; } = "";
+
+            public string ExpiryOn { get; set; } = "";
+
+            public string FileRelativePath { get; set; } = "";
+        }
+
+        private sealed class FileRow
+        {
+            public string TypeId { get; set; } = "";
+
+            public string Path { get; set; } = "";
+
+            public string Sha256 { get; set; } = "";
+        }
+    }
+}
