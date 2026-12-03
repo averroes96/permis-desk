@@ -114,10 +114,13 @@
             <TextBlock x:Name="SignedInText" Margin="0,16,0,0" />
             <TextBlock x:Name="LicenseeText" Margin="0,6,0,0" />
             <TextBlock x:Name="ProgrammeLine" Margin="0,6,0,0" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
-                <Button x:Name="OpenCandidatesButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="OpenCandidatesButton_Click" />
-                <Button x:Name="OpenProgrammeButton" Click="OpenProgrammeButton_Click" />
-            </StackPanel>
+            <WrapPanel Margin="0,20,0,0">
+                <Button x:Name="OpenCandidatesButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" Click="OpenCandidatesButton_Click" />
+                <Button x:Name="OpenProgrammeButton" Margin="0,0,8,8" Click="OpenProgrammeButton_Click" />
+                <Button x:Name="OpenInstructorsButton" Margin="0,0,8,8" Click="OpenInstructorsButton_Click" />
+                <Button x:Name="OpenVehiclesButton" Margin="0,0,8,8" Click="OpenVehiclesButton_Click" />
+                <Button x:Name="OpenLessonsButton" Margin="0,0,8,8" Click="OpenLessonsButton_Click" />
+            </WrapPanel>
             <TextBlock x:Name="LanguageLabel" Margin="0,20,0,8" />
             <StackPanel Orientation="Horizontal">
                 <Button x:Name="UseFrenchButton" Padding="12" Margin="0,0,8,0" Click="UseFrenchButton_Click" />
@@ -204,6 +207,150 @@
                     <Button x:Name="CandidateEnrolButton" Margin="8,0,0,0" Click="CandidateEnrolButton_Click" />
                 </StackPanel>
                 <StackPanel x:Name="EnrolmentList" Margin="0,16,0,8" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="InstructorPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,16">
+                    <Button x:Name="InstructorBackButton" DockPanel.Dock="Right" Click="InstructorBackButton_Click" />
+                    <TextBlock x:Name="InstructorTitle" FontSize="28" />
+                </DockPanel>
+                <Button x:Name="InstructorNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="InstructorNewButton_Click" />
+                <StackPanel x:Name="InstructorResults" />
+                <Grid x:Name="InstructorForm" Margin="0,12,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="InstructorFamilyLabel" Margin="0,6" />
+                    <TextBox x:Name="InstructorFamilyBox" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="InstructorGivenLabel" Grid.Row="1" Margin="0,6" />
+                    <TextBox x:Name="InstructorGivenBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="InstructorPhoneLabel" Grid.Row="2" Margin="0,6" />
+                    <TextBox x:Name="InstructorPhoneBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="InstructorAddressLabel" Grid.Row="3" Margin="0,6" />
+                    <TextBox x:Name="InstructorAddressBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="InstructorQualificationsLabel" Grid.Row="4" Margin="0,6" />
+                    <TextBox x:Name="InstructorQualificationsBox" Grid.Row="4" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="InstructorStatusLabel" Grid.Row="5" Margin="0,6" />
+                    <ComboBox x:Name="InstructorStatusList" Grid.Row="5" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="InstructorNotesLabel" Grid.Row="6" Margin="0,6" />
+                    <TextBox x:Name="InstructorNotesBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
+                </Grid>
+                <TextBlock x:Name="InstructorCategoriesLabel" Margin="0,12,0,8" />
+                <StackPanel x:Name="InstructorCategoryList" />
+                <TextBlock x:Name="InstructorAvailabilityLabel" Margin="0,16,0,8" />
+                <DockPanel Margin="0,0,0,8">
+                    <Button x:Name="AddAvailabilityButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="AddAvailabilityButton_Click" />
+                    <TextBox x:Name="AvailabilityEndBox" DockPanel.Dock="Right" Width="90" Margin="8,0,0,0" />
+                    <TextBox x:Name="AvailabilityStartBox" DockPanel.Dock="Right" Width="90" Margin="8,0,0,0" />
+                    <ComboBox x:Name="AvailabilityWeekdayList" />
+                </DockPanel>
+                <StackPanel x:Name="AvailabilityLines" />
+                <TextBlock x:Name="InstructorError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                <Button x:Name="InstructorSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="InstructorSaveButton_Click" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="VehiclePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,16">
+                    <Button x:Name="VehicleBackButton" DockPanel.Dock="Right" Click="VehicleBackButton_Click" />
+                    <TextBlock x:Name="VehicleTitle" FontSize="28" />
+                </DockPanel>
+                <Button x:Name="VehicleNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="VehicleNewButton_Click" />
+                <StackPanel x:Name="VehicleResults" />
+                <Grid x:Name="VehicleForm" Margin="0,12,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="RegistrationLabel" Margin="0,6" />
+                    <TextBox x:Name="RegistrationBox" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="BrandLabel" Grid.Row="1" Margin="0,6" />
+                    <TextBox x:Name="BrandBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="ModelLabel" Grid.Row="2" Margin="0,6" />
+                    <TextBox x:Name="ModelBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="VehicleTypeLabel" Grid.Row="3" Margin="0,6" />
+                    <TextBox x:Name="VehicleTypeBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="TransmissionLabel" Grid.Row="4" Margin="0,6" />
+                    <ComboBox x:Name="TransmissionList" Grid.Row="4" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="InsuranceLabel" Grid.Row="5" Margin="0,6" />
+                    <TextBox x:Name="InsuranceBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="InspectionLabel" Grid.Row="6" Margin="0,6" />
+                    <TextBox x:Name="InspectionBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="VehicleStatusLabel" Grid.Row="7" Margin="0,6" />
+                    <ComboBox x:Name="VehicleStatusList" Grid.Row="7" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="VehicleNotesLabel" Grid.Row="8" Margin="0,6" />
+                    <TextBox x:Name="VehicleNotesBox" Grid.Row="8" Grid.Column="1" Margin="0,6" />
+                </Grid>
+                <TextBlock x:Name="VehicleCategoriesLabel" Margin="0,12,0,8" />
+                <StackPanel x:Name="VehicleCategoryList" />
+                <TextBlock x:Name="VehicleError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                <Button x:Name="VehicleSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="VehicleSaveButton_Click" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="LessonPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,16">
+                    <Button x:Name="LessonBackButton" DockPanel.Dock="Right" Click="LessonBackButton_Click" />
+                    <TextBlock x:Name="LessonTitle" FontSize="28" />
+                </DockPanel>
+                <DockPanel Margin="0,0,0,12">
+                    <Button x:Name="LessonNextButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LessonNextButton_Click" />
+                    <Button x:Name="LessonShowButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LessonShowButton_Click" />
+                    <Button x:Name="LessonPrevButton" DockPanel.Dock="Left" Margin="0,0,8,0" Click="LessonPrevButton_Click" />
+                    <TextBox x:Name="LessonDateBox" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Button x:Name="LessonDayButton" Margin="0,0,8,0" Click="LessonDayButton_Click" />
+                    <Button x:Name="LessonWeekButton" Click="LessonWeekButton_Click" />
+                </StackPanel>
+                <Button x:Name="LessonNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="LessonNewButton_Click" />
+                <StackPanel x:Name="LessonResults" />
+                <Grid x:Name="LessonForm" Margin="0,12,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="LessonEnrolmentLabel" Margin="0,6" />
+                    <ComboBox x:Name="LessonEnrolmentList" Grid.Column="1" Margin="0,6" SelectionChanged="LessonEnrolmentList_SelectionChanged" />
+                    <TextBlock x:Name="LessonTypeLabel" Grid.Row="1" Margin="0,6" />
+                    <ComboBox x:Name="LessonTypeList" Grid.Row="1" Grid.Column="1" Margin="0,6" SelectionChanged="LessonTypeList_SelectionChanged" />
+                    <TextBlock x:Name="LessonInstructorLabel" Grid.Row="2" Margin="0,6" />
+                    <ComboBox x:Name="LessonInstructorList" Grid.Row="2" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LessonVehicleLabel" Grid.Row="3" Margin="0,6" />
+                    <ComboBox x:Name="LessonVehicleList" Grid.Row="3" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LessonStatusLabel" Grid.Row="4" Margin="0,6" />
+                    <ComboBox x:Name="LessonStatusList" Grid.Row="4" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LessonStartLabel" Grid.Row="5" Margin="0,6" />
+                    <TextBox x:Name="LessonStartBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LessonEndLabel" Grid.Row="6" Margin="0,6" />
+                    <TextBox x:Name="LessonEndBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LessonCommentsLabel" Grid.Row="7" Margin="0,6" />
+                    <TextBox x:Name="LessonCommentsBox" Grid.Row="7" Grid.Column="1" Margin="0,6" />
+                </Grid>
+                <TextBlock x:Name="LessonProgress" Margin="0,12,0,0" TextWrapping="Wrap" />
+                <TextBlock x:Name="LessonWarning" Margin="0,8,0,0" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                <TextBlock x:Name="LessonError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                <Button x:Name="LessonSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LessonSaveButton_Click" />
             </StackPanel>
         </ScrollViewer>
 

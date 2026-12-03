@@ -104,6 +104,8 @@ Status: implemented on 2 December 2026. The data tests cover search by Arabic na
 
 ## M6 — Instructors and vehicles
 
+Status: implemented on 3 December 2026. The data tests cover a vehicle in `under_maintenance` left out of the practical offer, a category mismatch rejected for both the instructor and the vehicle, and insurance and inspection dates inside the warning window. Availability outside the recorded window is a warning and still accepts the assignment. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The instructor and vehicle screens have not been clicked through on Windows. Windows 7 remains untested.
+
 **Features:** instructor profile, categories taught, weekly availability warnings, vehicle profile, transmission, insurance and inspection dates, status, conflict-free assignment groundwork.
 
 **Depends on:** M4. Can be built in parallel with M5 by a second person, merging before M7.
@@ -115,6 +117,8 @@ Status: implemented on 2 December 2026. The data tests cover search by Arabic na
 **PRD:** sections 3.5 and 3.6.
 
 ## M7 — Lessons and progress
+
+Status: implemented on 3 December 2026. The data tests cover a rejected overlap for the candidate, the instructor, and the vehicle; a cancelled lesson that leaves the slot free and adds no minutes; an absent lesson that adds no minutes; and a completed practical lesson that adds its own minutes while theory minutes stay out of the practical total. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The lesson screen has not been clicked through on Windows. Windows 7 remains untested.
 
 **Features:** theoretical and practical lessons, day and week views, statuses, overlap prevention, automatic completed minutes.
 
