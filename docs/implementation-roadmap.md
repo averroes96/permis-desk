@@ -132,6 +132,8 @@ Status: implemented on 3 December 2026. The data tests cover a rejected overlap 
 
 ## M8 — Examinations
 
+Status: implemented on 3 December 2026. The data tests cover a pending exam refused for missing minutes, for a mandatory document that is not validated, and for an expired document. Each refusal leaves the examinations table empty. A passed theory attempt does not make the practical exam eligible. The practical exam becomes eligible when its own requirement asks for the theory minutes already completed and for no practical minutes. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The examination screen has not been clicked through on Windows. Windows 7 remains untested.
+
 **Features:** theory and practical attempts, centre, attempt number, results. Eligibility service is the only way to create a pending attempt.
 
 **Depends on:** M5 and M7. Uses programme rules from M4.

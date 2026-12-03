@@ -30,6 +30,7 @@ namespace AutoEcole.Desktop
         private readonly CandidateEditor _candidateEditor;
         private readonly FleetEditor _fleet;
         private readonly LessonEditor _lessons;
+        private readonly ExamEditor _exams;
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
         private string? _logoSource;
@@ -57,6 +58,7 @@ namespace AutoEcole.Desktop
             var fleetStore = new SqliteFleetStore(paths.DatabaseFile);
             _fleet = new FleetEditor(fleetStore);
             _lessons = new LessonEditor(new SqliteLessonStore(paths.DatabaseFile), fleetStore);
+            _exams = new ExamEditor(new SqliteExamStore(paths.DatabaseFile));
             _catalog = catalog;
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
@@ -104,6 +106,7 @@ namespace AutoEcole.Desktop
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
+            ExamPanel.Visibility = Visibility.Collapsed;
             Apply();
             ShowStep();
         }
@@ -118,6 +121,7 @@ namespace AutoEcole.Desktop
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
+            ExamPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
             LoginError.Text = "";
             Apply();
@@ -133,6 +137,7 @@ namespace AutoEcole.Desktop
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
+            ExamPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Visible;
             _timer.Start();
             Apply();
@@ -148,6 +153,7 @@ namespace AutoEcole.Desktop
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
+            ExamPanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Visible;
             LicenceError.Text = string.IsNullOrEmpty(errorKey) ? "" : _catalog.Get(errorKey);
             _timer.Start();
@@ -213,6 +219,18 @@ namespace AutoEcole.Desktop
             LessonEndLabel.Text = _catalog.Get("lesson.end");
             LessonCommentsLabel.Text = _catalog.Get("lesson.comments");
             LessonSaveButton.Content = _catalog.Get("candidate.save");
+            OpenExamsButton.Content = _catalog.Get("exam.open");
+            ExamTitle.Text = _catalog.Get("exam.open");
+            ExamBackButton.Content = _catalog.Get("wizard.back");
+            ExamNewButton.Content = _catalog.Get("exam.new");
+            ExamEnrolmentLabel.Text = _catalog.Get("lesson.enrolment");
+            ExamAttemptLabel.Text = _catalog.Get("exam.attempt");
+            ExamTypeLabel.Text = _catalog.Get("lesson.type");
+            ExamDateLabel.Text = _catalog.Get("exam.dateLabel");
+            ExamCentreLabel.Text = _catalog.Get("exam.centre");
+            ExamResultLabel.Text = _catalog.Get("exam.result");
+            ExamCommentsLabel.Text = _catalog.Get("lesson.comments");
+            ExamSaveButton.Content = _catalog.Get("candidate.save");
             InstructorTitle.Text = _catalog.Get("fleet.instructors");
             InstructorBackButton.Content = _catalog.Get("wizard.back");
             InstructorNewButton.Content = _catalog.Get("fleet.instructorNew");
@@ -605,6 +623,7 @@ namespace AutoEcole.Desktop
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
+            ExamPanel.Visibility = Visibility.Collapsed;
             ProgrammeError.Text = "";
             var programmes = _programmes.CurrentProgrammes();
             var selected = mode == ProgrammeMode.Wizard
@@ -692,6 +711,7 @@ namespace AutoEcole.Desktop
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
+            ExamPanel.Visibility = Visibility.Collapsed;
                 WizardPanel.Visibility = Visibility.Visible;
                 ShowStep();
                 return;
