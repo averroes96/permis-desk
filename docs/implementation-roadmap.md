@@ -146,6 +146,8 @@ Status: implemented on 3 December 2026. The data tests cover a pending exam refu
 
 ## M9 — Student ledger
 
+Status: implemented on 3 December 2026. The data tests cover the balance after a charge, a discount, two partial payments and a refund; a reversal that puts the same centime amount back and a second reversal of that row refused; SQL delete and update aborted by the triggers; and the reserved kinds `salary`, `instructor_payment`, and `expense` refused with nothing written. Saved rows use currency `DZD`. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The payments screen has not been clicked through on Windows. Windows 7 remains untested. Receipts are M10.
+
 **Features:** registration fee, package charge, extra lesson, other charge, discount, partial payments, several payments, refund, reversal, balance, payment methods.
 
 **Depends on:** M5. Can start before M8 and must finish before M10 receipts.

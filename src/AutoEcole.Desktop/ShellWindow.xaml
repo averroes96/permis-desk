@@ -121,6 +121,7 @@
                 <Button x:Name="OpenVehiclesButton" Margin="0,0,8,8" Click="OpenVehiclesButton_Click" />
                 <Button x:Name="OpenLessonsButton" Margin="0,0,8,8" Click="OpenLessonsButton_Click" />
                 <Button x:Name="OpenExamsButton" Margin="0,0,8,8" Click="OpenExamsButton_Click" />
+                <Button x:Name="OpenLedgerButton" Margin="0,0,8,8" Click="OpenLedgerButton_Click" />
             </WrapPanel>
             <TextBlock x:Name="LanguageLabel" Margin="0,20,0,8" />
             <StackPanel Orientation="Horizontal">
@@ -300,6 +301,46 @@
                 <StackPanel x:Name="VehicleCategoryList" />
                 <TextBlock x:Name="VehicleError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="VehicleSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="VehicleSaveButton_Click" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="LedgerPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,16">
+                    <Button x:Name="LedgerBackButton" DockPanel.Dock="Right" Click="LedgerBackButton_Click" />
+                    <TextBlock x:Name="LedgerTitle" FontSize="28" />
+                </DockPanel>
+                <TextBlock x:Name="LedgerEnrolmentLabel" Margin="0,0,0,8" />
+                <ComboBox x:Name="LedgerEnrolmentList" Margin="0,0,0,12" SelectionChanged="LedgerEnrolmentList_SelectionChanged" />
+                <TextBlock x:Name="LedgerBalance" FontSize="22" Margin="0,0,0,12" TextWrapping="Wrap" />
+                <StackPanel x:Name="LedgerRows" />
+                <Grid x:Name="LedgerForm" Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="LedgerKindLabel" Margin="0,6" />
+                    <ComboBox x:Name="LedgerKindList" Grid.Column="1" Margin="0,6" SelectionChanged="LedgerKindList_SelectionChanged" />
+                    <TextBlock x:Name="LedgerChargeLabel" Grid.Row="1" Margin="0,6" />
+                    <ComboBox x:Name="LedgerChargeList" Grid.Row="1" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LedgerMethodLabel" Grid.Row="2" Margin="0,6" />
+                    <ComboBox x:Name="LedgerMethodList" Grid.Row="2" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LedgerAmountLabel" Grid.Row="3" Margin="0,6" />
+                    <TextBox x:Name="LedgerAmountBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LedgerDateLabel" Grid.Row="4" Margin="0,6" />
+                    <TextBox x:Name="LedgerDateBox" Grid.Row="4" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LedgerReferenceLabel" Grid.Row="5" Margin="0,6" />
+                    <TextBox x:Name="LedgerReferenceBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
+                    <TextBlock x:Name="LedgerNotesLabel" Grid.Row="6" Margin="0,6" />
+                    <TextBox x:Name="LedgerNotesBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
+                </Grid>
+                <TextBlock x:Name="LedgerError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                <Button x:Name="LedgerSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LedgerSaveButton_Click" />
             </StackPanel>
         </ScrollViewer>
 
