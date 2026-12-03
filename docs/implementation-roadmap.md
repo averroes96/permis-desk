@@ -160,6 +160,8 @@ Status: implemented on 3 December 2026. The data tests cover the balance after a
 
 ## M10 — Dashboard, print, and PDF
 
+Status: implemented on 3 December 2026. The data tests match a hand-built dashboard fixture and a receipt whose amount, remaining balance, and Arabic candidate name are on the document. A separate test writes an Arabic A4 PDF with QuestPDF 2026.9.2 and checks that the file is a PDF with the Noto Naskh Arabic font embedded. That file was not opened on Windows in this pass. Template captions exist in French and Arabic. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The dashboard and the print preview have not been clicked through on Windows. Windows 7 remains untested, and this pass does not treat the PDF library as proven there.
+
 **Features:** dashboard counts from the PRD (active candidates, incomplete documents, today's lessons, upcoming exams, training completed, month payments, outstanding balances, reminders). All P0 printables. Preview, print, PDF, school logo and contact block, French and Arabic, internal-document notice, configurable numbers.
 
 **Depends on:** M7, M8, M9, and a passing QuestPDF result from M0. If M0 failed, this milestone starts with the replacement renderer instead.

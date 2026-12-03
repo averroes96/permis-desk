@@ -31,6 +31,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AutoEcole.Application\AutoEcole.Application.csproj" />
+    <ProjectReference Include="..\AutoEcole.Documents\AutoEcole.Documents.csproj" />
     <ProjectReference Include="..\AutoEcole.Data.Sqlite\AutoEcole.Data.Sqlite.csproj" />
     <ProjectReference Include="..\AutoEcole.Licensing\AutoEcole.Licensing.csproj" />
   </ItemGroup>

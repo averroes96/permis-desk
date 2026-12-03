@@ -94,6 +94,19 @@ namespace AutoEcole.Desktop
             foreach (var row in rows)
             {
                 var line = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+                if (row.Kind == LedgerKinds.Payment || row.Kind == LedgerKinds.Refund)
+                {
+                    var receipt = new Button
+                    {
+                        Content = _catalog.Get("doc.receipt"),
+                        Tag = row.Id,
+                        Margin = new Thickness(8, 0, 0, 0)
+                    };
+                    DockPanel.SetDock(receipt, Dock.Right);
+                    receipt.Click += ReceiptLedger_Click;
+                    line.Children.Add(receipt);
+                }
+
                 if (!row.Reversed)
                 {
                     var reverse = new Button
@@ -119,6 +132,25 @@ namespace AutoEcole.Desktop
                     VerticalAlignment = VerticalAlignment.Center
                 });
                 LedgerRows.Children.Add(line);
+            }
+        }
+
+        private void ReceiptLedger_Click(object sender, RoutedEventArgs e)
+        {
+            if (_session == null || !(sender is Button button) || !(button.Tag is string id))
+            {
+                return;
+            }
+
+            try
+            {
+                var document = _office.IssueReceipt(id, _catalog.Language, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
+                WritePdf(document);
+                new PrintPreviewWindow(document, _catalog.Get) { Owner = this }.Show();
+            }
+            catch (InvalidOperationException exception) when (exception.Message.StartsWith("doc.", StringComparison.Ordinal))
+            {
+                LedgerError.Text = _catalog.Get(exception.Message);
             }
         }
 

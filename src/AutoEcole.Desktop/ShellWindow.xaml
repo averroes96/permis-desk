@@ -122,7 +122,9 @@
                 <Button x:Name="OpenLessonsButton" Margin="0,0,8,8" Click="OpenLessonsButton_Click" />
                 <Button x:Name="OpenExamsButton" Margin="0,0,8,8" Click="OpenExamsButton_Click" />
                 <Button x:Name="OpenLedgerButton" Margin="0,0,8,8" Click="OpenLedgerButton_Click" />
+                <Button x:Name="OpenDocumentsButton" Margin="0,0,8,8" Click="OpenDocumentsButton_Click" />
             </WrapPanel>
+            <WrapPanel x:Name="DashboardTiles" Margin="0,8,0,0" />
             <TextBlock x:Name="LanguageLabel" Margin="0,20,0,8" />
             <StackPanel Orientation="Horizontal">
                 <Button x:Name="UseFrenchButton" Padding="12" Margin="0,0,8,0" Click="UseFrenchButton_Click" />
@@ -301,6 +303,28 @@
                 <StackPanel x:Name="VehicleCategoryList" />
                 <TextBlock x:Name="VehicleError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="VehicleSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="VehicleSaveButton_Click" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="DocumentPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,16">
+                    <Button x:Name="DocumentBackButton" DockPanel.Dock="Right" Click="DocumentBackButton_Click" />
+                    <TextBlock x:Name="DocumentTitle" FontSize="28" />
+                </DockPanel>
+                <TextBlock x:Name="DocumentTypeLabel" Margin="0,0,0,8" />
+                <ComboBox x:Name="DocumentTypeList" Margin="0,0,0,12" SelectionChanged="DocumentTypeList_SelectionChanged" />
+                <TextBlock x:Name="DocumentEnrolmentLabel" Margin="0,0,0,8" />
+                <ComboBox x:Name="DocumentEnrolmentList" Margin="0,0,0,12" SelectionChanged="DocumentEnrolmentList_SelectionChanged" />
+                <TextBlock x:Name="DocumentDateLabel" Margin="0,0,0,8" />
+                <TextBox x:Name="DocumentDateBox" Margin="0,0,0,12" />
+                <TextBlock x:Name="DocumentPaymentLabel" Margin="0,0,0,8" />
+                <ComboBox x:Name="DocumentPaymentList" Margin="0,0,0,12" />
+                <TextBlock x:Name="DocumentError" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button x:Name="DocumentPreviewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="DocumentPreviewButton_Click" />
+                    <Button x:Name="DocumentPdfButton" Click="DocumentPdfButton_Click" />
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
 

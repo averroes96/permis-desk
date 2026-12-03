@@ -44,4 +44,16 @@ public class AccountTests
         Assert.True(arabic.IsRightToLeft);
         Assert.Equal(french.Keys.Count, arabic.Keys.Count);
     }
+
+    [Fact]
+    public void Every_template_caption_exists_in_French_and_Arabic()
+    {
+        var french = TextCatalog.Load("fr");
+        var arabic = TextCatalog.Load("ar");
+        foreach (var key in DocumentKinds.CaptionKeys)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(french.Get(key)));
+            Assert.False(string.IsNullOrWhiteSpace(arabic.Get(key)));
+        }
+    }
 }
