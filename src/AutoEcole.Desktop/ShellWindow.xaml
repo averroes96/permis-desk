@@ -123,6 +123,7 @@
                 <Button x:Name="OpenExamsButton" Margin="0,0,8,8" Click="OpenExamsButton_Click" />
                 <Button x:Name="OpenLedgerButton" Margin="0,0,8,8" Click="OpenLedgerButton_Click" />
                 <Button x:Name="OpenDocumentsButton" Margin="0,0,8,8" Click="OpenDocumentsButton_Click" />
+                <Button x:Name="OpenBackupButton" Margin="0,0,8,8" Click="OpenBackupButton_Click" />
             </WrapPanel>
             <WrapPanel x:Name="DashboardTiles" Margin="0,8,0,0" />
             <TextBlock x:Name="LanguageLabel" Margin="0,20,0,8" />
@@ -325,6 +326,31 @@
                     <Button x:Name="DocumentPreviewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="DocumentPreviewButton_Click" />
                     <Button x:Name="DocumentPdfButton" Click="DocumentPdfButton_Click" />
                 </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="BackupPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,16">
+                    <Button x:Name="BackupBackButton" DockPanel.Dock="Right" Click="BackupBackButton_Click" />
+                    <TextBlock x:Name="BackupTitle" FontSize="28" />
+                </DockPanel>
+                <TextBlock x:Name="BackupInstructions" TextWrapping="Wrap" Foreground="{StaticResource Brush.Muted}" />
+                <TextBlock x:Name="BackupWarning" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource Brush.Danger}" />
+                <TextBlock x:Name="BackupFolderLabel" Margin="0,16,0,8" />
+                <DockPanel Margin="0,0,0,12">
+                    <Button x:Name="BackupFolderButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="BackupFolderButton_Click" />
+                    <TextBox x:Name="BackupFolderBox" IsReadOnly="True" />
+                </DockPanel>
+                <TextBlock x:Name="BackupPasswordLabel" Margin="0,0,0,8" />
+                <PasswordBox x:Name="BackupPasswordBox" Margin="0,0,0,4" />
+                <TextBlock x:Name="BackupPasswordHint" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,12">
+                    <Button x:Name="BackupNowButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BackupNowButton_Click" />
+                    <Button x:Name="BackupRestoreButton" Click="BackupRestoreButton_Click" />
+                </StackPanel>
+                <ListBox x:Name="BackupList" MinHeight="180" />
+                <TextBlock x:Name="BackupStatus" Margin="0,12,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </ScrollViewer>
 

@@ -62,6 +62,7 @@ namespace AutoEcole.Desktop
             ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
+            BackupPanel.Visibility = Visibility.Collapsed;
         }
 
         private void InstructorBackButton_Click(object sender, RoutedEventArgs e)

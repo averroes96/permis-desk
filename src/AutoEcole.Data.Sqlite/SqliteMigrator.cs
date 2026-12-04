@@ -15,6 +15,16 @@ namespace AutoEcole.Data.Sqlite
 
         public void MigrateUp()
         {
+            Run(runner => runner.MigrateUp());
+        }
+
+        public void MigrateUpTo(long version)
+        {
+            Run(runner => runner.MigrateUp(version));
+        }
+
+        private void Run(System.Action<IMigrationRunner> migrate)
+        {
             var services = new ServiceCollection()
                 .AddFluentMigratorCore()
                 .ConfigureRunner(runner => runner
@@ -26,8 +36,7 @@ namespace AutoEcole.Data.Sqlite
             using (var provider = services.BuildServiceProvider(false))
             using (var scope = provider.CreateScope())
             {
-                var runner = scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
-                runner.MigrateUp();
+                migrate(scope.ServiceProvider.GetRequiredService<IMigrationRunner>());
             }
         }
     }

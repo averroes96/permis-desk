@@ -174,6 +174,8 @@ Status: implemented on 3 December 2026. The data tests match a hand-built dashbo
 
 ## M11 — Backup and restore
 
+Status: implemented on 4 December 2026. A test backs up a school, deletes the data directory, restores, and finds the same candidate, enrolment, payment, lesson, photo, and receipt file. A checksum mismatch is refused. An incomplete archive is refused and the pre-restore copy is put back. Retention deletes the oldest daily file and leaves the manual file. An encrypted archive rejects the wrong password. `AutoEcoleManager.exe` builds for win-x64 and win-x86. The backup screen has not been clicked through on Windows. Windows 7 remains untested.
+
 **Features:** manual and scheduled backups to a local folder or a drive letter, retention defaults, checksum, restore with a pre-restore backup, warning when backups are only on the system disk, localized short instructions. Optional password-encrypted archive.
 
 **Depends on:** M5 at minimum, and M9 so the restore fixture includes payments. Practically after M10 so generated PDFs are in the archive too.
@@ -185,6 +187,8 @@ Status: implemented on 3 December 2026. The data tests match a hand-built dashbo
 **PRD:** AC-08. Section 8.
 
 ## M12 — Installer, upgrade, offline acceptance
+
+Status: not signed off, 4 December 2026. The Inno Setup script, a migration from the previous schema that keeps the candidate, enrolment, and payment, and both Windows program builds were checked on the Mac. Inno Setup is not installed here, so the setup executables were not compiled or run. The acceptance sheet is `docs/acceptance-m12.md`. Its Windows 7 and Windows 11 rows are not run. This does not mark AC-01, AC-09, AC-11, or INS-01 through INS-14 as met, and it does not say the program supports Windows 7.
 
 **Features:** `AutoEcoleManager-Setup.exe` for x86 and x64, shortcuts, silent install, install log, repair, upgrade with pre-upgrade backup, uninstall that keeps data unless a second confirmation deletes it.
 

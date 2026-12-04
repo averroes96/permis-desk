@@ -33,6 +33,8 @@ namespace AutoEcole.Desktop
         private readonly ExamEditor _exams;
         private readonly LedgerEditor _ledger;
         private readonly OfficeEditor _office;
+        private readonly BackupEditor _backups;
+        private readonly List<BackupRow> _backupRows = new List<BackupRow>();
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
         private string? _logoSource;
@@ -64,6 +66,7 @@ namespace AutoEcole.Desktop
             _ledger = new LedgerEditor(new SqliteLedgerStore(paths.DatabaseFile));
             var office = new SqliteOfficeStore(paths.DatabaseFile);
             _office = new OfficeEditor(office, office);
+            _backups = new BackupEditor(new SqliteBackupStore(paths.DatabaseFile), paths);
             _catalog = catalog;
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
@@ -114,6 +117,7 @@ namespace AutoEcole.Desktop
             ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
+            BackupPanel.Visibility = Visibility.Collapsed;
             Apply();
             ShowStep();
         }
@@ -131,6 +135,7 @@ namespace AutoEcole.Desktop
             ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
+            BackupPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
             LoginError.Text = "";
             Apply();
@@ -149,10 +154,18 @@ namespace AutoEcole.Desktop
             ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
+            BackupPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Visible;
             _timer.Start();
             Apply();
             RefreshDashboard();
+            try
+            {
+                _backups.RunScheduled(DateTime.Now);
+            }
+            catch (Exception)
+            {
+            }
         }
 
         private void ShowActivation(string errorKey)
@@ -168,6 +181,7 @@ namespace AutoEcole.Desktop
             ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
+            BackupPanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Visible;
             LicenceError.Text = string.IsNullOrEmpty(errorKey) ? "" : _catalog.Get(errorKey);
             _timer.Start();
@@ -266,6 +280,16 @@ namespace AutoEcole.Desktop
             DocumentPaymentLabel.Text = _catalog.Get("doc.receipt");
             DocumentPreviewButton.Content = _catalog.Get("doc.preview");
             DocumentPdfButton.Content = _catalog.Get("doc.pdf");
+            OpenBackupButton.Content = _catalog.Get("home.backup");
+            BackupTitle.Text = _catalog.Get("backup.title");
+            BackupInstructions.Text = _catalog.Get("backup.instructions");
+            BackupFolderLabel.Text = _catalog.Get("backup.folder");
+            BackupFolderButton.Content = _catalog.Get("backup.browse");
+            BackupPasswordLabel.Text = _catalog.Get("backup.password");
+            BackupPasswordHint.Text = _catalog.Get("backup.passwordHint");
+            BackupNowButton.Content = _catalog.Get("backup.now");
+            BackupRestoreButton.Content = _catalog.Get("backup.restore");
+            BackupBackButton.Content = _catalog.Get("wizard.back");
             InstructorTitle.Text = _catalog.Get("fleet.instructors");
             InstructorBackButton.Content = _catalog.Get("wizard.back");
             InstructorNewButton.Content = _catalog.Get("fleet.instructorNew");
@@ -661,6 +685,7 @@ namespace AutoEcole.Desktop
             ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
+            BackupPanel.Visibility = Visibility.Collapsed;
             ProgrammeError.Text = "";
             var programmes = _programmes.CurrentProgrammes();
             var selected = mode == ProgrammeMode.Wizard
@@ -751,6 +776,7 @@ namespace AutoEcole.Desktop
             ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
+            BackupPanel.Visibility = Visibility.Collapsed;
                 WizardPanel.Visibility = Visibility.Visible;
                 ShowStep();
                 return;
