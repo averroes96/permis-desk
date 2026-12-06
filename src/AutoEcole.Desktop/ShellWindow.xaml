@@ -439,28 +439,40 @@
         </ScrollViewer>
 
         <ScrollViewer x:Name="BackupPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,16">
                     <Button x:Name="BackupBackButton" DockPanel.Dock="Right" Click="BackupBackButton_Click" />
                     <TextBlock x:Name="BackupTitle" FontSize="28" />
                 </DockPanel>
-                <TextBlock x:Name="BackupInstructions" TextWrapping="Wrap" Foreground="{StaticResource Brush.Muted}" />
-                <TextBlock x:Name="BackupWarning" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource Brush.Danger}" />
-                <TextBlock x:Name="BackupFolderLabel" Margin="0,16,0,8" />
-                <DockPanel Margin="0,0,0,12">
-                    <Button x:Name="BackupFolderButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="BackupFolderButton_Click" />
-                    <TextBox x:Name="BackupFolderBox" IsReadOnly="True" />
-                </DockPanel>
-                <TextBlock x:Name="BackupPasswordLabel" Margin="0,0,0,8" />
-                <PasswordBox x:Name="BackupPasswordBox" Margin="0,0,0,4" />
-                <TextBlock x:Name="BackupPasswordHint" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Margin="0,16,0,12">
-                    <Button x:Name="BackupNowButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BackupNowButton_Click" />
-                    <Button x:Name="BackupRestoreButton" Click="BackupRestoreButton_Click" />
-                </StackPanel>
-                <ListBox x:Name="BackupList" MinHeight="180" />
-                <TextBlock x:Name="BackupStatus" Margin="0,12,0,0" TextWrapping="Wrap" />
-            </StackPanel>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="360" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="BackupList" Margin="0,0,20,0" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="BackupInstructions" TextWrapping="Wrap" Foreground="{StaticResource Brush.Muted}" />
+                        <TextBlock x:Name="BackupWarning" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource Brush.Danger}" />
+                        <TextBlock x:Name="BackupFolderLabel" Margin="0,16,0,8" />
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="BackupFolderButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="BackupFolderButton_Click" />
+                            <TextBox x:Name="BackupFolderBox" IsReadOnly="True" />
+                        </DockPanel>
+                        <TextBlock x:Name="BackupPasswordLabel" Margin="0,0,0,8" />
+                        <PasswordBox x:Name="BackupPasswordBox" Margin="0,0,0,4" />
+                        <TextBlock x:Name="BackupPasswordHint" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,12">
+                            <Button x:Name="BackupNowButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BackupNowButton_Click" />
+                            <Button x:Name="BackupRestoreButton" Click="BackupRestoreButton_Click" />
+                        </StackPanel>
+                        <TextBlock x:Name="BackupStatus" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </ScrollViewer>
 
         <ScrollViewer x:Name="LedgerPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
