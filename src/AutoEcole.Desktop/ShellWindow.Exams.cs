@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using AutoEcole.Application;
 
 namespace AutoEcole.Desktop
@@ -56,6 +57,7 @@ namespace AutoEcole.Desktop
             _loadingExam = false;
             ExamError.Text = "";
             ShowEligibility();
+            HighlightOpenExam();
         }
 
         private void ExamEnrolmentList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -77,7 +79,8 @@ namespace AutoEcole.Desktop
             var rows = enrolmentId.Length == 0 ? Array.Empty<ExamRecord>() : _exams.Attempts(enrolmentId).ToArray();
             if (rows.Length == 0)
             {
-                ExamResultsList.Children.Add(new TextBlock { Text = _catalog.Get("exam.empty"), Foreground = FindResource("Brush.Muted") as System.Windows.Media.Brush });
+                ExamResultsList.Children.Add(new TextBlock { Text = _catalog.Get("exam.empty"), Foreground = FindResource("Brush.Muted") as Brush, TextWrapping = TextWrapping.Wrap });
+                HighlightExamPerson(enrolmentId);
                 return;
             }
 
@@ -85,16 +88,48 @@ namespace AutoEcole.Desktop
             {
                 var button = new Button
                 {
-                    Content = _catalog.Get("lesson.type." + row.ExamType) + "  " + row.AttemptNumber
-                        + "   " + FleetRules.ToDisplayDate(row.ExamOn)
-                        + "   " + row.CentreName
-                        + "   ·   " + _catalog.Get("exam.result." + row.Result),
+                    Content = new TextBlock
+                    {
+                        Text = _catalog.Get("lesson.type." + row.ExamType) + "  " + row.AttemptNumber
+                            + "\n" + FleetRules.ToDisplayDate(row.ExamOn)
+                            + "   " + row.CentreName
+                            + "   ·   " + _catalog.Get("exam.result." + row.Result),
+                        TextWrapping = TextWrapping.Wrap
+                    },
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(0, 0, 0, 8),
                     Tag = row.Id
                 };
                 button.Click += OpenExam_Click;
                 ExamResultsList.Children.Add(button);
+            }
+
+            HighlightOpenExam();
+            HighlightExamPerson(enrolmentId);
+        }
+
+        private void HighlightOpenExam()
+        {
+            MarkButtons(ExamResultsList, _openExamId);
+        }
+
+        private void HighlightExamPerson(string enrolmentId)
+        {
+            MarkButtons(ExamPeople, enrolmentId);
+        }
+
+        private void MarkButtons(Panel panel, string selectedId)
+        {
+            var ink = FindResource("Brush.Ink") as Brush;
+            var selectedFill = FindResource("Brush.Primary") as Brush;
+            foreach (var child in panel.Children)
+            {
+                if (child is Button button)
+                {
+                    var selected = button.Tag is string id && id == selectedId;
+                    button.Background = selected ? selectedFill : Brushes.Transparent;
+                    button.Foreground = selected ? Brushes.White : ink;
+                }
             }
         }
 
@@ -113,6 +148,7 @@ namespace AutoEcole.Desktop
                 FillExamChoices(record.ExamType, record.Result);
                 _loadingExam = false;
                 ExamError.Text = "";
+                HighlightOpenExam();
             }
         }
 
@@ -180,6 +216,7 @@ namespace AutoEcole.Desktop
         private void FillExamEnrolments(string selectedId)
         {
             ExamEnrolmentList.Items.Clear();
+            ExamPeople.Children.Clear();
             foreach (var option in _exams.OpenEnrolments())
             {
                 var name = _catalog.Language == "ar" && !string.IsNullOrWhiteSpace(option.ArabicFamilyName)
@@ -187,9 +224,36 @@ namespace AutoEcole.Desktop
                     : option.FamilyName + " " + option.GivenName;
                 var category = _catalog.Language == "ar" ? option.CategoryNameAr : option.CategoryNameFr;
                 AddChoice(ExamEnrolmentList, option.PublicCode + "   " + name + "   " + category, option.Id, option.Id == selectedId);
+                var button = new Button
+                {
+                    Content = new TextBlock
+                    {
+                        Text = name + "\n" + option.PublicCode + "   " + category,
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 0, 0, 8),
+                    Tag = option.Id
+                };
+                button.Click += OpenExamPerson_Click;
+                ExamPeople.Children.Add(button);
+            }
+
+            if (ExamPeople.Children.Count == 0)
+            {
+                ExamPeople.Children.Add(new TextBlock { Text = _catalog.Get("lesson.enrolmentEmpty"), Foreground = FindResource("Brush.Muted") as Brush, TextWrapping = TextWrapping.Wrap });
             }
 
             SelectFirst(ExamEnrolmentList);
+            HighlightExamPerson(SelectedTag(ExamEnrolmentList));
+        }
+
+        private void OpenExamPerson_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button && button.Tag is string id)
+            {
+                SelectTag(ExamEnrolmentList, id);
+            }
         }
 
         private void FillExamChoices(string examType, string result)

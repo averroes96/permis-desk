@@ -474,13 +474,26 @@
         </ScrollViewer>
 
         <ScrollViewer x:Name="ExamPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,16">
                     <Button x:Name="ExamBackButton" DockPanel.Dock="Right" Click="ExamBackButton_Click" />
                     <TextBlock x:Name="ExamTitle" FontSize="28" />
                 </DockPanel>
-                <TextBlock x:Name="ExamEnrolmentLabel" Margin="0,0,0,8" />
-                <ComboBox x:Name="ExamEnrolmentList" Margin="0,0,0,12" SelectionChanged="ExamEnrolmentList_SelectionChanged" />
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,20,0">
+                        <TextBlock x:Name="ExamEnrolmentLabel" Margin="0,0,0,8" />
+                        <ComboBox x:Name="ExamEnrolmentList" Visibility="Collapsed" SelectionChanged="ExamEnrolmentList_SelectionChanged" />
+                        <StackPanel x:Name="ExamPeople" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
                 <TextBlock x:Name="ExamEligibility" Margin="0,0,0,12" TextWrapping="Wrap" />
                 <Button x:Name="ExamNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="ExamNewButton_Click" />
                 <StackPanel x:Name="ExamResultsList" />
@@ -508,7 +521,9 @@
                 </Grid>
                 <TextBlock x:Name="ExamError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="ExamSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="ExamSaveButton_Click" />
-            </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </ScrollViewer>
 
         <ScrollViewer x:Name="LessonPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
