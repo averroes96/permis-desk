@@ -112,7 +112,7 @@ namespace AutoEcole.Desktop
             var rows = _fleet.Vehicles();
             if (rows.Count == 0)
             {
-                VehicleResults.Children.Add(new TextBlock { Text = _catalog.Get("fleet.vehicleEmpty"), Foreground = FindResource("Brush.Muted") as System.Windows.Media.Brush });
+                VehicleResults.Children.Add(new TextBlock { Text = _catalog.Get("fleet.vehicleEmpty"), Foreground = FindResource("Brush.Muted") as System.Windows.Media.Brush, TextWrapping = TextWrapping.Wrap });
             }
 
             foreach (var row in rows)
@@ -128,10 +128,15 @@ namespace AutoEcole.Desktop
                     warnings.Add(_catalog.Get("fleet.inspectionWarning"));
                 }
 
-                var suffix = warnings.Count == 0 ? "" : "   ·   " + string.Join(" · ", warnings);
+                var suffix = warnings.Count == 0 ? "" : "\n" + string.Join(" · ", warnings);
                 var button = new Button
                 {
-                    Content = row.RegistrationNumber + "   " + row.Brand + " " + row.Model + "   ·   " + _catalog.Get("fleet.vehicle." + row.Status) + suffix,
+                    Content = new TextBlock
+                    {
+                        Text = row.RegistrationNumber + "   " + row.Brand + " " + row.Model
+                            + "\n" + _catalog.Get("fleet.vehicle." + row.Status) + suffix,
+                        TextWrapping = TextWrapping.Wrap
+                    },
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(0, 0, 0, 8),
                     Tag = row.Id
@@ -139,6 +144,8 @@ namespace AutoEcole.Desktop
                 button.Click += OpenVehicle_Click;
                 VehicleResults.Children.Add(button);
             }
+
+            MarkButtons(VehicleResults, _openVehicleId);
         }
 
         private void OpenInstructor_Click(object sender, RoutedEventArgs e)
@@ -182,6 +189,7 @@ namespace AutoEcole.Desktop
                 FillTagged(VehicleStatusList, new[] { "available", "in_use", "under_maintenance", "unavailable" }, "fleet.vehicle.", record.Status);
                 FillCategories(VehicleCategoryList, record.CategoryIds);
                 VehicleError.Text = "";
+                MarkButtons(VehicleResults, _openVehicleId);
             }
         }
 
@@ -230,6 +238,7 @@ namespace AutoEcole.Desktop
             FillTagged(VehicleStatusList, new[] { "available", "in_use", "under_maintenance", "unavailable" }, "fleet.vehicle.", "available");
             FillCategories(VehicleCategoryList, new List<string>());
             VehicleError.Text = "";
+            MarkButtons(VehicleResults, _openVehicleId);
         }
 
         private void AddAvailabilityButton_Click(object sender, RoutedEventArgs e)
