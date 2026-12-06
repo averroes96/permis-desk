@@ -79,7 +79,7 @@ FinishedLabel=Français : l'installation est terminée. Au premier lancement, ch
 ConfirmUninstall=Français : désinstaller le programme ? Les données de l'école sont conservées, sauf confirmation séparée.%nالعربية: إزالة البرنامج؟ تُحفظ بيانات المدرسة ما لم يُؤكد حذفها بشكل منفصل.
 
 [Tasks]
-Name: "desktopicon"; Description: "Raccourci sur le bureau / اختصار على سطح المكتب"; GroupDescription: "Raccourcis / الاختصارات"; Flags: checked
+Name: "desktopicon"; Description: "Raccourci sur le bureau / اختصار على سطح المكتب"; GroupDescription: "Raccourcis / الاختصارات"
 
 [Dirs]
 Name: "{commonappdata}\AutoEcoleManager"; Permissions: users-modify; Flags: uninsneveruninstall
