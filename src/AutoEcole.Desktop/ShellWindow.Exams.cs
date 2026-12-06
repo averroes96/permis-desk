@@ -21,6 +21,7 @@ namespace AutoEcole.Desktop
         {
             HideWorkPanels();
             ExamPanel.Visibility = Visibility.Visible;
+            SetDesk(true, "exams");
             ExamError.Text = "";
             _timer.Start();
             Apply();

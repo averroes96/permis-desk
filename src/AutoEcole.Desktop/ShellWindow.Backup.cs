@@ -20,6 +20,7 @@ namespace AutoEcole.Desktop
         {
             HideWorkPanels();
             BackupPanel.Visibility = Visibility.Visible;
+            SetDesk(true, "backup");
             Apply();
             BackupFolderBox.Text = _store.Get("backup.folder") ?? "";
             BackupWarning.Text = _backups.WarnSameDisk() ? _catalog.Get("backup.warning") : "";

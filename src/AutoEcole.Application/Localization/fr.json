@@ -321,5 +321,6 @@
   "backup.kind.automatic_monthly": "Automatique, mensuelle",
   "backup.kind.manual": "Manuelle",
   "backup.kind.pre_restore": "Avant restauration",
-  "backup.kind.pre_upgrade": "Avant mise à jour"
+  "backup.kind.pre_upgrade": "Avant mise à jour",
+  "desk.heading": "Aujourd'hui"
 }

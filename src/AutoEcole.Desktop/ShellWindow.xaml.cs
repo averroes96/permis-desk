@@ -102,6 +102,30 @@ namespace AutoEcole.Desktop
             FontFamily = new FontFamily(new Uri(directory, UriKind.Absolute), "./#Noto Naskh Arabic");
         }
 
+        private void NavDay_Click(object sender, RoutedEventArgs e)
+        {
+            ShowHome();
+        }
+
+        private void SetDesk(bool open, string section)
+        {
+            NavRail.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            NavColumn.Width = open ? new GridLength(228) : new GridLength(0);
+            TopBar.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+            var idle = (Style)FindResource("NavButton");
+            var selected = (Style)FindResource("NavButtonSelected");
+            NavDay.Style = section == "home" ? selected : idle;
+            NavCandidates.Style = section == "candidates" ? selected : idle;
+            NavLessons.Style = section == "lessons" ? selected : idle;
+            NavExams.Style = section == "exams" ? selected : idle;
+            NavLedger.Style = section == "ledger" ? selected : idle;
+            NavDocuments.Style = section == "documents" ? selected : idle;
+            NavInstructors.Style = section == "instructors" ? selected : idle;
+            NavVehicles.Style = section == "vehicles" ? selected : idle;
+            NavProgramme.Style = section == "programme" ? selected : idle;
+            NavBackup.Style = section == "backup" ? selected : idle;
+        }
+
         private void ShowWizard()
         {
             _step = 0;
@@ -118,6 +142,7 @@ namespace AutoEcole.Desktop
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
             BackupPanel.Visibility = Visibility.Collapsed;
+            SetDesk(false, "");
             Apply();
             ShowStep();
         }
@@ -138,6 +163,7 @@ namespace AutoEcole.Desktop
             BackupPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
             LoginError.Text = "";
+            SetDesk(false, "");
             Apply();
         }
 
@@ -156,6 +182,7 @@ namespace AutoEcole.Desktop
             DocumentPanel.Visibility = Visibility.Collapsed;
             BackupPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Visible;
+            SetDesk(true, "home");
             _timer.Start();
             Apply();
             RefreshDashboard();
@@ -183,6 +210,7 @@ namespace AutoEcole.Desktop
             DocumentPanel.Visibility = Visibility.Collapsed;
             BackupPanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Visible;
+            SetDesk(false, "");
             LicenceError.Text = string.IsNullOrEmpty(errorKey) ? "" : _catalog.Get(errorKey);
             _timer.Start();
             Apply();
@@ -216,6 +244,25 @@ namespace AutoEcole.Desktop
             LanguageLabel.Text = _catalog.Get("shell.switchLanguage");
             UseFrenchButton.Content = _catalog.Get("language.fr");
             UseArabicButton.Content = _catalog.Get("language.ar");
+            NavLanguageLabel.Text = _catalog.Get("shell.switchLanguage");
+            NavFrenchButton.Content = _catalog.Get("language.fr");
+            NavArabicButton.Content = _catalog.Get("language.ar");
+            NavSchool.Text = _store.Get("school.name") ?? "";
+            NavDay.Content = _catalog.Get("desk.heading");
+            NavCandidates.Content = _catalog.Get("candidate.open");
+            NavLessons.Content = _catalog.Get("lesson.open");
+            NavExams.Content = _catalog.Get("exam.open");
+            NavLedger.Content = _catalog.Get("ledger.open");
+            NavDocuments.Content = _catalog.Get("doc.open");
+            NavInstructors.Content = _catalog.Get("fleet.instructors");
+            NavVehicles.Content = _catalog.Get("fleet.vehicles");
+            NavProgramme.Content = _catalog.Get("programme.open");
+            NavBackup.Content = _catalog.Get("home.backup");
+            DeskHeading.Text = _catalog.Get("desk.heading");
+            DeskLessonsCaption.Text = _catalog.Get("dash.lessons");
+            DeskDocumentsCaption.Text = _catalog.Get("dash.documents");
+            DeskExamsCaption.Text = _catalog.Get("dash.exams");
+            DeskOutstandingCaption.Text = _catalog.Get("dash.outstanding");
             LicenceTitle.Text = _catalog.Get("licence.title");
             LicenceExplain.Text = _catalog.Get("licence.explain");
             FingerprintLabel.Text = _catalog.Get("licence.fingerprint");
@@ -678,6 +725,7 @@ namespace AutoEcole.Desktop
             HomePanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Visible;
+            SetDesk(true, "programme");
             CandidatePanel.Visibility = Visibility.Collapsed;
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;

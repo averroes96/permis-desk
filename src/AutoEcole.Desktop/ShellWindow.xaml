@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="AutoEcoleManager"
-        Height="820"
-        Width="920"
+        Height="840"
+        Width="1180"
         Background="{StaticResource Brush.Canvas}"
         Foreground="{StaticResource Brush.Ink}"
         FontSize="15"
@@ -11,8 +11,35 @@
         PreviewMouseDown="Window_PreviewMouseDown"
         PreviewKeyDown="Window_PreviewKeyDown">
     <Grid>
-        <DockPanel>
-            <Border DockPanel.Dock="Top" Background="{StaticResource Brush.Primary}" Padding="28,16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="NavColumn" Width="0" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border x:Name="NavRail" Visibility="Collapsed" Background="{StaticResource Brush.Primary}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,16">
+                    <TextBlock x:Name="NavLanguageLabel" Foreground="#D5E4DC" Margin="24,0,24,8" />
+                    <Button x:Name="NavFrenchButton" Style="{StaticResource NavButton}" Click="UseFrenchButton_Click" />
+                    <Button x:Name="NavArabicButton" Style="{StaticResource NavButton}" Click="UseArabicButton_Click" />
+                </StackPanel>
+                <StackPanel Margin="0,20,0,0">
+                    <TextBlock Text="AutoEcoleManager" Foreground="White" FontSize="16" Margin="24,0,24,4" />
+                    <TextBlock x:Name="NavSchool" Foreground="#D5E4DC" Margin="24,0,24,18" TextWrapping="Wrap" />
+                    <Button x:Name="NavDay" Style="{StaticResource NavButton}" Click="NavDay_Click" />
+                    <Button x:Name="NavCandidates" Style="{StaticResource NavButton}" Click="OpenCandidatesButton_Click" />
+                    <Button x:Name="NavLessons" Style="{StaticResource NavButton}" Click="OpenLessonsButton_Click" />
+                    <Button x:Name="NavExams" Style="{StaticResource NavButton}" Click="OpenExamsButton_Click" />
+                    <Button x:Name="NavLedger" Style="{StaticResource NavButton}" Click="OpenLedgerButton_Click" />
+                    <Button x:Name="NavDocuments" Style="{StaticResource NavButton}" Click="OpenDocumentsButton_Click" />
+                    <Button x:Name="NavInstructors" Style="{StaticResource NavButton}" Click="OpenInstructorsButton_Click" />
+                    <Button x:Name="NavVehicles" Style="{StaticResource NavButton}" Click="OpenVehiclesButton_Click" />
+                    <Button x:Name="NavProgramme" Style="{StaticResource NavButton}" Click="OpenProgrammeButton_Click" />
+                    <Button x:Name="NavBackup" Style="{StaticResource NavButton}" Click="OpenBackupButton_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <DockPanel Grid.Column="1">
+            <Border x:Name="TopBar" DockPanel.Dock="Top" Background="{StaticResource Brush.Primary}" Padding="28,16">
                 <TextBlock Text="AutoEcoleManager" Foreground="White" FontSize="18" VerticalAlignment="Center" />
             </Border>
             <Border Margin="28" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1" CornerRadius="12" Padding="32">
@@ -114,23 +141,46 @@
             <TextBlock x:Name="SignedInText" Margin="0,16,0,0" />
             <TextBlock x:Name="LicenseeText" Margin="0,6,0,0" />
             <TextBlock x:Name="ProgrammeLine" Margin="0,6,0,0" TextWrapping="Wrap" />
-            <WrapPanel Margin="0,20,0,0">
-                <Button x:Name="OpenCandidatesButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" Click="OpenCandidatesButton_Click" />
-                <Button x:Name="OpenProgrammeButton" Margin="0,0,8,8" Click="OpenProgrammeButton_Click" />
-                <Button x:Name="OpenInstructorsButton" Margin="0,0,8,8" Click="OpenInstructorsButton_Click" />
-                <Button x:Name="OpenVehiclesButton" Margin="0,0,8,8" Click="OpenVehiclesButton_Click" />
-                <Button x:Name="OpenLessonsButton" Margin="0,0,8,8" Click="OpenLessonsButton_Click" />
-                <Button x:Name="OpenExamsButton" Margin="0,0,8,8" Click="OpenExamsButton_Click" />
-                <Button x:Name="OpenLedgerButton" Margin="0,0,8,8" Click="OpenLedgerButton_Click" />
-                <Button x:Name="OpenDocumentsButton" Margin="0,0,8,8" Click="OpenDocumentsButton_Click" />
-                <Button x:Name="OpenBackupButton" Margin="0,0,8,8" Click="OpenBackupButton_Click" />
-            </WrapPanel>
+            <TextBlock x:Name="DeskHeading" FontSize="20" Margin="0,28,0,12" />
+            <UniformGrid Columns="2">
+                <Button x:Name="DeskLessonsButton" Margin="0,0,12,12" Padding="18,16" HorizontalContentAlignment="Left" Click="OpenLessonsButton_Click">
+                    <StackPanel>
+                        <TextBlock x:Name="DeskLessonsCaption" Foreground="{StaticResource Brush.Muted}" />
+                        <TextBlock x:Name="DeskLessonsValue" FontSize="32" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="DeskDocumentsButton" Margin="12,0,0,12" Padding="18,16" HorizontalContentAlignment="Left" Click="OpenDocumentsButton_Click">
+                    <StackPanel>
+                        <TextBlock x:Name="DeskDocumentsCaption" Foreground="{StaticResource Brush.Muted}" />
+                        <TextBlock x:Name="DeskDocumentsValue" FontSize="32" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="DeskExamsButton" Margin="0,0,12,12" Padding="18,16" HorizontalContentAlignment="Left" Click="OpenExamsButton_Click">
+                    <StackPanel>
+                        <TextBlock x:Name="DeskExamsCaption" Foreground="{StaticResource Brush.Muted}" />
+                        <TextBlock x:Name="DeskExamsValue" FontSize="32" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="DeskOutstandingButton" Margin="12,0,0,12" Padding="18,16" HorizontalContentAlignment="Left" Click="OpenLedgerButton_Click">
+                    <StackPanel>
+                        <TextBlock x:Name="DeskOutstandingCaption" Foreground="{StaticResource Brush.Muted}" />
+                        <TextBlock x:Name="DeskOutstandingValue" FontSize="32" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
             <WrapPanel x:Name="DashboardTiles" Margin="0,8,0,0" />
-            <TextBlock x:Name="LanguageLabel" Margin="0,20,0,8" />
-            <StackPanel Orientation="Horizontal">
-                <Button x:Name="UseFrenchButton" Padding="12" Margin="0,0,8,0" Click="UseFrenchButton_Click" />
-                <Button x:Name="UseArabicButton" Padding="12" Click="UseArabicButton_Click" />
-            </StackPanel>
+            <Button x:Name="OpenCandidatesButton" Visibility="Collapsed" />
+            <Button x:Name="OpenProgrammeButton" Visibility="Collapsed" />
+            <Button x:Name="OpenInstructorsButton" Visibility="Collapsed" />
+            <Button x:Name="OpenVehiclesButton" Visibility="Collapsed" />
+            <Button x:Name="OpenLessonsButton" Visibility="Collapsed" />
+            <Button x:Name="OpenExamsButton" Visibility="Collapsed" />
+            <Button x:Name="OpenLedgerButton" Visibility="Collapsed" />
+            <Button x:Name="OpenDocumentsButton" Visibility="Collapsed" />
+            <Button x:Name="OpenBackupButton" Visibility="Collapsed" />
+            <TextBlock x:Name="LanguageLabel" Visibility="Collapsed" />
+            <Button x:Name="UseFrenchButton" Visibility="Collapsed" />
+            <Button x:Name="UseArabicButton" Visibility="Collapsed" />
         </StackPanel>
 
         <StackPanel x:Name="LicencePanel" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Width="520">
@@ -148,19 +198,31 @@
         </StackPanel>
 
         <ScrollViewer x:Name="CandidatePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,16">
                     <Button x:Name="CandidateBackButton" DockPanel.Dock="Right" Click="CandidateBackButton_Click" />
                     <TextBlock x:Name="CandidateTitle" FontSize="28" VerticalAlignment="Center" />
                 </DockPanel>
-                <DockPanel Margin="0,0,0,12">
-                    <Button x:Name="CandidateSearchButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="CandidateSearchButton_Click" />
-                    <Button x:Name="CandidateNewButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="CandidateNewButton_Click" />
-                    <TextBox x:Name="CandidateSearchBox" />
-                </DockPanel>
-                <TextBlock x:Name="CandidateEmpty" Foreground="{StaticResource Brush.Muted}" />
-                <StackPanel x:Name="CandidateResults" />
-                <Grid x:Name="CandidateForm" Margin="0,16,0,0" Visibility="Collapsed">
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,20,0">
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="CandidateSearchButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="CandidateSearchButton_Click" />
+                            <Button x:Name="CandidateNewButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="CandidateNewButton_Click" />
+                            <TextBox x:Name="CandidateSearchBox" />
+                        </DockPanel>
+                        <TextBlock x:Name="CandidateEmpty" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                        <StackPanel x:Name="CandidateResults" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                <Grid x:Name="CandidateForm" Margin="0,0,0,0" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="260" />
                         <ColumnDefinition Width="*" />
@@ -212,7 +274,9 @@
                     <Button x:Name="CandidateEnrolButton" Margin="8,0,0,0" Click="CandidateEnrolButton_Click" />
                 </StackPanel>
                 <StackPanel x:Name="EnrolmentList" Margin="0,16,0,8" />
-            </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </ScrollViewer>
 
         <ScrollViewer x:Name="InstructorPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
@@ -554,7 +618,7 @@
         </Grid>
             </Border>
         </DockPanel>
-        <Border x:Name="LockPanel" Visibility="Collapsed" Background="#E6EFEAE2">
+        <Border x:Name="LockPanel" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#E6EFEAE2">
             <Border Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1" CornerRadius="12" Padding="28" Width="420" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel>
                     <TextBlock x:Name="LockTitle" FontSize="28" />

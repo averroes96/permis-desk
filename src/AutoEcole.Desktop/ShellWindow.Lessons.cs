@@ -24,6 +24,7 @@ namespace AutoEcole.Desktop
         {
             HideWorkPanels();
             LessonPanel.Visibility = Visibility.Visible;
+            SetDesk(true, "lessons");
             _lessonAnchor = DateTime.Today;
             _lessonWeek = false;
             LessonDateBox.Text = _lessonAnchor.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);

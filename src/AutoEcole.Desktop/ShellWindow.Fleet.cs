@@ -26,6 +26,7 @@ namespace AutoEcole.Desktop
         {
             HideWorkPanels();
             InstructorPanel.Visibility = Visibility.Visible;
+            SetDesk(true, "instructors");
             InstructorError.Text = "";
             _timer.Start();
             Apply();
@@ -39,6 +40,7 @@ namespace AutoEcole.Desktop
         {
             HideWorkPanels();
             VehiclePanel.Visibility = Visibility.Visible;
+            SetDesk(true, "vehicles");
             VehicleError.Text = "";
             _timer.Start();
             Apply();

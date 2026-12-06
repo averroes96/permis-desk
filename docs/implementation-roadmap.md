@@ -202,7 +202,7 @@ Status: not signed off, 4 December 2026. The Inno Setup script, a migration from
 
 ## Later releases, not scheduled here
 
-Phase 2 in the PRD is the daily interface. The milestone screens are a working shell. The next release replaces that shell with a navigation bar that stays visible, a day desk, and list-and-detail screens for candidates, lessons, exams, payments, instructors, and vehicles. French and Arabic, including right-to-left layout, cover every redesigned screen. No new business rules ship in that release.
+Phase 2 in the PRD is the daily interface. Started 6 December 2026: after sign-in the window keeps a navigation bar, the home screen is a day desk (today's lessons, incomplete files, coming exams, money still due), and candidates open as a list beside the form. French and Arabic, including right-to-left layout, follow the window direction. Lessons, exams, payments, instructors, vehicles, documents, and backup still use their milestone forms inside that frame. Those screens have not been clicked on Windows.
 
 Phase 3: exportable reports, spreadsheet import and export, expenses, instructor payments, salaries, a full audit browser, more confirmed licence categories, richer scheduling.
 

@@ -30,6 +30,7 @@ namespace AutoEcole.Desktop
             DocumentPanel.Visibility = Visibility.Collapsed;
             BackupPanel.Visibility = Visibility.Collapsed;
             CandidatePanel.Visibility = Visibility.Visible;
+            SetDesk(true, "candidates");
             CandidateError.Text = "";
             _timer.Start();
             Apply();

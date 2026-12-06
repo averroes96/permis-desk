@@ -20,6 +20,7 @@ namespace AutoEcole.Desktop
         {
             HideWorkPanels();
             LedgerPanel.Visibility = Visibility.Visible;
+            SetDesk(true, "ledger");
             LedgerError.Text = "";
             _timer.Start();
             Apply();

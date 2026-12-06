@@ -23,6 +23,7 @@ namespace AutoEcole.Desktop
         {
             HideWorkPanels();
             DocumentPanel.Visibility = Visibility.Visible;
+            SetDesk(true, "documents");
             DocumentError.Text = "";
             _timer.Start();
             Apply();
@@ -202,15 +203,15 @@ namespace AutoEcole.Desktop
         private void RefreshDashboard()
         {
             var counts = _office.Dashboard(DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            DeskLessonsValue.Text = counts.TodaysLessons.ToString(CultureInfo.InvariantCulture);
+            DeskDocumentsValue.Text = counts.IncompleteDocuments.ToString(CultureInfo.InvariantCulture);
+            DeskExamsValue.Text = counts.UpcomingExams.ToString(CultureInfo.InvariantCulture);
+            DeskOutstandingValue.Text = LedgerRules.FormatDinars(counts.OutstandingMinor) + " " + _catalog.Get("ledger.currency");
             DashboardTiles.Children.Clear();
             AddTile("dash.total", counts.TotalCandidates.ToString(CultureInfo.InvariantCulture));
             AddTile("dash.active", counts.ActiveCandidates.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.documents", counts.IncompleteDocuments.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.lessons", counts.TodaysLessons.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.exams", counts.UpcomingExams.ToString(CultureInfo.InvariantCulture));
             AddTile("dash.training", counts.TrainingComplete.ToString(CultureInfo.InvariantCulture));
             AddTile("dash.payments", LedgerRules.FormatDinars(counts.MonthPaymentsMinor) + " " + _catalog.Get("ledger.currency"));
-            AddTile("dash.outstanding", LedgerRules.FormatDinars(counts.OutstandingMinor) + " " + _catalog.Get("ledger.currency"));
             AddTile("dash.reminders", counts.Reminders.ToString(CultureInfo.InvariantCulture));
         }
 

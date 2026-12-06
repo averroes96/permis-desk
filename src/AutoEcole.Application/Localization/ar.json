@@ -321,5 +321,6 @@
   "backup.kind.automatic_monthly": "تلقائية، شهرية",
   "backup.kind.manual": "يدوية",
   "backup.kind.pre_restore": "قبل الاستعادة",
-  "backup.kind.pre_upgrade": "قبل التحديث"
+  "backup.kind.pre_upgrade": "قبل التحديث",
+  "desk.heading": "اليوم"
 }
