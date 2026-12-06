@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using AutoEcole.Application;
 
 namespace AutoEcole.Desktop
@@ -84,6 +85,7 @@ namespace AutoEcole.Desktop
 
             var statement = _ledger.Statement(enrolmentId);
             LedgerBalance.Text = _catalog.Get("ledger.balance") + "  " + LedgerRules.FormatDinars(statement.BalanceMinor) + " " + _catalog.Get("ledger.currency");
+            HighlightLedgerPerson(enrolmentId);
             LedgerRows.Children.Clear();
             var rows = _ledger.Entries(enrolmentId);
             if (rows.Count == 0)
@@ -216,16 +218,61 @@ namespace AutoEcole.Desktop
         {
             var selected = SelectedTag(LedgerEnrolmentList);
             LedgerEnrolmentList.Items.Clear();
+            LedgerPeople.Children.Clear();
             foreach (var option in _ledger.OpenEnrolments())
             {
                 var name = _catalog.Language == "ar" && !string.IsNullOrWhiteSpace(option.ArabicFamilyName)
                     ? option.ArabicGivenName + " " + option.ArabicFamilyName
                     : option.FamilyName + " " + option.GivenName;
                 var category = _catalog.Language == "ar" ? option.CategoryNameAr : option.CategoryNameFr;
+                var balance = _ledger.Statement(option.Id).BalanceMinor;
                 AddChoice(LedgerEnrolmentList, option.PublicCode + "   " + name + "   " + category, option.Id, option.Id == selected);
+                var button = new Button
+                {
+                    Content = new TextBlock
+                    {
+                        Text = name + "\n" + option.PublicCode + "   " + category
+                            + "\n" + LedgerRules.FormatDinars(balance) + " " + _catalog.Get("ledger.currency"),
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 0, 0, 8),
+                    Tag = option.Id
+                };
+                button.Click += OpenLedgerPerson_Click;
+                LedgerPeople.Children.Add(button);
+            }
+
+            if (LedgerPeople.Children.Count == 0)
+            {
+                LedgerPeople.Children.Add(new TextBlock { Text = _catalog.Get("lesson.enrolmentEmpty"), Foreground = FindResource("Brush.Muted") as Brush, TextWrapping = TextWrapping.Wrap });
             }
 
             SelectFirst(LedgerEnrolmentList);
+            HighlightLedgerPerson(SelectedTag(LedgerEnrolmentList));
+        }
+
+        private void OpenLedgerPerson_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button && button.Tag is string id)
+            {
+                SelectTag(LedgerEnrolmentList, id);
+            }
+        }
+
+        private void HighlightLedgerPerson(string enrolmentId)
+        {
+            var ink = FindResource("Brush.Ink") as Brush;
+            var selectedFill = FindResource("Brush.Primary") as Brush;
+            foreach (var child in LedgerPeople.Children)
+            {
+                if (child is Button button)
+                {
+                    var selected = button.Tag is string id && id == enrolmentId;
+                    button.Background = selected ? selectedFill : Brushes.Transparent;
+                    button.Foreground = selected ? Brushes.White : ink;
+                }
+            }
         }
 
         private void FillLedgerChoices()

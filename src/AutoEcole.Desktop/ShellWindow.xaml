@@ -419,13 +419,26 @@
         </ScrollViewer>
 
         <ScrollViewer x:Name="LedgerPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,16">
                     <Button x:Name="LedgerBackButton" DockPanel.Dock="Right" Click="LedgerBackButton_Click" />
                     <TextBlock x:Name="LedgerTitle" FontSize="28" />
                 </DockPanel>
-                <TextBlock x:Name="LedgerEnrolmentLabel" Margin="0,0,0,8" />
-                <ComboBox x:Name="LedgerEnrolmentList" Margin="0,0,0,12" SelectionChanged="LedgerEnrolmentList_SelectionChanged" />
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,20,0">
+                        <TextBlock x:Name="LedgerEnrolmentLabel" Margin="0,0,0,8" />
+                        <ComboBox x:Name="LedgerEnrolmentList" Visibility="Collapsed" SelectionChanged="LedgerEnrolmentList_SelectionChanged" />
+                        <StackPanel x:Name="LedgerPeople" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
                 <TextBlock x:Name="LedgerBalance" FontSize="22" Margin="0,0,0,12" TextWrapping="Wrap" />
                 <StackPanel x:Name="LedgerRows" />
                 <Grid x:Name="LedgerForm" Margin="0,16,0,0">
@@ -455,7 +468,9 @@
                 </Grid>
                 <TextBlock x:Name="LedgerError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="LedgerSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LedgerSaveButton_Click" />
-            </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </ScrollViewer>
 
         <ScrollViewer x:Name="ExamPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
