@@ -83,14 +83,18 @@ namespace AutoEcole.Desktop
             var rows = _fleet.Instructors();
             if (rows.Count == 0)
             {
-                InstructorResults.Children.Add(new TextBlock { Text = _catalog.Get("fleet.instructorEmpty"), Foreground = FindResource("Brush.Muted") as System.Windows.Media.Brush });
+                InstructorResults.Children.Add(new TextBlock { Text = _catalog.Get("fleet.instructorEmpty"), Foreground = FindResource("Brush.Muted") as System.Windows.Media.Brush, TextWrapping = TextWrapping.Wrap });
             }
 
             foreach (var row in rows)
             {
                 var button = new Button
                 {
-                    Content = row.FamilyName + " " + row.GivenName + "   ·   " + _catalog.Get("fleet.employment." + row.EmploymentStatus),
+                    Content = new TextBlock
+                    {
+                        Text = row.FamilyName + " " + row.GivenName + "\n" + _catalog.Get("fleet.employment." + row.EmploymentStatus),
+                        TextWrapping = TextWrapping.Wrap
+                    },
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(0, 0, 0, 8),
                     Tag = row.Id
@@ -98,6 +102,8 @@ namespace AutoEcole.Desktop
                 button.Click += OpenInstructor_Click;
                 InstructorResults.Children.Add(button);
             }
+
+            MarkButtons(InstructorResults, _openInstructorId);
         }
 
         private void RefreshVehicles()
@@ -154,6 +160,7 @@ namespace AutoEcole.Desktop
                 _windows.AddRange(record.Availability);
                 DrawWindows();
                 InstructorError.Text = "";
+                MarkButtons(InstructorResults, _openInstructorId);
             }
         }
 
@@ -205,6 +212,7 @@ namespace AutoEcole.Desktop
             _windows.Clear();
             DrawWindows();
             InstructorError.Text = "";
+            MarkButtons(InstructorResults, _openInstructorId);
         }
 
         private void BeginVehicle()
