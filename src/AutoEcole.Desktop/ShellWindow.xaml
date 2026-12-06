@@ -497,24 +497,36 @@
         </ScrollViewer>
 
         <ScrollViewer x:Name="LessonPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,16">
                     <Button x:Name="LessonBackButton" DockPanel.Dock="Right" Click="LessonBackButton_Click" />
                     <TextBlock x:Name="LessonTitle" FontSize="28" />
                 </DockPanel>
-                <DockPanel Margin="0,0,0,12">
-                    <Button x:Name="LessonNextButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LessonNextButton_Click" />
-                    <Button x:Name="LessonShowButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LessonShowButton_Click" />
-                    <Button x:Name="LessonPrevButton" DockPanel.Dock="Left" Margin="0,0,8,0" Click="LessonPrevButton_Click" />
-                    <TextBox x:Name="LessonDateBox" />
-                </DockPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                    <Button x:Name="LessonDayButton" Margin="0,0,8,0" Click="LessonDayButton_Click" />
-                    <Button x:Name="LessonWeekButton" Click="LessonWeekButton_Click" />
-                </StackPanel>
-                <Button x:Name="LessonNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="LessonNewButton_Click" />
-                <StackPanel x:Name="LessonResults" />
-                <Grid x:Name="LessonForm" Margin="0,12,0,0" Visibility="Collapsed">
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="360" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,20,0">
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="LessonNextButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LessonNextButton_Click" />
+                            <Button x:Name="LessonShowButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LessonShowButton_Click" />
+                            <Button x:Name="LessonPrevButton" DockPanel.Dock="Left" Margin="0,0,8,0" Click="LessonPrevButton_Click" />
+                            <TextBox x:Name="LessonDateBox" />
+                        </DockPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Button x:Name="LessonDayButton" Margin="0,0,8,0" Click="LessonDayButton_Click" />
+                            <Button x:Name="LessonWeekButton" Click="LessonWeekButton_Click" />
+                        </StackPanel>
+                        <Button x:Name="LessonNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="LessonNewButton_Click" />
+                        <StackPanel x:Name="LessonResults" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                <Grid x:Name="LessonForm" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="260" />
                         <ColumnDefinition Width="*" />
@@ -545,7 +557,9 @@
                 <TextBlock x:Name="LessonWarning" Margin="0,8,0,0" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
                 <TextBlock x:Name="LessonError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="LessonSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LessonSaveButton_Click" />
-            </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </ScrollViewer>
 
         <ScrollViewer x:Name="ProgrammePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">

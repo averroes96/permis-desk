@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using AutoEcole.Application;
 
 namespace AutoEcole.Desktop
@@ -120,18 +121,44 @@ namespace AutoEcole.Desktop
             {
                 var button = new Button
                 {
-                    Content = LessonRules.DisplayDate(row.StartsAt) + "  " + LessonRules.Clock(row.StartsAt) + "–" + LessonRules.Clock(row.EndsAt)
-                        + "   " + _catalog.Get("lesson.type." + row.LessonType)
-                        + "   " + row.FamilyName + " " + row.GivenName
-                        + "   " + row.InstructorFamilyName
-                        + (string.IsNullOrEmpty(row.RegistrationNumber) ? "" : "   " + row.RegistrationNumber)
-                        + "   ·   " + _catalog.Get("lesson.status." + row.Status),
+                    Content = new TextBlock
+                    {
+                        Text = LessonRules.Clock(row.StartsAt) + "–" + LessonRules.Clock(row.EndsAt)
+                            + "   " + row.FamilyName + " " + row.GivenName
+                            + "\n" + _catalog.Get("lesson.type." + row.LessonType)
+                            + "   " + row.InstructorFamilyName
+                            + (string.IsNullOrEmpty(row.RegistrationNumber) ? "" : "   " + row.RegistrationNumber)
+                            + (_lessonWeek ? "\n" + LessonRules.DisplayDate(row.StartsAt) : "")
+                            + "   ·   " + _catalog.Get("lesson.status." + row.Status),
+                        TextWrapping = TextWrapping.Wrap
+                    },
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(0, 0, 0, 8),
                     Tag = row.Id
                 };
                 button.Click += OpenLesson_Click;
                 LessonResults.Children.Add(button);
+            }
+
+            var idle = (Style)FindResource(typeof(Button));
+            var primary = (Style)FindResource("PrimaryButton");
+            LessonDayButton.Style = _lessonWeek ? idle : primary;
+            LessonWeekButton.Style = _lessonWeek ? primary : idle;
+            HighlightOpenLesson();
+        }
+
+        private void HighlightOpenLesson()
+        {
+            var ink = FindResource("Brush.Ink") as Brush;
+            var selectedFill = FindResource("Brush.Primary") as Brush;
+            foreach (var child in LessonResults.Children)
+            {
+                if (child is Button button)
+                {
+                    var selected = button.Tag is string id && id == _openLessonId;
+                    button.Background = selected ? selectedFill : Brushes.Transparent;
+                    button.Foreground = selected ? Brushes.White : ink;
+                }
             }
         }
 
@@ -165,6 +192,7 @@ namespace AutoEcole.Desktop
             ShowLessonProgress();
             LessonError.Text = "";
             LessonWarning.Text = "";
+            HighlightOpenLesson();
         }
 
         private void ShowLesson(LessonRecord record)
@@ -186,6 +214,7 @@ namespace AutoEcole.Desktop
             ShowLessonProgress();
             LessonError.Text = "";
             LessonWarning.Text = "";
+            HighlightOpenLesson();
         }
 
         private void LessonEnrolmentList_SelectionChanged(object sender, SelectionChangedEventArgs e)
