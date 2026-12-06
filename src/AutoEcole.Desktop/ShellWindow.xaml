@@ -400,25 +400,42 @@
         </ScrollViewer>
 
         <ScrollViewer x:Name="DocumentPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,16">
                     <Button x:Name="DocumentBackButton" DockPanel.Dock="Right" Click="DocumentBackButton_Click" />
                     <TextBlock x:Name="DocumentTitle" FontSize="28" />
                 </DockPanel>
-                <TextBlock x:Name="DocumentTypeLabel" Margin="0,0,0,8" />
-                <ComboBox x:Name="DocumentTypeList" Margin="0,0,0,12" SelectionChanged="DocumentTypeList_SelectionChanged" />
-                <TextBlock x:Name="DocumentEnrolmentLabel" Margin="0,0,0,8" />
-                <ComboBox x:Name="DocumentEnrolmentList" Margin="0,0,0,12" SelectionChanged="DocumentEnrolmentList_SelectionChanged" />
-                <TextBlock x:Name="DocumentDateLabel" Margin="0,0,0,8" />
-                <TextBox x:Name="DocumentDateBox" Margin="0,0,0,12" />
-                <TextBlock x:Name="DocumentPaymentLabel" Margin="0,0,0,8" />
-                <ComboBox x:Name="DocumentPaymentList" Margin="0,0,0,12" />
-                <TextBlock x:Name="DocumentError" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                    <Button x:Name="DocumentPreviewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="DocumentPreviewButton_Click" />
-                    <Button x:Name="DocumentPdfButton" Click="DocumentPdfButton_Click" />
-                </StackPanel>
-            </StackPanel>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,20,0">
+                        <TextBlock x:Name="DocumentTypeLabel" Margin="0,0,0,8" />
+                        <ComboBox x:Name="DocumentTypeList" Visibility="Collapsed" SelectionChanged="DocumentTypeList_SelectionChanged" />
+                        <StackPanel x:Name="DocumentTypeButtons" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="DocumentEnrolmentLabel" Margin="0,0,0,8" />
+                        <ComboBox x:Name="DocumentEnrolmentList" Visibility="Collapsed" SelectionChanged="DocumentEnrolmentList_SelectionChanged" />
+                        <StackPanel x:Name="DocumentPeople" Margin="0,0,0,12" />
+                        <TextBlock x:Name="DocumentDateLabel" Margin="0,0,0,8" />
+                        <TextBox x:Name="DocumentDateBox" Margin="0,0,0,12" />
+                        <TextBlock x:Name="DocumentPaymentLabel" Margin="0,0,0,8" />
+                        <ComboBox x:Name="DocumentPaymentList" Visibility="Collapsed" />
+                        <StackPanel x:Name="DocumentPayments" Margin="0,0,0,12" />
+                        <TextBlock x:Name="DocumentError" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button x:Name="DocumentPreviewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="DocumentPreviewButton_Click" />
+                            <Button x:Name="DocumentPdfButton" Click="DocumentPdfButton_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </ScrollViewer>
 
         <ScrollViewer x:Name="BackupPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">

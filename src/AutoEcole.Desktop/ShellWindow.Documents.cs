@@ -28,12 +28,7 @@ namespace AutoEcole.Desktop
             _timer.Start();
             Apply();
             _loadingDocument = true;
-            FillFixed(DocumentTypeList, new[]
-            {
-                DocumentKinds.Receipt, DocumentKinds.Statement, DocumentKinds.Registration, DocumentKinds.Information,
-                DocumentKinds.Progress, DocumentKinds.Attendance, DocumentKinds.InstructorSchedule, DocumentKinds.VehicleSchedule,
-                DocumentKinds.ExamPreparation
-            }, "doc.", DocumentKinds.Receipt);
+            FillDocumentTypes(DocumentKinds.Receipt);
             FillDocumentEnrolments();
             DocumentDateBox.Text = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             _loadingDocument = false;
@@ -72,11 +67,17 @@ namespace AutoEcole.Desktop
             var needsDate = kind == DocumentKinds.Attendance || kind == DocumentKinds.InstructorSchedule || kind == DocumentKinds.VehicleSchedule;
             var needsPayment = kind == DocumentKinds.Receipt;
             DocumentEnrolmentLabel.Visibility = needsEnrolment ? Visibility.Visible : Visibility.Collapsed;
-            DocumentEnrolmentList.Visibility = needsEnrolment ? Visibility.Visible : Visibility.Collapsed;
+            DocumentPeople.Visibility = needsEnrolment ? Visibility.Visible : Visibility.Collapsed;
             DocumentDateLabel.Visibility = needsDate ? Visibility.Visible : Visibility.Collapsed;
             DocumentDateBox.Visibility = needsDate ? Visibility.Visible : Visibility.Collapsed;
             DocumentPaymentLabel.Visibility = needsPayment ? Visibility.Visible : Visibility.Collapsed;
-            DocumentPaymentList.Visibility = needsPayment ? Visibility.Visible : Visibility.Collapsed;
+            DocumentPayments.Visibility = needsPayment ? Visibility.Visible : Visibility.Collapsed;
+            MarkButtons(DocumentTypeButtons, kind);
+            if (needsEnrolment)
+            {
+                MarkButtons(DocumentPeople, SelectedTag(DocumentEnrolmentList));
+            }
+
             if (needsPayment)
             {
                 FillDocumentPayments();
@@ -223,25 +224,91 @@ namespace AutoEcole.Desktop
             DashboardTiles.Children.Add(tile);
         }
 
+        private void FillDocumentTypes(string selected)
+        {
+            var kinds = new[]
+            {
+                DocumentKinds.Receipt, DocumentKinds.Statement, DocumentKinds.Registration, DocumentKinds.Information,
+                DocumentKinds.Progress, DocumentKinds.Attendance, DocumentKinds.InstructorSchedule, DocumentKinds.VehicleSchedule,
+                DocumentKinds.ExamPreparation
+            };
+            FillFixed(DocumentTypeList, kinds, "doc.", selected);
+            DocumentTypeButtons.Children.Clear();
+            foreach (var kind in kinds)
+            {
+                var button = new Button
+                {
+                    Content = new TextBlock { Text = _catalog.Get("doc." + kind), TextWrapping = TextWrapping.Wrap },
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 0, 0, 8),
+                    Tag = kind
+                };
+                button.Click += OpenDocumentKind_Click;
+                DocumentTypeButtons.Children.Add(button);
+            }
+
+            MarkButtons(DocumentTypeButtons, SelectedTag(DocumentTypeList));
+        }
+
+        private void OpenDocumentKind_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button && button.Tag is string kind)
+            {
+                SelectTag(DocumentTypeList, kind);
+                ApplyDocumentType();
+            }
+        }
+
         private void FillDocumentEnrolments()
         {
             var selected = SelectedTag(DocumentEnrolmentList);
             DocumentEnrolmentList.Items.Clear();
+            DocumentPeople.Children.Clear();
             foreach (var option in _ledger.OpenEnrolments())
             {
                 var name = _catalog.Language == "ar" && !string.IsNullOrWhiteSpace(option.ArabicFamilyName)
                     ? option.ArabicGivenName + " " + option.ArabicFamilyName
                     : option.FamilyName + " " + option.GivenName;
+                var category = _catalog.Language == "ar" ? option.CategoryNameAr : option.CategoryNameFr;
                 AddChoice(DocumentEnrolmentList, option.PublicCode + "   " + name, option.Id, option.Id == selected);
+                var button = new Button
+                {
+                    Content = new TextBlock
+                    {
+                        Text = name + "\n" + option.PublicCode + "   " + category,
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 0, 0, 8),
+                    Tag = option.Id
+                };
+                button.Click += OpenDocumentPerson_Click;
+                DocumentPeople.Children.Add(button);
+            }
+
+            if (DocumentPeople.Children.Count == 0)
+            {
+                DocumentPeople.Children.Add(new TextBlock { Text = _catalog.Get("lesson.enrolmentEmpty"), Foreground = FindResource("Brush.Muted") as Brush, TextWrapping = TextWrapping.Wrap });
             }
 
             SelectFirst(DocumentEnrolmentList);
+            MarkButtons(DocumentPeople, SelectedTag(DocumentEnrolmentList));
+        }
+
+        private void OpenDocumentPerson_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button && button.Tag is string id)
+            {
+                SelectTag(DocumentEnrolmentList, id);
+                MarkButtons(DocumentPeople, id);
+            }
         }
 
         private void FillDocumentPayments()
         {
             var selected = SelectedTag(DocumentPaymentList);
             DocumentPaymentList.Items.Clear();
+            DocumentPayments.Children.Clear();
             var enrolmentId = SelectedTag(DocumentEnrolmentList);
             if (enrolmentId.Length == 0)
             {
@@ -250,10 +317,30 @@ namespace AutoEcole.Desktop
 
             foreach (var row in new SqliteOfficeStore(_paths.DatabaseFile).ReceiptChoices(enrolmentId))
             {
-                AddChoice(DocumentPaymentList, row.PublicCode + "   " + LedgerRules.FormatDinars(row.AmountMinor), row.Id, row.Id == selected);
+                var label = row.PublicCode + "   " + LedgerRules.FormatDinars(row.AmountMinor);
+                AddChoice(DocumentPaymentList, label, row.Id, row.Id == selected);
+                var button = new Button
+                {
+                    Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap },
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 0, 0, 8),
+                    Tag = row.Id
+                };
+                button.Click += OpenDocumentPayment_Click;
+                DocumentPayments.Children.Add(button);
             }
 
             SelectFirst(DocumentPaymentList);
+            MarkButtons(DocumentPayments, SelectedTag(DocumentPaymentList));
+        }
+
+        private void OpenDocumentPayment_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button && button.Tag is string id)
+            {
+                SelectTag(DocumentPaymentList, id);
+                MarkButtons(DocumentPayments, id);
+            }
         }
     }
 }

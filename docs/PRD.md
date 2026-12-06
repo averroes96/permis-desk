@@ -486,9 +486,9 @@ A navigation bar that stays visible.
 
 A day desk: today's lessons, payments still due, incomplete files, and exams coming up.
 
-List and detail for candidates, lessons, exams, payments, instructors, and vehicles.
+List and detail for candidates, lessons, exams, payments, instructors, vehicles, and documents.
 
-Receipts, backup, and the programme settings reachable without hunting through a row of buttons.
+Backup and the programme settings reachable without hunting through a row of buttons.
 
 ## 11.3 Phase 3 --- Business management
 
