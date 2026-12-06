@@ -478,7 +478,19 @@ Printable documents and PDF generation.
 
 Backup and restoration.
 
-## 11.2 Phase 2 --- Business management
+## 11.2 Phase 2 --- Daily use
+
+Replace the milestone shell with the screens a receptionist uses all day. French and Arabic, including right-to-left layout, apply to every redesigned screen. The data, rules, and offline behaviour from Phase 1 stay as they are.
+
+A navigation bar that stays visible.
+
+A day desk: today's lessons, payments still due, incomplete files, and exams coming up.
+
+List and detail for candidates, lessons, exams, payments, instructors, and vehicles.
+
+Receipts, backup, and the programme settings reachable without hunting through a row of buttons.
+
+## 11.3 Phase 3 --- Business management
 
 Advanced financial reports.
 
@@ -496,7 +508,7 @@ More licence categories.
 
 Improved scheduling.
 
-## 11.3 Phase 3 --- Expansion
+## 11.4 Phase 4 --- Expansion
 
 Local-network multi-computer deployment.
 

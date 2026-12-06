@@ -202,9 +202,11 @@ Status: not signed off, 4 December 2026. The Inno Setup script, a migration from
 
 ## Later releases, not scheduled here
 
-Phase 2 in the PRD: exportable reports, spreadsheet import and export, expenses, instructor payments, salaries, a full audit browser, more confirmed licence categories, richer scheduling.
+Phase 2 in the PRD is the daily interface. The milestone screens are a working shell. The next release replaces that shell with a navigation bar that stays visible, a day desk, and list-and-detail screens for candidates, lessons, exams, payments, instructors, and vehicles. French and Arabic, including right-to-left layout, cover every redesigned screen. No new business rules ship in that release.
 
-Phase 3: local-network database, multiple branches, broader accounting, optional online backup, optional mobile companion. Optional online features stay optional.
+Phase 3: exportable reports, spreadsheet import and export, expenses, instructor payments, salaries, a full audit browser, more confirmed licence categories, richer scheduling.
+
+Phase 4: local-network database, multiple branches, broader accounting, optional online backup, optional mobile companion. Optional online features stay optional.
 
 ## Traceability
 
