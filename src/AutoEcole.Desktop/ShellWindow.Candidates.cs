@@ -57,7 +57,8 @@ namespace AutoEcole.Desktop
                 var arabic = string.IsNullOrWhiteSpace(row.ArabicFamilyName) ? "" : "  ·  " + row.ArabicGivenName + " " + row.ArabicFamilyName;
                 var button = new Button
                 {
-                    Content = row.PublicCode + "   " + row.FamilyName + " " + row.GivenName + arabic,
+                    Style = RowStyle,
+                    Content = CandidateRowContent(row.FamilyName + " " + row.GivenName, row.PublicCode + arabic),
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(0, 0, 0, 8),
                     Tag = row.Id
@@ -65,6 +66,21 @@ namespace AutoEcole.Desktop
                 button.Click += OpenCandidate_Click;
                 CandidateResults.Children.Add(button);
             }
+        }
+
+        private StackPanel CandidateRowContent(string title, string subtitle)
+        {
+            var body = new StackPanel();
+            body.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            body.Children.Add(new TextBlock
+            {
+                Text = subtitle,
+                FontSize = 12,
+                Foreground = Themed("Brush.Muted"),
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Margin = new Thickness(0, 2, 0, 0)
+            });
+            return body;
         }
 
         private void OpenCandidate_Click(object sender, RoutedEventArgs e)

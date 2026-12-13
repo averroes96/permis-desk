@@ -88,6 +88,7 @@ namespace AutoEcole.Desktop
             {
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock
                     {
                         Text = _catalog.Get("lesson.type." + row.ExamType) + "  " + row.AttemptNumber
@@ -120,15 +121,11 @@ namespace AutoEcole.Desktop
 
         private void MarkButtons(Panel panel, string selectedId)
         {
-            var ink = FindResource("Brush.Ink") as Brush;
-            var selectedFill = FindResource("Brush.Primary") as Brush;
             foreach (var child in panel.Children)
             {
                 if (child is Button button)
                 {
-                    var selected = button.Tag is string id && id == selectedId;
-                    button.Background = selected ? selectedFill : Brushes.Transparent;
-                    button.Foreground = selected ? Brushes.White : ink;
+                    SetRowSelected(button, button.Tag is string id && id == selectedId);
                 }
             }
         }
@@ -226,6 +223,7 @@ namespace AutoEcole.Desktop
                 AddChoice(ExamEnrolmentList, option.PublicCode + "   " + name + "   " + category, option.Id, option.Id == selectedId);
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock
                     {
                         Text = name + "\n" + option.PublicCode + "   " + category,

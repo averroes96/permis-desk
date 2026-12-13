@@ -90,6 +90,7 @@ namespace AutoEcole.Desktop
             {
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock
                     {
                         Text = row.FamilyName + " " + row.GivenName + "\n" + _catalog.Get("fleet.employment." + row.EmploymentStatus),
@@ -131,6 +132,7 @@ namespace AutoEcole.Desktop
                 var suffix = warnings.Count == 0 ? "" : "\n" + string.Join(" · ", warnings);
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock
                     {
                         Text = row.RegistrationNumber + "   " + row.Brand + " " + row.Model

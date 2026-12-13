@@ -218,10 +218,16 @@ namespace AutoEcole.Desktop
 
         private void AddTile(string key, string value)
         {
-            var tile = new StackPanel { Width = 180, Margin = new Thickness(0, 12, 16, 0) };
-            tile.Children.Add(new TextBlock { Text = _catalog.Get(key), Foreground = (Brush)FindResource("Brush.Muted"), TextWrapping = TextWrapping.Wrap });
-            tile.Children.Add(new TextBlock { Text = value, FontSize = 22, Margin = new Thickness(0, 4, 0, 0) });
-            DashboardTiles.Children.Add(tile);
+            var body = new StackPanel();
+            body.Children.Add(new TextBlock { Text = _catalog.Get(key), Style = (Style)FindResource("KpiCaption") });
+            body.Children.Add(new TextBlock { Text = value, Style = (Style)FindResource("KpiValue"), FontSize = 22 });
+            DashboardTiles.Children.Add(new Border
+            {
+                Style = (Style)FindResource("InsetCard"),
+                Width = 190,
+                Margin = new Thickness(0, 0, 14, 14),
+                Child = body
+            });
         }
 
         private void FillDocumentTypes(string selected)
@@ -238,6 +244,7 @@ namespace AutoEcole.Desktop
             {
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock { Text = _catalog.Get("doc." + kind), TextWrapping = TextWrapping.Wrap },
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(0, 0, 0, 8),
@@ -273,6 +280,7 @@ namespace AutoEcole.Desktop
                 AddChoice(DocumentEnrolmentList, option.PublicCode + "   " + name, option.Id, option.Id == selected);
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock
                     {
                         Text = name + "\n" + option.PublicCode + "   " + category,
@@ -321,6 +329,7 @@ namespace AutoEcole.Desktop
                 AddChoice(DocumentPaymentList, label, row.Id, row.Id == selected);
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap },
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(0, 0, 0, 8),

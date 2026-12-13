@@ -119,20 +119,41 @@ namespace AutoEcole.Desktop
 
             foreach (var row in rows)
             {
+                var layout = new Grid();
+                layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(62) });
+                layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var time = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                time.Children.Add(new TextBlock { Text = LessonRules.Clock(row.StartsAt), FontWeight = FontWeights.SemiBold });
+                time.Children.Add(new TextBlock { Text = LessonRules.Clock(row.EndsAt), FontSize = 12, Foreground = Themed("Brush.Muted") });
+                layout.Children.Add(time);
+
+                var detail = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+                detail.Children.Add(new TextBlock { Text = row.FamilyName + " " + row.GivenName, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+                detail.Children.Add(new TextBlock
+                {
+                    Text = _catalog.Get("lesson.type." + row.LessonType)
+                        + "  ·  " + row.InstructorFamilyName
+                        + (string.IsNullOrEmpty(row.RegistrationNumber) ? "" : "  ·  " + row.RegistrationNumber)
+                        + (_lessonWeek ? "  ·  " + LessonRules.DisplayDate(row.StartsAt) : ""),
+                    FontSize = 12,
+                    Foreground = Themed("Brush.Muted"),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Margin = new Thickness(0, 2, 0, 0)
+                });
+                Grid.SetColumn(detail, 1);
+                layout.Children.Add(detail);
+
+                var badge = Badge(_catalog.Get("lesson.status." + row.Status), LessonStatusKind(row.Status));
+                Grid.SetColumn(badge, 2);
+                layout.Children.Add(badge);
+
                 var button = new Button
                 {
-                    Content = new TextBlock
-                    {
-                        Text = LessonRules.Clock(row.StartsAt) + "–" + LessonRules.Clock(row.EndsAt)
-                            + "   " + row.FamilyName + " " + row.GivenName
-                            + "\n" + _catalog.Get("lesson.type." + row.LessonType)
-                            + "   " + row.InstructorFamilyName
-                            + (string.IsNullOrEmpty(row.RegistrationNumber) ? "" : "   " + row.RegistrationNumber)
-                            + (_lessonWeek ? "\n" + LessonRules.DisplayDate(row.StartsAt) : "")
-                            + "   ·   " + _catalog.Get("lesson.status." + row.Status),
-                        TextWrapping = TextWrapping.Wrap
-                    },
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Style = RowStyle,
+                    Content = layout,
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
                     Margin = new Thickness(0, 0, 0, 8),
                     Tag = row.Id
                 };
@@ -149,15 +170,11 @@ namespace AutoEcole.Desktop
 
         private void HighlightOpenLesson()
         {
-            var ink = FindResource("Brush.Ink") as Brush;
-            var selectedFill = FindResource("Brush.Primary") as Brush;
             foreach (var child in LessonResults.Children)
             {
                 if (child is Button button)
                 {
-                    var selected = button.Tag is string id && id == _openLessonId;
-                    button.Background = selected ? selectedFill : Brushes.Transparent;
-                    button.Foreground = selected ? Brushes.White : ink;
+                    SetRowSelected(button, button.Tag is string id && id == _openLessonId);
                 }
             }
         }

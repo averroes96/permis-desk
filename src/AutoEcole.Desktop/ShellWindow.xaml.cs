@@ -87,6 +87,12 @@ namespace AutoEcole.Desktop
 
         private void ApplyFont()
         {
+            if (!_catalog.IsRightToLeft)
+            {
+                FontFamily = new FontFamily("Segoe UI");
+                return;
+            }
+
             var fontPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf");
             var directory = Path.GetDirectoryName(fontPath);
             if (string.IsNullOrEmpty(directory) || !File.Exists(fontPath))
@@ -110,7 +116,8 @@ namespace AutoEcole.Desktop
         private void SetDesk(bool open, string section)
         {
             NavRail.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-            NavColumn.Width = open ? new GridLength(228) : new GridLength(0);
+            NavColumn.Width = open ? new GridLength(232) : new GridLength(0);
+            ContentFrame.Style = (Style)FindResource(open ? "ContentDesk" : "ContentCenter");
             TopBar.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
             var idle = (Style)FindResource("NavButton");
             var selected = (Style)FindResource("NavButtonSelected");
@@ -219,6 +226,7 @@ namespace AutoEcole.Desktop
         private void Apply()
         {
             FlowDirection = _catalog.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            ApplyFont();
             FrenchButton.Content = _catalog.Get("language.fr");
             ArabicButton.Content = _catalog.Get("language.ar");
             SchoolNameLabel.Text = _catalog.Get("wizard.school.name");

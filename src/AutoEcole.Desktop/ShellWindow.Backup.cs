@@ -42,6 +42,7 @@ namespace AutoEcole.Desktop
                 var size = row.SizeBytes < 1024 ? row.SizeBytes + " o" : (row.SizeBytes / 1024) + " Ko";
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock
                     {
                         Text = row.CreatedAt + "\n" + KindCaption(row.Kind) + "    " + size,

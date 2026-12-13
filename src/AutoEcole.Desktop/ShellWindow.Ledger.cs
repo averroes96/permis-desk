@@ -229,6 +229,7 @@ namespace AutoEcole.Desktop
                 AddChoice(LedgerEnrolmentList, option.PublicCode + "   " + name + "   " + category, option.Id, option.Id == selected);
                 var button = new Button
                 {
+                    Style = RowStyle,
                     Content = new TextBlock
                     {
                         Text = name + "\n" + option.PublicCode + "   " + category
@@ -262,15 +263,11 @@ namespace AutoEcole.Desktop
 
         private void HighlightLedgerPerson(string enrolmentId)
         {
-            var ink = FindResource("Brush.Ink") as Brush;
-            var selectedFill = FindResource("Brush.Primary") as Brush;
             foreach (var child in LedgerPeople.Children)
             {
                 if (child is Button button)
                 {
-                    var selected = button.Tag is string id && id == enrolmentId;
-                    button.Background = selected ? selectedFill : Brushes.Transparent;
-                    button.Foreground = selected ? Brushes.White : ink;
+                    SetRowSelected(button, button.Tag is string id && id == enrolmentId);
                 }
             }
         }
