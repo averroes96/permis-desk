@@ -33,6 +33,7 @@ public class CandidateStoreTests
 
         var file = store.Load(candidateId);
         Assert.Equal(2, file.Enrolments.Count);
+        Assert.All(file.Enrolments, enrolment => Assert.Equal("2026-12-02", enrolment.RegisteredOn));
         var firstDocuments = file.Enrolments[0].Documents.Select(document => document.Id).ToList();
         var secondDocuments = file.Enrolments[1].Documents.Select(document => document.Id).ToList();
         Assert.NotEmpty(firstDocuments);

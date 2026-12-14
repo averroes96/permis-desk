@@ -112,6 +112,8 @@ namespace AutoEcole.Desktop
             CandidateArchiveButton.Visibility = Visibility.Collapsed;
             CandidateEnrolButton.Visibility = Visibility.Collapsed;
             EnrolmentList.Children.Clear();
+            SelectSex("");
+            _journey.Clear();
             FillCategoryList("");
         }
 
@@ -131,6 +133,7 @@ namespace AutoEcole.Desktop
             CandidateAddressBox.Text = file.AddressLine;
             CandidateCommuneBox.Text = file.Commune;
             CandidateNotesBox.Text = file.Notes;
+            SelectSex(file.Sex);
             CandidatePhotoName.Text = file.PhotoRelativePath;
             CandidateWarning.Text = file.HasIncompleteMandatoryDocuments ? _catalog.Get("candidate.incomplete") : "";
             CandidateError.Text = "";
@@ -138,6 +141,17 @@ namespace AutoEcole.Desktop
             CandidateEnrolButton.Visibility = Visibility.Visible;
             FillCategoryList(file.Enrolments.Count == 0 ? "" : file.Enrolments[0].CategoryId);
             BuildEnrolments(file);
+            _journey.Load(file);
+        }
+
+        private void SelectSex(string sex)
+        {
+            CandidateSexList.SelectedItem = sex == Sexes.Male ? CandidateSexMale : sex == Sexes.Female ? CandidateSexFemale : CandidateSexNone;
+        }
+
+        private string SelectedSex()
+        {
+            return CandidateSexList.SelectedItem is ComboBoxItem item && item.Tag is string tag ? tag : "";
         }
 
         private void FillCategoryList(string selectedCategoryId)
@@ -299,6 +313,7 @@ namespace AutoEcole.Desktop
                 AddressLine = CandidateAddressBox.Text,
                 Commune = CandidateCommuneBox.Text,
                 Notes = CandidateNotesBox.Text,
+                Sex = SelectedSex(),
                 CategoryId = categoryId,
                 PhotoRelativePath = _photoRelativePath
             };
@@ -328,6 +343,7 @@ namespace AutoEcole.Desktop
             _openCandidateId = "";
             CandidateForm.Visibility = Visibility.Collapsed;
             EnrolmentList.Children.Clear();
+            _journey.Clear();
             SearchCandidates();
         }
 

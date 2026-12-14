@@ -122,6 +122,9 @@ namespace AutoEcole.Application
         /// <summary>Date the file was registered with the delegation, yyyy-MM-dd, or empty.</summary>
         public string DelegationFiledOn { get; set; } = "";
 
+        /// <summary>yyyy-MM-dd: the day the enrolment was opened.</summary>
+        public string RegisteredOn { get; set; } = "";
+
         public List<EnrolmentDocument> Documents { get; set; } = new List<EnrolmentDocument>();
     }
 

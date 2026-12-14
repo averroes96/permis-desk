@@ -48,7 +48,13 @@ namespace AutoEcole.Desktop
         /// <summary>Shows a short confirmation at the bottom of the window, then hides it.</summary>
         private void ShowToast(string key)
         {
-            ToastText.Text = _catalog.Get(key);
+            ShowToastText(_catalog.Get(key));
+        }
+
+        /// <summary>Same as <see cref="ShowToast"/> with a text already composed (view models format their own).</summary>
+        private void ShowToastText(string text)
+        {
+            ToastText.Text = text;
             Toast.Visibility = Visibility.Visible;
             var timer = _toastTimer;
             if (timer == null)

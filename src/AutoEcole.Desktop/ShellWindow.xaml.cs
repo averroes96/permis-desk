@@ -37,6 +37,7 @@ namespace AutoEcole.Desktop
         private readonly Localizer _localizer;
         private readonly ViewModels.CandidatesBoardViewModel _board;
         private readonly ViewModels.ExamSessionsViewModel _examSessions;
+        private readonly ViewModels.CandidateJourneyViewModel _journey;
         private readonly List<BackupRow> _backupRows = new List<BackupRow>();
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
@@ -85,6 +86,16 @@ namespace AutoEcole.Desktop
                 CategoryForNewSessions = _board.CategoryForNewSessions
             };
             _examSessions.SingleExamsRequested += (sender, args) => ShowExams();
+            _journey = new ViewModels.CandidateJourneyViewModel(_localizer, _exams,
+                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), _candidateEditor, () => _session?.UserId);
+            _journey.Notify += (sender, text) => ShowToastText(text);
+            _journey.Changed += (sender, args) =>
+            {
+                if (!string.IsNullOrEmpty(_openCandidateId))
+                {
+                    ShowCandidate(_openCandidateId);
+                }
+            };
             _board.OpenCandidateRequested += (sender, candidateId) =>
             {
                 ShowCandidates();
@@ -99,6 +110,7 @@ namespace AutoEcole.Desktop
             InitializeComponent();
             CandidateBoard.DataContext = _board;
             ExamSessionsBoard.DataContext = _examSessions;
+            CandidateJourney.DataContext = _journey;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
@@ -286,6 +298,7 @@ namespace AutoEcole.Desktop
             _localizer.Refresh();
             _board.Relabel();
             _examSessions.Relabel();
+            _journey.Relabel();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -454,6 +467,10 @@ namespace AutoEcole.Desktop
             CandidatePhoneLabel.Text = _catalog.Get("candidate.phone");
             CandidateAddressLabel.Text = _catalog.Get("candidate.address");
             CandidateCommuneLabel.Text = _catalog.Get("candidate.commune");
+            CandidateSexLabel.Text = _catalog.Get("candidate.sexLabel");
+            CandidateSexNone.Content = "—";
+            CandidateSexMale.Content = _catalog.Get("candidate.sex.M");
+            CandidateSexFemale.Content = _catalog.Get("candidate.sex.F");
             CandidateNotesLabel.Text = _catalog.Get("candidate.notes");
             CandidateCategoryLabel.Text = _catalog.Get("candidate.category");
             CandidatePhotoButton.Content = _catalog.Get("candidate.photo");

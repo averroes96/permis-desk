@@ -274,6 +274,7 @@
                         <StackPanel x:Name="CandidateResults" />
                     </StackPanel></Border></ScrollViewer>
                     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
+                <views:CandidateJourneyView x:Name="CandidateJourney" Margin="0,0,0,8" />
                 <Grid x:Name="CandidateForm" Margin="0,0,0,0" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -315,6 +316,12 @@
                     <TextBox Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="CandidateAddressBox" />
                     <TextBlock Grid.Row="10" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidateCommuneLabel" />
                     <TextBox Grid.Row="11" Grid.Column="0" Margin="0,0,0,16" x:Name="CandidateCommuneBox" />
+                    <TextBlock Grid.Row="10" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidateSexLabel" />
+                    <ComboBox Grid.Row="11" Grid.Column="2" Margin="0,0,0,16" x:Name="CandidateSexList">
+                        <ComboBoxItem x:Name="CandidateSexNone" Tag="" />
+                        <ComboBoxItem x:Name="CandidateSexMale" Tag="M" />
+                        <ComboBoxItem x:Name="CandidateSexFemale" Tag="F" />
+                    </ComboBox>
                     <TextBlock Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidateNotesLabel" />
                     <TextBox Grid.Row="13" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="CandidateNotesBox" />
                     <TextBlock Grid.Row="14" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidateCategoryLabel" />

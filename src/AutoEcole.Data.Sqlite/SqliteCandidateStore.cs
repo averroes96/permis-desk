@@ -55,7 +55,8 @@ FROM candidates WHERE id = $candidateId;", new { candidateId });
                 file.Enrolments = connection.Query<EnrolmentRecord>(@"
 SELECT e.id AS Id, e.public_code AS PublicCode, e.category_id AS CategoryId, c.code AS CategoryCode,
        e.programme_id AS ProgrammeId, e.status AS Status, e.phase AS Phase,
-       COALESCE(e.delegation_file_number, '') AS DelegationFileNumber, COALESCE(e.delegation_filed_on, '') AS DelegationFiledOn
+       COALESCE(e.delegation_file_number, '') AS DelegationFileNumber, COALESCE(e.delegation_filed_on, '') AS DelegationFiledOn,
+       substr(e.registered_on, 1, 10) AS RegisteredOn
 FROM enrolments e
 JOIN licence_categories c ON c.id = e.category_id
 WHERE e.candidate_id = $candidateId
