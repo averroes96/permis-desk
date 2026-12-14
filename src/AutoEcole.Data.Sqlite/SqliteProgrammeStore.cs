@@ -241,18 +241,17 @@ VALUES ($programmeId, $typeId, $mandatory);", new
 
         private static void EnsureExams(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, string programmeId)
         {
-            connection.Execute(@"
+            // New programme versions inherit the previous requirements; any exam still missing is added
+            // without hour minimums (hours only gate an exam when the school sets them).
+            foreach (var examType in ExamTypes.All)
+            {
+                connection.Execute(@"
 INSERT INTO programme_exam_requirements (programme_id, exam_type, is_mandatory, theory_minutes_required, practical_minutes_required)
-SELECT $programmeId, 'theory', 1, NULL, NULL
+SELECT $programmeId, $examType, 1, NULL, NULL
 WHERE NOT EXISTS (
-    SELECT 1 FROM programme_exam_requirements WHERE programme_id = $programmeId AND exam_type = 'theory'
-);", new { programmeId }, transaction);
-            connection.Execute(@"
-INSERT INTO programme_exam_requirements (programme_id, exam_type, is_mandatory, theory_minutes_required, practical_minutes_required)
-SELECT $programmeId, 'practical', 1, NULL, NULL
-WHERE NOT EXISTS (
-    SELECT 1 FROM programme_exam_requirements WHERE programme_id = $programmeId AND exam_type = 'practical'
-);", new { programmeId }, transaction);
+    SELECT 1 FROM programme_exam_requirements WHERE programme_id = $programmeId AND exam_type = $examType
+);", new { programmeId, examType }, transaction);
+            }
         }
 
         private static void WriteAudit(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, Guid? userId, string savedAt, string programmeId, ProgrammeSave save)

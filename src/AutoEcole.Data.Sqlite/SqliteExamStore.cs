@@ -131,12 +131,65 @@ SET status = 'exam_ready', updated_at = $savedAt
 WHERE id = $enrolmentId AND status IN ('draft', 'active', 'training_complete', 'suspended');", new { enrolmentId = draft.EnrolmentId, savedAt }, transaction);
                 }
 
+                if (draft.Result == ExamResults.Passed)
+                {
+                    AdvanceAfterPass(connection, transaction, draft.EnrolmentId, draft.ExamType, savedAt);
+                }
+
                 transaction.Commit();
                 return savedId;
             }
         }
 
-        private static ExamSnapshot LoadSnapshot(System.Data.IDbConnection connection, System.Data.IDbTransaction? transaction, string enrolmentId, string examType)
+        public void SetPhase(string enrolmentId, string phase, Guid userId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                var previous = connection.ExecuteScalar<string>("SELECT phase FROM enrolments WHERE id = $id;", new { id = enrolmentId }, transaction);
+                if (previous == null)
+                {
+                    throw new InvalidOperationException("exam.enrolmentMissing");
+                }
+
+                WritePhase(connection, transaction, enrolmentId, phase, savedAt);
+                connection.Execute(@"
+INSERT INTO audit_events (id, occurred_at, user_id, operation, entity_type, entity_id, summary)
+VALUES ($id, $savedAt, $userId, 'enrolment.phase', 'enrolment', $enrolmentId, $summary);", new
+                {
+                    id = Guid.NewGuid().ToString(),
+                    savedAt,
+                    userId = userId.ToString(),
+                    enrolmentId,
+                    summary = "{\"from\":\"" + previous + "\",\"to\":\"" + phase + "\"}"
+                }, transaction);
+                transaction.Commit();
+            }
+        }
+
+        /// <summary>A pass of the current phase's exam moves the enrolment on; any other pass changes nothing.</summary>
+        internal static void AdvanceAfterPass(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, string enrolmentId, string examType, string savedAt)
+        {
+            var phase = connection.ExecuteScalar<string>("SELECT phase FROM enrolments WHERE id = $id;", new { id = enrolmentId }, transaction) ?? "";
+            if (phase == examType)
+            {
+                WritePhase(connection, transaction, enrolmentId, Phases.After(phase), savedAt);
+            }
+        }
+
+        private static void WritePhase(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, string enrolmentId, string phase, string savedAt)
+        {
+            connection.Execute(@"
+UPDATE enrolments
+SET phase = $phase,
+    status = CASE WHEN $phase = 'licensed' THEN 'passed'
+                  WHEN status = 'passed' THEN 'active'
+                  ELSE status END,
+    updated_at = $savedAt
+WHERE id = $enrolmentId;", new { enrolmentId, phase, savedAt }, transaction);
+        }
+
+        internal static ExamSnapshot LoadSnapshot(System.Data.IDbConnection connection, System.Data.IDbTransaction? transaction, string enrolmentId, string examType)
         {
             var snapshot = new ExamSnapshot { ExamType = examType };
             var programmeId = connection.ExecuteScalar<string>("SELECT programme_id FROM enrolments WHERE id = $id;", new { id = enrolmentId }, transaction) ?? "";
@@ -146,6 +199,7 @@ WHERE id = $enrolmentId AND status IN ('draft', 'active', 'training_complete', '
             }
 
             snapshot.Found = true;
+            snapshot.Phase = connection.ExecuteScalar<string>("SELECT phase FROM enrolments WHERE id = $id;", new { id = enrolmentId }, transaction) ?? "";
             var programme = connection.QuerySingle<MinutePair>(@"
 SELECT theory_minutes_required AS Theory, practical_minutes_required AS Practical
 FROM training_programmes WHERE id = $id;", new { id = programmeId }, transaction);

@@ -26,7 +26,7 @@ public class ProgrammeStoreTests
         Assert.DoesNotContain(saved.Documents.Where(document => document.Mandatory).Select(document => document.Code), code => code == "residence_certificate");
         Assert.Contains(saved.Documents, document => document.Code == "residence_certificate" && !document.Mandatory);
         Assert.Contains(saved.Documents.Where(document => document.Mandatory).Select(document => document.Code), code => code == "national_id_copy");
-        Assert.Equal(2, ExamCount(paths, saved.ProgrammeId));
+        Assert.Equal(3, ExamCount(paths, saved.ProgrammeId));
     }
 
     [Fact]

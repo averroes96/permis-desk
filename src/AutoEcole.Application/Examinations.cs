@@ -12,14 +12,63 @@ namespace AutoEcole.Application
         public const string Failed = "failed";
         public const string Cancelled = "cancelled";
 
+        public const string Absent = "absent";
+
         public static bool Known(string result)
         {
-            return result == Pending || result == Passed || result == Failed || result == Cancelled;
+            return result == Pending || result == Passed || result == Failed || result == Cancelled || result == Absent;
         }
 
         public static bool RequiresEligibility(string result)
         {
             return result == Pending || result == Passed;
+        }
+    }
+
+    /// <summary>The three licence exams, always taken in this order.</summary>
+    public static class ExamTypes
+    {
+        public const string Code = "code";
+        public const string Manoeuvres = "manoeuvres";
+        public const string Circulation = "circulation";
+
+        public static readonly IReadOnlyList<string> All = new[] { Code, Manoeuvres, Circulation };
+
+        public static bool Known(string examType)
+        {
+            return examType == Code || examType == Manoeuvres || examType == Circulation;
+        }
+    }
+
+    /// <summary>
+    /// Where an enrolment stands: the exam it prepares for next, or licensed. Passing the exam of the
+    /// current phase moves to the next one; a failure or an absence keeps the phase.
+    /// </summary>
+    public static class Phases
+    {
+        public const string Code = ExamTypes.Code;
+        public const string Manoeuvres = ExamTypes.Manoeuvres;
+        public const string Circulation = ExamTypes.Circulation;
+        public const string Licensed = "licensed";
+
+        public static readonly IReadOnlyList<string> All = new[] { Code, Manoeuvres, Circulation, Licensed };
+
+        public static bool Known(string phase)
+        {
+            return phase == Code || phase == Manoeuvres || phase == Circulation || phase == Licensed;
+        }
+
+        public static string After(string phase)
+        {
+            switch (phase)
+            {
+                case Code:
+                    return Manoeuvres;
+                case Manoeuvres:
+                    return Circulation;
+                default:
+                    return Licensed;
+            }
         }
     }
 
@@ -43,6 +92,9 @@ namespace AutoEcole.Application
         public bool Found { get; set; }
 
         public string ExamType { get; set; } = "";
+
+        /// <summary>The enrolment's current phase; only the exam of that phase can be booked or passed.</summary>
+        public string Phase { get; set; } = "";
 
         public bool RequirementFound { get; set; }
 
@@ -89,7 +141,7 @@ namespace AutoEcole.Application
     {
         public string EnrolmentId { get; set; } = "";
 
-        public string ExamType { get; set; } = LessonTypes.Theory;
+        public string ExamType { get; set; } = ExamTypes.Code;
 
         public string Result { get; set; } = ExamResults.Pending;
 
@@ -135,6 +187,9 @@ namespace AutoEcole.Application
         IReadOnlyList<ExamRecord> Attempts(string enrolmentId);
 
         string Save(string id, ExamDraft draft, string examOn, Guid userId, string today, string savedAt);
+
+        /// <summary>Sets the phase by hand (a candidate taken over mid-way, or a correction). Audited.</summary>
+        void SetPhase(string enrolmentId, string phase, Guid userId, string savedAt);
     }
 
     public static class ExamRules
@@ -146,6 +201,11 @@ namespace AutoEcole.Application
             {
                 decision.Reasons.Add("exam.notRequired");
                 return decision;
+            }
+
+            if (snapshot.Phase != snapshot.ExamType)
+            {
+                decision.Reasons.Add("exam.phase");
             }
 
             var theoryNeed = TheoryNeed(snapshot);
@@ -179,23 +239,17 @@ namespace AutoEcole.Application
             return decision;
         }
 
+        /// <summary>
+        /// Hours only gate an exam when the school wrote them on that exam's requirement: most schools do
+        /// not track lesson hours. The programme totals stay for progress display, not eligibility.
+        /// </summary>
         public static int TheoryNeed(ExamSnapshot snapshot)
         {
-            if (snapshot.ExamType == LessonTypes.Theory)
-            {
-                return snapshot.TheoryOverrideSet ? snapshot.TheoryOverride : snapshot.ProgrammeTheoryMinutes;
-            }
-
             return snapshot.TheoryOverrideSet ? snapshot.TheoryOverride : 0;
         }
 
         public static int PracticalNeed(ExamSnapshot snapshot)
         {
-            if (snapshot.ExamType == LessonTypes.Practical)
-            {
-                return snapshot.PracticalOverrideSet ? snapshot.PracticalOverride : snapshot.ProgrammePracticalMinutes;
-            }
-
             return snapshot.PracticalOverrideSet ? snapshot.PracticalOverride : 0;
         }
 
@@ -234,6 +288,25 @@ namespace AutoEcole.Application
             return ExamRules.Evaluate(_store.Snapshot(enrolmentId, examType), today);
         }
 
+        public IReadOnlyList<string> SetPhase(string enrolmentId, string phase, Guid userId, string savedAt)
+        {
+            if (!Phases.Known(phase))
+            {
+                return new[] { "exam.phaseInvalid" };
+            }
+
+            try
+            {
+                _store.SetPhase(enrolmentId, phase, userId, savedAt);
+            }
+            catch (InvalidOperationException exception) when (exception.Message.StartsWith("exam.", StringComparison.Ordinal))
+            {
+                return exception.Message.Split('|');
+            }
+
+            return new string[0];
+        }
+
         public ExamSaveResult Save(string id, ExamDraft draft, Guid userId, string today, string savedAt)
         {
             var result = new ExamSaveResult();
@@ -242,7 +315,7 @@ namespace AutoEcole.Application
                 result.Errors.Add("exam.required");
             }
 
-            if (!LessonTypes.Known(draft.ExamType))
+            if (!ExamTypes.Known(draft.ExamType))
             {
                 result.Errors.Add("exam.typeInvalid");
             }

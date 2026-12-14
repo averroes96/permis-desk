@@ -43,6 +43,20 @@ namespace AutoEcole.Application
         public string CategoryId { get; set; } = "";
 
         public string PhotoRelativePath { get; set; } = "";
+
+        /// <summary>"M", "F" or empty when not recorded. Model 01 counts candidates by sex.</summary>
+        public string Sex { get; set; } = "";
+    }
+
+    public static class Sexes
+    {
+        public const string Male = "M";
+        public const string Female = "F";
+
+        public static bool Valid(string value)
+        {
+            return string.IsNullOrEmpty(value) || value == Male || value == Female;
+        }
     }
 
     public sealed class CandidateSummary
@@ -99,6 +113,15 @@ namespace AutoEcole.Application
 
         public string Status { get; set; } = "";
 
+        /// <summary>code, manoeuvres, circulation or licensed (see <see cref="Phases"/>).</summary>
+        public string Phase { get; set; } = Phases.Code;
+
+        /// <summary>Number the road-safety delegation gives the file, e.g. 15204/26 (Model 01 "رقم التسجيل").</summary>
+        public string DelegationFileNumber { get; set; } = "";
+
+        /// <summary>Date the file was registered with the delegation, yyyy-MM-dd, or empty.</summary>
+        public string DelegationFiledOn { get; set; } = "";
+
         public List<EnrolmentDocument> Documents { get; set; } = new List<EnrolmentDocument>();
     }
 
@@ -127,6 +150,8 @@ namespace AutoEcole.Application
         public string Notes { get; set; } = "";
 
         public string PhotoRelativePath { get; set; } = "";
+
+        public string Sex { get; set; } = "";
 
         public string Status { get; set; } = "";
 
@@ -163,6 +188,8 @@ namespace AutoEcole.Application
         void CopyFile(string sourceDocumentId, string targetEnrolmentId, string savedAt);
 
         int ExpireDue(string today, string savedAt);
+
+        void SetDelegationFile(string enrolmentId, string fileNumber, string filedOn, string savedAt);
     }
 
     public static class CandidateRules
@@ -185,6 +212,11 @@ namespace AutoEcole.Application
             if (string.IsNullOrWhiteSpace(draft.CategoryId))
             {
                 errors.Add("candidate.categoryMissing");
+            }
+
+            if (!Sexes.Valid((draft.Sex ?? "").Trim()))
+            {
+                errors.Add("candidate.sex");
             }
 
             return errors;
@@ -255,6 +287,26 @@ namespace AutoEcole.Application
         public void Archive(string candidateId, string savedAt)
         {
             _store.Archive(candidateId, savedAt);
+        }
+
+        /// <summary>Records the delegation's file number and date (dd/MM/yyyy). Both empty clears them.</summary>
+        public IReadOnlyList<string> SetDelegationFile(string enrolmentId, string fileNumber, string filedOn, string savedAt)
+        {
+            var number = (fileNumber ?? "").Trim();
+            var day = (filedOn ?? "").Trim();
+            var iso = "";
+            if (day.Length > 0)
+            {
+                if (!DateTime.TryParseExact(day, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                {
+                    return new[] { "candidate.delegationDate" };
+                }
+
+                iso = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            }
+
+            _store.SetDelegationFile(enrolmentId, number, iso, savedAt);
+            return new string[0];
         }
     }
 }
