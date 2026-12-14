@@ -34,6 +34,8 @@ namespace AutoEcole.Desktop
         private readonly LedgerEditor _ledger;
         private readonly OfficeEditor _office;
         private readonly BackupEditor _backups;
+        private readonly Localizer _localizer;
+        private readonly ViewModels.CandidatesBoardViewModel _board;
         private readonly List<BackupRow> _backupRows = new List<BackupRow>();
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
@@ -69,8 +71,26 @@ namespace AutoEcole.Desktop
             _office = new OfficeEditor(office, office);
             _backups = new BackupEditor(new SqliteBackupStore(paths.DatabaseFile), paths);
             _catalog = catalog;
+            _localizer = new Localizer(catalog);
+            var examStore = new SqliteExamStore(paths.DatabaseFile);
+            _board = new ViewModels.CandidatesBoardViewModel(_localizer, new SqliteCandidateBoardStore(paths.DatabaseFile),
+                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), new ExamEditor(examStore), () => _session?.UserId)
+            {
+                CategoryForNewSessions = () => _programmes.CurrentProgrammes().Select(programme => programme.CategoryId).FirstOrDefault() ?? ""
+            };
+            _board.OpenCandidateRequested += (sender, candidateId) =>
+            {
+                ShowCandidates();
+                ShowCandidate(candidateId);
+            };
+            _board.NewCandidateRequested += (sender, args) =>
+            {
+                ShowCandidates();
+                CandidateNewButton_Click(this, new RoutedEventArgs());
+            };
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
+            CandidateBoard.DataContext = _board;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
@@ -110,6 +130,20 @@ namespace AutoEcole.Desktop
             FontFamily = new FontFamily(new Uri(directory, UriKind.Absolute), "Segoe UI, ./#Noto Naskh Arabic");
         }
 
+        private void OpenCandidateBoard_Click(object sender, RoutedEventArgs e)
+        {
+            ShowCandidateBoard();
+        }
+
+        private void ShowCandidateBoard()
+        {
+            HideWorkPanels();
+            SetDesk(true, "board");
+            _timer.Start();
+            Apply();
+            _board.Refresh();
+        }
+
         private void NavDay_Click(object sender, RoutedEventArgs e)
         {
             ShowHome();
@@ -125,7 +159,8 @@ namespace AutoEcole.Desktop
             var idle = (Style)FindResource("NavButton");
             var selected = (Style)FindResource("NavButtonSelected");
             NavDay.Style = section == "home" ? selected : idle;
-            NavCandidates.Style = section == "candidates" ? selected : idle;
+            NavCandidates.Style = section == "candidates" || section == "board" ? selected : idle;
+            CandidateBoard.Visibility = section == "board" ? Visibility.Visible : Visibility.Collapsed;
             NavLessons.Style = section == "lessons" ? selected : idle;
             NavExams.Style = section == "exams" ? selected : idle;
             NavLedger.Style = section == "ledger" ? selected : idle;
@@ -230,6 +265,8 @@ namespace AutoEcole.Desktop
         {
             FlowDirection = _catalog.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             ApplyFont();
+            _localizer.Refresh();
+            _board.Relabel();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -700,6 +737,9 @@ namespace AutoEcole.Desktop
                     break;
                 case "candidates":
                     ShowCandidates();
+                    break;
+                case "board":
+                    ShowCandidateBoard();
                     break;
                 case "lessons":
                     ShowLessons();
