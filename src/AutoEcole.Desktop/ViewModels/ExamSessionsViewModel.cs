@@ -47,10 +47,20 @@ namespace AutoEcole.Desktop.ViewModels
             ShowListCommand = new RelayCommand(() => ResultsMode = false);
             ShowResultsCommand = new RelayCommand(() => ResultsMode = true);
             SingleExamsCommand = new RelayCommand(() => SingleExamsRequested?.Invoke(this, EventArgs.Empty));
+            PrintListCommand = new RelayCommand(() =>
+            {
+                if (IsExisting)
+                {
+                    PrintListRequested?.Invoke(this, _selectedId);
+                }
+            });
         }
 
         /// <summary>Asks the shell for the older one-exam-at-a-time screen (exams outside a session).</summary>
         public event EventHandler? SingleExamsRequested;
+
+        /// <summary>Asks the shell to print the session's official list (Model 01); carries the session id.</summary>
+        public event EventHandler<string>? PrintListRequested;
 
         public Localizer L { get; }
 
@@ -72,6 +82,8 @@ namespace AutoEcole.Desktop.ViewModels
         public RelayCommand ShowResultsCommand { get; }
 
         public RelayCommand SingleExamsCommand { get; }
+
+        public RelayCommand PrintListCommand { get; }
 
         public bool HasSessions => Sessions.Count > 0;
 

@@ -86,9 +86,11 @@ namespace AutoEcole.Desktop
                 CategoryForNewSessions = _board.CategoryForNewSessions
             };
             _examSessions.SingleExamsRequested += (sender, args) => ShowExams();
+            _examSessions.PrintListRequested += (sender, sessionId) => PrintExamList(sessionId);
             _journey = new ViewModels.CandidateJourneyViewModel(_localizer, _exams,
                 new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), _candidateEditor, () => _session?.UserId);
             _journey.Notify += (sender, text) => ShowToastText(text);
+            _journey.PrintCardRequested += (sender, enrolmentId) => PrintTrainingCard(enrolmentId);
             _journey.Changed += (sender, args) =>
             {
                 if (!string.IsNullOrEmpty(_openCandidateId))

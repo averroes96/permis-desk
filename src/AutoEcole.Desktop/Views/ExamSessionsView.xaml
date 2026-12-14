@@ -170,6 +170,7 @@
                 <!-- Mode -->
                 <DockPanel Margin="0,0,0,10" Visibility="{Binding IsExisting, Converter={StaticResource Visible}}">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Command="{Binding PrintListCommand}" Content="{Binding L[sessions.print]}" Margin="0,0,16,0" />
                         <Button Command="{Binding ShowListCommand}" Content="{Binding L[sessions.mode.list]}" Margin="0,0,8,0">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">

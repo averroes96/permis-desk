@@ -27,16 +27,7 @@ namespace AutoEcole.Documents
                 Directory.CreateDirectory(directory);
             }
 
-            QuestPDF.Settings.License = LicenseType.Community;
-            lock (Gate)
-            {
-                if (!_fontRegistered)
-                {
-                    QuestPDF.Drawing.FontManager.RegisterFontFromFile(fontPath);
-                    _fontRegistered = true;
-                }
-            }
-
+            Prepare(fontPath);
             Document.Create(container =>
             {
                 container.Page(page =>
@@ -93,6 +84,25 @@ namespace AutoEcole.Documents
                     });
                 });
             }).GeneratePdf(pdfPath);
+        }
+
+        /// <summary>Licence and the bundled Arabic font, registered once per process.</summary>
+        internal static void Prepare(string fontPath)
+        {
+            if (!File.Exists(fontPath))
+            {
+                throw new FileNotFoundException("The Arabic font is missing.", fontPath);
+            }
+
+            QuestPDF.Settings.License = LicenseType.Community;
+            lock (Gate)
+            {
+                if (!_fontRegistered)
+                {
+                    QuestPDF.Drawing.FontManager.RegisterFontFromFile(fontPath);
+                    _fontRegistered = true;
+                }
+            }
         }
 
         private static string[] Captions(System.Collections.Generic.List<string> keys, Func<string, string> text)

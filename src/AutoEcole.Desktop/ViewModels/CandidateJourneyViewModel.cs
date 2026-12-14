@@ -41,6 +41,9 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>Raised with a short confirmation for the shell's toast.</summary>
         public event EventHandler<string>? Notify;
 
+        /// <summary>Asks the shell to print the training card (Annex 04); carries the enrolment id.</summary>
+        public event EventHandler<string>? PrintCardRequested;
+
         public Localizer L { get; }
 
         public ObservableCollection<EnrolmentJourneyViewModel> Enrolments { get; } = new ObservableCollection<EnrolmentJourneyViewModel>();
@@ -191,6 +194,7 @@ namespace AutoEcole.Desktop.ViewModels
 
             card.SkipCommand = new RelayCommand(() => Skip(enrolmentId, next));
             card.SaveDelegationCommand = new RelayCommand(() => SaveDelegation(card));
+            card.PrintCardCommand = new RelayCommand(() => PrintCardRequested?.Invoke(this, enrolmentId));
             return card;
         }
 
@@ -420,6 +424,8 @@ namespace AutoEcole.Desktop.ViewModels
         public RelayCommand SkipCommand { get; set; } = Nothing;
 
         public RelayCommand SaveDelegationCommand { get; set; } = Nothing;
+
+        public RelayCommand PrintCardCommand { get; set; } = Nothing;
     }
 
     public sealed class JourneyStepViewModel

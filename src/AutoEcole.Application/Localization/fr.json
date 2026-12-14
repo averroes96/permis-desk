@@ -475,5 +475,9 @@
   "journey.delegation.date": "Déposé le (JJ/MM/AAAA)",
   "journey.history": "Historique des examens",
   "journey.col.date": "Date",
-  "journey.col.centre": "Centre"
+  "journey.col.centre": "Centre",
+  "sessions.print": "Imprimer la liste (modèle 01)",
+  "journey.printCard": "Fiche de formation (annexe 04)",
+  "forms.saved": "PDF créé : {0}",
+  "forms.failed": "Le PDF n'a pas pu être créé : {0}"
 }

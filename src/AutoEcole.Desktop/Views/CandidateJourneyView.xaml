@@ -108,6 +108,7 @@
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Plate}" Background="{StaticResource Brush.Primary}" BorderBrush="{StaticResource Brush.Primary}">
                                         <TextBlock Text="{Binding PhasePlate}" Foreground="White" FontSize="12" FontWeight="Bold" />
                                     </Border>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0,0,12,0" VerticalAlignment="Center" Command="{Binding PrintCardCommand}" Content="{Binding DataContext.L[journey.printCard], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                     <StackPanel>
                                         <TextBlock Text="{Binding DataContext.L[journey.section], RelativeSource={RelativeSource AncestorType=UserControl}}" FontSize="14" FontWeight="Bold" />
                                         <TextBlock Text="{Binding Title}" Foreground="{StaticResource Brush.Muted}" FontSize="12" Margin="0,2,0,0" />

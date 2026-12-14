@@ -475,5 +475,9 @@
   "journey.delegation.date": "تاريخ الإيداع (يوم/شهر/سنة)",
   "journey.history": "سجل الامتحانات",
   "journey.col.date": "التاريخ",
-  "journey.col.centre": "المركز"
+  "journey.col.centre": "المركز",
+  "sessions.print": "طباعة القائمة (النموذج 01)",
+  "journey.printCard": "بطاقة التكوين (الملحق 04)",
+  "forms.saved": "تم إنشاء ملف PDF: {0}",
+  "forms.failed": "تعذر إنشاء ملف PDF: {0}"
 }

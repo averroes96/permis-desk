@@ -201,6 +201,12 @@ namespace AutoEcole.Application
             return _dashboard.Counts(today);
         }
 
+        /// <summary>The school's name and address as printed on documents.</summary>
+        public SchoolHeading School()
+        {
+            return _print.School();
+        }
+
         public PrintableDocument IssueReceipt(string transactionId, string language, Guid userId, string issuedAt)
         {
             var facts = _print.Receipt(transactionId);

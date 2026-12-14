@@ -165,6 +165,9 @@ namespace AutoEcole.Application
 
         IReadOnlyList<LessonRecord> Lessons(string fromInclusive, string toExclusive);
 
+        /// <summary>Every lesson of one enrolment, oldest first.</summary>
+        IReadOnlyList<LessonRecord> LessonsFor(string enrolmentId);
+
         LessonRecord Load(string id);
 
         TrainingProgress Progress(string enrolmentId);
@@ -263,6 +266,11 @@ namespace AutoEcole.Application
         public LessonRecord Open(string id)
         {
             return _store.Load(id);
+        }
+
+        public IReadOnlyList<LessonRecord> LessonsFor(string enrolmentId)
+        {
+            return _store.LessonsFor(enrolmentId);
         }
 
         public TrainingProgress Progress(string enrolmentId)
