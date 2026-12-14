@@ -199,9 +199,14 @@ SELECT t.id AS Id, t.public_code AS PublicCode, COALESCE(t.enrolment_id, '') AS 
        t.occurred_on AS OccurredOn, COALESCE(t.payment_method_id, '') AS PaymentMethodId,
        COALESCE(m.label_fr, '') AS MethodLabelFr, COALESCE(m.label_ar, '') AS MethodLabelAr,
        COALESCE(t.external_reference, '') AS ExternalReference, COALESCE(t.notes, '') AS Notes,
-       CASE WHEN EXISTS (SELECT 1 FROM financial_transactions r WHERE r.reverses_transaction_id = t.id) THEN 1 ELSE 0 END AS Reversed
+       CASE WHEN EXISTS (SELECT 1 FROM financial_transactions r WHERE r.reverses_transaction_id = t.id) THEN 1 ELSE 0 END AS Reversed,
+       COALESCE((SELECT r.public_code FROM financial_transactions r WHERE r.reverses_transaction_id = t.id), '') AS ReversedByCode,
+       COALESCE(o.public_code, '') AS ReversesCode,
+       COALESCE(rc.public_number, '') AS ReceiptNumber
 FROM financial_transactions t
-LEFT JOIN payment_methods m ON m.id = t.payment_method_id";
+LEFT JOIN payment_methods m ON m.id = t.payment_method_id
+LEFT JOIN financial_transactions o ON o.id = t.reverses_transaction_id
+LEFT JOIN receipts rc ON rc.transaction_id = t.id";
 
         private static LedgerRow Finish(LedgerDbRow row)
         {
@@ -221,7 +226,10 @@ LEFT JOIN payment_methods m ON m.id = t.payment_method_id";
                 MethodLabelAr = row.MethodLabelAr,
                 ExternalReference = row.ExternalReference,
                 Notes = row.Notes,
-                Reversed = row.Reversed == 1
+                Reversed = row.Reversed == 1,
+                ReversedByCode = row.ReversedByCode,
+                ReversesCode = row.ReversesCode,
+                ReceiptNumber = row.ReceiptNumber
             };
         }
 
@@ -274,6 +282,12 @@ LEFT JOIN payment_methods m ON m.id = t.payment_method_id";
             public string Notes { get; set; } = "";
 
             public long Reversed { get; set; }
+
+            public string ReversedByCode { get; set; } = "";
+
+            public string ReversesCode { get; set; } = "";
+
+            public string ReceiptNumber { get; set; } = "";
         }
     }
 }

@@ -60,13 +60,36 @@ namespace AutoEcole.Desktop
             }
 
             ShowToastText(string.Format(CultureInfo.InvariantCulture, _catalog.Get("forms.saved"), Path.GetFileName(path)));
+            OpenPdf(path);
+        }
+
+        /// <summary>Receipt or statement: written as PDF (its own layout) and opened in the PDF viewer for printing.</summary>
+        private void OpenSchoolDocument(PrintableDocument document)
+        {
+            string path;
+            try
+            {
+                path = WritePdf(document);
+            }
+            catch (Exception exception) when (!(exception is InvalidOperationException invalid && invalid.Message.StartsWith("doc.", StringComparison.Ordinal)))
+            {
+                // Missing font, locked file, layout error: report it instead of closing the app.
+                ShowToastText(string.Format(CultureInfo.InvariantCulture, _catalog.Get("forms.failed"), exception.Message));
+                return;
+            }
+
+            OpenPdf(path);
+        }
+
+        private static void OpenPdf(string path)
+        {
             try
             {
                 Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
             }
             catch (Exception exception) when (exception is System.ComponentModel.Win32Exception || exception is FileNotFoundException)
             {
-                // No PDF viewer installed: the file is saved and the toast names it.
+                // No PDF viewer installed: the file is saved under Documents.
             }
         }
 
@@ -81,8 +104,7 @@ namespace AutoEcole.Desktop
             try
             {
                 var document = _office.IssueReceipt(transactionId, _catalog.Language, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
-                WritePdf(document);
-                new PrintPreviewWindow(document, _catalog.Get) { Owner = this }.Show();
+                OpenSchoolDocument(document);
                 ReloadCandidate();
             }
             catch (InvalidOperationException exception) when (exception.Message.StartsWith("doc.", StringComparison.Ordinal))
@@ -95,9 +117,8 @@ namespace AutoEcole.Desktop
         {
             try
             {
-                var document = _office.Statement(enrolmentId, _catalog.Language);
-                WritePdf(document);
-                new PrintPreviewWindow(document, _catalog.Get) { Owner = this }.Show();
+                var document = _office.Statement(enrolmentId, _catalog.Language, _session?.DisplayName ?? "", DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
+                OpenSchoolDocument(document);
             }
             catch (InvalidOperationException exception) when (exception.Message.StartsWith("doc.", StringComparison.Ordinal))
             {

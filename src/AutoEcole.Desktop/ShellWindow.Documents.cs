@@ -143,7 +143,7 @@ namespace AutoEcole.Desktop
                 PrintableDocument document;
                 if (kind == DocumentKinds.Statement)
                 {
-                    document = _office.Statement(enrolmentId, language);
+                    document = _office.Statement(enrolmentId, language, _session?.DisplayName ?? "", DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
                 }
                 else if (kind == DocumentKinds.Registration)
                 {
@@ -185,7 +185,8 @@ namespace AutoEcole.Desktop
             }
         }
 
-        private void WritePdf(PrintableDocument document)
+        /// <summary>Writes the PDF under the data folder and returns its full path.</summary>
+        private string WritePdf(PrintableDocument document)
         {
             var logo = document.School.LogoPath ?? "";
             if (logo.Length > 0 && !Path.IsPathRooted(logo))
@@ -199,6 +200,7 @@ namespace AutoEcole.Desktop
                 : document.RelativePath;
             var full = Path.IsPathRooted(relative) ? relative : Path.Combine(_paths.Root, relative.Replace('/', Path.DirectorySeparatorChar));
             QuestPdfDocuments.Write(document, _catalog.Get, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf"), full);
+            return full;
         }
 
         private void RefreshDashboard()

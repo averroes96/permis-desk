@@ -12,13 +12,25 @@ namespace AutoEcole.Documents
         public const string FontFamilyName = "Noto Naskh Arabic";
 
         private static readonly object Gate = new object();
-        private static bool _fontRegistered;
+        private static readonly System.Collections.Generic.HashSet<string> Registered = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         public static void Write(PrintableDocument document, Func<string, string> text, string fontPath, string pdfPath)
         {
             if (!File.Exists(fontPath))
             {
                 throw new FileNotFoundException("The Arabic font is missing.", fontPath);
+            }
+
+            if (document.Receipt != null)
+            {
+                SchoolDocumentsPdf.WriteReceipt(document.Receipt, fontPath, pdfPath);
+                return;
+            }
+
+            if (document.Statement != null)
+            {
+                SchoolDocumentsPdf.WriteStatement(document.Statement, fontPath, pdfPath);
+                return;
             }
 
             var directory = Path.GetDirectoryName(pdfPath);
@@ -95,14 +107,75 @@ namespace AutoEcole.Documents
             }
 
             QuestPDF.Settings.License = LicenseType.Community;
+            // A name with a character no bundled font has (an emoji…) prints a blank box instead of failing the whole document.
+            QuestPDF.Settings.ThrowOnMissingTextGlyphs = false;
             lock (Gate)
             {
-                if (!_fontRegistered)
+                // Once per folder: the app always uses its fonts folder; tests may use another.
+                var directory = Path.GetDirectoryName(Path.GetFullPath(fontPath)) ?? "";
+                if (Registered.Add(directory))
                 {
                     QuestPDF.Drawing.FontManager.RegisterFontFromFile(fontPath);
-                    _fontRegistered = true;
+                    // The interface faces, when they sit next to the Arabic font (the app's fonts folder).
+                    HasOverpass |= RegisterAll(directory, "Overpass-*.ttf");
+                    HasKufi |= RegisterAll(directory, "NotoKufiArabic-*.ttf");
                 }
             }
+        }
+
+        internal static bool HasOverpass { get; private set; }
+
+        internal static bool HasKufi { get; private set; }
+
+        /// <summary>Body faces in fallback order: Latin first in French, Arabic first in Arabic.</summary>
+        internal static string[] BodyFaces(bool arabic)
+        {
+            var faces = new System.Collections.Generic.List<string>();
+            if (arabic)
+            {
+                faces.Add(FontFamilyName);
+            }
+
+            if (HasOverpass)
+            {
+                faces.Add("Overpass");
+            }
+
+            if (!arabic)
+            {
+                faces.Add(FontFamilyName);
+            }
+
+            return faces.ToArray();
+        }
+
+        /// <summary>Heading faces: Kufi for Arabic titles when bundled, as on screen.</summary>
+        internal static string[] HeadingFaces(bool arabic)
+        {
+            if (arabic && HasKufi)
+            {
+                var faces = new System.Collections.Generic.List<string> { "Noto Kufi Arabic" };
+                faces.AddRange(BodyFaces(true));
+                return faces.ToArray();
+            }
+
+            return BodyFaces(arabic);
+        }
+
+        private static bool RegisterAll(string directory, string pattern)
+        {
+            if (directory.Length == 0 || !Directory.Exists(directory))
+            {
+                return false;
+            }
+
+            var files = Directory.GetFiles(directory, pattern);
+            foreach (var file in files)
+            {
+                QuestPDF.Drawing.FontManager.RegisterFontFromFile(file);
+            }
+
+            return files.Length > 0;
         }
 
         private static string[] Captions(System.Collections.Generic.List<string> keys, Func<string, string> text)

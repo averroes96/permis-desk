@@ -97,6 +97,12 @@ namespace AutoEcole.Application
         public long? AmountMinor { get; set; }
 
         public long? BalanceMinor { get; set; }
+
+        /// <summary>Set for a receipt: the PDF uses its own layout (two copies, amount in words).</summary>
+        public ReceiptForm? Receipt { get; set; }
+
+        /// <summary>Set for an account statement: the PDF uses its own layout (running balance).</summary>
+        public StatementForm? Statement { get; set; }
     }
 
     public sealed class ReceiptFacts
@@ -130,6 +136,24 @@ namespace AutoEcole.Application
         public string EnrolmentId { get; set; } = "";
 
         public long BalanceMinor { get; set; }
+
+        public string CandidateCode { get; set; } = "";
+
+        public string CategoryCode { get; set; } = "";
+
+        public string Notes { get; set; } = "";
+
+        /// <summary>Display name of whoever issued the receipt first.</summary>
+        public string IssuedBy { get; set; } = "";
+
+        /// <summary>Net amount billed (charges less discounts) up to and including this entry.</summary>
+        public long DueMinor { get; set; }
+
+        /// <summary>Paid (payments less refunds) before this entry.</summary>
+        public long PaidBeforeMinor { get; set; }
+
+        /// <summary>What was still owed right after this entry.</summary>
+        public long BalanceAfterMinor { get; set; }
 
         public string ExistingNumber { get; set; } = "";
 
@@ -222,15 +246,23 @@ namespace AutoEcole.Application
             {
                 number = _print.AllocateReceipt(transactionId, usedLanguage, userId, issuedAt);
                 path = "Documents/Receipts/" + number + ".pdf";
+                facts = _print.Receipt(transactionId);
             }
 
             var document = ComposeReceipt(facts, usedLanguage);
             document.Number = number;
             document.RelativePath = path;
+            if (document.Receipt != null)
+            {
+                document.Receipt.Number = number;
+            }
+
             return document;
         }
 
-        public PrintableDocument Statement(string enrolmentId, string language)
+        /// <param name="editedBy">Who prints it, shown under the school signature.</param>
+        /// <param name="printedAt">dd/MM/yyyy HH:mm, shown in the header and footer.</param>
+        public PrintableDocument Statement(string enrolmentId, string language, string editedBy = "", string printedAt = "")
         {
             var rows = _print.Entries(enrolmentId);
             var balance = _print.Statement(enrolmentId).BalanceMinor;
@@ -248,6 +280,23 @@ namespace AutoEcole.Application
             }
 
             document.BalanceMinor = balance;
+            var file = _print.CandidateByEnrolment(enrolmentId);
+            var enrolment = Find(file, enrolmentId);
+            var form = new StatementForm
+            {
+                Language = document.Language,
+                School = document.School,
+                Name = file.FamilyName + " " + file.GivenName,
+                ArabicName = (file.ArabicFamilyName + " " + file.ArabicGivenName).Trim(),
+                CandidateCode = file.PublicCode,
+                EnrolmentCode = enrolment.PublicCode,
+                CategoryCode = enrolment.CategoryCode,
+                RegisteredOn = FleetRules.ToDisplayDate(enrolment.RegisteredOn),
+                PrintedAt = printedAt,
+                EditedBy = editedBy
+            };
+            StatementRules.Fill(form, rows, document.Language);
+            document.Statement = form;
             return document;
         }
 
@@ -314,6 +363,26 @@ namespace AutoEcole.Application
             document.Fields.Add(new PrintField { CaptionKey = "doc.method", Value = language == "ar" ? facts.MethodLabelAr : facts.MethodLabelFr });
             document.AmountMinor = facts.AmountMinor;
             document.BalanceMinor = facts.BalanceMinor;
+            document.Receipt = new ReceiptForm
+            {
+                Language = document.Language,
+                IsRefund = facts.Kind == LedgerKinds.Refund,
+                School = document.School,
+                Date = FleetRules.ToDisplayDate(facts.OccurredOn),
+                Name = facts.FamilyName + " " + facts.GivenName,
+                ArabicName = (facts.ArabicFamilyName + " " + facts.ArabicGivenName).Trim(),
+                CandidateCode = facts.CandidateCode,
+                EnrolmentCode = facts.EnrolmentCode,
+                CategoryCode = facts.CategoryCode,
+                AmountMinor = facts.AmountMinor,
+                AmountWords = AmountWords.For(facts.AmountMinor, document.Language),
+                Method = document.Language == "ar" ? facts.MethodLabelAr : facts.MethodLabelFr,
+                Notes = facts.Notes,
+                DueMinor = facts.DueMinor,
+                PaidBeforeMinor = facts.PaidBeforeMinor,
+                BalanceAfterMinor = facts.BalanceAfterMinor,
+                IssuedBy = facts.IssuedBy
+            };
             return document;
         }
 

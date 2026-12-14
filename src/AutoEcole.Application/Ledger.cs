@@ -98,6 +98,15 @@ namespace AutoEcole.Application
         public string Notes { get; set; } = "";
 
         public bool Reversed { get; set; }
+
+        /// <summary>Public code of the reversal that cancelled this entry, or empty.</summary>
+        public string ReversedByCode { get; set; } = "";
+
+        /// <summary>For a reversal: public code of the entry it cancels.</summary>
+        public string ReversesCode { get; set; } = "";
+
+        /// <summary>Receipt number issued for this payment or refund, or empty.</summary>
+        public string ReceiptNumber { get; set; } = "";
     }
 
     public sealed class LedgerStatement
