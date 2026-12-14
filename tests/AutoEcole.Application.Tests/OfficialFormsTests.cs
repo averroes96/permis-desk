@@ -86,7 +86,7 @@ public class OfficialFormsTests
     public void Annex_04_lists_practical_lessons_by_kind_and_the_practical_exams()
     {
         var enrolment = new EnrolmentRecord { Id = "e1", RegisteredOn = "2026-07-12", DelegationFileNumber = "12215/26", DelegationFiledOn = "2026-07-20" };
-        var file = new CandidateFile { FamilyName = "Mebarki", GivenName = "Ilyes", ArabicFamilyName = "مباركي", ArabicGivenName = "إلياس", BirthDate = "2004-02-02", AddressLine = "Cité 200 logements", Commune = "Chlef" };
+        var file = new CandidateFile { FamilyName = "Mebarki", GivenName = "Ilyes", ArabicFamilyName = "مباركي", ArabicGivenName = "إلياس", BirthDate = "2004-02-02", BirthPlace = "Chlef", AddressLine = "Cité 200 logements", Commune = "Chlef" };
         LessonRecord Lesson(string day, string type = LessonTypes.Practical, string status = LessonStatuses.Completed, string instructor = "Mansouri") =>
             new LessonRecord { EnrolmentId = "e1", StartsAt = day + "T10:00", LessonType = type, Status = status, DurationMinutes = 60, InstructorFamilyName = instructor, InstructorGivenName = "Karim" };
         var lessons = new[]
@@ -108,6 +108,7 @@ public class OfficialFormsTests
 
         Assert.Equal("الأمل — ولاية الشلف", form.School);
         Assert.Equal("مباركي إلياس", form.Name);
+        Assert.Equal("2004/02/02 بالشلف", form.BirthDate);
         Assert.Equal("Cité 200 logements، Chlef", form.Address);
         Assert.Equal("2026/07/12", form.RegisteredOn);
         Assert.Equal("2026/07/20", form.DelegationFiledOn);
@@ -122,6 +123,16 @@ public class OfficialFormsTests
         Assert.Equal("", form.Rows[4].Remark);
         Assert.Equal("", form.Rows[5].Date);
         Assert.Equal("Mansouri Karim", form.Instructor);
+    }
+
+    [Theory]
+    [InlineData("2004-02-02", "", "2004/02/02")]
+    [InlineData("2004-02-02", "وهران", "2004/02/02 بوهران")]
+    [InlineData("2004-02-02", "31", "2004/02/02 بوهران")]
+    [InlineData("2004-02-02", "Marseille", "2004/02/02 — Marseille")]
+    public void Birth_line_reads_like_the_paper_form(string date, string place, string printed)
+    {
+        Assert.Equal(printed, OfficialForms.BirthLine(date, place));
     }
 
     [Theory]

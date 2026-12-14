@@ -50,7 +50,7 @@ SELECT id AS Id, public_code AS PublicCode, family_name AS FamilyName, given_nam
        COALESCE(arabic_family_name, '') AS ArabicFamilyName, COALESCE(arabic_given_name, '') AS ArabicGivenName,
        date_of_birth AS BirthDate, phone AS Phone, address_line AS AddressLine, commune AS Commune,
        COALESCE(notes, '') AS Notes, COALESCE(photo_relative_path, '') AS PhotoRelativePath, status AS Status,
-       COALESCE(sex, '') AS Sex
+       COALESCE(sex, '') AS Sex, COALESCE(birth_place, '') AS BirthPlace
 FROM candidates WHERE id = $candidateId;", new { candidateId });
                 file.Enrolments = connection.Query<EnrolmentRecord>(@"
 SELECT e.id AS Id, e.public_code AS PublicCode, e.category_id AS CategoryId, c.code AS CategoryCode,
@@ -99,15 +99,16 @@ ORDER BY t.code;", new { enrolmentId = enrolment.Id, programmeId = enrolment.Pro
                 connection.Execute(@"
 INSERT INTO candidates (
     id, public_code, family_name, given_name, arabic_family_name, arabic_given_name,
-    date_of_birth, phone, address_line, commune, photo_relative_path, status, notes, sex, created_at, updated_at
+    date_of_birth, phone, address_line, commune, photo_relative_path, status, notes, sex, birth_place, created_at, updated_at
 ) VALUES (
     $id, $code, $family, $given, $arabicFamily, $arabicGiven,
-    $birth, $phone, $address, $commune, $photo, 'active', $notes, $sex, $savedAt, $savedAt
+    $birth, $phone, $address, $commune, $photo, 'active', $notes, $sex, $birthPlace, $savedAt, $savedAt
 );", new
                 {
                     id = candidateId,
                     code,
                     sex = BlankToNull(draft.Sex),
+                    birthPlace = BlankToNull(draft.BirthPlace),
                     family = draft.FamilyName.Trim(),
                     given = draft.GivenName.Trim(),
                     arabicFamily = BlankToNull(draft.ArabicFamilyName),
@@ -134,11 +135,12 @@ INSERT INTO candidates (
 UPDATE candidates
 SET family_name = $family, given_name = $given, arabic_family_name = $arabicFamily, arabic_given_name = $arabicGiven,
     date_of_birth = $birth, phone = $phone, address_line = $address, commune = $commune,
-    photo_relative_path = $photo, notes = $notes, sex = $sex, updated_at = $savedAt
+    photo_relative_path = $photo, notes = $notes, sex = $sex, birth_place = $birthPlace, updated_at = $savedAt
 WHERE id = $id;", new
                 {
                     id = candidateId,
                     sex = BlankToNull(draft.Sex),
+                    birthPlace = BlankToNull(draft.BirthPlace),
                     family = draft.FamilyName.Trim(),
                     given = draft.GivenName.Trim(),
                     arabicFamily = BlankToNull(draft.ArabicFamilyName),

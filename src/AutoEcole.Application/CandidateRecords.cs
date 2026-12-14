@@ -32,6 +32,9 @@ namespace AutoEcole.Application
 
         public string BirthDate { get; set; } = "";
 
+        /// <summary>Optional; printed on the Annex 04 training card.</summary>
+        public string BirthPlace { get; set; } = "";
+
         public string Phone { get; set; } = "";
 
         public string AddressLine { get; set; } = "";
@@ -143,6 +146,9 @@ namespace AutoEcole.Application
         public string ArabicGivenName { get; set; } = "";
 
         public string BirthDate { get; set; } = "";
+
+        /// <summary>Optional; printed on the Annex 04 training card.</summary>
+        public string BirthPlace { get; set; } = "";
 
         public string Phone { get; set; } = "";
 

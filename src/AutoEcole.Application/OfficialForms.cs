@@ -188,7 +188,7 @@ namespace AutoEcole.Application
             {
                 School = wilaya.Length > 0 ? school.Name + " — ولاية " + wilaya : school.Name,
                 Name = PersonName(file.ArabicFamilyName, file.ArabicGivenName, file.FamilyName, file.GivenName),
-                BirthDate = FormDate(file.BirthDate),
+                BirthDate = BirthLine(file.BirthDate, file.BirthPlace),
                 Address = string.Join("، ", new[] { file.AddressLine, file.Commune }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part.Trim())),
                 RegisteredOn = FormDate(enrolment.RegisteredOn),
                 DelegationFiledOn = FormDate(enrolment.DelegationFiledOn),
@@ -250,6 +250,20 @@ namespace AutoEcole.Application
             return DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
                 ? date.ToString("yyyy'/'MM'/'dd", CultureInfo.InvariantCulture)
                 : day;
+        }
+
+        /// <summary>"2004/02/02 بالشلف": the place in Arabic when it is a wilaya, with "ب" before an Arabic name.</summary>
+        public static string BirthLine(string birthDate, string birthPlace)
+        {
+            var date = FormDate(birthDate);
+            var place = Wilayas.Arabic(birthPlace);
+            if (place.Length == 0)
+            {
+                return date;
+            }
+
+            var arabic = place.Any(character => character >= '\u0600' && character <= '\u06FF');
+            return (date + (arabic ? " ب" + place : " — " + place)).Trim();
         }
 
         public static string ExamName(string examType)

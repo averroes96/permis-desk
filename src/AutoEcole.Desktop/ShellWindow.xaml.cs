@@ -466,6 +466,7 @@ namespace AutoEcole.Desktop
             ArabicFamilyLabel.Text = _catalog.Get("candidate.arabicFamily");
             ArabicGivenLabel.Text = _catalog.Get("candidate.arabicGiven");
             BirthLabel.Text = _catalog.Get("candidate.birth");
+            BirthPlaceLabel.Text = _catalog.Get("candidate.birthPlace");
             CandidatePhoneLabel.Text = _catalog.Get("candidate.phone");
             CandidateAddressLabel.Text = _catalog.Get("candidate.address");
             CandidateCommuneLabel.Text = _catalog.Get("candidate.commune");

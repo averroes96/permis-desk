@@ -102,6 +102,7 @@ namespace AutoEcole.Desktop
             ArabicFamilyBox.Text = "";
             ArabicGivenBox.Text = "";
             BirthBox.Text = "";
+            BirthPlaceBox.Text = "";
             CandidatePhoneBox.Text = "";
             CandidateAddressBox.Text = "";
             CandidateCommuneBox.Text = "";
@@ -129,6 +130,7 @@ namespace AutoEcole.Desktop
             ArabicFamilyBox.Text = file.ArabicFamilyName;
             ArabicGivenBox.Text = file.ArabicGivenName;
             BirthBox.Text = CandidateRules.ToDisplayDate(file.BirthDate);
+            BirthPlaceBox.Text = file.BirthPlace;
             CandidatePhoneBox.Text = file.Phone;
             CandidateAddressBox.Text = file.AddressLine;
             CandidateCommuneBox.Text = file.Commune;
@@ -309,6 +311,7 @@ namespace AutoEcole.Desktop
                 ArabicFamilyName = ArabicFamilyBox.Text,
                 ArabicGivenName = ArabicGivenBox.Text,
                 BirthDate = BirthBox.Text,
+                BirthPlace = BirthPlaceBox.Text,
                 Phone = CandidatePhoneBox.Text,
                 AddressLine = CandidateAddressBox.Text,
                 Commune = CandidateCommuneBox.Text,

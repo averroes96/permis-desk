@@ -479,5 +479,6 @@
   "sessions.print": "Imprimer la liste (modèle 01)",
   "journey.printCard": "Fiche de formation (annexe 04)",
   "forms.saved": "PDF créé : {0}",
-  "forms.failed": "Le PDF n'a pas pu être créé : {0}"
+  "forms.failed": "Le PDF n'a pas pu être créé : {0}",
+  "candidate.birthPlace": "Lieu de naissance (facultatif)"
 }
