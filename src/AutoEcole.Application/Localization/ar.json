@@ -405,7 +405,6 @@
   "sessions.new": "دورة جديدة",
   "sessions.empty": "لا توجد دورات حاليا.",
   "sessions.pick": "اختر دورة أو أنشئ دورة جديدة.",
-  "sessions.single": "امتحانات فردية (خارج الدورات)",
   "sessions.item": "{0} · {1}",
   "sessions.itemSub": "{0} مترشح · {1}",
   "sessions.status.draft": "قيد التحضير",

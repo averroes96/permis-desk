@@ -478,64 +478,6 @@
                 </Grid>
         </Grid>
 
-        <Grid x:Name="ExamPanel" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <DockPanel Margin="0,0,0,16">
-                    <Button x:Name="ExamBackButton" Visibility="Collapsed" DockPanel.Dock="Right" Click="ExamBackButton_Click" />
-                    <TextBlock x:Name="ExamTitle" Style="{StaticResource PageTitle}" />
-                </DockPanel>
-                <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="320" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="ExamEnrolmentLabel" Margin="0,0,0,8" />
-                        <ComboBox x:Name="ExamEnrolmentList" Visibility="Collapsed" SelectionChanged="ExamEnrolmentList_SelectionChanged" />
-                        <StackPanel x:Name="ExamPeople" />
-                    </StackPanel></Border></ScrollViewer>
-                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
-                <TextBlock x:Name="ExamEligibility" Margin="0,0,0,12" TextWrapping="Wrap" />
-                <Button x:Name="ExamNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="ExamNewButton_Click" />
-                <StackPanel x:Name="ExamResultsList" />
-                <Grid x:Name="ExamForm" Margin="0,12,0,0" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="20" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamAttemptLabel" />
-                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="ExamAttemptText" VerticalAlignment="Center" />
-                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamTypeLabel" />
-                    <ComboBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="ExamTypeList" />
-                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamDateLabel" />
-                    <local:DateField Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="ExamDateBox" />
-                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamCentreLabel" />
-                    <TextBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="ExamCentreBox" />
-                    <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamResultLabel" />
-                    <ComboBox Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="ExamResultList" />
-                    <TextBlock Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamCommentsLabel" />
-                    <TextBox Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="ExamCommentsBox" />
-                </Grid>
-                <TextBlock x:Name="ExamError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-                <Button x:Name="ExamSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="ExamSaveButton_Click" />
-                    </StackPanel></ScrollViewer>
-                </Grid>
-        </Grid>
-
         <Grid x:Name="LessonPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />

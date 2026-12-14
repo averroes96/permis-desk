@@ -31,7 +31,6 @@ namespace AutoEcole.Desktop
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
-            ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
             BackupPanel.Visibility = Visibility.Collapsed;

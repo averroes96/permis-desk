@@ -405,7 +405,6 @@
   "sessions.new": "Nouvelle session",
   "sessions.empty": "Aucune session pour le moment.",
   "sessions.pick": "Choisissez une session ou créez-en une.",
-  "sessions.single": "Examens individuels (hors session)",
   "sessions.item": "{0} · {1}",
   "sessions.itemSub": "{0} candidat(s) · {1}",
   "sessions.status.draft": "En préparation",
