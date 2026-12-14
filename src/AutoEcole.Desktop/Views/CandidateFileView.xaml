@@ -208,6 +208,7 @@
                         </Border>
                         <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top" Margin="18,0,0,0">
                             <Button Style="{StaticResource BandButton}" Command="{Binding PayCommand}" Content="{Binding L[file.pay]}" Margin="0,0,0,8" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}" />
+                            <Button Style="{StaticResource BandOutline}" Command="{Binding PrintProgressCommand}" Content="{Binding L[file.printProgress]}" Margin="0,0,0,8" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}" />
                             <Button Style="{StaticResource BandOutline}" Command="{Binding PrintCardCommand}" Content="{Binding L[journey.printCard]}" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}" />
                         </StackPanel>
                         <Border DockPanel.Dock="Right" BorderBrush="White" BorderThickness="3" CornerRadius="8" Width="76" Padding="4,6" VerticalAlignment="Top" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">

@@ -186,6 +186,425 @@ namespace AutoEcole.Documents
             }).GeneratePdf(pdfPath);
         }
 
+        public static void WriteProgress(ProgressForm form, string fontPath, string pdfPath)
+        {
+            QuestPdfDocuments.Prepare(fontPath);
+            EnsureFolder(pdfPath);
+            var text = TextCatalog.Load(form.Language == "ar" ? "ar" : "fr");
+            var arabic = text.Language == "ar";
+            Document.Create(container =>
+            {
+                container.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.MarginVertical(13, Unit.Millimetre);
+                    page.MarginHorizontal(14, Unit.Millimetre);
+                    page.DefaultTextStyle(style => Body(style, arabic).FontSize(9.5f).FontColor(Ink));
+                    var header = arabic ? page.Header().ContentFromRightToLeft() : page.Header();
+                    header.PaddingBottom(4, Unit.Millimetre).Column(top =>
+                    {
+                        top.Item().Row(row =>
+                        {
+                            row.RelativeItem().Element(cell => SchoolBlock(cell, form.School, text, arabic));
+                            row.AutoItem().AlignRight().Column(title =>
+                            {
+                                title.Item().AlignRight().Text(text.Get("pdf.progress.title")).FontFamily(QuestPdfDocuments.HeadingFaces(arabic)).FontSize(17).Bold();
+                                title.Item().AlignRight().Element(cell => LabelValue(cell, text.Get("pdf.progress.asOf"), form.AsOf, arabic, 8.5f));
+                            });
+                        });
+                        top.Item().PaddingTop(3, Unit.Millimetre).LineHorizontal(2).LineColor(Blue);
+                    });
+
+                    var content = arabic ? page.Content().ContentFromRightToLeft() : page.Content();
+                    content.Column(column =>
+                    {
+                        column.Spacing(3, Unit.Millimetre);
+                        column.Item().Element(cell => ProgressIdentity(cell, form, text, arabic));
+                        column.Item().Element(cell => ProgressJourney(cell, form, text, arabic));
+                        column.Item().Element(cell => ProgressNext(cell, form, text, arabic));
+                        column.Item().Row(row =>
+                        {
+                            row.Spacing(4, Unit.Millimetre);
+                            row.RelativeItem().Column(hours =>
+                            {
+                                hours.Spacing(3, Unit.Millimetre);
+                                hours.Item().Element(cell => Hours(cell, text.Get("pdf.progress.theory"), form.TheoryMinutes, form.TheoryRequired, "", text, arabic));
+                                hours.Item().Element(cell => Hours(cell, text.Get("pdf.progress.practical"), form.PracticalMinutes, form.PracticalRequired,
+                                    form.PlannedLessons > 0 ? string.Format(text.Get("pdf.progress.planned"), form.PlannedLessons) : "", text, arabic));
+                            });
+                            row.RelativeItem().Element(cell => ProgressDocuments(cell, form, text, arabic));
+                        });
+
+                        var exams = form.Journey.History.Where(exam => exam.Result != ExamResults.Cancelled).ToList();
+                        if (exams.Count > 0)
+                        {
+                            column.Item().Column(section =>
+                            {
+                                section.Item().PaddingBottom(1.5f, Unit.Millimetre).Text(text.Get("pdf.progress.exams")).FontSize(8.5f).Bold().FontColor(Muted);
+                                section.Item().Table(table =>
+                                {
+                                    table.ColumnsDefinition(columns =>
+                                    {
+                                        columns.ConstantColumn(70);
+                                        columns.RelativeColumn();
+                                        columns.RelativeColumn();
+                                        columns.ConstantColumn(90);
+                                    });
+                                    table.Header(head =>
+                                    {
+                                        foreach (var caption in new[] { "pdf.col.date", "pdf.progress.col.exam", "pdf.progress.col.centre", "pdf.progress.col.result" })
+                                        {
+                                            head.Cell().Background(Ink).PaddingVertical(4).PaddingHorizontal(5).Text(text.Get(caption)).FontSize(8.5f).Bold().FontColor(Colors.White);
+                                        }
+                                    });
+                                    foreach (var exam in exams)
+                                    {
+                                        Body(table).Text(FleetRules.ToDisplayDate(exam.ExamOn));
+                                        Body(table).Text(text.Get("exam.type." + exam.ExamType)).Bold();
+                                        Latin(Body(table), exam.CentreName, arabic).Text(exam.CentreName.Length > 0 ? exam.CentreName : "—");
+                                        var colour = exam.Result == ExamResults.Passed ? Blue : exam.Result == ExamResults.Failed ? Red : Muted;
+                                        Body(table).Text(text.Get("exam.result." + exam.Result)).Bold().FontColor(colour);
+                                    }
+                                });
+                            });
+                        }
+
+                        column.Item().Column(section =>
+                        {
+                            section.Item().PaddingBottom(1.5f, Unit.Millimetre).Text(text.Get("pdf.progress.lessons")).FontSize(8.5f).Bold().FontColor(Muted);
+                            if (form.Lessons.Count == 0)
+                            {
+                                section.Item().Text(text.Get("pdf.progress.noLessons")).FontColor(Muted);
+                                return;
+                            }
+
+                            section.Item().Table(table =>
+                            {
+                                table.ColumnsDefinition(columns =>
+                                {
+                                    columns.ConstantColumn(72);
+                                    columns.ConstantColumn(58);
+                                    columns.ConstantColumn(48);
+                                    columns.ConstantColumn(80);
+                                    columns.RelativeColumn();
+                                });
+                                table.Header(head =>
+                                {
+                                    foreach (var caption in new[] { "pdf.col.date", "pdf.progress.col.type", "pdf.progress.col.duration", "pdf.progress.col.instructor", "pdf.progress.col.remark" })
+                                    {
+                                        head.Cell().Background(Ink).PaddingVertical(4).PaddingHorizontal(5).Text(text.Get(caption)).FontSize(8.5f).Bold().FontColor(Colors.White);
+                                    }
+                                });
+                                foreach (var lesson in form.Lessons)
+                                {
+                                    var counted = lesson.CountedMinutes > 0;
+                                    Body(table).Text(lesson.Date).FontColor(counted ? Ink : Muted);
+                                    Body(table).Text(text.Get("lesson.type." + lesson.LessonType));
+                                    Body(table).Text(counted ? Duration(lesson.CountedMinutes, text) : "—").Bold();
+                                    Latin(Body(table), lesson.Instructor, arabic).Text(lesson.Instructor);
+                                    var remark = lesson.Status == LessonStatuses.Completed
+                                        ? lesson.Comments
+                                        : text.Get("lesson.status." + lesson.Status) + (lesson.Comments.Length > 0 ? Sep + lesson.Comments : "") + Sep + text.Get("pdf.progress.notCounted");
+                                    Latin(Body(table), remark, arabic).Text(remark).FontSize(8.5f).FontColor(lesson.Status == LessonStatuses.Completed ? Ink : Muted);
+                                }
+                            });
+                        });
+
+                        // Kept whole: with many lessons the signatures move to the next page together.
+                        column.Item().ShowEntire().PaddingTop(1, Unit.Millimetre).Row(row =>
+                        {
+                            row.Spacing(6, Unit.Millimetre);
+                            row.RelativeItem().Element(cell => Signature(cell, text.Get("pdf.progress.signInstructor"), "{0}", form.Instructor, arabic, 10));
+                            row.RelativeItem().Element(cell => Signature(cell, text.Get("pdf.progress.stamp"), "", "", arabic, 10));
+                            row.RelativeItem().Element(cell => Signature(cell, text.Get("pdf.progress.signCandidate"), "", "", arabic, 10));
+                        });
+                    });
+
+                    var footer = arabic ? page.Footer().ContentFromRightToLeft() : page.Footer();
+                    footer.PaddingTop(3, Unit.Millimetre).Row(row =>
+                    {
+                        row.RelativeItem().Text(text.Get("pdf.progress.internal")).FontSize(7.5f).FontColor(Muted);
+                        row.AutoItem().Text(span =>
+                        {
+                            span.DefaultTextStyle(style => style.FontSize(7.5f).FontColor(Muted));
+                            span.Span("AutoEcoleManager" + Sep + (form.PrintedAt.Length > 0 ? form.PrintedAt : form.AsOf) + Sep + text.Get("pdf.page") + " ");
+                            span.CurrentPageNumber();
+                            span.Span("/");
+                            span.TotalPages();
+                        });
+                    });
+                });
+            }).GeneratePdf(pdfPath);
+        }
+
+        private static void ProgressIdentity(IContainer container, ProgressForm form, TextCatalog text, bool arabic)
+        {
+            container.Row(row =>
+            {
+                row.Spacing(4, Unit.Millimetre);
+                row.ConstantItem(22, Unit.Millimetre).Height(25, Unit.Millimetre).Border(1).BorderColor(Line).CornerRadius(4).AlignCenter().AlignMiddle().Element(photo =>
+                {
+                    if (form.PhotoPath.Length > 0 && Path.IsPathRooted(form.PhotoPath) && File.Exists(form.PhotoPath))
+                    {
+                        photo.Image(form.PhotoPath).FitArea();
+                    }
+                    else
+                    {
+                        photo.Text(text.Get("pdf.progress.photo")).FontSize(8).FontColor(Muted);
+                    }
+                });
+                row.RelativeItem().Column(info =>
+                {
+                    info.Spacing(1.5f, Unit.Millimetre);
+                    info.Item().Row(line =>
+                    {
+                        line.Spacing(3, Unit.Millimetre);
+                        line.RelativeItem().Element(cell => InfoBox(cell, text.Get("pdf.statement.candidate"), form.Name, form.ArabicName, arabic));
+                        var born = form.BirthDate + (form.BirthPlace.Length > 0 ? Sep + form.BirthPlace : "");
+                        line.RelativeItem().Element(cell => InfoBox(cell, text.Get("pdf.progress.born"), born, "", arabic));
+                    });
+                    info.Item().Row(line =>
+                    {
+                        line.Spacing(3, Unit.Millimetre);
+                        line.RelativeItem().Element(cell => InfoBox(cell, text.Get("pdf.statement.codes"), form.CandidateCode + Sep + form.EnrolmentCode, "", arabic));
+                        line.RelativeItem().Element(cell => InfoBox(cell, text.Get("pdf.progress.delegation"),
+                            form.DelegationFileNumber.Length > 0 ? form.DelegationFileNumber : "—", "", arabic));
+                    });
+                });
+                row.ConstantItem(22, Unit.Millimetre).Background(Blue).CornerRadius(5).Padding(2, Unit.Millimetre).AlignMiddle().Column(plate =>
+                {
+                    plate.Item().AlignCenter().Text(form.CategoryCode).FontSize(26).Bold().FontColor(Colors.White);
+                    plate.Item().AlignCenter().Text(text.Get("pdf.progress.category")).FontSize(7).Bold().FontColor(Colors.White);
+                });
+            });
+        }
+
+        /// <summary>Registration → Code → Manoeuvres → Circulation → Licence, with the date each step was reached.</summary>
+        private static void ProgressJourney(IContainer container, ProgressForm form, TextCatalog text, bool arabic)
+        {
+            var steps = form.Journey.Steps;
+            container.Column(section =>
+            {
+                section.Item().PaddingBottom(2, Unit.Millimetre).Text(text.Get("pdf.progress.journey")).FontSize(8.5f).Bold().FontColor(Muted);
+                section.Item().Row(row =>
+                {
+                    for (var index = 0; index < steps.Count; index++)
+                    {
+                        var step = steps[index];
+                        var before = index > 0 && steps[index - 1].State == StepStates.Done && step.State != StepStates.Upcoming;
+                        var after = index < steps.Count - 1 && step.State == StepStates.Done && steps[index + 1].State != StepStates.Upcoming;
+                        var label = step.Key == JourneySteps.Registration
+                            ? text.Get("journey.step.registration")
+                            : step.Key == JourneySteps.Licensed ? text.Get("journey.step.licensed") : index + " · " + text.Get("exam.type." + step.Key);
+                        var sub = step.State == StepStates.Done
+                            ? (step.Date.Length > 0 ? FleetRules.ToDisplayDate(step.Date) : text.Get("journey.passed"))
+                            : step.State == StepStates.Current ? string.Format(text.Get("journey.inProgress"), step.Attempts) : text.Get("journey.upcoming");
+                        var first = index == 0;
+                        var last = index == steps.Count - 1;
+                        row.RelativeItem().Column(cell =>
+                        {
+                            cell.Item().Height(9, Unit.Millimetre).Row(track =>
+                            {
+                                track.RelativeItem().AlignMiddle().Element(line => Connector(line, !first, before));
+                                track.ConstantItem(8, Unit.Millimetre).Element(dot => StepDot(dot, step.State, index == steps.Count - 1));
+                                track.RelativeItem().AlignMiddle().Element(line => Connector(line, !last, after));
+                            });
+                            cell.Item().PaddingTop(1.5f, Unit.Millimetre).AlignCenter().Text(label.Replace(" · ", Sep)).FontSize(8.5f).Bold();
+                            cell.Item().AlignCenter().Text(sub.Replace(" · ", Sep)).FontSize(8).FontColor(step.State == StepStates.Current ? Blue : Muted);
+                        });
+                    }
+                });
+            });
+        }
+
+        private static void Connector(IContainer container, bool shown, bool done)
+        {
+            if (!shown)
+            {
+                return;
+            }
+
+            if (done)
+            {
+                container.LineHorizontal(3).LineColor(Blue);
+            }
+            else
+            {
+                container.LineHorizontal(1.5f).LineColor(Muted).LineDashPattern(new[] { 3f, 2.5f });
+            }
+        }
+
+        private static void StepDot(IContainer container, string state, bool licence)
+        {
+            var dot = container.AlignCenter().AlignMiddle().Width(state == StepStates.Current ? 8 : 7, Unit.Millimetre).Height(state == StepStates.Current ? 8 : 7, Unit.Millimetre);
+            if (state == StepStates.Done)
+            {
+                dot.CornerRadius(10, Unit.Millimetre).Background(Blue);
+            }
+            else if (state == StepStates.Current)
+            {
+                dot.CornerRadius(1.5f, Unit.Millimetre).Background(Blue).Border(2).BorderColor(Ink);
+            }
+            else
+            {
+                dot.CornerRadius(10, Unit.Millimetre).Border(1.5f).BorderColor(licence ? Blue : Muted).Background(Colors.White);
+            }
+        }
+
+        private static void ProgressNext(IContainer container, ProgressForm form, TextCatalog text, bool arabic)
+        {
+            var journey = form.Journey;
+            container.Background(Soft).CornerRadius(5).Padding(2.5f, Unit.Millimetre).Column(box =>
+            {
+                if (journey.IsLicensed)
+                {
+                    var on = journey.Steps[journey.Steps.Count - 1].Date;
+                    box.Item().Text(on.Length > 0 ? string.Format(text.Get("pdf.progress.licensedOn"), FleetRules.ToDisplayDate(on)) : text.Get("phase.licensed")).FontSize(11).Bold().FontColor(Blue);
+                    return;
+                }
+
+                var exam = text.Get("exam.type." + journey.Phase);
+                box.Item().Text(string.Format(text.Get("pdf.progress.next"), arabic ? exam : exam.ToLowerInvariant())).FontSize(11).Bold();
+                var pending = journey.PendingExam;
+                if (pending != null)
+                {
+                    var registered = new List<Piece> { new Piece(text.Get("pdf.progress.registered")), new Piece(FleetRules.ToDisplayDate(pending.ExamOn), true, false) };
+                    if (pending.CentreName.Length > 0)
+                    {
+                        registered.Add(new Piece("–"));
+                        registered.Add(new Piece(pending.CentreName, false, false));
+                    }
+
+                    Inline(box.Item(), registered, arabic, 9.5f);
+                    return;
+                }
+
+                var blocking = form.Blocking;
+                if (blocking.Count == 0)
+                {
+                    box.Item().Text(text.Get("pdf.progress.ready")).FontColor(Green).Bold();
+                    return;
+                }
+
+                box.Item().Text(text.Get("pdf.progress.missing")).FontColor(Muted);
+                foreach (var document in blocking)
+                {
+                    var label = arabic && document.LabelAr.Length > 0 ? document.LabelAr : document.LabelFr;
+                    box.Item().Text("– " + label + " (" + text.Get("candidate.status." + document.Status).ToLowerInvariant() + ")").FontColor(Red);
+                }
+            });
+        }
+
+        /// <summary>Hours done against the programme minimum; one square per hour when there is a minimum.</summary>
+        private static void Hours(IContainer container, string caption, int minutes, int required, string extra, TextCatalog text, bool arabic)
+        {
+            container.Border(2).BorderColor(Ink).CornerRadius(5).Padding(2.5f, Unit.Millimetre).Column(card =>
+            {
+                card.Item().Text(caption).FontSize(7.5f).Bold().FontColor(Muted);
+                var done = minutes / 60;
+                var needed = required / 60;
+                card.Item().Text(span =>
+                {
+                    span.Span(Duration(minutes, text)).FontSize(16).Bold();
+                    if (needed > 0)
+                    {
+                        span.Span(" / " + string.Format(text.Get("pdf.hours"), needed)).FontColor(Muted);
+                    }
+                });
+                if (needed > 0)
+                {
+                    card.Item().PaddingTop(1.5f, Unit.Millimetre).Inlined(cells =>
+                    {
+                        cells.Spacing(1.6f);
+                        var shown = Math.Min(needed, 40);
+                        for (var hour = 0; hour < shown; hour++)
+                        {
+                            var cell = cells.Item().Width(6).Height(6);
+                            if (hour < done)
+                            {
+                                cell.Background(Blue);
+                            }
+                            else
+                            {
+                                cell.Border(0.8f).BorderColor(Muted);
+                            }
+                        }
+                    });
+                }
+
+                var rest = needed > done
+                    ? string.Format(text.Get("pdf.progress.rest"), needed - done)
+                    : needed > 0 ? text.Get("pdf.progress.reached") : text.Get("pdf.progress.noMinimum");
+                card.Item().PaddingTop(1.5f, Unit.Millimetre).Text(rest + (extra.Length > 0 ? Sep + extra : "")).FontSize(8).FontColor(Muted);
+            });
+        }
+
+        private static void ProgressDocuments(IContainer container, ProgressForm form, TextCatalog text, bool arabic)
+        {
+            var mandatory = form.Documents.Where(document => document.Mandatory).ToList();
+            var validated = mandatory.Count(document => document.Status == DocumentStatuses.Validated);
+            container.Border(1).BorderColor(Line).CornerRadius(5).Padding(3, Unit.Millimetre).Column(card =>
+            {
+                card.Spacing(1.2f, Unit.Millimetre);
+                card.Item().Text(string.Format(text.Get("pdf.progress.documents"), validated, mandatory.Count)).FontSize(7.5f).Bold().FontColor(Muted);
+                foreach (var document in form.Documents)
+                {
+                    var label = arabic && document.LabelAr.Length > 0 ? document.LabelAr : document.LabelFr;
+                    card.Item().Row(row =>
+                    {
+                        row.ConstantItem(4, Unit.Millimetre).AlignMiddle().Element(mark => DocumentMark(mark, document.Status));
+                        row.RelativeItem().PaddingHorizontal(1.5f, Unit.Millimetre).Text(label + (document.Mandatory ? "" : " *")).FontSize(8.5f);
+                        row.AutoItem().Text(text.Get("candidate.status." + document.Status)).FontSize(8).Bold().FontColor(StatusColour(document.Status));
+                    });
+                }
+
+                if (form.Documents.Any(document => !document.Mandatory))
+                {
+                    card.Item().Text("* " + text.Get("pdf.progress.optional")).FontSize(7.5f).FontColor(Muted);
+                }
+            });
+        }
+
+        /// <summary>Sign-like marks: blue disc validated, amber square to check, red ring missing or refused.</summary>
+        private static void DocumentMark(IContainer container, string status)
+        {
+            var mark = container.Width(3, Unit.Millimetre).Height(3, Unit.Millimetre);
+            switch (status)
+            {
+                case DocumentStatuses.Validated:
+                    mark.CornerRadius(2, Unit.Millimetre).Background(Blue);
+                    break;
+                case DocumentStatuses.Submitted:
+                case DocumentStatuses.UnderReview:
+                    mark.CornerRadius(0.5f, Unit.Millimetre).Border(1.2f).BorderColor("#B45309");
+                    break;
+                default:
+                    mark.CornerRadius(2, Unit.Millimetre).Border(1.2f).BorderColor(Red);
+                    break;
+            }
+        }
+
+        private static string StatusColour(string status)
+        {
+            switch (status)
+            {
+                case DocumentStatuses.Validated:
+                    return Blue;
+                case DocumentStatuses.Submitted:
+                case DocumentStatuses.UnderReview:
+                    return "#B45309";
+                default:
+                    return Red;
+            }
+        }
+
+        private static string Duration(int minutes, TextCatalog text)
+        {
+            var hours = minutes / 60;
+            var rest = minutes % 60;
+            return rest == 0 ? string.Format(text.Get("pdf.hours"), hours) : string.Format(text.Get("pdf.hoursMinutes"), hours, rest.ToString("00", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
         private static void ReceiptCopy(IContainer container, ReceiptForm form, TextCatalog text, bool arabic, string copyLabel)
         {
             var currency = text.Get("pdf.currency");
@@ -447,12 +866,12 @@ namespace AutoEcole.Documents
         }
 
         /// <summary>A signature box; under it "Reçu par : {0}" when the name is known.</summary>
-        private static void Signature(IContainer container, string caption, string underFormat, string name, bool arabic)
+        private static void Signature(IContainer container, string caption, string underFormat, string name, bool arabic, float height = 13)
         {
             container.Column(box =>
             {
                 box.Item().Text(caption).FontSize(8.5f).Bold();
-                box.Item().PaddingTop(1.5f, Unit.Millimetre).Height(13, Unit.Millimetre).Border(0.8f).BorderColor(Line).CornerRadius(4);
+                box.Item().PaddingTop(1.5f, Unit.Millimetre).Height(height, Unit.Millimetre).Border(0.8f).BorderColor(Line).CornerRadius(4);
                 if (name.Length == 0)
                 {
                     return;

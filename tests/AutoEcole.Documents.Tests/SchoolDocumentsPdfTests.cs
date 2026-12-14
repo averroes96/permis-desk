@@ -119,4 +119,60 @@ public class SchoolDocumentsPdfTests
         SchoolDocumentsPdf.WriteStatement(form, Fonts(), path);
         Assert.Equal(1, Pages(path));
     }
+
+    private static ProgressForm Progress(string language)
+    {
+        var form = new ProgressForm { Language = language, School = School, AsOf = "14/12/2026", PrintedAt = "14/12/2026 10:32" };
+        var enrolment = new EnrolmentRecord
+        {
+            Id = "e1", PublicCode = "EN-2026-000098", CategoryCode = "B", Phase = Phases.Manoeuvres, RegisteredOn = "2026-10-12", DelegationFileNumber = "15204/26",
+            Documents = new List<EnrolmentDocument>
+            {
+                new EnrolmentDocument { LabelFr = "Certificat de résidence", LabelAr = "شهادة الإقامة", Mandatory = true, Status = DocumentStatuses.Validated },
+                new EnrolmentDocument { LabelFr = "Copie de la carte nationale", LabelAr = "نسخة من بطاقة التعريف الوطني", Mandatory = true, Status = DocumentStatuses.Validated },
+                new EnrolmentDocument { LabelFr = "Certificat médical", LabelAr = "شهادة طبية", Mandatory = true, Status = DocumentStatuses.UnderReview },
+                new EnrolmentDocument { LabelFr = "Photos d'identité", LabelAr = "صور شمسية", Mandatory = true, Status = DocumentStatuses.Missing },
+                new EnrolmentDocument { LabelFr = "Autorisation parentale", LabelAr = "تصريح أبوي", Mandatory = false, Status = DocumentStatuses.Missing }
+            }
+        };
+        var file = new CandidateFile { PublicCode = "AE-2026-000123", FamilyName = "Benali", GivenName = "Amine", ArabicFamilyName = "بن علي", ArabicGivenName = "أمين", BirthDate = "2004-01-02", BirthPlace = "Oran" };
+        LessonRecord Lesson(string day, string type, string status, int minutes, string comments) => new LessonRecord
+        {
+            EnrolmentId = "e1", StartsAt = day + "T10:00", LessonType = type, Status = status, DurationMinutes = minutes,
+            CountsTowardHours = status == LessonStatuses.Completed, InstructorGivenName = "Karim", InstructorFamilyName = "Mansouri", Comments = comments
+        };
+        var lessons = new[]
+        {
+            Lesson("2026-12-02", LessonTypes.Theory, LessonStatuses.Completed, 120, "Signalisation, série 11 : 31/40."),
+            Lesson("2026-12-04", LessonTypes.Practical, LessonStatuses.Completed, 60, "Démarrage en côte maîtrisé."),
+            Lesson("2026-12-07", LessonTypes.Practical, LessonStatuses.CandidateAbsent, 60, ""),
+            Lesson("2026-12-11", LessonTypes.Practical, LessonStatuses.Completed, 90, "Créneaux : bonne observation, insertions à travailler."),
+            Lesson("2026-12-17", LessonTypes.Practical, LessonStatuses.Scheduled, 60, "")
+        };
+        var exams = new[]
+        {
+            new ExamRecord { ExamType = ExamTypes.Code, ExamOn = "2026-11-04", CentreName = "Chlef", Result = ExamResults.Failed, AttemptNumber = 1 },
+            new ExamRecord { ExamType = ExamTypes.Code, ExamOn = "2026-11-25", CentreName = "Chlef", Result = ExamResults.Passed, AttemptNumber = 2 }
+        };
+        ProgressRules.Fill(form, file, enrolment, new TrainingProgress { TheoryMinutes = 1440, TheoryRequired = 1800, PracticalMinutes = 540, PracticalRequired = 1800 }, lessons, exams, "2026-12-14");
+        return form;
+    }
+
+    [Theory]
+    [InlineData("fr")]
+    [InlineData("ar")]
+    public void A_progress_sheet_shows_the_phase_hours_documents_and_lessons_on_one_page(string language)
+    {
+        var form = Progress(language);
+        Assert.Equal(Phases.Manoeuvres, form.Journey.Phase);
+        Assert.Equal(2, form.Blocking.Count);
+        Assert.Equal(1, form.PlannedLessons);
+        Assert.Equal(4, form.Lessons.Count);
+        Assert.Equal(0, form.Lessons[1].CountedMinutes);
+        Assert.Equal("K. Mansouri", form.Instructor);
+
+        var path = Output("progression-" + language);
+        SchoolDocumentsPdf.WriteProgress(form, Fonts(), path);
+        Assert.Equal(1, Pages(path));
+    }
 }

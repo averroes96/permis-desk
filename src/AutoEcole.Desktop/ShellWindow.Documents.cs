@@ -155,7 +155,7 @@ namespace AutoEcole.Desktop
                 }
                 else if (kind == DocumentKinds.Progress)
                 {
-                    document = _office.Progress(enrolmentId, language);
+                    document = _office.Progress(enrolmentId, language, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
                 }
                 else if (kind == DocumentKinds.ExamPreparation)
                 {
@@ -195,6 +195,10 @@ namespace AutoEcole.Desktop
             }
 
             document.School.LogoPath = File.Exists(logo) ? logo : "";
+            if (document.Progress != null && document.Progress.PhotoPath.Length > 0 && !Path.IsPathRooted(document.Progress.PhotoPath))
+            {
+                document.Progress.PhotoPath = Path.Combine(_paths.Root, document.Progress.PhotoPath.Replace('/', Path.DirectorySeparatorChar));
+            }
             var relative = string.IsNullOrEmpty(document.RelativePath)
                 ? Path.Combine("Documents", "Generated", document.Kind + "-" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ".pdf")
                 : document.RelativePath;

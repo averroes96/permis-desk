@@ -103,6 +103,9 @@ namespace AutoEcole.Application
 
         /// <summary>Set for an account statement: the PDF uses its own layout (running balance).</summary>
         public StatementForm? Statement { get; set; }
+
+        /// <summary>Set for a progress sheet: the PDF uses its own layout (phases, hours, documents, lessons).</summary>
+        public ProgressForm? Progress { get; set; }
     }
 
     public sealed class ReceiptFacts
@@ -201,6 +204,12 @@ namespace AutoEcole.Application
         CandidateFile CandidateByEnrolment(string enrolmentId);
 
         TrainingProgress Progress(string enrolmentId);
+
+        /// <summary>Every lesson of one enrolment, oldest first.</summary>
+        IReadOnlyList<LessonRecord> Lessons(string enrolmentId);
+
+        /// <summary>Every exam of one enrolment.</summary>
+        IReadOnlyList<ExamRecord> Attempts(string enrolmentId);
 
         IReadOnlyList<LessonRecord> LessonsOn(string day);
 
@@ -310,7 +319,9 @@ namespace AutoEcole.Application
             return PersonSheet(enrolmentId, language, DocumentKinds.Information, "doc.information", true);
         }
 
-        public PrintableDocument Progress(string enrolmentId, string language)
+        /// <param name="today">yyyy-MM-dd the sheet is drawn up to.</param>
+        /// <param name="printedAt">dd/MM/yyyy HH:mm, shown in the footer.</param>
+        public PrintableDocument Progress(string enrolmentId, string language, string today = "", string printedAt = "")
         {
             var file = _print.CandidateByEnrolment(enrolmentId);
             var enrolment = Find(file, enrolmentId);
@@ -319,6 +330,16 @@ namespace AutoEcole.Application
             document.Fields.Add(Person(file, enrolment.PublicCode));
             document.Fields.Add(new PrintField { CaptionKey = "doc.theory", Value = progress.TheoryMinutes + " / " + progress.TheoryRequired });
             document.Fields.Add(new PrintField { CaptionKey = "doc.practical", Value = progress.PracticalMinutes + " / " + progress.PracticalRequired });
+            var day = today.Length > 0 ? today : DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var form = new ProgressForm
+            {
+                Language = document.Language,
+                School = document.School,
+                AsOf = FleetRules.ToDisplayDate(day),
+                PrintedAt = printedAt
+            };
+            ProgressRules.Fill(form, file, enrolment, progress, _print.Lessons(enrolmentId), _print.Attempts(enrolmentId), day);
+            document.Progress = form;
             return document;
         }
 

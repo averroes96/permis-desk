@@ -103,6 +103,7 @@ namespace AutoEcole.Desktop
             _candidateFile.BackRequested += (sender, args) => ShowCandidateBoard();
             _candidateFile.PrintCardRequested += (sender, enrolmentId) => PrintTrainingCard(enrolmentId);
             _candidateFile.StatementRequested += (sender, enrolmentId) => PrintStatement(enrolmentId);
+            _candidateFile.ProgressRequested += (sender, enrolmentId) => PrintProgress(enrolmentId);
             _candidateFile.ReceiptRequested += (sender, transactionId) => PrintReceipt(transactionId);
             _candidateFile.PlanLessonRequested += (sender, args) => ShowLessons();
             _candidateFile.PayDialogRequested += (sender, args) =>

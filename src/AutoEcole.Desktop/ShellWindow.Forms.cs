@@ -126,6 +126,20 @@ namespace AutoEcole.Desktop
             }
         }
 
+        private void PrintProgress(string enrolmentId)
+        {
+            try
+            {
+                var document = _office.Progress(enrolmentId, _catalog.Language, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
+                OpenSchoolDocument(document);
+            }
+            catch (InvalidOperationException exception) when (exception.Message.StartsWith("doc.", StringComparison.Ordinal))
+            {
+                ShowToastText(_catalog.Get(exception.Message));
+            }
+        }
+
         private static string FontPath()
         {
             return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf");

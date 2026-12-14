@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -157,6 +158,153 @@ namespace AutoEcole.Application
             form.DiscountMinor = standing.Where(row => row.Kind == LedgerKinds.Discount).Sum(row => row.AmountMinor);
             form.PaidMinor = standing.Where(row => row.Kind == LedgerKinds.Payment).Sum(row => row.AmountMinor)
                 - standing.Where(row => row.Kind == LedgerKinds.Refund).Sum(row => row.AmountMinor);
+        }
+    }
+}
+
+namespace AutoEcole.Application
+{
+    public sealed class ProgressDocument
+    {
+        public string LabelFr { get; set; } = "";
+
+        public string LabelAr { get; set; } = "";
+
+        public bool Mandatory { get; set; }
+
+        /// <summary>missing, submitted, under_review, validated, rejected, expired.</summary>
+        public string Status { get; set; } = "";
+    }
+
+    public sealed class ProgressLesson
+    {
+        public string Date { get; set; } = "";
+
+        public string LessonType { get; set; } = "";
+
+        public string Status { get; set; } = "";
+
+        /// <summary>Minutes that count towards the hours (0 for a cancelled or missed lesson).</summary>
+        public int CountedMinutes { get; set; }
+
+        public string Instructor { get; set; } = "";
+
+        public string Comments { get; set; } = "";
+    }
+
+    /// <summary>The candidate's progress sheet: where they are on the path to the licence and what is still missing.</summary>
+    public sealed class ProgressForm
+    {
+        public const int LessonRows = 8;
+
+        public string Language { get; set; } = "fr";
+
+        public SchoolHeading School { get; set; } = new SchoolHeading();
+
+        /// <summary>Photo path relative to the data folder; the shell makes it absolute before printing.</summary>
+        public string PhotoPath { get; set; } = "";
+
+        public string Name { get; set; } = "";
+
+        public string ArabicName { get; set; } = "";
+
+        public string BirthDate { get; set; } = "";
+
+        public string BirthPlace { get; set; } = "";
+
+        public string CandidateCode { get; set; } = "";
+
+        public string EnrolmentCode { get; set; } = "";
+
+        public string CategoryCode { get; set; } = "";
+
+        /// <summary>dd/MM/yyyy the sheet is drawn up to.</summary>
+        public string AsOf { get; set; } = "";
+
+        public string PrintedAt { get; set; } = "";
+
+        public CandidateJourney Journey { get; set; } = new CandidateJourney();
+
+        public string DelegationFileNumber { get; set; } = "";
+
+        public int TheoryMinutes { get; set; }
+
+        public int TheoryRequired { get; set; }
+
+        public int PracticalMinutes { get; set; }
+
+        public int PracticalRequired { get; set; }
+
+        /// <summary>Lessons still planned from today on.</summary>
+        public int PlannedLessons { get; set; }
+
+        public List<ProgressDocument> Documents { get; set; } = new List<ProgressDocument>();
+
+        /// <summary>Mandatory documents not validated yet: they keep the candidate off the next exam list.</summary>
+        public List<ProgressDocument> Blocking => Documents.Where(document => document.Mandatory && document.Status != DocumentStatuses.Validated).ToList();
+
+        /// <summary>The most recent lessons, newest first (at most <see cref="LessonRows"/>).</summary>
+        public List<ProgressLesson> Lessons { get; set; } = new List<ProgressLesson>();
+
+        /// <summary>The instructor who gave the most practical lessons, for the signature.</summary>
+        public string Instructor { get; set; } = "";
+    }
+
+    public static class ProgressRules
+    {
+        public static void Fill(ProgressForm form, CandidateFile file, EnrolmentRecord enrolment, TrainingProgress progress,
+            IReadOnlyList<LessonRecord> lessons, IReadOnlyList<ExamRecord> attempts, string today)
+        {
+            form.Name = file.FamilyName + " " + file.GivenName;
+            form.ArabicName = (file.ArabicFamilyName + " " + file.ArabicGivenName).Trim();
+            form.BirthDate = FleetRules.ToDisplayDate(file.BirthDate);
+            form.BirthPlace = file.BirthPlace;
+            form.PhotoPath = file.PhotoRelativePath;
+            form.CandidateCode = file.PublicCode;
+            form.EnrolmentCode = enrolment.PublicCode;
+            form.CategoryCode = enrolment.CategoryCode;
+            form.DelegationFileNumber = enrolment.DelegationFileNumber;
+            form.Journey = CandidateJourneyRules.Build(enrolment, attempts);
+            form.TheoryMinutes = progress.TheoryMinutes;
+            form.TheoryRequired = progress.TheoryRequired;
+            form.PracticalMinutes = progress.PracticalMinutes;
+            form.PracticalRequired = progress.PracticalRequired;
+            form.PlannedLessons = lessons.Count(lesson => lesson.Status == LessonStatuses.Scheduled && string.CompareOrdinal(Day(lesson.StartsAt), today) >= 0);
+            form.Documents = enrolment.Documents
+                .OrderByDescending(document => document.Mandatory)
+                .Select(document => new ProgressDocument { LabelFr = document.LabelFr, LabelAr = document.LabelAr, Mandatory = document.Mandatory, Status = document.Status })
+                .ToList();
+            var given = lessons.Where(lesson => string.CompareOrdinal(Day(lesson.StartsAt), today) <= 0 && lesson.Status != LessonStatuses.Scheduled).ToList();
+            form.Lessons = given
+                .OrderByDescending(lesson => lesson.StartsAt, StringComparer.Ordinal)
+                .Take(ProgressForm.LessonRows)
+                .Select(lesson => new ProgressLesson
+                {
+                    Date = FleetRules.ToDisplayDate(Day(lesson.StartsAt)),
+                    LessonType = lesson.LessonType,
+                    Status = lesson.Status,
+                    CountedMinutes = lesson.CountsTowardHours ? lesson.DurationMinutes : 0,
+                    Instructor = Initial(lesson.InstructorGivenName, lesson.InstructorFamilyName),
+                    Comments = lesson.Comments
+                })
+                .ToList();
+            form.Instructor = given
+                .Where(lesson => lesson.LessonType == LessonTypes.Practical && lesson.Status == LessonStatuses.Completed)
+                .GroupBy(lesson => Initial(lesson.InstructorGivenName, lesson.InstructorFamilyName))
+                .OrderByDescending(group => group.Count())
+                .Select(group => group.Key)
+                .FirstOrDefault() ?? "";
+        }
+
+        private static string Initial(string given, string family)
+        {
+            return string.IsNullOrEmpty(given) ? family : given.Substring(0, 1) + ". " + family;
+        }
+
+        private static string Day(string value)
+        {
+            var text = value ?? "";
+            return text.Length >= 10 ? text.Substring(0, 10) : text;
         }
     }
 }

@@ -33,6 +33,12 @@ namespace AutoEcole.Documents
                 return;
             }
 
+            if (document.Progress != null)
+            {
+                SchoolDocumentsPdf.WriteProgress(document.Progress, fontPath, pdfPath);
+                return;
+            }
+
             var directory = Path.GetDirectoryName(pdfPath);
             if (!string.IsNullOrEmpty(directory))
             {

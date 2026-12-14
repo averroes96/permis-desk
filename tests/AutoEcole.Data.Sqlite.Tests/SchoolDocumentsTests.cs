@@ -61,6 +61,23 @@ public class SchoolDocumentsTests
         Assert.Equal("Amina Bensalem", form.EditedBy);
     }
 
+    [Fact]
+    public void A_progress_sheet_reads_the_enrolment_from_the_database()
+    {
+        var office = Fixture(out _, out _, out var enrolmentId, out _);
+
+        var form = office.Progress(enrolmentId, "ar", "2026-12-14", "14/12/2026 10:32").Progress!;
+
+        Assert.Equal("ar", form.Language);
+        Assert.Equal("14/12/2026", form.AsOf);
+        Assert.Equal(Phases.Code, form.Journey.Phase);
+        Assert.StartsWith("AE-", form.CandidateCode);
+        Assert.Equal("B", form.CategoryCode);
+        Assert.NotEmpty(form.Documents);
+        Assert.Equal(form.Documents.Count(document => document.Mandatory), form.Blocking.Count);
+        Assert.Empty(form.Lessons);
+    }
+
     private static OfficeEditor Fixture(out LedgerEditor ledger, out Guid userId, out string enrolmentId, out string cash)
     {
         var database = TestSchool.Create(out userId);

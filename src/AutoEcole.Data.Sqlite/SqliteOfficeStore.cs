@@ -215,6 +215,16 @@ VALUES ($id, $transactionId, $number, $language, $path, $issuedAt, $userId);", n
             return new SqliteLessonStore(_databaseFile).Progress(enrolmentId);
         }
 
+        public IReadOnlyList<LessonRecord> Lessons(string enrolmentId)
+        {
+            return new SqliteLessonStore(_databaseFile).LessonsFor(enrolmentId);
+        }
+
+        public IReadOnlyList<ExamRecord> Attempts(string enrolmentId)
+        {
+            return new SqliteExamStore(_databaseFile).Attempts(enrolmentId);
+        }
+
         public IReadOnlyList<LessonRecord> LessonsOn(string day)
         {
             var next = DateTime.ParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture).AddDays(1).ToString("yyyy-MM-dd'T'00:00", CultureInfo.InvariantCulture);

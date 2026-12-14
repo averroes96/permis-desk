@@ -67,6 +67,7 @@ namespace AutoEcole.Desktop.ViewModels
             PayCommand = new RelayCommand(() => OpenPay(LedgerKinds.Payment));
             ChargeCommand = new RelayCommand(() => OpenPay(LedgerKinds.Charge));
             PrintCardCommand = new RelayCommand(() => Raise(PrintCardRequested));
+            PrintProgressCommand = new RelayCommand(() => Raise(ProgressRequested));
             StatementCommand = new RelayCommand(() => Raise(StatementRequested));
             PlanLessonCommand = new RelayCommand(() => PlanLessonRequested?.Invoke(this, EventArgs.Empty));
             SavePayCommand = new RelayCommand(SavePay);
@@ -82,6 +83,9 @@ namespace AutoEcole.Desktop.ViewModels
 
         /// <summary>Annex 04 for the enrolment shown; carries its id.</summary>
         public event EventHandler<string>? PrintCardRequested;
+
+        /// <summary>Progress sheet for the enrolment shown; carries its id.</summary>
+        public event EventHandler<string>? ProgressRequested;
 
         /// <summary>Account statement for the enrolment shown; carries its id.</summary>
         public event EventHandler<string>? StatementRequested;
@@ -108,6 +112,8 @@ namespace AutoEcole.Desktop.ViewModels
         public RelayCommand ChargeCommand { get; }
 
         public RelayCommand PrintCardCommand { get; }
+
+        public RelayCommand PrintProgressCommand { get; }
 
         public RelayCommand StatementCommand { get; }
 
