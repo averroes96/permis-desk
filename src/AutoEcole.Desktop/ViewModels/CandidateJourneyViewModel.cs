@@ -10,8 +10,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace AutoEcole.Desktop.ViewModels
 {
     /// <summary>
-    /// The journey section of the candidate file: one card per enrolment with the phase stepper,
-    /// the next step (enrol in a session, record the result), the delegation file and the exam history.
+    /// The journey on the overview tab of the candidate file, for the enrolment the file shows: the phase stepper,
+    /// the next step (enrol in a session, record the result), the file, balance, last exam and delegation cards,
+    /// and the exam history.
     /// </summary>
     public sealed class CandidateJourneyViewModel : ObservableObject
     {
@@ -20,18 +21,22 @@ namespace AutoEcole.Desktop.ViewModels
         private readonly ExamEditor _exams;
         private readonly ExamSessionEditor _sessions;
         private readonly CandidateEditor _candidates;
+        private readonly LedgerEditor _ledger;
         private readonly Func<Guid?> _currentUser;
         private CandidateFile? _file;
+        private string _enrolmentId = "";
+        private long _balanceMinor;
         private Dictionary<string, IReadOnlyList<ExamRecord>> _attempts = new Dictionary<string, IReadOnlyList<ExamRecord>>();
         private IReadOnlyList<ExamSessionSummary> _upcoming = Array.Empty<ExamSessionSummary>();
         private string _error = "";
 
-        public CandidateJourneyViewModel(Localizer localizer, ExamEditor exams, ExamSessionEditor sessions, CandidateEditor candidates, Func<Guid?> currentUser)
+        public CandidateJourneyViewModel(Localizer localizer, ExamEditor exams, ExamSessionEditor sessions, CandidateEditor candidates, LedgerEditor ledger, Func<Guid?> currentUser)
         {
             L = localizer;
             _exams = exams;
             _sessions = sessions;
             _candidates = candidates;
+            _ledger = ledger;
             _currentUser = currentUser;
         }
 
@@ -41,8 +46,8 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>Raised with a short confirmation for the shell's toast.</summary>
         public event EventHandler<string>? Notify;
 
-        /// <summary>Asks the shell to print the training card (Annex 04); carries the enrolment id.</summary>
-        public event EventHandler<string>? PrintCardRequested;
+        /// <summary>"Encaisser" on the balance card; carries the enrolment id.</summary>
+        public event EventHandler<string>? PayRequested;
 
         public Localizer L { get; }
 
@@ -64,10 +69,14 @@ namespace AutoEcole.Desktop.ViewModels
 
         public bool HasError => _error.Length > 0;
 
-        public void Load(CandidateFile file)
+        /// <summary>Shows one enrolment of the file (the one picked in the file header).</summary>
+        public void Load(CandidateFile file, string enrolmentId)
         {
             _file = file;
-            _attempts = file.Enrolments.ToDictionary(enrolment => enrolment.Id, enrolment => _exams.Attempts(enrolment.Id));
+            _enrolmentId = enrolmentId;
+            _attempts = file.Enrolments.Where(enrolment => enrolment.Id == enrolmentId)
+                .ToDictionary(enrolment => enrolment.Id, enrolment => _exams.Attempts(enrolment.Id));
+            _balanceMinor = enrolmentId.Length == 0 ? 0 : _ledger.Statement(enrolmentId).BalanceMinor;
             _upcoming = _sessions.Sessions(Today())
                 .Where(session => session.Status != SessionStatuses.Completed)
                 .OrderBy(session => session.ExamOn)
@@ -79,6 +88,7 @@ namespace AutoEcole.Desktop.ViewModels
         public void Clear()
         {
             _file = null;
+            _enrolmentId = "";
             _attempts = new Dictionary<string, IReadOnlyList<ExamRecord>>();
             Error = "";
             Rebuild();
@@ -96,7 +106,7 @@ namespace AutoEcole.Desktop.ViewModels
             Enrolments.Clear();
             if (_file != null)
             {
-                foreach (var enrolment in _file.Enrolments.AsEnumerable().Reverse())
+                foreach (var enrolment in _file.Enrolments.Where(item => item.Id == _enrolmentId))
                 {
                     var attempts = _attempts.TryGetValue(enrolment.Id, out var found) ? found : Array.Empty<ExamRecord>();
                     var card = Card(enrolment, CandidateJourneyRules.Build(enrolment, attempts));
@@ -159,7 +169,9 @@ namespace AutoEcole.Desktop.ViewModels
                 HasLastExam = journey.LastExam != null,
                 AttemptsText = L.Format("journey.attempts", journey.AttemptCount),
                 DelegationNumber = enrolment.DelegationFileNumber,
-                DelegationDate = Display(enrolment.DelegationFiledOn)
+                DelegationDate = Display(enrolment.DelegationFiledOn),
+                BalanceText = _balanceMinor > 0 ? Money(_balanceMinor) : L["board.paid"],
+                HasBalanceDue = _balanceMinor > 0
             };
 
             for (var i = 0; i < journey.Steps.Count; i++)
@@ -194,7 +206,7 @@ namespace AutoEcole.Desktop.ViewModels
 
             card.SkipCommand = new RelayCommand(() => Skip(enrolmentId, next));
             card.SaveDelegationCommand = new RelayCommand(() => SaveDelegation(card));
-            card.PrintCardCommand = new RelayCommand(() => PrintCardRequested?.Invoke(this, enrolmentId));
+            card.PayCommand = new RelayCommand(() => PayRequested?.Invoke(this, enrolmentId));
             return card;
         }
 
@@ -332,6 +344,11 @@ namespace AutoEcole.Desktop.ViewModels
         {
             return CandidatesBoardViewModel.Display(iso);
         }
+
+        private string Money(long minor)
+        {
+            return LedgerRules.FormatDinars(minor) + " " + L["ledger.currency"];
+        }
     }
 
     public sealed class EnrolmentJourneyViewModel : ObservableObject
@@ -425,7 +442,11 @@ namespace AutoEcole.Desktop.ViewModels
 
         public RelayCommand SaveDelegationCommand { get; set; } = Nothing;
 
-        public RelayCommand PrintCardCommand { get; set; } = Nothing;
+        public RelayCommand PayCommand { get; set; } = Nothing;
+
+        public string BalanceText { get; set; } = "";
+
+        public bool HasBalanceDue { get; set; }
     }
 
     public sealed class JourneyStepViewModel

@@ -34,61 +34,6 @@ namespace AutoEcole.Desktop
             CandidateError.Text = "";
             _timer.Start();
             Apply();
-            SearchCandidates();
-        }
-
-        private void CandidateBackButton_Click(object sender, RoutedEventArgs e)
-        {
-            ShowHome();
-        }
-
-        private void CandidateSearchButton_Click(object sender, RoutedEventArgs e)
-        {
-            SearchCandidates();
-        }
-
-        private void SearchCandidates()
-        {
-            CandidateResults.Children.Clear();
-            var rows = _candidateEditor.Search(CandidateSearchBox.Text);
-            CandidateEmpty.Text = rows.Count == 0 ? _catalog.Get("candidate.empty") : "";
-            foreach (var row in rows)
-            {
-                var arabic = string.IsNullOrWhiteSpace(row.ArabicFamilyName) ? "" : "  ·  " + row.ArabicGivenName + " " + row.ArabicFamilyName;
-                var button = new Button
-                {
-                    Style = RowStyle,
-                    Content = CandidateRowContent(row.FamilyName + " " + row.GivenName, row.PublicCode + arabic),
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(0, 0, 0, 8),
-                    Tag = row.Id
-                };
-                button.Click += OpenCandidate_Click;
-                CandidateResults.Children.Add(button);
-            }
-        }
-
-        private StackPanel CandidateRowContent(string title, string subtitle)
-        {
-            var body = new StackPanel();
-            body.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-            body.Children.Add(new TextBlock
-            {
-                Text = subtitle,
-                FontSize = 12,
-                Foreground = Themed("Brush.Muted"),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                Margin = new Thickness(0, 2, 0, 0)
-            });
-            return body;
-        }
-
-        private void OpenCandidate_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button button && button.Tag is string candidateId)
-            {
-                ShowCandidate(candidateId);
-            }
         }
 
         private void CandidateNewButton_Click(object sender, RoutedEventArgs e)
@@ -96,7 +41,7 @@ namespace AutoEcole.Desktop
             _openCandidateId = "";
             _photoRelativePath = "";
             CandidateForm.Visibility = Visibility.Visible;
-            CandidateCode.Text = "";
+            CandidateCode.Text = _catalog.Get("candidate.new");
             FamilyBox.Text = "";
             GivenBox.Text = "";
             ArabicFamilyBox.Text = "";
@@ -114,11 +59,12 @@ namespace AutoEcole.Desktop
             CandidateEnrolButton.Visibility = Visibility.Collapsed;
             EnrolmentList.Children.Clear();
             SelectSex("");
-            _journey.Clear();
+            _candidateFile.Clear();
             FillCategoryList("");
         }
 
-        private void ShowCandidate(string candidateId)
+        /// <summary>Opens a candidate file. <paramref name="tab"/> picks the tab; otherwise the one already open stays.</summary>
+        private void ShowCandidate(string candidateId, string? tab = null)
         {
             var file = _candidateEditor.Open(candidateId, DateTime.Now.ToString("yyyy-MM-dd"), DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
             _openCandidateId = file.Id;
@@ -143,7 +89,7 @@ namespace AutoEcole.Desktop
             CandidateEnrolButton.Visibility = Visibility.Visible;
             FillCategoryList(file.Enrolments.Count == 0 ? "" : file.Enrolments[0].CategoryId);
             BuildEnrolments(file);
-            _journey.Load(file);
+            _candidateFile.Load(file, tab);
         }
 
         private void SelectSex(string sex)
@@ -154,6 +100,15 @@ namespace AutoEcole.Desktop
         private string SelectedSex()
         {
             return CandidateSexList.SelectedItem is ComboBoxItem item && item.Tag is string tag ? tag : "";
+        }
+
+        /// <summary>Re-reads the open file after an action in it (payment, result, enrolment), keeping the tab.</summary>
+        private void ReloadCandidate()
+        {
+            if (!string.IsNullOrEmpty(_openCandidateId))
+            {
+                ShowCandidate(_openCandidateId);
+            }
         }
 
         private void FillCategoryList(string selectedCategoryId)
@@ -278,8 +233,7 @@ namespace AutoEcole.Desktop
                     return;
                 }
 
-                ShowCandidate(candidateId);
-                SearchCandidates();
+                ShowCandidate(candidateId, ViewModels.CandidateFileViewModel.FileTab);
                 ShowToast("shell.saved");
                 return;
             }
@@ -292,7 +246,6 @@ namespace AutoEcole.Desktop
             }
 
             ShowCandidate(_openCandidateId);
-            SearchCandidates();
             ShowToast("shell.saved");
         }
 
@@ -346,8 +299,8 @@ namespace AutoEcole.Desktop
             _openCandidateId = "";
             CandidateForm.Visibility = Visibility.Collapsed;
             EnrolmentList.Children.Clear();
-            _journey.Clear();
-            SearchCandidates();
+            _candidateFile.Clear();
+            ShowCandidateBoard();
         }
 
         private void CandidateEnrolButton_Click(object sender, RoutedEventArgs e)

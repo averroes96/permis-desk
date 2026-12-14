@@ -108,7 +108,6 @@
                                     <Border DockPanel.Dock="Right" Style="{StaticResource Plate}" Background="{StaticResource Brush.Primary}" BorderBrush="{StaticResource Brush.Primary}">
                                         <TextBlock Text="{Binding PhasePlate}" Foreground="White" FontSize="12" FontWeight="Bold" />
                                     </Border>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0,0,12,0" VerticalAlignment="Center" Command="{Binding PrintCardCommand}" Content="{Binding DataContext.L[journey.printCard], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                     <StackPanel>
                                         <TextBlock Text="{Binding DataContext.L[journey.section], RelativeSource={RelativeSource AncestorType=UserControl}}" FontSize="14" FontWeight="Bold" />
                                         <TextBlock Text="{Binding Title}" Foreground="{StaticResource Brush.Muted}" FontSize="12" Margin="0,2,0,0" />
@@ -280,6 +279,8 @@
                                 <ColumnDefinition Width="14" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
                                 <ColumnDefinition Width="1.3*" />
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource InfoCard}">
@@ -301,6 +302,24 @@
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource InfoCard}">
                                 <StackPanel>
+                                    <TextBlock Style="{StaticResource Caps}" Text="{Binding DataContext.L[ledger.balance], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    <TextBlock Text="{Binding BalanceText}" FontSize="18" FontWeight="ExtraBold" TextWrapping="Wrap">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasBalanceDue}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding PayCommand}" Content="{Binding DataContext.L[file.pay], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="4" Style="{StaticResource InfoCard}">
+                                <StackPanel>
                                     <TextBlock Style="{StaticResource Caps}" Text="{Binding DataContext.L[journey.card.lastExam], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                     <TextBlock Text="{Binding LastExamText}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" />
                                     <Border Style="{StaticResource LastResultPlate}" Margin="0,6,0,0" Visibility="{Binding HasLastExam, Converter={StaticResource Visible}}">
@@ -309,7 +328,7 @@
                                     <TextBlock Text="{Binding AttemptsText}" FontSize="12" Foreground="{StaticResource Brush.Muted}" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="4" Style="{StaticResource InfoCard}">
+                            <Border Grid.Column="6" Style="{StaticResource InfoCard}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource Caps}" Text="{Binding DataContext.L[journey.card.delegation], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                     <Grid>

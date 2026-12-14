@@ -70,6 +70,41 @@ namespace AutoEcole.Desktop
             }
         }
 
+        /// <summary>Receipt for a payment or refund of the open file: issued once, then reprinted with the same number.</summary>
+        private void PrintReceipt(string transactionId)
+        {
+            if (_session == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var document = _office.IssueReceipt(transactionId, _catalog.Language, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
+                WritePdf(document);
+                new PrintPreviewWindow(document, _catalog.Get) { Owner = this }.Show();
+                ReloadCandidate();
+            }
+            catch (InvalidOperationException exception) when (exception.Message.StartsWith("doc.", StringComparison.Ordinal))
+            {
+                ShowToastText(_catalog.Get(exception.Message));
+            }
+        }
+
+        private void PrintStatement(string enrolmentId)
+        {
+            try
+            {
+                var document = _office.Statement(enrolmentId, _catalog.Language);
+                WritePdf(document);
+                new PrintPreviewWindow(document, _catalog.Get) { Owner = this }.Show();
+            }
+            catch (InvalidOperationException exception) when (exception.Message.StartsWith("doc.", StringComparison.Ordinal))
+            {
+                ShowToastText(_catalog.Get(exception.Message));
+            }
+        }
+
         private static string FontPath()
         {
             return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf");

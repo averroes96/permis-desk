@@ -242,34 +242,10 @@
         <views:ExamSessionsView x:Name="ExamSessionsBoard" Visibility="Collapsed" />
 
         <Grid x:Name="CandidatePanel" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <DockPanel Margin="0,0,0,16">
-                    <Button x:Name="CandidateBackButton" Visibility="Collapsed" DockPanel.Dock="Right" Click="CandidateBackButton_Click" />
-                    <TextBlock x:Name="CandidateTitle" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
-                </DockPanel>
-                <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="300" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="CandidateSearchBox" />
-                            <Button x:Name="CandidateSearchButton" Grid.Column="1" Style="{StaticResource IconButton}" Tag="{StaticResource Icon.Search}" Margin="8,0,0,0" Click="CandidateSearchButton_Click" />
-                        </Grid>
-                        <Button x:Name="CandidateNewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,0,12" Click="CandidateNewButton_Click" />
-                        <TextBlock x:Name="CandidateEmpty" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
-                        <StackPanel x:Name="CandidateResults" />
-                    </StackPanel></Border></ScrollViewer>
-                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
-                <views:CandidateJourneyView x:Name="CandidateJourney" Margin="0,0,0,8" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
+                <!-- Header band and tabs; the Dossier tab is the identity form and document rows below. -->
+                <views:CandidateFileView x:Name="CandidateFileHost" />
+                <StackPanel x:Name="CandidateIdentity">
                 <Grid x:Name="CandidateForm" Margin="0,0,0,0" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -338,8 +314,8 @@
                     <Button x:Name="CandidateEnrolButton" Margin="8,0,0,0" Click="CandidateEnrolButton_Click" />
                 </StackPanel>
                 <StackPanel x:Name="EnrolmentList" Margin="0,16,0,8" />
-                    </StackPanel></ScrollViewer>
-                </Grid>
+                </StackPanel>
+            </StackPanel></ScrollViewer>
         </Grid>
 
         <Grid x:Name="InstructorPanel" Visibility="Collapsed">

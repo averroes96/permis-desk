@@ -1,0 +1,57 @@
+<Window x:Class="AutoEcole.Desktop.Views.PaymentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AutoEcole.Desktop"
+        Title="{Binding PayTitle}" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource Brush.Card}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </Window.Resources>
+    <Border BorderBrush="{StaticResource Brush.Primary}" BorderThickness="0,6,0,0" Padding="24,20,24,22">
+        <StackPanel>
+            <TextBlock Text="{Binding PayTitle}" FontSize="20" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Ink}" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[ledger.kindLabel]}" Margin="0,0,0,6" />
+            <ComboBox ItemsSource="{Binding PayKinds}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding PayKind}" Margin="0,0,0,14" />
+
+            <StackPanel Visibility="{Binding ShowsChargeCode, Converter={StaticResource Visible}}">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[ledger.chargeLabel]}" Margin="0,0,0,6" />
+                <ComboBox ItemsSource="{Binding ChargeCodes}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding PayChargeCode}" Margin="0,0,0,14" />
+            </StackPanel>
+
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[ledger.amount]}" Margin="0,0,0,6" />
+                    <TextBox Text="{Binding PayAmount, UpdateSourceTrigger=PropertyChanged}" FontSize="18" FontWeight="SemiBold" x:Name="AmountBox" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[ledger.dateLabel]}" Margin="0,0,0,6" />
+                    <local:DateField Value="{Binding PayDate, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Visibility="{Binding ShowsMethod, Converter={StaticResource Visible}}">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[ledger.method]}" Margin="0,0,0,6" />
+                <ComboBox ItemsSource="{Binding Methods}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding PayMethodId}" Margin="0,0,0,14" />
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[ledger.reference]}" Margin="0,0,0,6" />
+            <TextBox Text="{Binding PayReference, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14" />
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[candidate.notes]}" Margin="0,0,0,6" />
+            <TextBox Text="{Binding PayNotes, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14" />
+
+            <TextBlock Text="{Binding PayError}" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding HasPayError, Converter={StaticResource Visible}}" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{Binding L[file.cancel]}" Command="{Binding CancelPayCommand}" IsCancel="True" Margin="0,0,8,0" />
+                <Button Style="{StaticResource PrimaryButton}" Content="{Binding L[candidate.save]}" Command="{Binding SavePayCommand}" IsDefault="True" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

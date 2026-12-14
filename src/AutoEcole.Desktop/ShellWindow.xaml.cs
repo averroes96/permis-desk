@@ -38,6 +38,7 @@ namespace AutoEcole.Desktop
         private readonly ViewModels.CandidatesBoardViewModel _board;
         private readonly ViewModels.ExamSessionsViewModel _examSessions;
         private readonly ViewModels.CandidateJourneyViewModel _journey;
+        private readonly ViewModels.CandidateFileViewModel _candidateFile;
         private readonly List<BackupRow> _backupRows = new List<BackupRow>();
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
@@ -88,14 +89,28 @@ namespace AutoEcole.Desktop
             _examSessions.SingleExamsRequested += (sender, args) => ShowExams();
             _examSessions.PrintListRequested += (sender, sessionId) => PrintExamList(sessionId);
             _journey = new ViewModels.CandidateJourneyViewModel(_localizer, _exams,
-                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), _candidateEditor, () => _session?.UserId);
+                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), _candidateEditor, _ledger, () => _session?.UserId);
             _journey.Notify += (sender, text) => ShowToastText(text);
-            _journey.PrintCardRequested += (sender, enrolmentId) => PrintTrainingCard(enrolmentId);
-            _journey.Changed += (sender, args) =>
+            _journey.Changed += (sender, args) => ReloadCandidate();
+            _candidateFile = new ViewModels.CandidateFileViewModel(_localizer, _journey, _exams, _ledger, _lessons, () => _session?.UserId,
+                relative => Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar)))
             {
-                if (!string.IsNullOrEmpty(_openCandidateId))
+                Confirm = message => MessageBox.Show(this, message, _catalog.Get("ledger.open"), MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK
+            };
+            _candidateFile.Notify += (sender, text) => ShowToastText(text);
+            _candidateFile.Changed += (sender, args) => ReloadCandidate();
+            _candidateFile.BackRequested += (sender, args) => ShowCandidateBoard();
+            _candidateFile.PrintCardRequested += (sender, enrolmentId) => PrintTrainingCard(enrolmentId);
+            _candidateFile.StatementRequested += (sender, enrolmentId) => PrintStatement(enrolmentId);
+            _candidateFile.ReceiptRequested += (sender, transactionId) => PrintReceipt(transactionId);
+            _candidateFile.PlanLessonRequested += (sender, args) => ShowLessons();
+            _candidateFile.PayDialogRequested += (sender, args) =>
+                new Views.PaymentWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
+            _candidateFile.PropertyChanged += (sender, args) =>
+            {
+                if (args.PropertyName == nameof(ViewModels.CandidateFileViewModel.ShowsIdentityForm))
                 {
-                    ShowCandidate(_openCandidateId);
+                    CandidateIdentity.Visibility = _candidateFile.ShowsIdentityForm ? Visibility.Visible : Visibility.Collapsed;
                 }
             };
             _board.OpenCandidateRequested += (sender, candidateId) =>
@@ -112,7 +127,7 @@ namespace AutoEcole.Desktop
             InitializeComponent();
             CandidateBoard.DataContext = _board;
             ExamSessionsBoard.DataContext = _examSessions;
-            CandidateJourney.DataContext = _journey;
+            CandidateFileHost.DataContext = _candidateFile;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
@@ -302,6 +317,7 @@ namespace AutoEcole.Desktop
             _board.Relabel();
             _examSessions.Relabel();
             _journey.Relabel();
+            _candidateFile.Relabel();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -459,11 +475,6 @@ namespace AutoEcole.Desktop
             VehicleNotesLabel.Text = _catalog.Get("candidate.notes");
             VehicleCategoriesLabel.Text = _catalog.Get("fleet.categories");
             VehicleSaveButton.Content = _catalog.Get("candidate.save");
-            CandidateTitle.Text = _catalog.Get("candidate.open");
-            CandidateBackButton.Content = _catalog.Get("wizard.back");
-            CandidateSearchButton.Content = _catalog.Get("candidate.search");
-            CandidateSearchButton.ToolTip = _catalog.Get("candidate.search");
-            CandidateNewButton.Content = _catalog.Get("candidate.new");
             FamilyLabel.Text = _catalog.Get("candidate.family");
             GivenLabel.Text = _catalog.Get("candidate.given");
             ArabicFamilyLabel.Text = _catalog.Get("candidate.arabicFamily");
