@@ -96,14 +96,17 @@ namespace AutoEcole.Desktop
 
             foreach (var row in rows)
             {
-                var line = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+                var line = new DockPanel();
                 if (row.Kind == LedgerKinds.Payment || row.Kind == LedgerKinds.Refund)
                 {
                     var receipt = new Button
                     {
                         Content = _catalog.Get("doc.receipt"),
                         Tag = row.Id,
-                        Margin = new Thickness(8, 0, 0, 0)
+                        Margin = new Thickness(8, 0, 0, 0),
+                        Padding = new Thickness(12, 5, 12, 5),
+                        MinHeight = 32,
+                        FontSize = 13
                     };
                     DockPanel.SetDock(receipt, Dock.Right);
                     receipt.Click += ReceiptLedger_Click;
@@ -114,9 +117,13 @@ namespace AutoEcole.Desktop
                 {
                     var reverse = new Button
                     {
+                        Style = (Style)FindResource("DangerButton"),
                         Content = _catalog.Get("ledger.reverse"),
                         Tag = row.Id,
-                        Margin = new Thickness(8, 0, 0, 0)
+                        Margin = new Thickness(8, 0, 0, 0),
+                        Padding = new Thickness(12, 5, 12, 5),
+                        MinHeight = 32,
+                        FontSize = 13
                     };
                     DockPanel.SetDock(reverse, Dock.Right);
                     reverse.Click += ReverseLedger_Click;
@@ -125,16 +132,47 @@ namespace AutoEcole.Desktop
 
                 var detail = row.Kind == LedgerKinds.Charge ? _catalog.Get("ledger.charge." + row.ChargeCode) : _catalog.Get("ledger.kind." + row.Kind);
                 var method = _catalog.Language == "ar" ? row.MethodLabelAr : row.MethodLabelFr;
-                line.Children.Add(new TextBlock
+                var increase = row.Effect == "increase_balance";
+                var amount = new TextBlock
                 {
-                    Text = row.PublicCode + "   " + FleetRules.ToDisplayDate(row.OccurredOn) + "   " + detail
-                        + "   " + LedgerRules.FormatDinars(row.AmountMinor) + " " + _catalog.Get("ledger.currency")
-                        + (string.IsNullOrEmpty(method) ? "" : "   " + method)
-                        + (row.Reversed ? "   ·   " + _catalog.Get("ledger.reversed") : ""),
+                    Text = (increase ? "+ " : "\u2212 ") + LedgerRules.FormatDinars(row.AmountMinor) + " " + _catalog.Get("ledger.currency"),
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = Themed(row.Reversed ? "Brush.Muted" : increase ? "Brush.Ink" : "Brush.Success"),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(12, 0, 4, 0)
+                };
+                if (row.Reversed)
+                {
+                    amount.TextDecorations = TextDecorations.Strikethrough;
+                }
+
+                DockPanel.SetDock(amount, Dock.Right);
+                line.Children.Add(amount);
+                if (row.Reversed)
+                {
+                    var badge = Badge(_catalog.Get("ledger.reversed"), "Neutral");
+                    badge.Margin = new Thickness(8, 0, 0, 0);
+                    DockPanel.SetDock(badge, Dock.Right);
+                    line.Children.Add(badge);
+                }
+
+                var described = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                described.Children.Add(new TextBlock { Text = detail, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+                described.Children.Add(new TextBlock
+                {
+                    Text = row.PublicCode + "  \u00B7  " + FleetRules.ToDisplayDate(row.OccurredOn) + (string.IsNullOrEmpty(method) ? "" : "  \u00B7  " + method),
+                    FontSize = 12,
+                    Foreground = Themed("Brush.Muted"),
                     TextWrapping = TextWrapping.Wrap,
-                    VerticalAlignment = VerticalAlignment.Center
+                    Margin = new Thickness(0, 2, 0, 0)
                 });
-                LedgerRows.Children.Add(line);
+                line.Children.Add(described);
+                LedgerRows.Children.Add(new Border
+                {
+                    Style = (Style)FindResource("InsetCard"),
+                    Margin = new Thickness(0, 0, 0, 8),
+                    Child = line
+                });
             }
         }
 
@@ -164,6 +202,11 @@ namespace AutoEcole.Desktop
                 return;
             }
 
+            if (MessageBox.Show(this, _catalog.Get("ledger.reverseConfirm"), _catalog.Get("ledger.open"), MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            {
+                return;
+            }
+
             var saved = _ledger.Reverse(id, DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture), "", _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
             if (saved.Errors.Count > 0)
             {
@@ -173,6 +216,7 @@ namespace AutoEcole.Desktop
 
             LedgerError.Text = "";
             RefreshLedger();
+            ShowToast("shell.saved");
         }
 
         private void LedgerSaveButton_Click(object sender, RoutedEventArgs e)
@@ -212,6 +256,7 @@ namespace AutoEcole.Desktop
             LedgerNotesBox.Text = "";
             LedgerError.Text = "";
             RefreshLedger();
+            ShowToast("shell.saved");
         }
 
         private void FillLedgerEnrolments()

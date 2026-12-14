@@ -322,5 +322,7 @@
   "backup.kind.manual": "Manuelle",
   "backup.kind.pre_restore": "Avant restauration",
   "backup.kind.pre_upgrade": "Avant mise à jour",
-  "desk.heading": "Aujourd'hui"
+  "desk.heading": "Aujourd'hui",
+  "shell.saved": "Enregistré",
+  "ledger.reverseConfirm": "Annuler cette écriture ? Une écriture inverse sera ajoutée et l'écriture d'origine restera visible."
 }

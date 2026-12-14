@@ -43,6 +43,44 @@ namespace AutoEcole.Desktop
             };
         }
 
+        private System.Windows.Threading.DispatcherTimer? _toastTimer;
+
+        /// <summary>Shows a short confirmation at the bottom of the window, then hides it.</summary>
+        private void ShowToast(string key)
+        {
+            ToastText.Text = _catalog.Get(key);
+            Toast.Visibility = Visibility.Visible;
+            var timer = _toastTimer;
+            if (timer == null)
+            {
+                timer = new System.Windows.Threading.DispatcherTimer { Interval = System.TimeSpan.FromSeconds(2.5) };
+                timer.Tick += (sender, args) =>
+                {
+                    _toastTimer?.Stop();
+                    Toast.Visibility = Visibility.Collapsed;
+                };
+                _toastTimer = timer;
+            }
+
+            timer.Stop();
+            timer.Start();
+        }
+
+        private static string ExamResultKind(string result)
+        {
+            switch (result)
+            {
+                case "passed":
+                    return "Success";
+                case "failed":
+                    return "Danger";
+                case "cancelled":
+                    return "Neutral";
+                default:
+                    return "Info";
+            }
+        }
+
         private static string LessonStatusKind(string status)
         {
             switch (status)

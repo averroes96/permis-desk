@@ -230,6 +230,8 @@ namespace AutoEcole.Desktop
         {
             FlowDirection = _catalog.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             ApplyFont();
+            DateField.UiLanguage = _catalog.Language;
+            DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
             NavFrenchButton.Background = Themed(french ? "Brush.Primary" : "Brush.SidebarHover");
             NavFrenchButton.Foreground = french ? Brushes.White : Themed("Brush.SidebarText");

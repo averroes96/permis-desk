@@ -264,6 +264,7 @@ namespace AutoEcole.Desktop
 
                 ShowCandidate(candidateId);
                 SearchCandidates();
+                ShowToast("shell.saved");
                 return;
             }
 
@@ -276,6 +277,7 @@ namespace AutoEcole.Desktop
 
             ShowCandidate(_openCandidateId);
             SearchCandidates();
+            ShowToast("shell.saved");
         }
 
         private CandidateDraft ReadCandidate()

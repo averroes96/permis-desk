@@ -89,15 +89,8 @@ namespace AutoEcole.Desktop
                 var button = new Button
                 {
                     Style = RowStyle,
-                    Content = new TextBlock
-                    {
-                        Text = _catalog.Get("lesson.type." + row.ExamType) + "  " + row.AttemptNumber
-                            + "\n" + FleetRules.ToDisplayDate(row.ExamOn)
-                            + "   " + row.CentreName
-                            + "   ·   " + _catalog.Get("exam.result." + row.Result),
-                        TextWrapping = TextWrapping.Wrap
-                    },
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Content = ExamRowContent(row),
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
                     Margin = new Thickness(0, 0, 0, 8),
                     Tag = row.Id
                 };
@@ -117,6 +110,33 @@ namespace AutoEcole.Desktop
         private void HighlightExamPerson(string enrolmentId)
         {
             MarkButtons(ExamPeople, enrolmentId);
+        }
+
+        private Grid ExamRowContent(ExamRecord row)
+        {
+            var layout = new Grid();
+            layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var described = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+            described.Children.Add(new TextBlock
+            {
+                Text = _catalog.Get("lesson.type." + row.ExamType) + "  #" + row.AttemptNumber.ToString(CultureInfo.InvariantCulture),
+                FontWeight = FontWeights.SemiBold,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            });
+            described.Children.Add(new TextBlock
+            {
+                Text = FleetRules.ToDisplayDate(row.ExamOn) + "  \u00B7  " + row.CentreName,
+                FontSize = 12,
+                Foreground = Themed("Brush.Muted"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 2, 0, 0)
+            });
+            layout.Children.Add(described);
+            var badge = Badge(_catalog.Get("exam.result." + row.Result), ExamResultKind(row.Result));
+            Grid.SetColumn(badge, 1);
+            layout.Children.Add(badge);
+            return layout;
         }
 
         private void MarkButtons(Panel panel, string selectedId)
@@ -178,6 +198,7 @@ namespace AutoEcole.Desktop
             ExamAttemptText.Text = attempt.AttemptNumber.ToString(CultureInfo.InvariantCulture);
             RefreshExams();
             ShowEligibility();
+            ShowToast("shell.saved");
         }
 
         private void ShowEligibility()

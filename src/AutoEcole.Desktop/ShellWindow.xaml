@@ -1,6 +1,7 @@
 <Window x:Class="AutoEcole.Desktop.ShellWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AutoEcole.Desktop"
         Title="AutoEcoleManager"
         Height="740"
         Width="1240"
@@ -80,7 +81,8 @@
 
             <Grid x:Name="SchoolStep" Margin="0,16,0,0" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="20" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
@@ -91,21 +93,24 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="SchoolNameLabel" Margin="0,6" />
-                <TextBox x:Name="SchoolNameBox" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="AddressLabel" Grid.Row="1" Margin="0,6" />
-                <TextBox x:Name="AddressBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="WilayaLabel" Grid.Row="2" Margin="0,6" />
-                <TextBox x:Name="WilayaBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="CommuneLabel" Grid.Row="3" Margin="0,6" />
-                <TextBox x:Name="CommuneBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="PhoneLabel" Grid.Row="4" Margin="0,6" />
-                <TextBox x:Name="PhoneBox" Grid.Row="4" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="EmailLabel" Grid.Row="5" Margin="0,6" />
-                <TextBox x:Name="EmailBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="LogoLabel" Grid.Row="6" Margin="0,6" />
-                <DockPanel Grid.Row="6" Grid.Column="1" Margin="0,6">
+                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="SchoolNameLabel" />
+                <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="SchoolNameBox" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="AddressLabel" />
+                <TextBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="AddressBox" />
+                <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="WilayaLabel" />
+                <TextBox Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="WilayaBox" />
+                <TextBlock Grid.Row="4" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CommuneLabel" />
+                <TextBox Grid.Row="5" Grid.Column="2" Margin="0,0,0,16" x:Name="CommuneBox" />
+                <TextBlock Grid.Row="6" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="PhoneLabel" />
+                <TextBox Grid.Row="7" Grid.Column="0" Margin="0,0,0,16" x:Name="PhoneBox" />
+                <TextBlock Grid.Row="6" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="EmailLabel" />
+                <TextBox Grid.Row="7" Grid.Column="2" Margin="0,0,0,16" x:Name="EmailBox" />
+                <TextBlock Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LogoLabel" />
+                <DockPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
                     <Button x:Name="LogoBrowseButton" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,4" Click="LogoBrowseButton_Click" />
                     <TextBox x:Name="LogoBox" IsReadOnly="True" />
                 </DockPanel>
@@ -113,7 +118,8 @@
 
             <Grid x:Name="AdminStep" Margin="0,16,0,0" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="20" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
@@ -122,23 +128,28 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="UsernameLabel" Margin="0,6" />
-                <TextBox x:Name="UsernameBox" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="DisplayNameLabel" Grid.Row="1" Margin="0,6" />
-                <TextBox x:Name="DisplayNameBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="PasswordLabel" Grid.Row="2" Margin="0,6" />
-                <PasswordBox x:Name="PasswordBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="ConfirmLabel" Grid.Row="3" Margin="0,6" />
-                <PasswordBox x:Name="ConfirmBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
+                <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="UsernameLabel" />
+                <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="UsernameBox" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="DisplayNameLabel" />
+                <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="DisplayNameBox" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="PasswordLabel" />
+                <PasswordBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="PasswordBox" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ConfirmLabel" />
+                <PasswordBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="ConfirmBox" />
             </Grid>
 
             <Grid x:Name="BackupStep" Margin="0,16,0,0" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="20" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="BackupLabel" Margin="0,6" />
-                <DockPanel Grid.Column="1" Margin="0,6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="BackupLabel" />
+                <DockPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
                     <Button x:Name="BackupBrowseButton" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,4" Click="BackupBrowseButton_Click" />
                     <TextBox x:Name="BackupBox" />
                 </DockPanel>
@@ -230,8 +241,7 @@
             </StackPanel>
         </StackPanel>
 
-        <ScrollViewer x:Name="CandidatePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <Grid x:Name="CandidatePanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -245,7 +255,7 @@
                         <ColumnDefinition Width="300" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource ListPane}"><StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -257,11 +267,12 @@
                         <Button x:Name="CandidateNewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,0,12" Click="CandidateNewButton_Click" />
                         <TextBlock x:Name="CandidateEmpty" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
                         <StackPanel x:Name="CandidateResults" />
-                    </StackPanel></Border>
-                    <StackPanel Grid.Column="1">
-                <Grid x:Name="CandidateForm" Margin="0,0,0,0" Visibility="Collapsed">
+                    </StackPanel></Border></ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
+                <Grid x:Name="CandidateForm" Margin="0,0,0,0" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -276,28 +287,33 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock x:Name="CandidateCode" Grid.ColumnSpan="2" FontSize="18" Margin="0,0,0,8" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="FamilyLabel" Grid.Row="1" Margin="0,6" />
-                    <TextBox x:Name="FamilyBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="GivenLabel" Grid.Row="2" Margin="0,6" />
-                    <TextBox x:Name="GivenBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ArabicFamilyLabel" Grid.Row="3" Margin="0,6" />
-                    <TextBox x:Name="ArabicFamilyBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ArabicGivenLabel" Grid.Row="4" Margin="0,6" />
-                    <TextBox x:Name="ArabicGivenBox" Grid.Row="4" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="BirthLabel" Grid.Row="5" Margin="0,6" />
-                    <TextBox x:Name="BirthBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="CandidatePhoneLabel" Grid.Row="6" Margin="0,6" />
-                    <TextBox x:Name="CandidatePhoneBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="CandidateAddressLabel" Grid.Row="7" Margin="0,6" />
-                    <TextBox x:Name="CandidateAddressBox" Grid.Row="7" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="CandidateCommuneLabel" Grid.Row="8" Margin="0,6" />
-                    <TextBox x:Name="CandidateCommuneBox" Grid.Row="8" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="CandidateNotesLabel" Grid.Row="9" Margin="0,6" />
-                    <TextBox x:Name="CandidateNotesBox" Grid.Row="9" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="CandidateCategoryLabel" Grid.Row="10" Margin="0,6" />
-                    <DockPanel Grid.Row="10" Grid.Column="1" Margin="0,6">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,14" x:Name="CandidateCode" FontSize="18" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="FamilyLabel" />
+                    <TextBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="FamilyBox" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="GivenLabel" />
+                    <TextBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="GivenBox" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ArabicFamilyLabel" />
+                    <TextBox Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="ArabicFamilyBox" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ArabicGivenLabel" />
+                    <TextBox Grid.Row="5" Grid.Column="2" Margin="0,0,0,16" x:Name="ArabicGivenBox" />
+                    <TextBlock Grid.Row="6" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="BirthLabel" />
+                    <local:DateField Grid.Row="7" Grid.Column="0" Margin="0,0,0,16" x:Name="BirthBox" />
+                    <TextBlock Grid.Row="6" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidatePhoneLabel" />
+                    <TextBox Grid.Row="7" Grid.Column="2" Margin="0,0,0,16" x:Name="CandidatePhoneBox" />
+                    <TextBlock Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidateAddressLabel" />
+                    <TextBox Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="CandidateAddressBox" />
+                    <TextBlock Grid.Row="10" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidateCommuneLabel" />
+                    <TextBox Grid.Row="11" Grid.Column="0" Margin="0,0,0,16" x:Name="CandidateCommuneBox" />
+                    <TextBlock Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidateNotesLabel" />
+                    <TextBox Grid.Row="13" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="CandidateNotesBox" />
+                    <TextBlock Grid.Row="14" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CandidateCategoryLabel" />
+                    <DockPanel Grid.Row="15" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
                         <Button x:Name="CandidatePhotoButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="CandidatePhotoButton_Click" />
                         <ComboBox x:Name="CandidateCategoryList" />
                     </DockPanel>
@@ -311,13 +327,11 @@
                     <Button x:Name="CandidateEnrolButton" Margin="8,0,0,0" Click="CandidateEnrolButton_Click" />
                 </StackPanel>
                 <StackPanel x:Name="EnrolmentList" Margin="0,16,0,8" />
-                    </StackPanel>
+                    </StackPanel></ScrollViewer>
                 </Grid>
-            </Grid>
-        </ScrollViewer>
+        </Grid>
 
-        <ScrollViewer x:Name="InstructorPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <Grid x:Name="InstructorPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -331,35 +345,45 @@
                         <ColumnDefinition Width="300" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource ListPane}"><StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
                         <Button x:Name="InstructorNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="InstructorNewButton_Click" />
                         <StackPanel x:Name="InstructorResults" />
-                    </StackPanel></Border>
-                    <StackPanel Grid.Column="1">
-                <Grid x:Name="InstructorForm" Visibility="Collapsed">
+                    </StackPanel></Border></ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
+                <Grid x:Name="InstructorForm" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InstructorFamilyLabel" Margin="0,6" />
-                    <TextBox x:Name="InstructorFamilyBox" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InstructorGivenLabel" Grid.Row="1" Margin="0,6" />
-                    <TextBox x:Name="InstructorGivenBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InstructorPhoneLabel" Grid.Row="2" Margin="0,6" />
-                    <TextBox x:Name="InstructorPhoneBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InstructorAddressLabel" Grid.Row="3" Margin="0,6" />
-                    <TextBox x:Name="InstructorAddressBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InstructorQualificationsLabel" Grid.Row="4" Margin="0,6" />
-                    <TextBox x:Name="InstructorQualificationsBox" Grid.Row="4" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InstructorStatusLabel" Grid.Row="5" Margin="0,6" />
-                    <ComboBox x:Name="InstructorStatusList" Grid.Row="5" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InstructorNotesLabel" Grid.Row="6" Margin="0,6" />
-                    <TextBox x:Name="InstructorNotesBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InstructorFamilyLabel" />
+                    <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="InstructorFamilyBox" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InstructorGivenLabel" />
+                    <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="InstructorGivenBox" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InstructorPhoneLabel" />
+                    <TextBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="InstructorPhoneBox" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InstructorAddressLabel" />
+                    <TextBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="InstructorAddressBox" />
+                    <TextBlock Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InstructorQualificationsLabel" />
+                    <TextBox Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="InstructorQualificationsBox" />
+                    <TextBlock Grid.Row="8" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InstructorStatusLabel" />
+                    <ComboBox Grid.Row="9" Grid.Column="0" Margin="0,0,0,16" x:Name="InstructorStatusList" />
+                    <TextBlock Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InstructorNotesLabel" />
+                    <TextBox Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="InstructorNotesBox" />
                 </Grid>
                 <TextBlock Style="{StaticResource FieldLabel}" x:Name="InstructorCategoriesLabel" Margin="0,12,0,8" />
                 <StackPanel x:Name="InstructorCategoryList" />
@@ -373,13 +397,11 @@
                 <StackPanel x:Name="AvailabilityLines" />
                 <TextBlock x:Name="InstructorError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="InstructorSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="InstructorSaveButton_Click" />
-                    </StackPanel>
+                    </StackPanel></ScrollViewer>
                 </Grid>
-            </Grid>
-        </ScrollViewer>
+        </Grid>
 
-        <ScrollViewer x:Name="VehiclePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <Grid x:Name="VehiclePanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -393,51 +415,57 @@
                         <ColumnDefinition Width="320" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource ListPane}"><StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
                         <Button x:Name="VehicleNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="VehicleNewButton_Click" />
                         <StackPanel x:Name="VehicleResults" />
-                    </StackPanel></Border>
-                    <StackPanel Grid.Column="1">
-                <Grid x:Name="VehicleForm" Visibility="Collapsed">
+                    </StackPanel></Border></ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
+                <Grid x:Name="VehicleForm" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="RegistrationLabel" Margin="0,6" />
-                    <TextBox x:Name="RegistrationBox" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="BrandLabel" Grid.Row="1" Margin="0,6" />
-                    <TextBox x:Name="BrandBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ModelLabel" Grid.Row="2" Margin="0,6" />
-                    <TextBox x:Name="ModelBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="VehicleTypeLabel" Grid.Row="3" Margin="0,6" />
-                    <TextBox x:Name="VehicleTypeBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="TransmissionLabel" Grid.Row="4" Margin="0,6" />
-                    <ComboBox x:Name="TransmissionList" Grid.Row="4" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InsuranceLabel" Grid.Row="5" Margin="0,6" />
-                    <TextBox x:Name="InsuranceBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="InspectionLabel" Grid.Row="6" Margin="0,6" />
-                    <TextBox x:Name="InspectionBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="VehicleStatusLabel" Grid.Row="7" Margin="0,6" />
-                    <ComboBox x:Name="VehicleStatusList" Grid.Row="7" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="VehicleNotesLabel" Grid.Row="8" Margin="0,6" />
-                    <TextBox x:Name="VehicleNotesBox" Grid.Row="8" Grid.Column="1" Margin="0,6" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="RegistrationLabel" />
+                    <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="RegistrationBox" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="BrandLabel" />
+                    <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="BrandBox" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ModelLabel" />
+                    <TextBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="ModelBox" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="VehicleTypeLabel" />
+                    <TextBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="VehicleTypeBox" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="TransmissionLabel" />
+                    <ComboBox Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="TransmissionList" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InsuranceLabel" />
+                    <local:DateField Grid.Row="5" Grid.Column="2" Margin="0,0,0,16" x:Name="InsuranceBox" />
+                    <TextBlock Grid.Row="6" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="InspectionLabel" />
+                    <local:DateField Grid.Row="7" Grid.Column="0" Margin="0,0,0,16" x:Name="InspectionBox" />
+                    <TextBlock Grid.Row="6" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="VehicleStatusLabel" />
+                    <ComboBox Grid.Row="7" Grid.Column="2" Margin="0,0,0,16" x:Name="VehicleStatusList" />
+                    <TextBlock Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="VehicleNotesLabel" />
+                    <TextBox Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="VehicleNotesBox" />
                 </Grid>
                 <TextBlock Style="{StaticResource FieldLabel}" x:Name="VehicleCategoriesLabel" Margin="0,12,0,8" />
                 <StackPanel x:Name="VehicleCategoryList" />
                 <TextBlock x:Name="VehicleError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="VehicleSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="VehicleSaveButton_Click" />
-                    </StackPanel>
+                    </StackPanel></ScrollViewer>
                 </Grid>
-            </Grid>
-        </ScrollViewer>
+        </Grid>
 
-        <ScrollViewer x:Name="DocumentPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <Grid x:Name="DocumentPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -451,17 +479,17 @@
                         <ColumnDefinition Width="320" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource ListPane}"><StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
                         <TextBlock Style="{StaticResource FieldLabel}" x:Name="DocumentTypeLabel" Margin="0,0,0,8" />
                         <ComboBox x:Name="DocumentTypeList" Visibility="Collapsed" SelectionChanged="DocumentTypeList_SelectionChanged" />
                         <StackPanel x:Name="DocumentTypeButtons" />
-                    </StackPanel></Border>
-                    <StackPanel Grid.Column="1">
+                    </StackPanel></Border></ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
                         <TextBlock Style="{StaticResource FieldLabel}" x:Name="DocumentEnrolmentLabel" Margin="0,0,0,8" />
                         <ComboBox x:Name="DocumentEnrolmentList" Visibility="Collapsed" SelectionChanged="DocumentEnrolmentList_SelectionChanged" />
                         <StackPanel x:Name="DocumentPeople" Margin="0,0,0,12" />
                         <TextBlock Style="{StaticResource FieldLabel}" x:Name="DocumentDateLabel" Margin="0,0,0,8" />
-                        <TextBox x:Name="DocumentDateBox" Margin="0,0,0,12" />
+                        <local:DateField x:Name="DocumentDateBox" Margin="0,0,0,12" />
                         <TextBlock Style="{StaticResource FieldLabel}" x:Name="DocumentPaymentLabel" Margin="0,0,0,8" />
                         <ComboBox x:Name="DocumentPaymentList" Visibility="Collapsed" />
                         <StackPanel x:Name="DocumentPayments" Margin="0,0,0,12" />
@@ -470,13 +498,11 @@
                             <Button x:Name="DocumentPreviewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="DocumentPreviewButton_Click" />
                             <Button x:Name="DocumentPdfButton" Click="DocumentPdfButton_Click" />
                         </StackPanel>
-                    </StackPanel>
+                    </StackPanel></ScrollViewer>
                 </Grid>
-            </Grid>
-        </ScrollViewer>
+        </Grid>
 
-        <ScrollViewer x:Name="BackupPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <Grid x:Name="BackupPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -490,8 +516,8 @@
                         <ColumnDefinition Width="360" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource ListPane}"><StackPanel x:Name="BackupList" /></Border>
-                    <StackPanel Grid.Column="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel x:Name="BackupList" /></Border></ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
                         <TextBlock x:Name="BackupInstructions" TextWrapping="Wrap" Foreground="{StaticResource Brush.Muted}" />
                         <TextBlock x:Name="BackupWarning" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource Brush.Danger}" />
                         <TextBlock Style="{StaticResource FieldLabel}" x:Name="BackupFolderLabel" Margin="0,16,0,8" />
@@ -507,13 +533,11 @@
                             <Button x:Name="BackupRestoreButton" Click="BackupRestoreButton_Click" />
                         </StackPanel>
                         <TextBlock x:Name="BackupStatus" TextWrapping="Wrap" />
-                    </StackPanel>
+                    </StackPanel></ScrollViewer>
                 </Grid>
-            </Grid>
-        </ScrollViewer>
+        </Grid>
 
-        <ScrollViewer x:Name="LedgerPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <Grid x:Name="LedgerPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -527,48 +551,52 @@
                         <ColumnDefinition Width="320" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource ListPane}"><StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
                         <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerEnrolmentLabel" Margin="0,0,0,8" />
                         <ComboBox x:Name="LedgerEnrolmentList" Visibility="Collapsed" SelectionChanged="LedgerEnrolmentList_SelectionChanged" />
                         <StackPanel x:Name="LedgerPeople" />
-                    </StackPanel></Border>
-                    <StackPanel Grid.Column="1">
+                    </StackPanel></Border></ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
                 <TextBlock x:Name="LedgerBalance" FontSize="22" Margin="0,0,0,12" TextWrapping="Wrap" />
                 <StackPanel x:Name="LedgerRows" />
-                <Grid x:Name="LedgerForm" Margin="0,16,0,0">
+                <Grid x:Name="LedgerForm" Margin="0,16,0,0" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerKindLabel" Margin="0,6" />
-                    <ComboBox x:Name="LedgerKindList" Grid.Column="1" Margin="0,6" SelectionChanged="LedgerKindList_SelectionChanged" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerChargeLabel" Grid.Row="1" Margin="0,6" />
-                    <ComboBox x:Name="LedgerChargeList" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerMethodLabel" Grid.Row="2" Margin="0,6" />
-                    <ComboBox x:Name="LedgerMethodList" Grid.Row="2" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerAmountLabel" Grid.Row="3" Margin="0,6" />
-                    <TextBox x:Name="LedgerAmountBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerDateLabel" Grid.Row="4" Margin="0,6" />
-                    <TextBox x:Name="LedgerDateBox" Grid.Row="4" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerReferenceLabel" Grid.Row="5" Margin="0,6" />
-                    <TextBox x:Name="LedgerReferenceBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerNotesLabel" Grid.Row="6" Margin="0,6" />
-                    <TextBox x:Name="LedgerNotesBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerKindLabel" />
+                    <ComboBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="LedgerKindList" SelectionChanged="LedgerKindList_SelectionChanged" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerChargeLabel" />
+                    <ComboBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="LedgerChargeList" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerMethodLabel" />
+                    <ComboBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="LedgerMethodList" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerAmountLabel" />
+                    <TextBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="LedgerAmountBox" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerDateLabel" />
+                    <local:DateField Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="LedgerDateBox" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerReferenceLabel" />
+                    <TextBox Grid.Row="5" Grid.Column="2" Margin="0,0,0,16" x:Name="LedgerReferenceBox" />
+                    <TextBlock Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerNotesLabel" />
+                    <TextBox Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="LedgerNotesBox" />
                 </Grid>
                 <TextBlock x:Name="LedgerError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="LedgerSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LedgerSaveButton_Click" />
-                    </StackPanel>
+                    </StackPanel></ScrollViewer>
                 </Grid>
-            </Grid>
-        </ScrollViewer>
+        </Grid>
 
-        <ScrollViewer x:Name="ExamPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <Grid x:Name="ExamPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -582,46 +610,51 @@
                         <ColumnDefinition Width="320" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource ListPane}"><StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
                         <TextBlock Style="{StaticResource FieldLabel}" x:Name="ExamEnrolmentLabel" Margin="0,0,0,8" />
                         <ComboBox x:Name="ExamEnrolmentList" Visibility="Collapsed" SelectionChanged="ExamEnrolmentList_SelectionChanged" />
                         <StackPanel x:Name="ExamPeople" />
-                    </StackPanel></Border>
-                    <StackPanel Grid.Column="1">
+                    </StackPanel></Border></ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
                 <TextBlock x:Name="ExamEligibility" Margin="0,0,0,12" TextWrapping="Wrap" />
                 <Button x:Name="ExamNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="ExamNewButton_Click" />
                 <StackPanel x:Name="ExamResultsList" />
-                <Grid x:Name="ExamForm" Margin="0,12,0,0" Visibility="Collapsed">
+                <Grid x:Name="ExamForm" Margin="0,12,0,0" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ExamAttemptLabel" Margin="0,6" />
-                    <TextBlock x:Name="ExamAttemptText" Grid.Column="1" Margin="0,6" VerticalAlignment="Center" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ExamTypeLabel" Grid.Row="1" Margin="0,6" />
-                    <ComboBox x:Name="ExamTypeList" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ExamDateLabel" Grid.Row="2" Margin="0,6" />
-                    <TextBox x:Name="ExamDateBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ExamCentreLabel" Grid.Row="3" Margin="0,6" />
-                    <TextBox x:Name="ExamCentreBox" Grid.Row="3" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ExamResultLabel" Grid.Row="4" Margin="0,6" />
-                    <ComboBox x:Name="ExamResultList" Grid.Row="4" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="ExamCommentsLabel" Grid.Row="5" Margin="0,6" />
-                    <TextBox x:Name="ExamCommentsBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamAttemptLabel" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="ExamAttemptText" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamTypeLabel" />
+                    <ComboBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="ExamTypeList" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamDateLabel" />
+                    <local:DateField Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="ExamDateBox" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamCentreLabel" />
+                    <TextBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="ExamCentreBox" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamResultLabel" />
+                    <ComboBox Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="ExamResultList" />
+                    <TextBlock Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ExamCommentsLabel" />
+                    <TextBox Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="ExamCommentsBox" />
                 </Grid>
                 <TextBlock x:Name="ExamError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="ExamSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="ExamSaveButton_Click" />
-                    </StackPanel>
+                    </StackPanel></ScrollViewer>
                 </Grid>
-            </Grid>
-        </ScrollViewer>
+        </Grid>
 
-        <ScrollViewer x:Name="LessonPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <Grid>
+        <Grid x:Name="LessonPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -635,7 +668,7 @@
                         <ColumnDefinition Width="360" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource ListPane}"><StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -644,7 +677,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Button x:Name="LessonPrevButton" Style="{StaticResource IconButton}" Tag="{StaticResource Icon.ChevronLeft}" Click="LessonPrevButton_Click" />
-                            <TextBox x:Name="LessonDateBox" Grid.Column="1" Margin="8,0" />
+                            <local:DateField DatePicked="LessonDateBox_Picked" x:Name="LessonDateBox" Grid.Column="1" Margin="8,0" />
                             <Button x:Name="LessonNextButton" Grid.Column="2" Style="{StaticResource IconButton}" Tag="{StaticResource Icon.ChevronRight}" Click="LessonNextButton_Click" />
                             <Button x:Name="LessonShowButton" Grid.Column="3" Margin="8,0,0,0" Click="LessonShowButton_Click" />
                         </Grid>
@@ -654,65 +687,74 @@
                         </StackPanel>
                         <Button x:Name="LessonNewButton" HorizontalAlignment="Left" Margin="0,0,0,12" Click="LessonNewButton_Click" />
                         <StackPanel x:Name="LessonResults" />
-                    </StackPanel></Border>
-                    <StackPanel Grid.Column="1">
-                <Grid x:Name="LessonForm" Visibility="Collapsed">
+                    </StackPanel></Border></ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
+                <Grid x:Name="LessonForm" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonEnrolmentLabel" Margin="0,6" />
-                    <ComboBox x:Name="LessonEnrolmentList" Grid.Column="1" Margin="0,6" SelectionChanged="LessonEnrolmentList_SelectionChanged" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonTypeLabel" Grid.Row="1" Margin="0,6" />
-                    <ComboBox x:Name="LessonTypeList" Grid.Row="1" Grid.Column="1" Margin="0,6" SelectionChanged="LessonTypeList_SelectionChanged" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonInstructorLabel" Grid.Row="2" Margin="0,6" />
-                    <ComboBox x:Name="LessonInstructorList" Grid.Row="2" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonVehicleLabel" Grid.Row="3" Margin="0,6" />
-                    <ComboBox x:Name="LessonVehicleList" Grid.Row="3" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonStatusLabel" Grid.Row="4" Margin="0,6" />
-                    <ComboBox x:Name="LessonStatusList" Grid.Row="4" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonStartLabel" Grid.Row="5" Margin="0,6" />
-                    <TextBox x:Name="LessonStartBox" Grid.Row="5" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonEndLabel" Grid.Row="6" Margin="0,6" />
-                    <TextBox x:Name="LessonEndBox" Grid.Row="6" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonCommentsLabel" Grid.Row="7" Margin="0,6" />
-                    <TextBox x:Name="LessonCommentsBox" Grid.Row="7" Grid.Column="1" Margin="0,6" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonEnrolmentLabel" />
+                    <ComboBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="LessonEnrolmentList" SelectionChanged="LessonEnrolmentList_SelectionChanged" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonTypeLabel" />
+                    <ComboBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="LessonTypeList" SelectionChanged="LessonTypeList_SelectionChanged" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonInstructorLabel" />
+                    <ComboBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="LessonInstructorList" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonVehicleLabel" />
+                    <ComboBox Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="LessonVehicleList" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonStatusLabel" />
+                    <ComboBox Grid.Row="5" Grid.Column="2" Margin="0,0,0,16" x:Name="LessonStatusList" />
+                    <TextBlock Grid.Row="6" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonStartLabel" />
+                    <TextBox Grid.Row="7" Grid.Column="0" Margin="0,0,0,16" x:Name="LessonStartBox" />
+                    <TextBlock Grid.Row="6" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonEndLabel" />
+                    <TextBox Grid.Row="7" Grid.Column="2" Margin="0,0,0,16" x:Name="LessonEndBox" />
+                    <TextBlock Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonCommentsLabel" />
+                    <TextBox Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="LessonCommentsBox" />
                 </Grid>
                 <TextBlock x:Name="LessonProgress" Margin="0,12,0,0" TextWrapping="Wrap" />
                 <TextBlock x:Name="LessonWarning" Margin="0,8,0,0" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
                 <TextBlock x:Name="LessonError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
                 <Button x:Name="LessonSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LessonSaveButton_Click" />
-                    </StackPanel>
+                    </StackPanel></ScrollViewer>
                 </Grid>
-            </Grid>
-        </ScrollViewer>
+        </Grid>
 
         <ScrollViewer x:Name="ProgrammePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
             <StackPanel Width="760" HorizontalAlignment="Left">
                 <TextBlock x:Name="ProgrammeTitle" Style="{StaticResource PageTitle}" TextWrapping="Wrap" />
                 <TextBlock x:Name="ProgrammeProposal" Margin="0,12,0,0" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
                 <ComboBox x:Name="CategoryList" Margin="0,12,0,0" SelectionChanged="CategoryList_SelectionChanged" />
-                <Grid Margin="0,12,0,0">
+                <Grid Margin="0,12,0,0" MaxWidth="640" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="TheoryHoursLabel" Margin="0,6" />
-                    <TextBox x:Name="TheoryHoursBox" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="PracticalHoursLabel" Grid.Row="1" Margin="0,6" />
-                    <TextBox x:Name="PracticalHoursBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LessonMinutesLabel" Grid.Row="2" Margin="0,6" />
-                    <TextBox x:Name="LessonMinutesBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
+                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="TheoryHoursLabel" />
+                    <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="TheoryHoursBox" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="PracticalHoursLabel" />
+                    <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="PracticalHoursBox" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonMinutesLabel" />
+                    <TextBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="LessonMinutesBox" />
                 </Grid>
                 <TextBlock x:Name="DocumentsLabel" Margin="0,20,0,8" FontSize="18" />
                 <Border Background="{StaticResource Brush.Canvas}" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1" CornerRadius="8" Padding="8,8,8,0">
@@ -733,22 +775,24 @@
                 <Button x:Name="AddDocumentButton" Margin="0,12,0,0" HorizontalAlignment="Left" Click="AddDocumentButton_Click" />
                 <StackPanel x:Name="NewCategoryPanel" Margin="0,20,0,0">
                     <TextBlock x:Name="NewCategoryTitle" FontSize="18" />
-                    <Grid Margin="0,8,0,0">
+                    <Grid Margin="0,8,0,0" MaxWidth="640" HorizontalAlignment="Left">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="20" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="CategoryCodeLabel" Margin="0,6" />
-                        <TextBox x:Name="NewCategoryCodeBox" Grid.Column="1" Margin="0,6" />
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="CategoryNameFrLabel" Grid.Row="1" Margin="0,6" />
-                        <TextBox x:Name="NewCategoryNameFrBox" Grid.Row="1" Grid.Column="1" Margin="0,6" />
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="CategoryNameArLabel" Grid.Row="2" Margin="0,6" />
-                        <TextBox x:Name="NewCategoryNameArBox" Grid.Row="2" Grid.Column="1" Margin="0,6" />
+                        <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CategoryCodeLabel" />
+                        <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="NewCategoryCodeBox" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CategoryNameFrLabel" />
+                        <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="NewCategoryNameFrBox" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CategoryNameArLabel" />
+                        <TextBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="NewCategoryNameArBox" />
                     </Grid>
                 </StackPanel>
                 <TextBlock x:Name="ProgrammeError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
@@ -762,6 +806,16 @@
         </Grid>
             </Border>
         </DockPanel>
+        <Border x:Name="Toast" Grid.Column="1" Visibility="Collapsed" Background="{StaticResource Brush.Ink}" CornerRadius="10" Padding="18,11" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,34" IsHitTestVisible="False">
+            <StackPanel Orientation="Horizontal">
+                <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                    <Canvas Width="24" Height="24">
+                        <Path Data="{StaticResource Icon.Check}" Stroke="{StaticResource Brush.Accent}" StrokeThickness="3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    </Canvas>
+                </Viewbox>
+                <TextBlock x:Name="ToastText" Foreground="White" FontWeight="SemiBold" Margin="10,0,0,0" />
+            </StackPanel>
+        </Border>
         <Border x:Name="LockPanel" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{StaticResource Brush.Overlay}">
             <Border Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1" CornerRadius="12" Padding="28" Width="420" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel>

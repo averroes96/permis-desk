@@ -320,6 +320,7 @@ namespace AutoEcole.Desktop
             _openInstructorId = savedId;
             InstructorError.Text = "";
             RefreshInstructors();
+            ShowToast("shell.saved");
         }
 
         private void VehicleSaveButton_Click(object sender, RoutedEventArgs e)
@@ -347,6 +348,7 @@ namespace AutoEcole.Desktop
             _openVehicleId = savedId;
             VehicleError.Text = "";
             RefreshVehicles();
+            ShowToast("shell.saved");
         }
 
         private void FillCategories(StackPanel list, IReadOnlyList<string> selected)

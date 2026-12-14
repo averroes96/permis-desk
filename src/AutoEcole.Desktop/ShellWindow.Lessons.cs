@@ -61,6 +61,14 @@ namespace AutoEcole.Desktop
             }
         }
 
+        private void LessonDateBox_Picked(object sender, EventArgs e)
+        {
+            if (ReadLessonDate())
+            {
+                RefreshLessons();
+            }
+        }
+
         private void LessonDayButton_Click(object sender, RoutedEventArgs e)
         {
             _lessonWeek = false;
@@ -340,6 +348,7 @@ namespace AutoEcole.Desktop
             LessonError.Text = "";
             ShowLessonProgress();
             RefreshLessons();
+            ShowToast("shell.saved");
         }
 
         private void FillLessonChoices()

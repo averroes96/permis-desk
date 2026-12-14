@@ -322,5 +322,7 @@
   "backup.kind.manual": "يدوية",
   "backup.kind.pre_restore": "قبل الاستعادة",
   "backup.kind.pre_upgrade": "قبل التحديث",
-  "desk.heading": "اليوم"
+  "desk.heading": "اليوم",
+  "shell.saved": "تم الحفظ",
+  "ledger.reverseConfirm": "إلغاء هذه العملية؟ ستُضاف عملية معاكسة وتبقى العملية الأصلية ظاهرة."
 }
