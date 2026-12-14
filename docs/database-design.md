@@ -2,6 +2,8 @@
 
 Status: approved on 30 November 2026. The first migration creates this schema. Later changes are new migrations. Applied migrations are not edited.
 
+Updated on 14 December 2026 for migrations 4 and 5: exam phases, exam sessions, the delegation file, and the candidate's sex and place of birth. Section 11 lists every migration.
+
 The engine is SQLite. Types below are the logical types. SQLite stores them as INTEGER, TEXT, or BLOB. Boolean values are INTEGER 0 or 1. Instants and civil date-times are ISO-8601 text in school-local time (`YYYY-MM-DDTHH:MM:SS`). Calendar dates are `YYYY-MM-DD`. Money is an INTEGER count of centimes.
 
 Primary keys are GUID text (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`). Human-facing numbers are separate columns generated from `number_sequences`.
@@ -24,9 +26,14 @@ erDiagram
   users ||--o{ financial_transactions : records
   financial_transactions ||--o| receipts : may_issue
   financial_transactions ||--o| financial_transactions : reverses
+  licence_categories ||--o{ exam_sessions : examines
+  exam_sessions ||--|{ exam_session_lists : splits_into
+  exam_session_lists ||--o{ examinations : lists
 ```
 
 A candidate has many enrolments over time. Each enrolment has its own programme version, documents, lessons, examinations, and ledger.
+
+An exam session is one exam day at one centre for one category. Its candidates are split into numbered lists, as on the official Model 01. An examination booked through a session points at its list.
 
 ## 2. Identity and access
 
@@ -75,8 +82,20 @@ One row per key.
 
 | Column | Notes |
 | --- | --- |
-| key | PK. Examples: `school.name`, `school.wilaya_code`, `school.commune`, `school.phone`, `school.email`, `school.logo_path`, `ui.language`, `ui.idle_lock_minutes`, `backup.daily_retention`, `backup.weekly_retention`, `backup.monthly_retention`, `docs.receipt_prefix` |
+| key | PK. See the list below |
 | value | Text |
+
+Keys in use:
+
+| Key | Meaning |
+| --- | --- |
+| `school.name`, `school.address_line`, `school.commune`, `school.phone`, `school.email`, `school.logo_path` | School profile from the setup wizard |
+| `school.wilaya` | Free text, as typed in the wizard: a French name, a number, or an Arabic name. The official forms print it in Arabic through `Wilayas.Arabic` in `OfficialForms.cs`, which recognises the 58 wilayas by French name or number and keeps anything else as typed |
+| `ui.language`, `ui.idle_lock_minutes` | Interface language and idle lock delay |
+| `backup.folder`, `backup.daily_retention`, `backup.weekly_retention`, `backup.monthly_retention` | Backup target and retention |
+| `docs.receipt_prefix` | Prefix of receipt numbers |
+| `exam.max_per_list` | Rows per exam session list (Model 01). Default 15, added by migration 4 |
+| `app.schema_version` | The last migration applied, kept in step by each migration since migration 3 |
 
 ### number_sequences
 
@@ -91,7 +110,7 @@ Candidate public codes look like `AE-2026-000123`. The prefix is a setting. The 
 
 ### wilayas
 
-Reference data only. The shipped list is unverified against the current official découpage and can be replaced without a code change.
+Created by the first migration and still empty. No code reads or writes it. The Arabic wilaya names the official forms need come from the `Wilayas` class in the application layer, not from this table.
 
 | Column | Notes |
 | --- | --- |
@@ -99,7 +118,7 @@ Reference data only. The shipped list is unverified against the current official
 | name_fr, name_ar | |
 | is_active | |
 
-Commune is free text on the candidate and on the school profile in the first release.
+Commune is free text on the candidate and on the school profile in the first release. The wilaya is free text on the school profile (`school.wilaya`).
 
 ## 4. Programmes
 
@@ -148,12 +167,14 @@ Primary key `(programme_id, document_type_id)`.
 | Column | Notes |
 | --- | --- |
 | programme_id | FK |
-| exam_type | `theory` or `practical` |
+| exam_type | `code`, `manoeuvres` or `circulation`. Each programme has one row per type |
 | is_mandatory | |
-| theory_minutes_required | Nullable override; otherwise the programme total applies |
-| practical_minutes_required | Nullable override |
+| theory_minutes_required | Nullable. Theory minutes needed before this exam. NULL means no theory-hour requirement |
+| practical_minutes_required | Nullable. Same for practical minutes |
 
 Primary key `(programme_id, exam_type)`.
+
+Hours gate an exam only through these two columns. The programme totals in `training_programmes` are shown as progress but no longer block an exam on their own. Schools in Algeria book exams by phase, not by counted hours, so the default is no hour requirement. Migration 4 copied the programme totals into the requirement rows of programmes the school had confirmed (`defaults_source = 'school'`), so a school that relied on the hour rule keeps it.
 
 ### document_types
 
@@ -201,9 +222,11 @@ The March 2024 programme allows a category B school to place up to 20 percent of
 | family_name, given_name | |
 | arabic_family_name, arabic_given_name | Nullable |
 | date_of_birth | |
+| birth_place | Nullable text, added by migration 5. Printed on the Annex 04 training card after the birth date |
+| sex | Nullable. `M` or `F`, added by migration 4. Model 01 counts candidates examined and passed by sex |
 | phone | Text. Validation is a product rule, not a legal format |
 | address_line | |
-| wilaya_code | FK wilayas, nullable until chosen |
+| wilaya_code | Nullable FK wilayas. Never written: no screen asks for it |
 | commune | Text |
 | photo_relative_path | Nullable |
 | status | `active` or `archived` |
@@ -223,10 +246,31 @@ Archiving hides the person from the default list. It does not delete enrolments 
 | programme_id | FK training_programmes |
 | registered_on | Date |
 | status | `draft`, `active`, `training_complete`, `exam_ready`, `passed`, `closed`, `suspended`, `archived` |
+| phase | `code`, `manoeuvres`, `circulation` or `licensed`. Not null, default `code`. Added by migration 4 |
+| delegation_file_number | Nullable. The number the delegation gives the candidate's file (رقم التسجيل), printed on Model 01 and Annex 04 |
+| delegation_filed_on | Nullable date the file was deposited at the delegation |
 | notes | |
 | created_at, updated_at | |
 
-`exam_ready` is set only by the eligibility service. A second `active` enrolment for the same candidate and category is rejected by the application service. Historical enrolments in terminal statuses stay.
+`exam_ready` is set when an exam is booked, alone or on a session list, after the eligibility check passes. `passed` is set when the phase reaches `licensed`; moving the phase back from `licensed` returns the status to `active`. A second `active` enrolment for the same candidate and category is rejected by the application service. Historical enrolments in terminal statuses stay.
+
+#### Phases
+
+The Algerian licence is three exams taken in order: code (highway code, theory), manoeuvres (marche arrière), then circulation (marche avant, on the road). `phase` is the exam the candidate is preparing.
+
+```mermaid
+stateDiagram-v2
+  [*] --> code
+  code --> manoeuvres : code passed
+  manoeuvres --> circulation : manoeuvres passed
+  circulation --> licensed : circulation passed
+```
+
+- Only the exam of the current phase can be booked or recorded as passed. Eligibility refuses any other type with `exam.phase`.
+- A pass moves the phase on, in the same transaction that records the result.
+- A fail or an absence keeps the phase. The candidate retakes the same exam.
+- Staff can also set the phase by hand, for exams passed before the school used the application. That writes an `enrolment.phase` audit event with the old and new phase.
+- Migration 4 set the phase of existing enrolments from the exams they had already passed.
 
 ### candidate_documents
 
@@ -330,16 +374,51 @@ Completed minutes for an enrolment are the sum of `duration_minutes` of rows wit
 | id | PK |
 | enrolment_id | FK |
 | category_id | FK |
-| exam_type | `theory` or `practical` |
+| exam_type | `code`, `manoeuvres` or `circulation`. Migration 4 renamed `theory` to `code` and `practical` to `circulation` |
 | exam_on | Date |
 | centre_name | Text |
 | attempt_number | INTEGER, unique per `(enrolment_id, exam_type, attempt_number)` |
-| result | `pending`, `passed`, `failed`, `cancelled` |
+| result | `pending`, `passed`, `failed`, `absent`, `cancelled` |
 | comments | |
 | recorded_by_user_id | FK |
 | created_at | |
+| session_list_id | Nullable FK exam_session_lists. Set when the exam was booked through a session. Added by migration 4 |
+| list_position | Nullable INTEGER, the row on that list (Model 01 numbering) |
 
-Creating a `pending` or `passed` attempt runs the eligibility service. A failed eligibility check aborts the insert. `cancelled` attempts do not consume eligibility and do not count as a failed result.
+Creating a `pending` or `passed` attempt runs the eligibility service. It refuses an exam that is not the enrolment's current phase, missing or expired mandatory documents, and missing hours when the requirement row sets some. A failed eligibility check aborts the insert. `cancelled` attempts do not consume eligibility and do not count as a failed result. `absent` keeps the phase like a fail; Model 01 counts it as not examined.
+
+A `pending` examination that is on a session list can be withdrawn: the row is deleted. Any other examination row is kept.
+
+### exam_sessions
+
+One exam day at one centre for one licence category. Added by migration 4.
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| category_id | FK licence_categories |
+| centre_name | Text |
+| deposit_on | Nullable date the list was deposited at the delegation |
+| exam_on | Date |
+| inspector_name | Nullable. Printed on Model 01 |
+| status | `draft` (no deposit date), `deposited`, `completed` (no pending exam left). Kept up to date by the store when the session is saved and when a result is recorded |
+| notes | |
+| created_by_user_id | FK users |
+| created_at, updated_at | |
+
+### exam_session_lists
+
+The numbered lists of a session, one per vehicle on the official Model 01. Added by migration 4.
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| session_id | FK exam_sessions |
+| list_number | INTEGER, unique per session |
+| vehicle_id | Nullable FK vehicles. Not set by the application yet |
+| instructor_id | Nullable FK instructors. Not set by the application yet |
+
+Enrolling a candidate in a session runs in one transaction. It checks that the session is not completed, that the category matches, that the candidate is not already on it, and that the exam is eligible. Then it puts the candidate on the first list with room, or opens the next list. A list holds at most `exam.max_per_list` candidates. The examination is inserted as `pending` with the next attempt number and its list position.
 
 ## 8. Ledger
 
@@ -413,7 +492,7 @@ A replacement receipt after a reversal is a new payment or refund row and a new 
 
 ### audit_events
 
-Written in the first release for financial reversals, user and role changes, programme publication, backup restore, and licence activation. A general audit browser is a later release. The table is created now.
+Written in the first release for financial reversals, user and role changes, programme publication, backup restore, and licence activation. Since migration 4 it also records phases set by hand (`enrolment.phase`). A general audit browser is a later release. The table is created now.
 
 | Column | Notes |
 | --- | --- |
@@ -458,7 +537,8 @@ The signed file also remains on disk under `Licence\`. The table is a local reco
 - `candidates(public_code)`, `candidates(family_name, given_name)`, `candidates(phone)`, `candidates(arabic_family_name, arabic_given_name)`
 - `enrolments(candidate_id)`, `enrolments(status)`, `enrolments(programme_id)`
 - `lessons(enrolment_id)`, `lessons(instructor_id, starts_at)`, `lessons(vehicle_id, starts_at)`, `lessons(starts_at)`
-- `examinations(enrolment_id, exam_type)`
+- `examinations(enrolment_id, exam_type)`, `examinations(session_list_id, list_position)`
+- `exam_sessions(exam_on)`; `exam_session_lists(session_id, list_number)` is unique
 - `financial_transactions(enrolment_id, occurred_on)`
 - `candidate_documents(enrolment_id, status)`
 
@@ -466,9 +546,20 @@ Search at 10,000 candidates is a measured target, not something these indexes gu
 
 ## 11. Migration policy
 
-- The first migration is `001_initial_schema`.
-- Seeds for roles, permissions, payment methods, category B, the proposed 30-hour / 30-hour programme, and the document checklist in section 5 live in `002_seed_reference_data`. Setup copies those proposals into the school's current programme when the administrator confirms the screen.
-- Wilaya rows ship in a later seed migration marked unverified, or wait until a confirmed list exists. The column is nullable so candidates can be entered either way.
+Migrations are FluentMigrator classes in `src/AutoEcole.Data.Sqlite/Migrations`:
+
+| Version | Class | What it does |
+| --- | --- | --- |
+| 1 | `InitialSchema` | Creates the schema in sections 2 to 9 |
+| 2 | `SeedReferenceData` | Roles, permissions, payment methods, category B, the proposed 30-hour / 30-hour programme, and the document checklist in section 4. Setup copies those proposals into the school's current programme when the administrator confirms the screen |
+| 3 | `SchemaVersion` | Adds the `app.schema_version` setting. School rows are left in place |
+| 4 | `ExamPhasesAndSessions` | Exam phases, the delegation file, `candidates.sex`, exam sessions and their lists; converts existing exams and requirements to the three exam types and sets each enrolment's phase; adds `exam.max_per_list` |
+| 5 | `CandidateBirthPlace` | Adds `candidates.birth_place` |
+
+- Migrations 3 to 5 also set `app.schema_version`.
+- Each migration has a `Down` that reverses it.
+- Migrations 4 and 5 only add columns and tables, so SQLite never has to rebuild a table.
+- The `wilayas` table stays empty. No seed is planned while the official forms take wilaya names from code.
 - A migration that has been applied in any shared build is immutable.
 - Upgrade runs migrations after the pre-upgrade backup.
 - Tests apply the full chain to an empty file on every run.
