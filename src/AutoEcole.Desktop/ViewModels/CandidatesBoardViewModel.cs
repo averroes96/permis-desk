@@ -261,6 +261,15 @@ namespace AutoEcole.Desktop.ViewModels
             }
         }
 
+        /// <summary>Opens the board on a phase tab and filter (from the home screen); the shell refreshes it next.</summary>
+        public void Select(string phase, string filter)
+        {
+            _phase = phase == Phases.Manoeuvres || phase == Phases.Circulation ? phase : Phases.Code;
+            _filter = BoardFilters.Ordered.Contains(filter) ? filter : BoardFilters.All;
+            _search = "";
+            OnPropertyChanged(nameof(Search));
+        }
+
         private void SelectPhase(string phase)
         {
             _phase = phase;

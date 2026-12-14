@@ -203,30 +203,7 @@ namespace AutoEcole.Desktop
 
         private void RefreshDashboard()
         {
-            var counts = _office.Dashboard(DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            DeskLessonsValue.Text = counts.TodaysLessons.ToString(CultureInfo.InvariantCulture);
-            DeskDocumentsValue.Text = counts.IncompleteDocuments.ToString(CultureInfo.InvariantCulture);
-            DeskExamsValue.Text = counts.UpcomingExams.ToString(CultureInfo.InvariantCulture);
-            DeskOutstandingValue.Text = LedgerRules.FormatDinars(counts.OutstandingMinor) + " " + _catalog.Get("ledger.currency");
-            DashboardTiles.Children.Clear();
-            AddTile("dash.total", counts.TotalCandidates.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.active", counts.ActiveCandidates.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.training", counts.TrainingComplete.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.payments", LedgerRules.FormatDinars(counts.MonthPaymentsMinor) + " " + _catalog.Get("ledger.currency"));
-            AddTile("dash.reminders", counts.Reminders.ToString(CultureInfo.InvariantCulture));
-        }
-
-        private void AddTile(string key, string value)
-        {
-            var body = new StackPanel();
-            body.Children.Add(new TextBlock { Text = _catalog.Get(key), Style = (Style)FindResource("KpiCaption") });
-            body.Children.Add(new TextBlock { Text = value, Style = (Style)FindResource("KpiValue"), FontSize = 22 });
-            DashboardTiles.Children.Add(new Border
-            {
-                Style = (Style)FindResource("InsetCard"),
-                Margin = new Thickness(0, 0, 14, 14),
-                Child = body
-            });
+            _today.Refresh();
         }
 
         private void FillDocumentTypes(string selected)

@@ -39,6 +39,7 @@ namespace AutoEcole.Desktop
         private readonly ViewModels.ExamSessionsViewModel _examSessions;
         private readonly ViewModels.CandidateJourneyViewModel _journey;
         private readonly ViewModels.CandidateFileViewModel _candidateFile;
+        private readonly ViewModels.TodayViewModel _today;
         private readonly List<BackupRow> _backupRows = new List<BackupRow>();
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
@@ -113,6 +114,27 @@ namespace AutoEcole.Desktop
                     CandidateIdentity.Visibility = _candidateFile.ShowsIdentityForm ? Visibility.Visible : Visibility.Collapsed;
                 }
             };
+            _today = new ViewModels.TodayViewModel(_localizer, new TodayEditor(new SqliteTodayStore(paths.DatabaseFile)), _lessons,
+                new SqliteCandidateBoardStore(paths.DatabaseFile), () => _session?.DisplayName ?? "");
+            _today.NewCandidateRequested += (sender, args) =>
+            {
+                ShowCandidates();
+                CandidateNewButton_Click(this, new RoutedEventArgs());
+            };
+            _today.OpenLessonsRequested += (sender, args) => ShowLessons();
+            _today.OpenLedgerRequested += (sender, args) => ShowLedger();
+            _today.OpenVehiclesRequested += (sender, args) => OpenVehiclesButton_Click(this, new RoutedEventArgs());
+            _today.OpenSessionsRequested += (sender, args) => ShowExamSessions();
+            _today.OpenCandidateRequested += (sender, request) =>
+            {
+                ShowCandidates();
+                ShowCandidate(request.CandidateId, request.Tab);
+            };
+            _today.OpenBoardRequested += (sender, request) =>
+            {
+                _board.Select(request.Phase, request.Filter);
+                ShowCandidateBoard();
+            };
             _board.OpenCandidateRequested += (sender, candidateId) =>
             {
                 ShowCandidates();
@@ -128,6 +150,7 @@ namespace AutoEcole.Desktop
             CandidateBoard.DataContext = _board;
             ExamSessionsBoard.DataContext = _examSessions;
             CandidateFileHost.DataContext = _candidateFile;
+            TodayBoard.DataContext = _today;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
@@ -318,6 +341,7 @@ namespace AutoEcole.Desktop
             _examSessions.Relabel();
             _journey.Relabel();
             _candidateFile.Relabel();
+            _today.Relabel();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -346,7 +370,6 @@ namespace AutoEcole.Desktop
             LoginUsernameLabel.Text = _catalog.Get("login.username");
             LoginPasswordLabel.Text = _catalog.Get("login.password");
             LoginButton.Content = _catalog.Get("login.submit");
-            ReadyText.Text = _catalog.Get("shell.ready");
             LanguageLabel.Text = _catalog.Get("shell.switchLanguage");
             UseFrenchButton.Content = _catalog.Get("language.fr");
             UseArabicButton.Content = _catalog.Get("language.ar");
@@ -354,6 +377,7 @@ namespace AutoEcole.Desktop
             NavFrenchButton.Content = _catalog.Get("language.fr");
             NavArabicButton.Content = _catalog.Get("language.ar");
             NavSchool.Text = _store.Get("school.name") ?? "";
+            NavSchool.ToolTip = string.IsNullOrEmpty(_licenseeName) ? null : _catalog.Get("shell.licensee") + " " + _licenseeName;
             NavBrand.Text = _catalog.Get("nav.brand");
             NavMoreLabel.Text = _catalog.Get("nav.more");
             NavDay.Content = _catalog.Get("desk.heading");
@@ -366,11 +390,6 @@ namespace AutoEcole.Desktop
             NavVehicles.Content = _catalog.Get("fleet.vehicles");
             NavProgramme.Content = _catalog.Get("programme.open");
             NavBackup.Content = _catalog.Get("home.backup");
-            DeskHeading.Text = _catalog.Get("desk.heading");
-            DeskLessonsCaption.Text = _catalog.Get("dash.lessons");
-            DeskDocumentsCaption.Text = _catalog.Get("dash.documents");
-            DeskExamsCaption.Text = _catalog.Get("dash.exams");
-            DeskOutstandingCaption.Text = _catalog.Get("dash.outstanding");
             LicenceTitle.Text = _catalog.Get("licence.title");
             LicenceExplain.Text = _catalog.Get("licence.explain");
             FingerprintLabel.Text = _catalog.Get("licence.fingerprint");
@@ -379,7 +398,6 @@ namespace AutoEcole.Desktop
             LicenceLanguageLabel.Text = _catalog.Get("shell.switchLanguage");
             LicenceFrenchButton.Content = _catalog.Get("language.fr");
             LicenceArabicButton.Content = _catalog.Get("language.ar");
-            LicenseeText.Text = string.IsNullOrEmpty(_licenseeName) ? "" : _catalog.Get("shell.licensee") + " " + _licenseeName;
             OpenProgrammeButton.Content = _catalog.Get("programme.open");
             OpenCandidatesButton.Content = _catalog.Get("candidate.open");
             OpenInstructorsButton.Content = _catalog.Get("fleet.instructors");
@@ -494,7 +512,6 @@ namespace AutoEcole.Desktop
             CandidateSaveButton.Content = _catalog.Get("candidate.save");
             CandidateArchiveButton.Content = _catalog.Get("candidate.archive");
             CandidateEnrolButton.Content = _catalog.Get("candidate.enrol");
-            ProgrammeLine.Text = string.Join(Environment.NewLine, _programmes.CurrentProgrammes().Select(Summary));
             ProgrammeTitle.Text = _programmeMode == ProgrammeMode.Revise ? _catalog.Get("programme.open") : _catalog.Get("wizard.step.programme");
             ProgrammeProposal.Text = _catalog.Get("programme.proposal");
             TheoryHoursLabel.Text = _catalog.Get("programme.theoryHours");
@@ -514,8 +531,6 @@ namespace AutoEcole.Desktop
             LockTitle.Text = _catalog.Get("lock.title");
             LockPasswordLabel.Text = _catalog.Get("lock.password");
             UnlockButton.Content = _catalog.Get("lock.unlock");
-            SchoolTitle.Text = _store.Get("school.name") ?? "";
-            SignedInText.Text = _session == null ? "" : _catalog.Get("shell.signedIn") + " " + _session.DisplayName;
             if (WizardPanel.Visibility == Visibility.Visible)
             {
                 ShowStep();
@@ -1068,13 +1083,6 @@ namespace AutoEcole.Desktop
                     Mandatory = row.Mandatory.IsChecked == true
                 }).ToList()
             };
-        }
-
-        private string Summary(ProgrammeView programme)
-        {
-            var name = _catalog.Language == "ar" ? programme.CategoryNameAr : programme.CategoryNameFr;
-            return name + " : " + (programme.TheoryMinutes / 60) + " " + _catalog.Get("programme.summaryTheory")
-                + ", " + (programme.PracticalMinutes / 60) + " " + _catalog.Get("programme.summaryPractical");
         }
 
         private static int HoursToMinutes(string text)

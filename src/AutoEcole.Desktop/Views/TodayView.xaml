@@ -1,0 +1,354 @@
+<UserControl x:Class="AutoEcole.Desktop.Views.TodayView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+
+        <Style x:Key="Caps" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Muted}" />
+        </Style>
+
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+
+        <Style x:Key="PanelTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Figure card: white plate in a black frame; the whole card opens the related screen. -->
+        <Style x:Key="FigureButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{StaticResource Brush.Ink}" BorderThickness="3" CornerRadius="10" Padding="16">
+                            <ContentPresenter RecognizesAccessKey="False" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.PrimarySoft}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Chip" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.LineStrong}" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" CornerRadius="14" Padding="10,3">
+                            <ContentPresenter RecognizesAccessKey="False" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                    <Setter Property="Foreground" Value="White" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="Transparent" Padding="0,8" BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1">
+                            <ContentPresenter RecognizesAccessKey="False" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.Hover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="12,3" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <Style x:Key="Plate" TargetType="Border">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="7,1" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Date, greeting, quick actions -->
+        <DockPanel Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Command="{Binding NewCandidateCommand}" Content="{Binding L[candidate.new]}" Margin="0,0,8,0" />
+                <Button Command="{Binding PlanLessonCommand}" Content="{Binding L[file.planLesson]}" Margin="0,0,8,0" />
+                <Button Style="{StaticResource PrimaryButton}" Command="{Binding PayCommand}" Content="{Binding L[file.pay]}" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Caps}" Text="{Binding DateLine}" />
+                <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Greeting}" Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Figures -->
+        <ItemsControl ItemsSource="{Binding Figures}" Margin="0,0,-14,20">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Style="{StaticResource FigureButton}" Command="{Binding Command}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caps}" Text="{Binding Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Value}" FontSize="28" FontWeight="ExtraBold" Margin="0,4,0,2">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAlert}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Detail}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.6*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Today's lessons -->
+            <Border Style="{StaticResource Panel}" VerticalAlignment="Top">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding InstructorFilters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Chip}" Command="{Binding Command}" Content="{Binding Label}" Margin="6,0,0,4" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelTitle}" Text="{Binding L[today.lessonsTitle]}" />
+                            <TextBlock Text="{Binding NowText}" FontSize="12" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Danger}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource MutedText}" Text="{Binding L[today.noLessons]}" Visibility="{Binding HasNoLessons, Converter={StaticResource Visible}}" />
+                    <ItemsControl ItemsSource="{Binding Lessons}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource LinkButton}" Command="{Binding OpenCommand}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="62" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Start}" FontSize="15" FontWeight="ExtraBold" />
+                                            <TextBlock Text="{Binding End}" FontSize="12" Foreground="{StaticResource Brush.Muted}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,8,0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Style="{StaticResource Plate}" Background="{StaticResource Brush.Danger}" BorderBrush="{StaticResource Brush.Danger}" Margin="0,0,6,0" Visibility="{Binding HasMarker, Converter={StaticResource Visible}}">
+                                                <TextBlock Text="{Binding Marker}" FontSize="11" FontWeight="ExtraBold" Foreground="White" />
+                                            </Border>
+                                            <Border>
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource Plate}">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                                                        <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Primary}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding StatusKey}" Value="completed">
+                                                                <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                                                                <Setter Property="TextElement.Foreground" Value="White" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding StatusKey}" Value="cancelled">
+                                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.Neutral}" />
+                                                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Neutral}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding StatusKey}" Value="candidate_absent">
+                                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
+                                                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Danger}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding StatusKey}" Value="instructor_absent">
+                                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+                                                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Warning}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="Bold" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- To do -->
+            <Border Grid.Column="2" Style="{StaticResource Panel}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PanelTitle}" Text="{Binding L[today.todoTitle]}" Margin="0,0,0,10" />
+                    <TextBlock Style="{StaticResource MutedText}" Text="{Binding L[today.todoNone]}" Visibility="{Binding HasNoTodos, Converter={StaticResource Visible}}" />
+                    <ItemsControl ItemsSource="{Binding Todos}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1" Padding="0,10">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="6" Margin="0,0,12,0" VerticalAlignment="Top">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Tone}" Value="danger">
+                                                            <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Tone}" Value="warning">
+                                                            <Setter Property="Background" Value="{StaticResource Brush.Warning}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Count}" Foreground="White" FontSize="17" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" VerticalAlignment="Top" Margin="8,0,0,0" Command="{Binding Command}" Content="{Binding DataContext.L[today.see], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Exams of the week -->
+        <Border Style="{StaticResource Panel}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource PanelTitle}" Text="{Binding L[today.examsTitle]}" Margin="0,0,0,10" />
+                <TextBlock Style="{StaticResource MutedText}" Text="{Binding L[today.examsNone]}" Visibility="{Binding HasNoExams, Converter={StaticResource Visible}}" />
+                <StackPanel Visibility="{Binding HasExams, Converter={StaticResource Visible}}">
+                    <Border Background="{StaticResource Brush.Ink}" CornerRadius="8,8,0,0" Padding="0,8">
+                        <Grid TextElement.Foreground="White" TextElement.FontWeight="Bold" TextElement.FontSize="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="160" />
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="180" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Margin="12,0" Text="{Binding L[today.col.candidate]}" />
+                            <TextBlock Grid.Column="1" Margin="12,0" Text="{Binding L[sessions.col.exam]}" />
+                            <TextBlock Grid.Column="2" Margin="12,0" Text="{Binding L[journey.col.date]}" />
+                            <TextBlock Grid.Column="3" Margin="12,0" Text="{Binding L[journey.col.centre]}" />
+                        </Grid>
+                    </Border>
+                    <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="1,0,1,1" CornerRadius="0,0,8,8">
+                        <ItemsControl ItemsSource="{Binding Exams}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource LinkButton}" Command="{Binding OpenCommand}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="160" />
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="180" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding ArabicName}" FontSize="12" Foreground="{StaticResource Brush.Muted}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Margin="12,0">
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource Plate}">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                                                        <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Primary}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ExamKey}" Value="code">
+                                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.Neutral}" />
+                                                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Neutral}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding ExamKey}" Value="manoeuvres">
+                                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.Ink}" />
+                                                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Ink}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding ExamText}" FontSize="12" FontWeight="Bold" />
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Margin="12,0" VerticalAlignment="Center" FontWeight="Bold" Text="{Binding Date}" />
+                                            <TextBlock Grid.Column="3" Margin="12,0" VerticalAlignment="Center" Text="{Binding Centre}" TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

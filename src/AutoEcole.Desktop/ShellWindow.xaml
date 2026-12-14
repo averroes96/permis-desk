@@ -167,48 +167,12 @@
             <Button x:Name="LoginButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="LoginButton_Click" />
         </StackPanel>
 
-        <StackPanel x:Name="HomePanel" Visibility="Collapsed">
-            <DockPanel Margin="0,0,0,28">
-                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <TextBlock x:Name="SignedInText" Style="{StaticResource MutedText}" HorizontalAlignment="Right" />
-                    <TextBlock x:Name="LicenseeText" Style="{StaticResource MutedText}" HorizontalAlignment="Right" Margin="0,2,0,0" />
-                </StackPanel>
-                <StackPanel>
-                    <TextBlock x:Name="SchoolTitle" Style="{StaticResource PageTitle}" FontSize="28" />
-                    <TextBlock x:Name="ReadyText" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
-                </StackPanel>
-            </DockPanel>
-            <TextBlock x:Name="DeskHeading" Style="{StaticResource SectionTitle}" Margin="0,0,0,14" />
-            <UniformGrid Columns="4">
-                <Button x:Name="DeskLessonsButton" Style="{StaticResource KpiCard}" Click="OpenLessonsButton_Click">
-                    <StackPanel>
-                        <TextBlock x:Name="DeskLessonsCaption" Style="{StaticResource KpiCaption}" />
-                        <TextBlock x:Name="DeskLessonsValue" Style="{StaticResource KpiValue}" />
-                    </StackPanel>
-                </Button>
-                <Button x:Name="DeskDocumentsButton" Style="{StaticResource KpiCard}" Click="OpenDocumentsButton_Click">
-                    <StackPanel>
-                        <TextBlock x:Name="DeskDocumentsCaption" Style="{StaticResource KpiCaption}" />
-                        <TextBlock x:Name="DeskDocumentsValue" Style="{StaticResource KpiValue}" />
-                    </StackPanel>
-                </Button>
-                <Button x:Name="DeskExamsButton" Style="{StaticResource KpiCard}" Click="OpenExamsButton_Click">
-                    <StackPanel>
-                        <TextBlock x:Name="DeskExamsCaption" Style="{StaticResource KpiCaption}" />
-                        <TextBlock x:Name="DeskExamsValue" Style="{StaticResource KpiValue}" />
-                    </StackPanel>
-                </Button>
-                <Button x:Name="DeskOutstandingButton" Style="{StaticResource KpiCard}" Click="OpenLedgerButton_Click">
-                    <StackPanel>
-                        <TextBlock x:Name="DeskOutstandingCaption" Style="{StaticResource KpiCaption}" />
-                        <TextBlock x:Name="DeskOutstandingValue" Style="{StaticResource KpiValue}" />
-                    </StackPanel>
-                </Button>
-            </UniformGrid>
-            <UniformGrid x:Name="DashboardTiles" Columns="5" Margin="0,4,0,0" />
-            <Border Style="{StaticResource InsetCard}" Margin="0,0,14,0">
-                <TextBlock x:Name="ProgrammeLine" Style="{StaticResource MutedText}" />
-            </Border>
+        <Grid x:Name="HomePanel" Visibility="Collapsed">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <views:TodayView x:Name="TodayBoard" Margin="0,0,6,0" />
+            </ScrollViewer>
+            <!-- Hidden buttons kept for the code that labels them; navigation is in the sidebar. -->
+            <StackPanel Visibility="Collapsed">
             <Button x:Name="OpenCandidatesButton" Visibility="Collapsed" />
             <Button x:Name="OpenProgrammeButton" Visibility="Collapsed" />
             <Button x:Name="OpenInstructorsButton" Visibility="Collapsed" />
@@ -221,7 +185,8 @@
             <TextBlock x:Name="LanguageLabel" Visibility="Collapsed" />
             <Button x:Name="UseFrenchButton" Visibility="Collapsed" />
             <Button x:Name="UseArabicButton" Visibility="Collapsed" />
-        </StackPanel>
+            </StackPanel>
+        </Grid>
 
         <StackPanel x:Name="LicencePanel" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Width="520">
             <TextBlock x:Name="LicenceTitle" Style="{StaticResource PageTitle}" TextWrapping="Wrap" />
