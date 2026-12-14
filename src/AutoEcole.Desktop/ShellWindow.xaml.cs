@@ -36,6 +36,7 @@ namespace AutoEcole.Desktop
         private readonly BackupEditor _backups;
         private readonly Localizer _localizer;
         private readonly ViewModels.CandidatesBoardViewModel _board;
+        private readonly ViewModels.ExamSessionsViewModel _examSessions;
         private readonly List<BackupRow> _backupRows = new List<BackupRow>();
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
@@ -78,6 +79,12 @@ namespace AutoEcole.Desktop
             {
                 CategoryForNewSessions = () => _programmes.CurrentProgrammes().Select(programme => programme.CategoryId).FirstOrDefault() ?? ""
             };
+            _examSessions = new ViewModels.ExamSessionsViewModel(_localizer,
+                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), () => _session?.UserId)
+            {
+                CategoryForNewSessions = _board.CategoryForNewSessions
+            };
+            _examSessions.SingleExamsRequested += (sender, args) => ShowExams();
             _board.OpenCandidateRequested += (sender, candidateId) =>
             {
                 ShowCandidates();
@@ -91,6 +98,7 @@ namespace AutoEcole.Desktop
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
             CandidateBoard.DataContext = _board;
+            ExamSessionsBoard.DataContext = _examSessions;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
@@ -144,6 +152,15 @@ namespace AutoEcole.Desktop
             _board.Refresh();
         }
 
+        private void ShowExamSessions()
+        {
+            HideWorkPanels();
+            SetDesk(true, "sessions");
+            _timer.Start();
+            Apply();
+            _examSessions.Refresh();
+        }
+
         private void NavDay_Click(object sender, RoutedEventArgs e)
         {
             ShowHome();
@@ -162,7 +179,8 @@ namespace AutoEcole.Desktop
             NavCandidates.Style = section == "candidates" || section == "board" ? selected : idle;
             CandidateBoard.Visibility = section == "board" ? Visibility.Visible : Visibility.Collapsed;
             NavLessons.Style = section == "lessons" ? selected : idle;
-            NavExams.Style = section == "exams" ? selected : idle;
+            NavExams.Style = section == "exams" || section == "sessions" ? selected : idle;
+            ExamSessionsBoard.Visibility = section == "sessions" ? Visibility.Visible : Visibility.Collapsed;
             NavLedger.Style = section == "ledger" ? selected : idle;
             NavDocuments.Style = section == "documents" ? selected : idle;
             NavInstructors.Style = section == "instructors" ? selected : idle;
@@ -267,6 +285,7 @@ namespace AutoEcole.Desktop
             ApplyFont();
             _localizer.Refresh();
             _board.Relabel();
+            _examSessions.Relabel();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -746,6 +765,9 @@ namespace AutoEcole.Desktop
                     break;
                 case "exams":
                     ShowExams();
+                    break;
+                case "sessions":
+                    ShowExamSessions();
                     break;
                 case "ledger":
                     ShowLedger();

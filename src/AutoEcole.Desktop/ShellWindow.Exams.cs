@@ -15,7 +15,8 @@ namespace AutoEcole.Desktop
 
         private void OpenExamsButton_Click(object sender, RoutedEventArgs e)
         {
-            ShowExams();
+            // The sidebar and the home KPI open exam sessions; the sessions screen links to single exams.
+            ShowExamSessions();
         }
 
         private void ShowExams()

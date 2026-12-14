@@ -244,6 +244,8 @@
 
         <views:CandidatesBoardView x:Name="CandidateBoard" Visibility="Collapsed" />
 
+        <views:ExamSessionsView x:Name="ExamSessionsBoard" Visibility="Collapsed" />
+
         <Grid x:Name="CandidatePanel" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
