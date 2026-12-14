@@ -198,8 +198,8 @@
                     </StackPanel>
                 </Button>
             </UniformGrid>
-            <WrapPanel x:Name="DashboardTiles" Margin="0,4,0,0" />
-            <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0">
+            <UniformGrid x:Name="DashboardTiles" Columns="5" Margin="0,4,0,0" />
+            <Border Style="{StaticResource InsetCard}" Margin="0,0,14,0">
                 <TextBlock x:Name="ProgrammeLine" Style="{StaticResource MutedText}" />
             </Border>
             <Button x:Name="OpenCandidatesButton" Visibility="Collapsed" />
@@ -246,18 +246,22 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource ListPane}"><StackPanel>
-                        <DockPanel Margin="0,0,0,12">
-                            <Button x:Name="CandidateSearchButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="CandidateSearchButton_Click" />
-                            <Button x:Name="CandidateNewButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="CandidateNewButton_Click" />
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <TextBox x:Name="CandidateSearchBox" />
-                        </DockPanel>
+                            <Button x:Name="CandidateSearchButton" Grid.Column="1" Style="{StaticResource IconButton}" Tag="{StaticResource Icon.Search}" Margin="8,0,0,0" Click="CandidateSearchButton_Click" />
+                        </Grid>
+                        <Button x:Name="CandidateNewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,0,12" Click="CandidateNewButton_Click" />
                         <TextBlock x:Name="CandidateEmpty" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
                         <StackPanel x:Name="CandidateResults" />
                     </StackPanel></Border>
                     <StackPanel Grid.Column="1">
                 <Grid x:Name="CandidateForm" Margin="0,0,0,0" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -334,7 +338,7 @@
                     <StackPanel Grid.Column="1">
                 <Grid x:Name="InstructorForm" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -396,7 +400,7 @@
                     <StackPanel Grid.Column="1">
                 <Grid x:Name="VehicleForm" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -533,7 +537,7 @@
                 <StackPanel x:Name="LedgerRows" />
                 <Grid x:Name="LedgerForm" Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -589,7 +593,7 @@
                 <StackPanel x:Name="ExamResultsList" />
                 <Grid x:Name="ExamForm" Margin="0,12,0,0" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -632,12 +636,18 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource ListPane}"><StackPanel>
-                        <DockPanel Margin="0,0,0,12">
-                            <Button x:Name="LessonNextButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LessonNextButton_Click" />
-                            <Button x:Name="LessonShowButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LessonShowButton_Click" />
-                            <Button x:Name="LessonPrevButton" DockPanel.Dock="Left" Margin="0,0,8,0" Click="LessonPrevButton_Click" />
-                            <TextBox x:Name="LessonDateBox" />
-                        </DockPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="LessonPrevButton" Style="{StaticResource IconButton}" Tag="{StaticResource Icon.ChevronLeft}" Click="LessonPrevButton_Click" />
+                            <TextBox x:Name="LessonDateBox" Grid.Column="1" Margin="8,0" />
+                            <Button x:Name="LessonNextButton" Grid.Column="2" Style="{StaticResource IconButton}" Tag="{StaticResource Icon.ChevronRight}" Click="LessonNextButton_Click" />
+                            <Button x:Name="LessonShowButton" Grid.Column="3" Margin="8,0,0,0" Click="LessonShowButton_Click" />
+                        </Grid>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Button x:Name="LessonDayButton" Margin="0,0,8,0" Click="LessonDayButton_Click" />
                             <Button x:Name="LessonWeekButton" Click="LessonWeekButton_Click" />
@@ -648,7 +658,7 @@
                     <StackPanel Grid.Column="1">
                 <Grid x:Name="LessonForm" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -689,7 +699,7 @@
                 <ComboBox x:Name="CategoryList" Margin="0,12,0,0" SelectionChanged="CategoryList_SelectionChanged" />
                 <Grid Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -725,7 +735,7 @@
                     <TextBlock x:Name="NewCategoryTitle" FontSize="18" />
                     <Grid Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="260" />
+                            <ColumnDefinition Width="180" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>

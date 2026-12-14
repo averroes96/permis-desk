@@ -139,7 +139,7 @@ namespace AutoEcole.Desktop
                         + (_lessonWeek ? "  ·  " + LessonRules.DisplayDate(row.StartsAt) : ""),
                     FontSize = 12,
                     Foreground = Themed("Brush.Muted"),
-                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(0, 2, 0, 0)
                 });
                 Grid.SetColumn(detail, 1);

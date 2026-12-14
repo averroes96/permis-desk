@@ -224,7 +224,6 @@ namespace AutoEcole.Desktop
             DashboardTiles.Children.Add(new Border
             {
                 Style = (Style)FindResource("InsetCard"),
-                Width = 190,
                 Margin = new Thickness(0, 0, 14, 14),
                 Child = body
             });

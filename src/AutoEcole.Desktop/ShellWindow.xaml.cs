@@ -47,6 +47,7 @@ namespace AutoEcole.Desktop
         private string _openCandidateId = "";
         private string _photoRelativePath = "";
         private bool _loadingCandidate;
+        private string _section = "";
 
         public ShellWindow(DataPaths paths, TextCatalog catalog)
         {
@@ -87,9 +88,9 @@ namespace AutoEcole.Desktop
 
         private void ApplyFont()
         {
+            FontFamily = new FontFamily("Segoe UI");
             if (!_catalog.IsRightToLeft)
             {
-                FontFamily = new FontFamily("Segoe UI");
                 return;
             }
 
@@ -105,7 +106,8 @@ namespace AutoEcole.Desktop
                 directory += Path.DirectorySeparatorChar;
             }
 
-            FontFamily = new FontFamily(new Uri(directory, UriKind.Absolute), "./#Noto Naskh Arabic");
+            // Segoe UI draws Latin text and Arabic; the bundled Noto face covers any glyph it lacks.
+            FontFamily = new FontFamily(new Uri(directory, UriKind.Absolute), "Segoe UI, ./#Noto Naskh Arabic");
         }
 
         private void NavDay_Click(object sender, RoutedEventArgs e)
@@ -115,6 +117,7 @@ namespace AutoEcole.Desktop
 
         private void SetDesk(bool open, string section)
         {
+            _section = open ? section : "";
             NavRail.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
             NavColumn.Width = open ? new GridLength(232) : new GridLength(0);
             ContentFrame.Style = (Style)FindResource(open ? "ContentDesk" : "ContentCenter");
@@ -227,6 +230,11 @@ namespace AutoEcole.Desktop
         {
             FlowDirection = _catalog.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             ApplyFont();
+            var french = _catalog.Language == "fr";
+            NavFrenchButton.Background = Themed(french ? "Brush.Primary" : "Brush.SidebarHover");
+            NavFrenchButton.Foreground = french ? Brushes.White : Themed("Brush.SidebarText");
+            NavArabicButton.Background = Themed(french ? "Brush.SidebarHover" : "Brush.Primary");
+            NavArabicButton.Foreground = french ? Themed("Brush.SidebarText") : Brushes.White;
             FrenchButton.Content = _catalog.Get("language.fr");
             ArabicButton.Content = _catalog.Get("language.ar");
             SchoolNameLabel.Text = _catalog.Get("wizard.school.name");
@@ -289,6 +297,8 @@ namespace AutoEcole.Desktop
             LessonBackButton.Content = _catalog.Get("wizard.back");
             LessonPrevButton.Content = _catalog.Get("lesson.previous");
             LessonNextButton.Content = _catalog.Get("lesson.next");
+            LessonPrevButton.ToolTip = _catalog.Get("lesson.previous");
+            LessonNextButton.ToolTip = _catalog.Get("lesson.next");
             LessonShowButton.Content = _catalog.Get("lesson.show");
             LessonDayButton.Content = _catalog.Get("lesson.day");
             LessonWeekButton.Content = _catalog.Get("lesson.week");
@@ -376,6 +386,7 @@ namespace AutoEcole.Desktop
             CandidateTitle.Text = _catalog.Get("candidate.open");
             CandidateBackButton.Content = _catalog.Get("wizard.back");
             CandidateSearchButton.Content = _catalog.Get("candidate.search");
+            CandidateSearchButton.ToolTip = _catalog.Get("candidate.search");
             CandidateNewButton.Content = _catalog.Get("candidate.new");
             FamilyLabel.Text = _catalog.Get("candidate.family");
             GivenLabel.Text = _catalog.Get("candidate.given");
@@ -674,6 +685,42 @@ namespace AutoEcole.Desktop
             _catalog.Use(language);
             _store.Set("ui.language", language);
             Apply();
+            ReloadSection();
+        }
+
+        /// <summary>Rebuilds the open screen so rows and tiles built in code pick up the new language.</summary>
+        private void ReloadSection()
+        {
+            switch (_section)
+            {
+                case "home":
+                    ShowHome();
+                    break;
+                case "candidates":
+                    ShowCandidates();
+                    break;
+                case "lessons":
+                    ShowLessons();
+                    break;
+                case "exams":
+                    ShowExams();
+                    break;
+                case "ledger":
+                    ShowLedger();
+                    break;
+                case "documents":
+                    ShowDocuments();
+                    break;
+                case "instructors":
+                    ShowInstructors();
+                    break;
+                case "vehicles":
+                    ShowVehicles();
+                    break;
+                case "backup":
+                    ShowBackup();
+                    break;
+            }
         }
 
         private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e)
