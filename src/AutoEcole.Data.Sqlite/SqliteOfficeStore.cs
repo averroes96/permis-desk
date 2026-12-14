@@ -101,15 +101,31 @@ SELECT t.id AS TransactionId, t.kind AS Kind, t.public_code AS PublicCode, t.amo
        COALESCE(m.label_fr, '') AS MethodLabelFr, COALESCE(m.label_ar, '') AS MethodLabelAr,
        c.family_name AS FamilyName, c.given_name AS GivenName,
        COALESCE(c.arabic_family_name, '') AS ArabicFamilyName, COALESCE(c.arabic_given_name, '') AS ArabicGivenName,
-       e.public_code AS EnrolmentCode,
+       e.public_code AS EnrolmentCode, c.public_code AS CandidateCode, lc.code AS CategoryCode,
+       COALESCE(t.notes, '') AS Notes, t.created_at AS CreatedAt, COALESCE(u.display_name, '') AS IssuedBy,
        COALESCE(rc.public_number, '') AS ExistingNumber, COALESCE(rc.language, '') AS ExistingLanguage,
        COALESCE(rc.pdf_relative_path, '') AS ExistingPath
 FROM financial_transactions t
 JOIN enrolments e ON e.id = t.enrolment_id
 JOIN candidates c ON c.id = e.candidate_id
+JOIN licence_categories lc ON lc.id = e.category_id
 LEFT JOIN payment_methods m ON m.id = t.payment_method_id
 LEFT JOIN receipts rc ON rc.transaction_id = t.id
+LEFT JOIN users u ON u.id = rc.issued_by_user_id
 WHERE t.id = $id;", new { id = transactionId });
+                // The account as it stood when this entry was recorded, so a reprint shows the same figures.
+                // Signs follow the effect, so reversals count against what they cancel.
+                var position = connection.QuerySingle<PositionRow>(@"
+SELECT COALESCE(SUM(CASE WHEN COALESCE(o.kind, t.kind) IN ('charge', 'discount')
+                         THEN CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END ELSE 0 END), 0) AS Due,
+       COALESCE(SUM(CASE WHEN COALESCE(o.kind, t.kind) IN ('payment', 'refund') AND t.id <> $id
+                         THEN CASE WHEN t.effect = 'decrease_balance' THEN t.amount_minor ELSE -t.amount_minor END ELSE 0 END), 0) AS PaidBefore
+FROM financial_transactions t
+LEFT JOIN financial_transactions o ON o.id = t.reverses_transaction_id
+WHERE t.enrolment_id = $enrolmentId
+  AND (t.created_at < $createdAt OR (t.created_at = $createdAt AND t.public_code <= $code));",
+                    new { id = transactionId, enrolmentId = row.EnrolmentId, createdAt = row.CreatedAt, code = row.PublicCode });
+                var signed = row.Kind == "refund" ? -row.AmountMinor : row.AmountMinor;
                 var balance = connection.ExecuteScalar<long>(@"
 SELECT COALESCE(SUM(CASE WHEN effect = 'increase_balance' THEN amount_minor ELSE -amount_minor END), 0)
 FROM financial_transactions WHERE enrolment_id = $enrolmentId;", new { enrolmentId = row.EnrolmentId });
@@ -130,6 +146,13 @@ FROM financial_transactions WHERE enrolment_id = $enrolmentId;", new { enrolment
                     EnrolmentCode = row.EnrolmentCode,
                     EnrolmentId = row.EnrolmentId,
                     BalanceMinor = balance,
+                    CandidateCode = row.CandidateCode,
+                    CategoryCode = row.CategoryCode,
+                    Notes = row.Notes,
+                    IssuedBy = row.IssuedBy,
+                    DueMinor = position.Due,
+                    PaidBeforeMinor = position.PaidBefore,
+                    BalanceAfterMinor = position.Due - position.PaidBefore - signed,
                     ExistingNumber = row.ExistingNumber,
                     ExistingLanguage = row.ExistingLanguage,
                     ExistingPath = row.ExistingPath
@@ -190,6 +213,16 @@ VALUES ($id, $transactionId, $number, $language, $path, $issuedAt, $userId);", n
         public TrainingProgress Progress(string enrolmentId)
         {
             return new SqliteLessonStore(_databaseFile).Progress(enrolmentId);
+        }
+
+        public IReadOnlyList<LessonRecord> Lessons(string enrolmentId)
+        {
+            return new SqliteLessonStore(_databaseFile).LessonsFor(enrolmentId);
+        }
+
+        public IReadOnlyList<ExamRecord> Attempts(string enrolmentId)
+        {
+            return new SqliteExamStore(_databaseFile).Attempts(enrolmentId);
         }
 
         public IReadOnlyList<LessonRecord> LessonsOn(string day)
@@ -306,6 +339,23 @@ ORDER BY x.exam_on, c.family_name;", new { today }).Select(row => new ExamPrepRo
             public string ExistingLanguage { get; set; } = "";
 
             public string ExistingPath { get; set; } = "";
+
+            public string CandidateCode { get; set; } = "";
+
+            public string CategoryCode { get; set; } = "";
+
+            public string Notes { get; set; } = "";
+
+            public string CreatedAt { get; set; } = "";
+
+            public string IssuedBy { get; set; } = "";
+        }
+
+        private sealed class PositionRow
+        {
+            public long Due { get; set; }
+
+            public long PaidBefore { get; set; }
         }
     }
 }

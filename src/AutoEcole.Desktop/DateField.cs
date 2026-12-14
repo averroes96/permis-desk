@@ -24,8 +24,20 @@ namespace AutoEcole.Desktop
         private readonly Button _todayButton = new Button();
         private DateTime _month = DateTime.Today;
 
+        /// <summary>The typed text (dd/MM/yyyy), bindable two-way for view models; same value as <see cref="Text"/>.</summary>
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
+            nameof(Value), typeof(string), typeof(DateField),
+            new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnValueChanged));
+
         public DateField()
         {
+            _box.TextChanged += (sender, args) =>
+            {
+                if (!string.Equals(Value, _box.Text, StringComparison.Ordinal))
+                {
+                    SetCurrentValue(ValueProperty, _box.Text);
+                }
+            };
             ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
@@ -63,6 +75,22 @@ namespace AutoEcole.Desktop
         {
             get { return _box.Text; }
             set { _box.Text = value ?? ""; }
+        }
+
+        public string Value
+        {
+            get { return (string)GetValue(ValueProperty); }
+            set { SetValue(ValueProperty, value); }
+        }
+
+        private static void OnValueChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args)
+        {
+            var field = (DateField)owner;
+            var text = args.NewValue as string ?? "";
+            if (!string.Equals(field._box.Text, text, StringComparison.Ordinal))
+            {
+                field._box.Text = text;
+            }
         }
 
         private static object? Resource(string key)

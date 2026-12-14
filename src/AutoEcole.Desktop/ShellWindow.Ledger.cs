@@ -186,8 +186,7 @@ namespace AutoEcole.Desktop
             try
             {
                 var document = _office.IssueReceipt(id, _catalog.Language, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
-                WritePdf(document);
-                new PrintPreviewWindow(document, _catalog.Get) { Owner = this }.Show();
+                OpenSchoolDocument(document);
             }
             catch (InvalidOperationException exception) when (exception.Message.StartsWith("doc.", StringComparison.Ordinal))
             {

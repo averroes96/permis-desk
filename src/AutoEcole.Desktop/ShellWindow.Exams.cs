@@ -15,7 +15,8 @@ namespace AutoEcole.Desktop
 
         private void OpenExamsButton_Click(object sender, RoutedEventArgs e)
         {
-            ShowExams();
+            // The sidebar and the home KPI open exam sessions; the sessions screen links to single exams.
+            ShowExamSessions();
         }
 
         private void ShowExams()
@@ -28,7 +29,7 @@ namespace AutoEcole.Desktop
             Apply();
             _loadingExam = true;
             FillExamEnrolments("");
-            FillExamChoices(LessonTypes.Theory, ExamResults.Pending);
+            FillExamChoices(ExamTypes.Code, ExamResults.Pending);
             _loadingExam = false;
             BeginExam();
             RefreshExams();
@@ -53,7 +54,7 @@ namespace AutoEcole.Desktop
             ExamCentreBox.Text = "";
             ExamCommentsBox.Text = "";
             _loadingExam = true;
-            FillExamChoices(LessonTypes.Theory, ExamResults.Pending);
+            FillExamChoices(ExamTypes.Code, ExamResults.Pending);
             _loadingExam = false;
             ExamError.Text = "";
             ShowEligibility();
@@ -120,7 +121,7 @@ namespace AutoEcole.Desktop
             var described = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
             described.Children.Add(new TextBlock
             {
-                Text = _catalog.Get("lesson.type." + row.ExamType) + "  #" + row.AttemptNumber.ToString(CultureInfo.InvariantCulture),
+                Text = _catalog.Get("exam.type." + row.ExamType) + "  #" + row.AttemptNumber.ToString(CultureInfo.InvariantCulture),
                 FontWeight = FontWeights.SemiBold,
                 TextTrimming = TextTrimming.CharacterEllipsis
             });
@@ -204,13 +205,13 @@ namespace AutoEcole.Desktop
         private void ShowEligibility()
         {
             var today = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            ExamEligibility.Text = Describe(LessonTypes.Theory, today) + "\n" + Describe(LessonTypes.Practical, today);
+            ExamEligibility.Text = string.Join("\n", ExamTypes.All.Select(examType => Describe(examType, today)));
         }
 
         private string Describe(string examType, string today)
         {
             var enrolmentId = SelectedTag(ExamEnrolmentList);
-            var title = _catalog.Get("lesson.type." + examType);
+            var title = _catalog.Get("exam.type." + examType);
             if (enrolmentId.Length == 0)
             {
                 return title + " — " + _catalog.Get("lesson.enrolmentEmpty");
@@ -277,8 +278,8 @@ namespace AutoEcole.Desktop
 
         private void FillExamChoices(string examType, string result)
         {
-            FillFixed(ExamTypeList, new[] { LessonTypes.Theory, LessonTypes.Practical }, "lesson.type.", examType);
-            FillFixed(ExamResultList, new[] { ExamResults.Pending, ExamResults.Passed, ExamResults.Failed, ExamResults.Cancelled }, "exam.result.", result);
+            FillFixed(ExamTypeList, new[] { ExamTypes.Code, ExamTypes.Manoeuvres, ExamTypes.Circulation }, "exam.type.", examType);
+            FillFixed(ExamResultList, new[] { ExamResults.Pending, ExamResults.Passed, ExamResults.Failed, ExamResults.Absent, ExamResults.Cancelled }, "exam.result.", result);
         }
     }
 }

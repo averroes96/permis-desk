@@ -1,0 +1,897 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using AutoEcole.Application;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace AutoEcole.Desktop.ViewModels
+{
+    /// <summary>
+    /// The candidate file: the header band (photo, names, file number, enrolment, delegation) and the tabs
+    /// Aperçu, Dossier, Examens, Paiements, Leçons for the enrolment picked in the header.
+    /// The Dossier tab is the identity form and document rows the shell still draws itself; this view model only
+    /// says when it is showing (<see cref="ShowsIdentityForm"/>).
+    /// </summary>
+    public sealed class CandidateFileViewModel : ObservableObject
+    {
+        public const string Overview = "overview";
+        public const string FileTab = "file";
+        public const string ExamsTab = "exams";
+        public const string PaymentsTab = "payments";
+        public const string LessonsTab = "lessons";
+
+        private static readonly string[] TabKeys = { Overview, FileTab, ExamsTab, PaymentsTab, LessonsTab };
+
+        private readonly ExamEditor _exams;
+        private readonly LedgerEditor _ledger;
+        private readonly LessonEditor _lessons;
+        private readonly Func<Guid?> _currentUser;
+        private readonly Func<string, string> _fullPath;
+        private CandidateFile? _file;
+        private string _enrolmentId = "";
+        private string _tab = Overview;
+        private IReadOnlyList<ExamRecord> _attempts = Array.Empty<ExamRecord>();
+        private IReadOnlyList<LedgerRow> _entries = Array.Empty<LedgerRow>();
+        private IReadOnlyList<LessonRecord> _lessonRows = Array.Empty<LessonRecord>();
+        private long _balanceMinor;
+        private ImageSource? _photo;
+        private string _error = "";
+        private bool _isPayOpen;
+        private string _payKind = LedgerKinds.Payment;
+        private string _payChargeCode = "registration_fee";
+        private string _payMethodId = "";
+        private string _payAmount = "";
+        private string _payDate = "";
+        private string _payReference = "";
+        private string _payNotes = "";
+        private string _payError = "";
+
+        public CandidateFileViewModel(Localizer localizer, CandidateJourneyViewModel journey, ExamEditor exams, LedgerEditor ledger,
+            LessonEditor lessons, Func<Guid?> currentUser, Func<string, string> fullPath)
+        {
+            L = localizer;
+            Journey = journey;
+            _exams = exams;
+            _ledger = ledger;
+            _lessons = lessons;
+            _currentUser = currentUser;
+            _fullPath = fullPath;
+            Journey.PayRequested += (sender, enrolmentId) => OpenPay(LedgerKinds.Payment);
+            BackCommand = new RelayCommand(() => BackRequested?.Invoke(this, EventArgs.Empty));
+            PayCommand = new RelayCommand(() => OpenPay(LedgerKinds.Payment));
+            ChargeCommand = new RelayCommand(() => OpenPay(LedgerKinds.Charge));
+            PrintCardCommand = new RelayCommand(() => Raise(PrintCardRequested));
+            PrintProgressCommand = new RelayCommand(() => Raise(ProgressRequested));
+            StatementCommand = new RelayCommand(() => Raise(StatementRequested));
+            PlanLessonCommand = new RelayCommand(() => PlanLessonRequested?.Invoke(this, EventArgs.Empty));
+            SavePayCommand = new RelayCommand(SavePay);
+            CancelPayCommand = new RelayCommand(() => IsPayOpen = false);
+        }
+
+        /// <summary>The file changed (payment, reversal…): the shell reloads the candidate, which calls <see cref="Load"/>.</summary>
+        public event EventHandler? Changed;
+
+        public event EventHandler<string>? Notify;
+
+        public event EventHandler? BackRequested;
+
+        /// <summary>Annex 04 for the enrolment shown; carries its id.</summary>
+        public event EventHandler<string>? PrintCardRequested;
+
+        /// <summary>Progress sheet for the enrolment shown; carries its id.</summary>
+        public event EventHandler<string>? ProgressRequested;
+
+        /// <summary>Account statement for the enrolment shown; carries its id.</summary>
+        public event EventHandler<string>? StatementRequested;
+
+        /// <summary>Receipt for a payment or refund; carries the transaction id.</summary>
+        public event EventHandler<string>? ReceiptRequested;
+
+        public event EventHandler? PlanLessonRequested;
+
+        /// <summary>The payment dialog opened; the shell shows it as a modal window.</summary>
+        public event EventHandler? PayDialogRequested;
+
+        public Localizer L { get; }
+
+        public CandidateJourneyViewModel Journey { get; }
+
+        /// <summary>Asks the person to confirm; set by the shell (a message box).</summary>
+        public Func<string, bool> Confirm { get; set; } = message => true;
+
+        public RelayCommand BackCommand { get; }
+
+        public RelayCommand PayCommand { get; }
+
+        public RelayCommand ChargeCommand { get; }
+
+        public RelayCommand PrintCardCommand { get; }
+
+        public RelayCommand PrintProgressCommand { get; }
+
+        public RelayCommand StatementCommand { get; }
+
+        public RelayCommand PlanLessonCommand { get; }
+
+        public RelayCommand SavePayCommand { get; }
+
+        public RelayCommand CancelPayCommand { get; }
+
+        public string EnrolmentId => _enrolmentId;
+
+        public bool HasFile => _file != null;
+
+        public bool HasEnrolment => _enrolmentId.Length > 0;
+
+        /// <summary>The shell's identity form and document rows show on the Dossier tab, and alone for a new candidate.</summary>
+        public bool ShowsIdentityForm => _file == null || _tab == FileTab || _enrolmentId.Length == 0;
+
+        public bool IsOverview => HasEnrolment && _tab == Overview;
+
+        public bool IsExams => HasEnrolment && _tab == ExamsTab;
+
+        public bool IsPayments => HasEnrolment && _tab == PaymentsTab;
+
+        public bool IsLessons => HasEnrolment && _tab == LessonsTab;
+
+        // Header
+
+        public string Caption { get; private set; } = "";
+
+        public string Name { get; private set; } = "";
+
+        public string ArabicName { get; private set; } = "";
+
+        public string Details { get; private set; } = "";
+
+        public string CategoryCode { get; private set; } = "";
+
+        public string EnrolmentLine { get; private set; } = "";
+
+        public string DelegationLine { get; private set; } = "";
+
+        public ImageSource? Photo
+        {
+            get => _photo;
+            private set
+            {
+                if (SetProperty(ref _photo, value))
+                {
+                    OnPropertyChanged(nameof(HasPhoto));
+                    OnPropertyChanged(nameof(HasNoPhoto));
+                }
+            }
+        }
+
+        public bool HasPhoto => _photo != null;
+
+        public bool HasNoPhoto => _photo == null;
+
+        public ObservableCollection<OptionViewModel> EnrolmentChoices { get; } = new ObservableCollection<OptionViewModel>();
+
+        public bool HasManyEnrolments => EnrolmentChoices.Count > 1;
+
+        public string SelectedEnrolmentId
+        {
+            get => _enrolmentId;
+            set
+            {
+                var id = value ?? "";
+                if (_file == null || id == _enrolmentId || _file.Enrolments.All(enrolment => enrolment.Id != id))
+                {
+                    return;
+                }
+
+                _enrolmentId = id;
+                LoadEnrolment();
+                Rebuild();
+            }
+        }
+
+        public ObservableCollection<FileTabViewModel> Tabs { get; } = new ObservableCollection<FileTabViewModel>();
+
+        public string Error
+        {
+            get => _error;
+            private set
+            {
+                if (SetProperty(ref _error, value))
+                {
+                    OnPropertyChanged(nameof(HasError));
+                }
+            }
+        }
+
+        public bool HasError => _error.Length > 0;
+
+        // Exams tab
+
+        public ObservableCollection<PhaseCardViewModel> PhaseCards { get; } = new ObservableCollection<PhaseCardViewModel>();
+
+        public ObservableCollection<ExamHistoryRowViewModel> ExamHistory { get; } = new ObservableCollection<ExamHistoryRowViewModel>();
+
+        public bool HasExamHistory => ExamHistory.Count > 0;
+
+        public bool HasNoExamHistory => ExamHistory.Count == 0;
+
+        // Payments tab
+
+        public string ChargedText { get; private set; } = "";
+
+        public string DiscountText { get; private set; } = "";
+
+        public string PaidText { get; private set; } = "";
+
+        public string BalanceText { get; private set; } = "";
+
+        public bool HasBalanceDue => _balanceMinor > 0;
+
+        public ObservableCollection<LedgerEntryViewModel> Entries { get; } = new ObservableCollection<LedgerEntryViewModel>();
+
+        public bool HasEntries => Entries.Count > 0;
+
+        public bool HasNoEntries => Entries.Count == 0;
+
+        // Lessons tab
+
+        public ObservableCollection<FileLessonViewModel> Lessons { get; } = new ObservableCollection<FileLessonViewModel>();
+
+        public bool HasLessons => Lessons.Count > 0;
+
+        public bool HasNoLessons => Lessons.Count == 0;
+
+        // Payment dialog
+
+        public bool IsPayOpen
+        {
+            get => _isPayOpen;
+            set => SetProperty(ref _isPayOpen, value);
+        }
+
+        public string PayTitle => L.Format("file.payTitle", Name);
+
+        public ObservableCollection<OptionViewModel> PayKinds { get; } = new ObservableCollection<OptionViewModel>();
+
+        public ObservableCollection<OptionViewModel> ChargeCodes { get; } = new ObservableCollection<OptionViewModel>();
+
+        public ObservableCollection<OptionViewModel> Methods { get; } = new ObservableCollection<OptionViewModel>();
+
+        public string PayKind
+        {
+            get => _payKind;
+            set
+            {
+                if (SetProperty(ref _payKind, value ?? LedgerKinds.Payment))
+                {
+                    OnPropertyChanged(nameof(ShowsMethod));
+                    OnPropertyChanged(nameof(ShowsChargeCode));
+                }
+            }
+        }
+
+        public bool ShowsMethod => _payKind == LedgerKinds.Payment || _payKind == LedgerKinds.Refund;
+
+        public bool ShowsChargeCode => _payKind == LedgerKinds.Charge;
+
+        public string PayChargeCode
+        {
+            get => _payChargeCode;
+            set => SetProperty(ref _payChargeCode, value ?? "");
+        }
+
+        public string PayMethodId
+        {
+            get => _payMethodId;
+            set => SetProperty(ref _payMethodId, value ?? "");
+        }
+
+        public string PayAmount
+        {
+            get => _payAmount;
+            set => SetProperty(ref _payAmount, value ?? "");
+        }
+
+        /// <summary>dd/MM/yyyy, bound to the DateField.</summary>
+        public string PayDate
+        {
+            get => _payDate;
+            set => SetProperty(ref _payDate, value ?? "");
+        }
+
+        public string PayReference
+        {
+            get => _payReference;
+            set => SetProperty(ref _payReference, value ?? "");
+        }
+
+        public string PayNotes
+        {
+            get => _payNotes;
+            set => SetProperty(ref _payNotes, value ?? "");
+        }
+
+        public string PayError
+        {
+            get => _payError;
+            private set
+            {
+                if (SetProperty(ref _payError, value))
+                {
+                    OnPropertyChanged(nameof(HasPayError));
+                }
+            }
+        }
+
+        public bool HasPayError => _payError.Length > 0;
+
+        /// <summary>Shows a file. Keeps the enrolment and tab already open when they still apply.</summary>
+        public void Load(CandidateFile file, string? tab = null)
+        {
+            var sameCandidate = _file != null && _file.Id == file.Id;
+            _file = file;
+            if (!sameCandidate || file.Enrolments.All(enrolment => enrolment.Id != _enrolmentId))
+            {
+                // The newest enrolment: the store lists them oldest first.
+                _enrolmentId = file.Enrolments.Count == 0 ? "" : file.Enrolments[file.Enrolments.Count - 1].Id;
+                _tab = Overview;
+            }
+
+            if (tab != null && TabKeys.Contains(tab))
+            {
+                _tab = tab;
+            }
+
+            Error = "";
+            Photo = LoadPhoto(file.PhotoRelativePath);
+            LoadEnrolment();
+            Rebuild();
+        }
+
+        /// <summary>No file open (new candidate): only the identity form shows.</summary>
+        public void Clear()
+        {
+            _file = null;
+            _enrolmentId = "";
+            _tab = Overview;
+            _attempts = Array.Empty<ExamRecord>();
+            _entries = Array.Empty<LedgerRow>();
+            _lessonRows = Array.Empty<LessonRecord>();
+            Photo = null;
+            Journey.Clear();
+            Rebuild();
+        }
+
+        public void Relabel()
+        {
+            Rebuild();
+        }
+
+        private void LoadEnrolment()
+        {
+            if (_file == null || _enrolmentId.Length == 0)
+            {
+                _attempts = Array.Empty<ExamRecord>();
+                _entries = Array.Empty<LedgerRow>();
+                _lessonRows = Array.Empty<LessonRecord>();
+                _balanceMinor = 0;
+                Journey.Clear();
+                return;
+            }
+
+            _attempts = _exams.Attempts(_enrolmentId);
+            _entries = _ledger.Entries(_enrolmentId);
+            _balanceMinor = _ledger.Statement(_enrolmentId).BalanceMinor;
+            _lessonRows = _lessons.LessonsFor(_enrolmentId);
+            Journey.Load(_file, _enrolmentId);
+        }
+
+        private void Rebuild()
+        {
+            var enrolment = _file?.Enrolments.FirstOrDefault(item => item.Id == _enrolmentId);
+            BuildHeader(enrolment);
+            BuildTabs(enrolment);
+            BuildExams(enrolment);
+            BuildPayments();
+            BuildLessons();
+            foreach (var name in new[]
+            {
+                nameof(HasFile), nameof(HasEnrolment), nameof(ShowsIdentityForm), nameof(IsOverview), nameof(IsExams), nameof(IsPayments),
+                nameof(IsLessons), nameof(Caption), nameof(Name), nameof(ArabicName), nameof(Details), nameof(CategoryCode), nameof(EnrolmentLine),
+                nameof(DelegationLine), nameof(HasManyEnrolments), nameof(SelectedEnrolmentId), nameof(HasExamHistory), nameof(HasNoExamHistory), nameof(ChargedText),
+                nameof(DiscountText), nameof(PaidText), nameof(BalanceText), nameof(HasBalanceDue), nameof(HasEntries), nameof(HasNoEntries), nameof(HasLessons), nameof(HasNoLessons), nameof(PayTitle)
+            })
+            {
+                OnPropertyChanged(name);
+            }
+        }
+
+        private void BuildHeader(EnrolmentRecord? enrolment)
+        {
+            EnrolmentChoices.Clear();
+            if (_file == null)
+            {
+                Caption = Name = ArabicName = Details = CategoryCode = EnrolmentLine = DelegationLine = "";
+                return;
+            }
+
+            Name = _file.FamilyName + " " + _file.GivenName;
+            ArabicName = (_file.ArabicFamilyName + " " + _file.ArabicGivenName).Trim();
+            var details = new List<string>();
+            var born = Display(_file.BirthDate);
+            if (born.Length > 0)
+            {
+                details.Add(_file.BirthPlace.Length > 0 ? L.Format("file.bornAt", born, _file.BirthPlace) : L.Format("file.born", born));
+            }
+
+            if (_file.Sex == Sexes.Male || _file.Sex == Sexes.Female)
+            {
+                details.Add(L["candidate.sex." + _file.Sex]);
+            }
+
+            if (_file.Phone.Length > 0)
+            {
+                details.Add(_file.Phone);
+            }
+
+            Details = string.Join(" · ", details);
+            foreach (var item in _file.Enrolments.AsEnumerable().Reverse())
+            {
+                EnrolmentChoices.Add(new OptionViewModel(item.Id, L.Format("file.enrolmentChoice", item.PublicCode, item.CategoryCode)));
+            }
+
+            if (enrolment == null)
+            {
+                Caption = Upper(L.Format("file.captionNoEnrolment", _file.PublicCode));
+                CategoryCode = "";
+                EnrolmentLine = L["file.noEnrolment"];
+                DelegationLine = "";
+                return;
+            }
+
+            var number = enrolment.DelegationFileNumber.Length > 0 ? enrolment.DelegationFileNumber : enrolment.PublicCode;
+            var phase = Phases.Known(enrolment.Phase) ? enrolment.Phase : Phases.Code;
+            Caption = Upper(L.Format("file.caption", number, enrolment.CategoryCode, L["phase." + phase]));
+            CategoryCode = enrolment.CategoryCode;
+            EnrolmentLine = L.Format("file.enrolment", enrolment.PublicCode, enrolment.CategoryCode, Display(enrolment.RegisteredOn));
+            DelegationLine = enrolment.DelegationFileNumber.Length > 0 || enrolment.DelegationFiledOn.Length > 0
+                ? L.Format("file.delegation", Dash(Display(enrolment.DelegationFiledOn)), Dash(enrolment.DelegationFileNumber))
+                : L["file.delegationNone"];
+        }
+
+        private void BuildTabs(EnrolmentRecord? enrolment)
+        {
+            Tabs.Clear();
+            if (enrolment == null)
+            {
+                return;
+            }
+
+            var mandatory = enrolment.Documents.Where(document => document.Mandatory).ToList();
+            var validated = mandatory.Count(document => document.Status == DocumentStatuses.Validated);
+            var sat = _attempts.Count(exam => exam.Result == ExamResults.Passed || exam.Result == ExamResults.Failed || exam.Result == ExamResults.Absent);
+            var counts = new Dictionary<string, string>
+            {
+                { Overview, "" },
+                { FileTab, validated + "/" + mandatory.Count },
+                { ExamsTab, sat > 0 ? sat.ToString(CultureInfo.InvariantCulture) : "" },
+                { PaymentsTab, "" },
+                { LessonsTab, _lessonRows.Count > 0 ? _lessonRows.Count.ToString(CultureInfo.InvariantCulture) : "" }
+            };
+            foreach (var key in TabKeys)
+            {
+                var tab = key;
+                Tabs.Add(new FileTabViewModel(L["file.tab." + key], counts[key], key == _tab, new RelayCommand(() => SelectTab(tab))));
+            }
+        }
+
+        private void SelectTab(string tab)
+        {
+            if (_tab == tab)
+            {
+                return;
+            }
+
+            _tab = tab;
+            foreach (var item in Tabs)
+            {
+                item.IsSelected = false;
+            }
+
+            var index = Array.IndexOf(TabKeys, tab);
+            if (index >= 0 && index < Tabs.Count)
+            {
+                Tabs[index].IsSelected = true;
+            }
+
+            foreach (var name in new[] { nameof(ShowsIdentityForm), nameof(IsOverview), nameof(IsExams), nameof(IsPayments), nameof(IsLessons) })
+            {
+                OnPropertyChanged(name);
+            }
+        }
+
+        private void BuildExams(EnrolmentRecord? enrolment)
+        {
+            PhaseCards.Clear();
+            ExamHistory.Clear();
+            if (enrolment == null)
+            {
+                return;
+            }
+
+            var journey = CandidateJourneyRules.Build(enrolment, _attempts);
+            for (var index = 0; index < ExamTypes.All.Count; index++)
+            {
+                var type = ExamTypes.All[index];
+                var step = journey.Steps[index + 1];
+                var tries = _attempts.Where(exam => exam.ExamType == type
+                    && (exam.Result == ExamResults.Passed || exam.Result == ExamResults.Failed || exam.Result == ExamResults.Absent)).ToList();
+                var status = step.State == StepStates.Done
+                    ? (step.Date.Length > 0 ? L.Format("journey.passedOn", Display(step.Date)) : L["journey.passed"])
+                    : step.State == StepStates.Current
+                        ? L["file.phaseCurrent"]
+                        : L.Format("file.phaseAfter", L["exam.type." + ExamTypes.All[index - 1]]);
+                var detail = tries.Count == 0
+                    ? L["file.noAttempt"]
+                    : L.Format("file.attempts", tries.Count, tries.Count(exam => exam.Result != ExamResults.Passed));
+                PhaseCards.Add(new PhaseCardViewModel(
+                    (index + 1).ToString(CultureInfo.InvariantCulture), L["exam.type." + type], L["board.hint." + type], status, detail, step.State));
+            }
+
+            foreach (var exam in journey.History)
+            {
+                ExamHistory.Add(new ExamHistoryRowViewModel(
+                    Display(exam.ExamOn),
+                    L["exam.type." + exam.ExamType],
+                    exam.CentreName.Length > 0 ? exam.CentreName : "—",
+                    exam.Result,
+                    L["exam.result." + exam.Result]));
+            }
+        }
+
+        private void BuildPayments()
+        {
+            Entries.Clear();
+            var live = _entries.Where(row => !row.Reversed && row.Kind != LedgerKinds.Reversal).ToList();
+            long Sum(string kind) => live.Where(row => row.Kind == kind).Sum(row => row.AmountMinor);
+            ChargedText = Money(Sum(LedgerKinds.Charge));
+            DiscountText = Money(Sum(LedgerKinds.Discount));
+            PaidText = Money(Sum(LedgerKinds.Payment) - Sum(LedgerKinds.Refund));
+            BalanceText = _balanceMinor > 0 ? Money(_balanceMinor) : _balanceMinor < 0 ? L.Format("file.credit", Money(-_balanceMinor)) : L["board.paid"];
+            foreach (var row in _entries.OrderByDescending(row => row.OccurredOn).ThenByDescending(row => row.PublicCode))
+            {
+                var id = row.Id;
+                var increase = row.Effect == "increase_balance";
+                var references = new List<string> { row.PublicCode };
+                if (row.ExternalReference.Length > 0)
+                {
+                    references.Add(row.ExternalReference);
+                }
+
+                if (row.Notes.Length > 0)
+                {
+                    references.Add(row.Notes);
+                }
+
+                var receipt = row.Kind == LedgerKinds.Payment || row.Kind == LedgerKinds.Refund;
+                var method = L.Language == "ar" ? row.MethodLabelAr : row.MethodLabelFr;
+                Entries.Add(new LedgerEntryViewModel
+                {
+                    Date = Display(row.OccurredOn),
+                    Label = row.Kind == LedgerKinds.Charge ? L["ledger.charge." + row.ChargeCode] : L["ledger.kind." + row.Kind],
+                    Reference = string.Join(" · ", references),
+                    Method = method.Length > 0 ? method : "—",
+                    AmountText = (increase ? "+ " : "− ") + Money(row.AmountMinor),
+                    IsDecrease = !increase,
+                    IsReversed = row.Reversed,
+                    CanReceipt = receipt,
+                    CanReverse = !row.Reversed && row.Kind != LedgerKinds.Reversal,
+                    ReceiptCommand = new RelayCommand(() => ReceiptRequested?.Invoke(this, id)),
+                    ReverseCommand = new RelayCommand(() => Reverse(id))
+                });
+            }
+
+            PayKinds.Clear();
+            foreach (var kind in new[] { LedgerKinds.Payment, LedgerKinds.Charge, LedgerKinds.Discount, LedgerKinds.Refund })
+            {
+                PayKinds.Add(new OptionViewModel(kind, L["ledger.kind." + kind]));
+            }
+
+            ChargeCodes.Clear();
+            foreach (var code in new[] { "registration_fee", "training_package", "extra_lesson", "other" })
+            {
+                ChargeCodes.Add(new OptionViewModel(code, L["ledger.charge." + code]));
+            }
+        }
+
+        private void BuildLessons()
+        {
+            Lessons.Clear();
+            foreach (var lesson in _lessonRows.OrderByDescending(item => item.StartsAt, StringComparer.Ordinal))
+            {
+                var instructor = lesson.InstructorGivenName.Length > 0
+                    ? lesson.InstructorGivenName.Substring(0, 1) + ". " + lesson.InstructorFamilyName
+                    : lesson.InstructorFamilyName;
+                Lessons.Add(new FileLessonViewModel
+                {
+                    Date = lesson.StartsAt.Length >= 10 ? LessonRules.DisplayDate(lesson.StartsAt) : "",
+                    Time = LessonRules.Clock(lesson.StartsAt) + " – " + LessonRules.Clock(lesson.EndsAt),
+                    Type = L["lesson.type." + lesson.LessonType],
+                    Instructor = instructor,
+                    Vehicle = lesson.RegistrationNumber.Length > 0 ? lesson.RegistrationNumber : "—",
+                    StatusKey = lesson.Status,
+                    Status = L["lesson.status." + lesson.Status]
+                });
+            }
+        }
+
+        private void OpenPay(string kind)
+        {
+            if (_enrolmentId.Length == 0)
+            {
+                return;
+            }
+
+            Methods.Clear();
+            foreach (var method in _ledger.Methods())
+            {
+                Methods.Add(new OptionViewModel(method.Id, L.Language == "ar" ? method.LabelAr : method.LabelFr));
+            }
+
+            PayKind = kind;
+            PayChargeCode = "registration_fee";
+            PayMethodId = Methods.Count > 0 ? Methods[0].Id : "";
+            PayAmount = kind == LedgerKinds.Payment && _balanceMinor > 0 ? LedgerRules.FormatDinars(_balanceMinor) : "";
+            PayDate = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+            PayReference = "";
+            PayNotes = "";
+            PayError = "";
+            OnPropertyChanged(nameof(PayTitle));
+            IsPayOpen = true;
+            PayDialogRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void SavePay()
+        {
+            var user = _currentUser();
+            if (user == null || _enrolmentId.Length == 0)
+            {
+                return;
+            }
+
+            var amount = LedgerRules.ParseDinars(PayAmount);
+            if (amount == null)
+            {
+                PayError = L["ledger.amountInvalid"];
+                return;
+            }
+
+            var saved = _ledger.Post(new LedgerDraft
+            {
+                EnrolmentId = _enrolmentId,
+                Kind = PayKind,
+                ChargeCode = ShowsChargeCode ? PayChargeCode : "",
+                AmountMinor = amount.Value,
+                OccurredOn = PayDate.Trim(),
+                PaymentMethodId = ShowsMethod ? PayMethodId : "",
+                ExternalReference = PayReference.Trim(),
+                Notes = PayNotes.Trim()
+            }, user.Value, Now());
+            if (saved.Errors.Count > 0)
+            {
+                PayError = string.Join(" ", saved.Errors.Select(key => L[key]));
+                return;
+            }
+
+            IsPayOpen = false;
+            Done(L.Format("file.posted", L["ledger.kind." + PayKind], Money(amount.Value)));
+        }
+
+        private void Reverse(string transactionId)
+        {
+            var user = _currentUser();
+            if (user == null || !Confirm(L["ledger.reverseConfirm"]))
+            {
+                return;
+            }
+
+            var saved = _ledger.Reverse(transactionId, DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture), "", user.Value, Now());
+            if (saved.Errors.Count > 0)
+            {
+                Error = string.Join(" ", saved.Errors.Select(key => L[key]));
+                return;
+            }
+
+            Done(L["shell.saved"]);
+        }
+
+        private void Done(string message)
+        {
+            Error = "";
+            Notify?.Invoke(this, message);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void Raise(EventHandler<string>? handler)
+        {
+            if (_enrolmentId.Length > 0)
+            {
+                handler?.Invoke(this, _enrolmentId);
+            }
+        }
+
+        private ImageSource? LoadPhoto(string relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+            {
+                return null;
+            }
+
+            try
+            {
+                var path = _fullPath(relativePath);
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
+                // Read into memory so the file stays free: a new photo is copied over the same name.
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                image.DecodePixelWidth = 160;
+                image.UriSource = new Uri(path, UriKind.Absolute);
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+            catch (Exception exception) when (exception is IOException || exception is NotSupportedException || exception is UnauthorizedAccessException || exception is ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        private string Upper(string text)
+        {
+            return L.Language == "ar" ? text : text.ToUpper(CultureInfo.GetCultureInfo("fr-FR"));
+        }
+
+        private string Money(long minor)
+        {
+            return LedgerRules.FormatDinars(minor) + " " + L["ledger.currency"];
+        }
+
+        private static string Dash(string value)
+        {
+            return value.Length > 0 ? value : "—";
+        }
+
+        private static string Now()
+        {
+            return DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+        }
+
+        private static string Display(string iso)
+        {
+            return CandidatesBoardViewModel.Display(iso.Length > 10 ? iso.Substring(0, 10) : iso);
+        }
+    }
+
+    public sealed class OptionViewModel
+    {
+        public OptionViewModel(string id, string label)
+        {
+            Id = id;
+            Label = label;
+        }
+
+        public string Id { get; }
+
+        public string Label { get; }
+    }
+
+    public sealed class FileTabViewModel : ObservableObject
+    {
+        private bool _isSelected;
+
+        public FileTabViewModel(string label, string count, bool isSelected, RelayCommand command)
+        {
+            Label = label;
+            Count = count;
+            _isSelected = isSelected;
+            Command = command;
+        }
+
+        public string Label { get; }
+
+        public string Count { get; }
+
+        public bool HasCount => Count.Length > 0;
+
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set => SetProperty(ref _isSelected, value);
+        }
+
+        public RelayCommand Command { get; }
+    }
+
+    public sealed class PhaseCardViewModel
+    {
+        public PhaseCardViewModel(string number, string label, string hint, string status, string detail, string state)
+        {
+            Number = number;
+            Label = label;
+            Hint = hint;
+            Status = status;
+            Detail = detail;
+            State = state;
+        }
+
+        public string Number { get; }
+
+        public string Label { get; }
+
+        public string Hint { get; }
+
+        public string Status { get; }
+
+        public string Detail { get; }
+
+        /// <summary>done, current or upcoming.</summary>
+        public string State { get; }
+    }
+
+    public sealed class LedgerEntryViewModel
+    {
+        private static readonly RelayCommand Nothing = new RelayCommand(() => { });
+
+        public string Date { get; set; } = "";
+
+        public string Label { get; set; } = "";
+
+        public string Reference { get; set; } = "";
+
+        public string Method { get; set; } = "";
+
+        public string AmountText { get; set; } = "";
+
+        /// <summary>Payments and discounts lower what is owed: shown in green.</summary>
+        public bool IsDecrease { get; set; }
+
+        public bool IsReversed { get; set; }
+
+        public bool CanReceipt { get; set; }
+
+        public bool CanReverse { get; set; }
+
+        public RelayCommand ReceiptCommand { get; set; } = Nothing;
+
+        public RelayCommand ReverseCommand { get; set; } = Nothing;
+    }
+
+    public sealed class FileLessonViewModel
+    {
+        public string Date { get; set; } = "";
+
+        public string Time { get; set; } = "";
+
+        public string Type { get; set; } = "";
+
+        public string Instructor { get; set; } = "";
+
+        public string Vehicle { get; set; } = "";
+
+        /// <summary>scheduled, completed, cancelled, candidate_absent, instructor_absent: drives the plate colour.</summary>
+        public string StatusKey { get; set; } = "";
+
+        public string Status { get; set; } = "";
+    }
+}

@@ -7,6 +7,20 @@ namespace AutoEcole.Data.Sqlite.Tests;
 public class CandidateStoreTests
 {
     [Fact]
+    public void Birth_place_is_saved_and_can_be_cleared()
+    {
+        var store = NewStore(out var userId);
+        var draft = Draft();
+        draft.BirthPlace = " Chlef ";
+        var id = store.Register(draft, userId, "2026-12-02T02:00:00");
+        Assert.Equal("Chlef", store.Load(id).BirthPlace);
+
+        draft.BirthPlace = "";
+        store.Update(id, draft, "2026-12-02T03:00:00");
+        Assert.Equal("", store.Load(id).BirthPlace);
+    }
+
+    [Fact]
     public void Search_finds_an_Arabic_name_and_the_public_code()
     {
         var store = NewStore(out var userId);
@@ -33,6 +47,8 @@ public class CandidateStoreTests
 
         var file = store.Load(candidateId);
         Assert.Equal(2, file.Enrolments.Count);
+        Assert.All(file.Enrolments, enrolment => Assert.Equal("2026-12-02", enrolment.RegisteredOn));
+        Assert.Equal("", file.BirthPlace);
         var firstDocuments = file.Enrolments[0].Documents.Select(document => document.Id).ToList();
         var secondDocuments = file.Enrolments[1].Documents.Select(document => document.Id).ToList();
         Assert.NotEmpty(firstDocuments);

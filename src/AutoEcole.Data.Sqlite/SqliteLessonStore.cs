@@ -63,6 +63,16 @@ WHERE e.id = $id;", new { id = enrolmentId });
             }
         }
 
+        public IReadOnlyList<LessonRecord> LessonsFor(string enrolmentId)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Query<LessonRow>(ListSql + " WHERE l.enrolment_id = $enrolmentId ORDER BY l.starts_at;", new { enrolmentId })
+                    .Select(Finish)
+                    .ToList();
+            }
+        }
+
         public LessonRecord Load(string id)
         {
             using (var connection = SqliteSession.Open(_databaseFile))

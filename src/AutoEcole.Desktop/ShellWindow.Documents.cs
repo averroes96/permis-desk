@@ -143,7 +143,7 @@ namespace AutoEcole.Desktop
                 PrintableDocument document;
                 if (kind == DocumentKinds.Statement)
                 {
-                    document = _office.Statement(enrolmentId, language);
+                    document = _office.Statement(enrolmentId, language, _session?.DisplayName ?? "", DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
                 }
                 else if (kind == DocumentKinds.Registration)
                 {
@@ -155,7 +155,7 @@ namespace AutoEcole.Desktop
                 }
                 else if (kind == DocumentKinds.Progress)
                 {
-                    document = _office.Progress(enrolmentId, language);
+                    document = _office.Progress(enrolmentId, language, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
                 }
                 else if (kind == DocumentKinds.ExamPreparation)
                 {
@@ -185,7 +185,8 @@ namespace AutoEcole.Desktop
             }
         }
 
-        private void WritePdf(PrintableDocument document)
+        /// <summary>Writes the PDF under the data folder and returns its full path.</summary>
+        private string WritePdf(PrintableDocument document)
         {
             var logo = document.School.LogoPath ?? "";
             if (logo.Length > 0 && !Path.IsPathRooted(logo))
@@ -194,39 +195,21 @@ namespace AutoEcole.Desktop
             }
 
             document.School.LogoPath = File.Exists(logo) ? logo : "";
+            if (document.Progress != null && document.Progress.PhotoPath.Length > 0 && !Path.IsPathRooted(document.Progress.PhotoPath))
+            {
+                document.Progress.PhotoPath = Path.Combine(_paths.Root, document.Progress.PhotoPath.Replace('/', Path.DirectorySeparatorChar));
+            }
             var relative = string.IsNullOrEmpty(document.RelativePath)
                 ? Path.Combine("Documents", "Generated", document.Kind + "-" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ".pdf")
                 : document.RelativePath;
             var full = Path.IsPathRooted(relative) ? relative : Path.Combine(_paths.Root, relative.Replace('/', Path.DirectorySeparatorChar));
             QuestPdfDocuments.Write(document, _catalog.Get, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf"), full);
+            return full;
         }
 
         private void RefreshDashboard()
         {
-            var counts = _office.Dashboard(DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            DeskLessonsValue.Text = counts.TodaysLessons.ToString(CultureInfo.InvariantCulture);
-            DeskDocumentsValue.Text = counts.IncompleteDocuments.ToString(CultureInfo.InvariantCulture);
-            DeskExamsValue.Text = counts.UpcomingExams.ToString(CultureInfo.InvariantCulture);
-            DeskOutstandingValue.Text = LedgerRules.FormatDinars(counts.OutstandingMinor) + " " + _catalog.Get("ledger.currency");
-            DashboardTiles.Children.Clear();
-            AddTile("dash.total", counts.TotalCandidates.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.active", counts.ActiveCandidates.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.training", counts.TrainingComplete.ToString(CultureInfo.InvariantCulture));
-            AddTile("dash.payments", LedgerRules.FormatDinars(counts.MonthPaymentsMinor) + " " + _catalog.Get("ledger.currency"));
-            AddTile("dash.reminders", counts.Reminders.ToString(CultureInfo.InvariantCulture));
-        }
-
-        private void AddTile(string key, string value)
-        {
-            var body = new StackPanel();
-            body.Children.Add(new TextBlock { Text = _catalog.Get(key), Style = (Style)FindResource("KpiCaption") });
-            body.Children.Add(new TextBlock { Text = value, Style = (Style)FindResource("KpiValue"), FontSize = 22 });
-            DashboardTiles.Children.Add(new Border
-            {
-                Style = (Style)FindResource("InsetCard"),
-                Margin = new Thickness(0, 0, 14, 14),
-                Child = body
-            });
+            _today.Refresh();
         }
 
         private void FillDocumentTypes(string selected)

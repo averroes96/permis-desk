@@ -34,6 +34,12 @@ namespace AutoEcole.Desktop
         private readonly LedgerEditor _ledger;
         private readonly OfficeEditor _office;
         private readonly BackupEditor _backups;
+        private readonly Localizer _localizer;
+        private readonly ViewModels.CandidatesBoardViewModel _board;
+        private readonly ViewModels.ExamSessionsViewModel _examSessions;
+        private readonly ViewModels.CandidateJourneyViewModel _journey;
+        private readonly ViewModels.CandidateFileViewModel _candidateFile;
+        private readonly ViewModels.TodayViewModel _today;
         private readonly List<BackupRow> _backupRows = new List<BackupRow>();
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
@@ -69,8 +75,83 @@ namespace AutoEcole.Desktop
             _office = new OfficeEditor(office, office);
             _backups = new BackupEditor(new SqliteBackupStore(paths.DatabaseFile), paths);
             _catalog = catalog;
+            _localizer = new Localizer(catalog);
+            var examStore = new SqliteExamStore(paths.DatabaseFile);
+            _board = new ViewModels.CandidatesBoardViewModel(_localizer, new SqliteCandidateBoardStore(paths.DatabaseFile),
+                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), new ExamEditor(examStore), () => _session?.UserId)
+            {
+                CategoryForNewSessions = () => _programmes.CurrentProgrammes().Select(programme => programme.CategoryId).FirstOrDefault() ?? ""
+            };
+            _examSessions = new ViewModels.ExamSessionsViewModel(_localizer,
+                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), () => _session?.UserId)
+            {
+                CategoryForNewSessions = _board.CategoryForNewSessions
+            };
+            _examSessions.SingleExamsRequested += (sender, args) => ShowExams();
+            _examSessions.PrintListRequested += (sender, sessionId) => PrintExamList(sessionId);
+            _journey = new ViewModels.CandidateJourneyViewModel(_localizer, _exams,
+                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), _candidateEditor, _ledger, () => _session?.UserId);
+            _journey.Notify += (sender, text) => ShowToastText(text);
+            _journey.Changed += (sender, args) => ReloadCandidate();
+            _candidateFile = new ViewModels.CandidateFileViewModel(_localizer, _journey, _exams, _ledger, _lessons, () => _session?.UserId,
+                relative => Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar)))
+            {
+                Confirm = message => MessageBox.Show(this, message, _catalog.Get("ledger.open"), MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK
+            };
+            _candidateFile.Notify += (sender, text) => ShowToastText(text);
+            _candidateFile.Changed += (sender, args) => ReloadCandidate();
+            _candidateFile.BackRequested += (sender, args) => ShowCandidateBoard();
+            _candidateFile.PrintCardRequested += (sender, enrolmentId) => PrintTrainingCard(enrolmentId);
+            _candidateFile.StatementRequested += (sender, enrolmentId) => PrintStatement(enrolmentId);
+            _candidateFile.ProgressRequested += (sender, enrolmentId) => PrintProgress(enrolmentId);
+            _candidateFile.ReceiptRequested += (sender, transactionId) => PrintReceipt(transactionId);
+            _candidateFile.PlanLessonRequested += (sender, args) => ShowLessons();
+            _candidateFile.PayDialogRequested += (sender, args) =>
+                new Views.PaymentWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
+            _candidateFile.PropertyChanged += (sender, args) =>
+            {
+                if (args.PropertyName == nameof(ViewModels.CandidateFileViewModel.ShowsIdentityForm))
+                {
+                    CandidateIdentity.Visibility = _candidateFile.ShowsIdentityForm ? Visibility.Visible : Visibility.Collapsed;
+                }
+            };
+            _today = new ViewModels.TodayViewModel(_localizer, new TodayEditor(new SqliteTodayStore(paths.DatabaseFile)), _lessons,
+                new SqliteCandidateBoardStore(paths.DatabaseFile), () => _session?.DisplayName ?? "");
+            _today.NewCandidateRequested += (sender, args) =>
+            {
+                ShowCandidates();
+                CandidateNewButton_Click(this, new RoutedEventArgs());
+            };
+            _today.OpenLessonsRequested += (sender, args) => ShowLessons();
+            _today.OpenLedgerRequested += (sender, args) => ShowLedger();
+            _today.OpenVehiclesRequested += (sender, args) => OpenVehiclesButton_Click(this, new RoutedEventArgs());
+            _today.OpenSessionsRequested += (sender, args) => ShowExamSessions();
+            _today.OpenCandidateRequested += (sender, request) =>
+            {
+                ShowCandidates();
+                ShowCandidate(request.CandidateId, request.Tab);
+            };
+            _today.OpenBoardRequested += (sender, request) =>
+            {
+                _board.Select(request.Phase, request.Filter);
+                ShowCandidateBoard();
+            };
+            _board.OpenCandidateRequested += (sender, candidateId) =>
+            {
+                ShowCandidates();
+                ShowCandidate(candidateId);
+            };
+            _board.NewCandidateRequested += (sender, args) =>
+            {
+                ShowCandidates();
+                CandidateNewButton_Click(this, new RoutedEventArgs());
+            };
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
+            CandidateBoard.DataContext = _board;
+            ExamSessionsBoard.DataContext = _examSessions;
+            CandidateFileHost.DataContext = _candidateFile;
+            TodayBoard.DataContext = _today;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
@@ -86,17 +167,16 @@ namespace AutoEcole.Desktop
             }
         }
 
+        /// <summary>
+        /// Signalisation faces, bundled under fonts\: Overpass for French, Noto Kufi Arabic for Arabic. Each falls back to
+        /// the other for the script it lacks (Arabic names on French screens, Latin codes on Arabic ones), then to Segoe UI.
+        /// Without the folder the window keeps Segoe UI.
+        /// </summary>
         private void ApplyFont()
         {
             FontFamily = new FontFamily("Segoe UI");
-            if (!_catalog.IsRightToLeft)
-            {
-                return;
-            }
-
-            var fontPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf");
-            var directory = Path.GetDirectoryName(fontPath);
-            if (string.IsNullOrEmpty(directory) || !File.Exists(fontPath))
+            var directory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts");
+            if (!File.Exists(Path.Combine(directory, "Overpass-Regular.ttf")) || !File.Exists(Path.Combine(directory, "NotoKufiArabic-Regular.ttf")))
             {
                 return;
             }
@@ -106,8 +186,33 @@ namespace AutoEcole.Desktop
                 directory += Path.DirectorySeparatorChar;
             }
 
-            // Segoe UI draws Latin text and Arabic; the bundled Noto face covers any glyph it lacks.
-            FontFamily = new FontFamily(new Uri(directory, UriKind.Absolute), "Segoe UI, ./#Noto Naskh Arabic");
+            var faces = _catalog.IsRightToLeft
+                ? "./#Noto Kufi Arabic, ./#Overpass, Segoe UI"
+                : "./#Overpass, ./#Noto Kufi Arabic, Segoe UI";
+            FontFamily = new FontFamily(new Uri(directory, UriKind.Absolute), faces);
+        }
+
+        private void OpenCandidateBoard_Click(object sender, RoutedEventArgs e)
+        {
+            ShowCandidateBoard();
+        }
+
+        private void ShowCandidateBoard()
+        {
+            HideWorkPanels();
+            SetDesk(true, "board");
+            _timer.Start();
+            Apply();
+            _board.Refresh();
+        }
+
+        private void ShowExamSessions()
+        {
+            HideWorkPanels();
+            SetDesk(true, "sessions");
+            _timer.Start();
+            Apply();
+            _examSessions.Refresh();
         }
 
         private void NavDay_Click(object sender, RoutedEventArgs e)
@@ -125,9 +230,11 @@ namespace AutoEcole.Desktop
             var idle = (Style)FindResource("NavButton");
             var selected = (Style)FindResource("NavButtonSelected");
             NavDay.Style = section == "home" ? selected : idle;
-            NavCandidates.Style = section == "candidates" ? selected : idle;
+            NavCandidates.Style = section == "candidates" || section == "board" ? selected : idle;
+            CandidateBoard.Visibility = section == "board" ? Visibility.Visible : Visibility.Collapsed;
             NavLessons.Style = section == "lessons" ? selected : idle;
-            NavExams.Style = section == "exams" ? selected : idle;
+            NavExams.Style = section == "exams" || section == "sessions" ? selected : idle;
+            ExamSessionsBoard.Visibility = section == "sessions" ? Visibility.Visible : Visibility.Collapsed;
             NavLedger.Style = section == "ledger" ? selected : idle;
             NavDocuments.Style = section == "documents" ? selected : idle;
             NavInstructors.Style = section == "instructors" ? selected : idle;
@@ -230,6 +337,12 @@ namespace AutoEcole.Desktop
         {
             FlowDirection = _catalog.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             ApplyFont();
+            _localizer.Refresh();
+            _board.Relabel();
+            _examSessions.Relabel();
+            _journey.Relabel();
+            _candidateFile.Relabel();
+            _today.Relabel();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -258,7 +371,6 @@ namespace AutoEcole.Desktop
             LoginUsernameLabel.Text = _catalog.Get("login.username");
             LoginPasswordLabel.Text = _catalog.Get("login.password");
             LoginButton.Content = _catalog.Get("login.submit");
-            ReadyText.Text = _catalog.Get("shell.ready");
             LanguageLabel.Text = _catalog.Get("shell.switchLanguage");
             UseFrenchButton.Content = _catalog.Get("language.fr");
             UseArabicButton.Content = _catalog.Get("language.ar");
@@ -266,6 +378,9 @@ namespace AutoEcole.Desktop
             NavFrenchButton.Content = _catalog.Get("language.fr");
             NavArabicButton.Content = _catalog.Get("language.ar");
             NavSchool.Text = _store.Get("school.name") ?? "";
+            NavSchool.ToolTip = string.IsNullOrEmpty(_licenseeName) ? null : _catalog.Get("shell.licensee") + " " + _licenseeName;
+            NavBrand.Text = _catalog.Get("nav.brand");
+            NavMoreLabel.Text = _catalog.Get("nav.more");
             NavDay.Content = _catalog.Get("desk.heading");
             NavCandidates.Content = _catalog.Get("candidate.open");
             NavLessons.Content = _catalog.Get("lesson.open");
@@ -276,11 +391,6 @@ namespace AutoEcole.Desktop
             NavVehicles.Content = _catalog.Get("fleet.vehicles");
             NavProgramme.Content = _catalog.Get("programme.open");
             NavBackup.Content = _catalog.Get("home.backup");
-            DeskHeading.Text = _catalog.Get("desk.heading");
-            DeskLessonsCaption.Text = _catalog.Get("dash.lessons");
-            DeskDocumentsCaption.Text = _catalog.Get("dash.documents");
-            DeskExamsCaption.Text = _catalog.Get("dash.exams");
-            DeskOutstandingCaption.Text = _catalog.Get("dash.outstanding");
             LicenceTitle.Text = _catalog.Get("licence.title");
             LicenceExplain.Text = _catalog.Get("licence.explain");
             FingerprintLabel.Text = _catalog.Get("licence.fingerprint");
@@ -289,7 +399,6 @@ namespace AutoEcole.Desktop
             LicenceLanguageLabel.Text = _catalog.Get("shell.switchLanguage");
             LicenceFrenchButton.Content = _catalog.Get("language.fr");
             LicenceArabicButton.Content = _catalog.Get("language.ar");
-            LicenseeText.Text = string.IsNullOrEmpty(_licenseeName) ? "" : _catalog.Get("shell.licensee") + " " + _licenseeName;
             OpenProgrammeButton.Content = _catalog.Get("programme.open");
             OpenCandidatesButton.Content = _catalog.Get("candidate.open");
             OpenInstructorsButton.Content = _catalog.Get("fleet.instructors");
@@ -385,26 +494,25 @@ namespace AutoEcole.Desktop
             VehicleNotesLabel.Text = _catalog.Get("candidate.notes");
             VehicleCategoriesLabel.Text = _catalog.Get("fleet.categories");
             VehicleSaveButton.Content = _catalog.Get("candidate.save");
-            CandidateTitle.Text = _catalog.Get("candidate.open");
-            CandidateBackButton.Content = _catalog.Get("wizard.back");
-            CandidateSearchButton.Content = _catalog.Get("candidate.search");
-            CandidateSearchButton.ToolTip = _catalog.Get("candidate.search");
-            CandidateNewButton.Content = _catalog.Get("candidate.new");
             FamilyLabel.Text = _catalog.Get("candidate.family");
             GivenLabel.Text = _catalog.Get("candidate.given");
             ArabicFamilyLabel.Text = _catalog.Get("candidate.arabicFamily");
             ArabicGivenLabel.Text = _catalog.Get("candidate.arabicGiven");
             BirthLabel.Text = _catalog.Get("candidate.birth");
+            BirthPlaceLabel.Text = _catalog.Get("candidate.birthPlace");
             CandidatePhoneLabel.Text = _catalog.Get("candidate.phone");
             CandidateAddressLabel.Text = _catalog.Get("candidate.address");
             CandidateCommuneLabel.Text = _catalog.Get("candidate.commune");
+            CandidateSexLabel.Text = _catalog.Get("candidate.sexLabel");
+            CandidateSexNone.Content = "—";
+            CandidateSexMale.Content = _catalog.Get("candidate.sex.M");
+            CandidateSexFemale.Content = _catalog.Get("candidate.sex.F");
             CandidateNotesLabel.Text = _catalog.Get("candidate.notes");
             CandidateCategoryLabel.Text = _catalog.Get("candidate.category");
             CandidatePhotoButton.Content = _catalog.Get("candidate.photo");
             CandidateSaveButton.Content = _catalog.Get("candidate.save");
             CandidateArchiveButton.Content = _catalog.Get("candidate.archive");
             CandidateEnrolButton.Content = _catalog.Get("candidate.enrol");
-            ProgrammeLine.Text = string.Join(Environment.NewLine, _programmes.CurrentProgrammes().Select(Summary));
             ProgrammeTitle.Text = _programmeMode == ProgrammeMode.Revise ? _catalog.Get("programme.open") : _catalog.Get("wizard.step.programme");
             ProgrammeProposal.Text = _catalog.Get("programme.proposal");
             TheoryHoursLabel.Text = _catalog.Get("programme.theoryHours");
@@ -424,8 +532,6 @@ namespace AutoEcole.Desktop
             LockTitle.Text = _catalog.Get("lock.title");
             LockPasswordLabel.Text = _catalog.Get("lock.password");
             UnlockButton.Content = _catalog.Get("lock.unlock");
-            SchoolTitle.Text = _store.Get("school.name") ?? "";
-            SignedInText.Text = _session == null ? "" : _catalog.Get("shell.signedIn") + " " + _session.DisplayName;
             if (WizardPanel.Visibility == Visibility.Visible)
             {
                 ShowStep();
@@ -701,11 +807,17 @@ namespace AutoEcole.Desktop
                 case "candidates":
                     ShowCandidates();
                     break;
+                case "board":
+                    ShowCandidateBoard();
+                    break;
                 case "lessons":
                     ShowLessons();
                     break;
                 case "exams":
                     ShowExams();
+                    break;
+                case "sessions":
+                    ShowExamSessions();
                     break;
                 case "ledger":
                     ShowLedger();
@@ -972,13 +1084,6 @@ namespace AutoEcole.Desktop
                     Mandatory = row.Mandatory.IsChecked == true
                 }).ToList()
             };
-        }
-
-        private string Summary(ProgrammeView programme)
-        {
-            var name = _catalog.Language == "ar" ? programme.CategoryNameAr : programme.CategoryNameFr;
-            return name + " : " + (programme.TheoryMinutes / 60) + " " + _catalog.Get("programme.summaryTheory")
-                + ", " + (programme.PracticalMinutes / 60) + " " + _catalog.Get("programme.summaryPractical");
         }
 
         private static int HoursToMinutes(string text)
