@@ -66,7 +66,8 @@ ORDER BY e.registered_on, e.public_code;", new { candidateId }).ToList();
                     enrolment.Documents = connection.Query<DocumentRow>(@"
 SELECT d.id AS Id, d.document_type_id AS TypeId, t.code AS Code, t.label_fr AS LabelFr, t.label_ar AS LabelAr,
        r.is_mandatory AS Mandatory, d.status AS Status, COALESCE(d.expiry_on, '') AS ExpiryOn,
-       COALESCE(d.file_relative_path, '') AS FileRelativePath
+       COALESCE(d.file_relative_path, '') AS FileRelativePath,
+       substr(COALESCE(d.submitted_on, ''), 1, 10) AS SubmittedOn, COALESCE(d.comments, '') AS Comments, t.has_expiry AS HasExpiry
 FROM candidate_documents d
 JOIN document_types t ON t.id = d.document_type_id
 JOIN programme_document_requirements r ON r.programme_id = $programmeId AND r.document_type_id = d.document_type_id
@@ -81,7 +82,10 @@ ORDER BY t.code;", new { enrolmentId = enrolment.Id, programmeId = enrolment.Pro
                         Mandatory = row.Mandatory != 0,
                         Status = row.Status,
                         ExpiryOn = row.ExpiryOn,
-                        FileRelativePath = row.FileRelativePath
+                        FileRelativePath = row.FileRelativePath,
+                        SubmittedOn = row.SubmittedOn,
+                        Comments = row.Comments,
+                        HasExpiry = row.HasExpiry != 0
                     }).ToList();
                 }
 
@@ -188,7 +192,7 @@ WHERE id = $candidateId;", new { candidateId, savedAt });
             }
         }
 
-        public void SetDocumentStatus(string documentId, string status, string expiryOn, Guid userId, string savedAt)
+        public void SetDocumentStatus(string documentId, string status, string expiryOn, Guid userId, string savedAt, string? comments = null)
         {
             if (!DocumentStatuses.Known(status))
             {
@@ -201,6 +205,8 @@ WHERE id = $candidateId;", new { candidateId, savedAt });
 UPDATE candidate_documents
 SET status = $status,
     expiry_on = $expiry,
+    submitted_on = CASE WHEN $status IN ('submitted', 'under_review') THEN COALESCE(submitted_on, $savedAt) ELSE submitted_on END,
+    comments = CASE WHEN $keepComments = 1 THEN comments ELSE $comments END,
     verified_on = CASE WHEN $status IN ('validated', 'rejected') THEN $savedAt ELSE verified_on END,
     verified_by_user_id = CASE WHEN $status IN ('validated', 'rejected') THEN $userId ELSE verified_by_user_id END,
     updated_at = $savedAt
@@ -210,7 +216,9 @@ WHERE id = $documentId;", new
                     status,
                     expiry = BlankToNull(expiryOn),
                     savedAt,
-                    userId = userId.ToString()
+                    userId = userId.ToString(),
+                    keepComments = comments == null ? 1 : 0,
+                    comments = comments == null ? null : BlankToNull(comments)
                 });
             }
         }
@@ -222,8 +230,7 @@ WHERE id = $documentId;", new
                 connection.Execute(@"
 UPDATE candidate_documents
 SET file_relative_path = $path, file_sha256 = $sha256,
-    status = CASE WHEN status = 'missing' THEN 'submitted' ELSE status END,
-    submitted_on = COALESCE(submitted_on, $savedAt),
+    status = 'submitted', submitted_on = $savedAt, comments = NULL,
     updated_at = $savedAt
 WHERE id = $documentId;", new { documentId, path = relativePath, sha256, savedAt });
             }
@@ -364,6 +371,12 @@ VALUES ($id, $enrolmentId, $typeId, 'missing', $savedAt);", new
             public string ExpiryOn { get; set; } = "";
 
             public string FileRelativePath { get; set; } = "";
+
+            public string SubmittedOn { get; set; } = "";
+
+            public string Comments { get; set; } = "";
+
+            public long HasExpiry { get; set; }
         }
 
         private sealed class FileRow

@@ -555,5 +555,8 @@
                 </StackPanel>
             </StackPanel>
         </StackPanel>
+
+        <!-- Dossier: documents, identity, enrolment. Alone for a new candidate. -->
+        <views:CandidateDossierView DataContext="{Binding Dossier}" Visibility="{Binding DataContext.IsDossier, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}" />
     </StackPanel>
 </UserControl>

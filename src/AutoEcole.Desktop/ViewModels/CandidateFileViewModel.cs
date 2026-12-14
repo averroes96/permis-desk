@@ -15,8 +15,7 @@ namespace AutoEcole.Desktop.ViewModels
     /// <summary>
     /// The candidate file: the header band (photo, names, file number, enrolment, delegation) and the tabs
     /// Aperçu, Dossier, Examens, Paiements, Leçons for the enrolment picked in the header.
-    /// The Dossier tab is the identity form and document rows the shell still draws itself; this view model only
-    /// says when it is showing (<see cref="ShowsIdentityForm"/>).
+    /// The Dossier tab is <see cref="Dossier"/>; with no file open it is the new-candidate form, alone.
     /// </summary>
     public sealed class CandidateFileViewModel : ObservableObject
     {
@@ -36,6 +35,7 @@ namespace AutoEcole.Desktop.ViewModels
         private CandidateFile? _file;
         private string _enrolmentId = "";
         private string _tab = Overview;
+        private string _preferredEnrolmentId = "";
         private IReadOnlyList<ExamRecord> _attempts = Array.Empty<ExamRecord>();
         private IReadOnlyList<LedgerRow> _entries = Array.Empty<LedgerRow>();
         private IReadOnlyList<LessonRecord> _lessonRows = Array.Empty<LessonRecord>();
@@ -52,11 +52,18 @@ namespace AutoEcole.Desktop.ViewModels
         private string _payNotes = "";
         private string _payError = "";
 
-        public CandidateFileViewModel(Localizer localizer, CandidateJourneyViewModel journey, ExamEditor exams, LedgerEditor ledger,
+        public CandidateFileViewModel(Localizer localizer, CandidateJourneyViewModel journey, CandidateDossierViewModel dossier, ExamEditor exams, LedgerEditor ledger,
             LessonEditor lessons, Func<Guid?> currentUser, Func<string, string> fullPath)
         {
             L = localizer;
             Journey = journey;
+            Dossier = dossier;
+            Dossier.OpenEnrolmentRequested += (sender, enrolmentId) => SelectedEnrolmentId = enrolmentId;
+            Dossier.EnrolmentOpened += (sender, enrolmentId) =>
+            {
+                _preferredEnrolmentId = enrolmentId;
+                Changed?.Invoke(this, EventArgs.Empty);
+            };
             _exams = exams;
             _ledger = ledger;
             _lessons = lessons;
@@ -102,6 +109,8 @@ namespace AutoEcole.Desktop.ViewModels
 
         public CandidateJourneyViewModel Journey { get; }
 
+        public CandidateDossierViewModel Dossier { get; }
+
         /// <summary>Asks the person to confirm; set by the shell (a message box).</summary>
         public Func<string, bool> Confirm { get; set; } = message => true;
 
@@ -129,8 +138,8 @@ namespace AutoEcole.Desktop.ViewModels
 
         public bool HasEnrolment => _enrolmentId.Length > 0;
 
-        /// <summary>The shell's identity form and document rows show on the Dossier tab, and alone for a new candidate.</summary>
-        public bool ShowsIdentityForm => _file == null || _tab == FileTab || _enrolmentId.Length == 0;
+        /// <summary>The Dossier tab shows, and alone for a new candidate or a file without enrolment.</summary>
+        public bool IsDossier => _file == null || _tab == FileTab || _enrolmentId.Length == 0;
 
         public bool IsOverview => HasEnrolment && _tab == Overview;
 
@@ -342,6 +351,12 @@ namespace AutoEcole.Desktop.ViewModels
                 _tab = Overview;
             }
 
+            if (_preferredEnrolmentId.Length > 0 && file.Enrolments.Any(enrolment => enrolment.Id == _preferredEnrolmentId))
+            {
+                _enrolmentId = _preferredEnrolmentId;
+            }
+
+            _preferredEnrolmentId = "";
             if (tab != null && TabKeys.Contains(tab))
             {
                 _tab = tab;
@@ -353,8 +368,8 @@ namespace AutoEcole.Desktop.ViewModels
             Rebuild();
         }
 
-        /// <summary>No file open (new candidate): only the identity form shows.</summary>
-        public void Clear()
+        /// <summary>No file open: the new-candidate form, alone.</summary>
+        public void StartNew()
         {
             _file = null;
             _enrolmentId = "";
@@ -364,12 +379,14 @@ namespace AutoEcole.Desktop.ViewModels
             _lessonRows = Array.Empty<LessonRecord>();
             Photo = null;
             Journey.Clear();
+            Dossier.StartNew();
             Rebuild();
         }
 
         public void Relabel()
         {
             Rebuild();
+            Dossier.Relabel();
         }
 
         private void LoadEnrolment()
@@ -381,6 +398,11 @@ namespace AutoEcole.Desktop.ViewModels
                 _lessonRows = Array.Empty<LessonRecord>();
                 _balanceMinor = 0;
                 Journey.Clear();
+                if (_file != null)
+                {
+                    Dossier.Load(_file, "");
+                }
+
                 return;
             }
 
@@ -389,6 +411,7 @@ namespace AutoEcole.Desktop.ViewModels
             _balanceMinor = _ledger.Statement(_enrolmentId).BalanceMinor;
             _lessonRows = _lessons.LessonsFor(_enrolmentId);
             Journey.Load(_file, _enrolmentId);
+            Dossier.Load(_file, _enrolmentId);
         }
 
         private void Rebuild()
@@ -401,7 +424,7 @@ namespace AutoEcole.Desktop.ViewModels
             BuildLessons();
             foreach (var name in new[]
             {
-                nameof(HasFile), nameof(HasEnrolment), nameof(ShowsIdentityForm), nameof(IsOverview), nameof(IsExams), nameof(IsPayments),
+                nameof(HasFile), nameof(HasEnrolment), nameof(IsDossier), nameof(IsOverview), nameof(IsExams), nameof(IsPayments),
                 nameof(IsLessons), nameof(Caption), nameof(Name), nameof(ArabicName), nameof(Details), nameof(CategoryCode), nameof(EnrolmentLine),
                 nameof(DelegationLine), nameof(HasManyEnrolments), nameof(SelectedEnrolmentId), nameof(HasExamHistory), nameof(HasNoExamHistory), nameof(ChargedText),
                 nameof(DiscountText), nameof(PaidText), nameof(BalanceText), nameof(HasBalanceDue), nameof(HasEntries), nameof(HasNoEntries), nameof(HasLessons), nameof(HasNoLessons), nameof(PayTitle)
@@ -509,7 +532,7 @@ namespace AutoEcole.Desktop.ViewModels
                 Tabs[index].IsSelected = true;
             }
 
-            foreach (var name in new[] { nameof(ShowsIdentityForm), nameof(IsOverview), nameof(IsExams), nameof(IsPayments), nameof(IsLessons) })
+            foreach (var name in new[] { nameof(IsDossier), nameof(IsOverview), nameof(IsExams), nameof(IsPayments), nameof(IsLessons) })
             {
                 OnPropertyChanged(name);
             }
@@ -727,34 +750,7 @@ namespace AutoEcole.Desktop.ViewModels
 
         private ImageSource? LoadPhoto(string relativePath)
         {
-            if (string.IsNullOrWhiteSpace(relativePath))
-            {
-                return null;
-            }
-
-            try
-            {
-                var path = _fullPath(relativePath);
-                if (!File.Exists(path))
-                {
-                    return null;
-                }
-
-                // Read into memory so the file stays free: a new photo is copied over the same name.
-                var image = new BitmapImage();
-                image.BeginInit();
-                image.CacheOption = BitmapCacheOption.OnLoad;
-                image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                image.DecodePixelWidth = 160;
-                image.UriSource = new Uri(path, UriKind.Absolute);
-                image.EndInit();
-                image.Freeze();
-                return image;
-            }
-            catch (Exception exception) when (exception is IOException || exception is NotSupportedException || exception is UnauthorizedAccessException || exception is ArgumentException)
-            {
-                return null;
-            }
+            return string.IsNullOrWhiteSpace(relativePath) ? null : PhotoLoader.Load(_fullPath(relativePath));
         }
 
         private string Upper(string text)
@@ -780,6 +776,35 @@ namespace AutoEcole.Desktop.ViewModels
         private static string Display(string iso)
         {
             return CandidatesBoardViewModel.Display(iso.Length > 10 ? iso.Substring(0, 10) : iso);
+        }
+    }
+
+    /// <summary>Loads a photo into memory, so the file stays free to be replaced; null when missing or unreadable.</summary>
+    public static class PhotoLoader
+    {
+        public static ImageSource? Load(string path)
+        {
+            try
+            {
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                image.DecodePixelWidth = 160;
+                image.UriSource = new Uri(path, UriKind.Absolute);
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+            catch (Exception exception) when (exception is IOException || exception is NotSupportedException || exception is UnauthorizedAccessException || exception is ArgumentException)
+            {
+                return null;
+            }
         }
     }
 
