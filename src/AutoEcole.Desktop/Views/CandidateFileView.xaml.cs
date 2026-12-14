@@ -1,4 +1,6 @@
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace AutoEcole.Desktop.Views
 {
@@ -8,6 +10,20 @@ namespace AutoEcole.Desktop.Views
         public CandidateFileView()
         {
             InitializeComponent();
+        }
+
+        /// <summary>"Imprimer ▾" opens its menu under the button on a left click.</summary>
+        private void PrintButton_Click(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            if (button.ContextMenu == null)
+            {
+                return;
+            }
+
+            button.ContextMenu.PlacementTarget = button;
+            button.ContextMenu.Placement = PlacementMode.Bottom;
+            button.ContextMenu.IsOpen = true;
         }
     }
 }

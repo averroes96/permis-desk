@@ -334,6 +334,12 @@ namespace AutoEcole.Desktop.ViewModels
         }
 
         /// <summary>Opens the board on a phase tab and filter (from the home screen); the shell refreshes it next.</summary>
+        /// <summary>Keeps the phase shown and filters on the candidates ready for an exam (from a session's "Ajouter des candidats").</summary>
+        public void ShowReady()
+        {
+            Select(_phase == FormerTab ? Phases.Code : _phase, BoardFilters.Ready);
+        }
+
         public void Select(string phase, string filter)
         {
             _phase = PhaseOrder.Contains(phase) || phase == FormerTab ? phase : Phases.Code;

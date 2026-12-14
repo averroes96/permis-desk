@@ -155,6 +155,14 @@ namespace AutoEcole.Desktop.ViewModels
 
         public string Name { get; private set; } = "";
 
+        /// <summary>The name in capitals, as on the header band and the breadcrumb.</summary>
+        public string HeaderName => Upper(Name);
+
+        /// <summary>"CANDIDATS", the breadcrumb back to the board.</summary>
+        public string BackLabel => Upper(L["board.title"]);
+
+        public string PayLabel => Upper(L["file.pay"]);
+
         public string ArabicName { get; private set; } = "";
 
         public string Details { get; private set; } = "";
@@ -425,7 +433,7 @@ namespace AutoEcole.Desktop.ViewModels
             foreach (var name in new[]
             {
                 nameof(HasFile), nameof(HasEnrolment), nameof(IsDossier), nameof(IsOverview), nameof(IsExams), nameof(IsPayments),
-                nameof(IsLessons), nameof(Caption), nameof(Name), nameof(ArabicName), nameof(Details), nameof(CategoryCode), nameof(EnrolmentLine),
+                nameof(IsLessons), nameof(Caption), nameof(Name), nameof(HeaderName), nameof(BackLabel), nameof(PayLabel), nameof(ArabicName), nameof(Details), nameof(CategoryCode), nameof(EnrolmentLine),
                 nameof(DelegationLine), nameof(HasManyEnrolments), nameof(SelectedEnrolmentId), nameof(HasExamHistory), nameof(HasNoExamHistory), nameof(ChargedText),
                 nameof(DiscountText), nameof(PaidText), nameof(BalanceText), nameof(HasBalanceDue), nameof(HasEntries), nameof(HasNoEntries), nameof(HasLessons), nameof(HasNoLessons), nameof(PayTitle)
             })
@@ -509,7 +517,7 @@ namespace AutoEcole.Desktop.ViewModels
             foreach (var key in TabKeys)
             {
                 var tab = key;
-                Tabs.Add(new FileTabViewModel(L["file.tab." + key], counts[key], key == _tab, new RelayCommand(() => SelectTab(tab))));
+                Tabs.Add(new FileTabViewModel(Upper(L["file.tab." + key]), counts[key], key == _tab, new RelayCommand(() => SelectTab(tab))));
             }
         }
 

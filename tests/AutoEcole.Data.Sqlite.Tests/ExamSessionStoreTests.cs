@@ -30,6 +30,7 @@ public class ExamSessionStoreTests
             Assert.Equal(ExamResults.Pending, entry.Result);
             Assert.Equal("", entry.LastExamOn);
             Assert.Equal("B", entry.CategoryCode);
+            Assert.Equal(ExamStoreTests.Scalar(database, "SELECT candidate_id FROM enrolments WHERE id = $id;", entry.EnrolmentId), entry.CandidateId);
         });
         Assert.Equal("exam_ready", ExamStoreTests.Scalar(database, "SELECT status FROM enrolments WHERE id = $id;", ids[0]));
 

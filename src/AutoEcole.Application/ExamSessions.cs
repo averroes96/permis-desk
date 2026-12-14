@@ -64,6 +64,9 @@ namespace AutoEcole.Application
 
         public string EnrolmentId { get; set; } = "";
 
+        /// <summary>The candidate, to open their file from the list.</summary>
+        public string CandidateId { get; set; } = "";
+
         public int Position { get; set; }
 
         public string DelegationFileNumber { get; set; } = "";

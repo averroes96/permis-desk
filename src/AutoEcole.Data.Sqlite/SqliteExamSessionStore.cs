@@ -129,7 +129,7 @@ FROM exam_session_lists WHERE session_id = $sessionId ORDER BY list_number;", ne
                 foreach (var list in session.Lists)
                 {
                     list.Entries = connection.Query<EntryRow>(@"
-SELECT x.id AS ExaminationId, x.enrolment_id AS EnrolmentId, COALESCE(x.list_position, 0) AS Position,
+SELECT x.id AS ExaminationId, x.enrolment_id AS EnrolmentId, c.id AS CandidateId, COALESCE(x.list_position, 0) AS Position,
        COALESCE(e.delegation_file_number, '') AS DelegationFileNumber,
        c.family_name AS FamilyName, c.given_name AS GivenName,
        COALESCE(c.arabic_family_name, '') AS ArabicFamilyName, COALESCE(c.arabic_given_name, '') AS ArabicGivenName,
@@ -146,6 +146,7 @@ ORDER BY x.list_position, x.created_at;", new { listId = list.Id }).Select(row =
                     {
                         ExaminationId = row.ExaminationId,
                         EnrolmentId = row.EnrolmentId,
+                        CandidateId = row.CandidateId,
                         Position = (int)row.Position,
                         DelegationFileNumber = row.DelegationFileNumber,
                         FamilyName = row.FamilyName,
@@ -466,6 +467,8 @@ WHERE x.id = $examinationId;", new { examinationId }, transaction);
             public string Result { get; set; } = "";
 
             public string LastExamOn { get; set; } = "";
+
+            public string CandidateId { get; set; } = "";
         }
 
         private sealed class ExamRow

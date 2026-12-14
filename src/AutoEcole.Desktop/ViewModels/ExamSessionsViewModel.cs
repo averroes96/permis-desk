@@ -11,8 +11,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace AutoEcole.Desktop.ViewModels
 {
     /// <summary>
-    /// Exam sessions: the lists the school deposits (official Model 01), then the results of the day.
-    /// Recording a pass moves the candidate to the next phase.
+    /// Exam sessions, as on the "Session d'examen" mockup: the lists the school deposits (official Model 01),
+    /// four steps from list to results, and the results of the day entered row by row and validated together.
+    /// Validating a pass moves the candidate to the next phase.
     /// </summary>
     public sealed class ExamSessionsViewModel : ObservableObject
     {
@@ -22,7 +23,9 @@ namespace AutoEcole.Desktop.ViewModels
         private IReadOnlyList<ExamSessionSummary> _summaries = Array.Empty<ExamSessionSummary>();
         private ExamSessionRecord? _record;
         private string _selectedId = "";
+        private string _returnId = "";
         private bool _isNew;
+        private bool _editing;
         private bool _resultsMode;
         private string _centre = "";
         private string _examDate = "";
@@ -30,6 +33,7 @@ namespace AutoEcole.Desktop.ViewModels
         private string _inspector = "";
         private string _toast = "";
         private string _error = "";
+        private string _validatedText = "";
 
         public ExamSessionsViewModel(Localizer localizer, ExamSessionEditor sessions, Func<Guid?> currentUser)
         {
@@ -44,9 +48,17 @@ namespace AutoEcole.Desktop.ViewModels
             };
             NewSessionCommand = new RelayCommand(StartNew);
             SaveCommand = new RelayCommand(Save);
+            EditCommand = new RelayCommand(() => Editing = true);
+            CancelCommand = new RelayCommand(Cancel);
             ShowListCommand = new RelayCommand(() => ResultsMode = false);
-            ShowResultsCommand = new RelayCommand(() => ResultsMode = true);
+            ShowResultsCommand = new RelayCommand(() =>
+            {
+                ValidatedText = "";
+                ResultsMode = true;
+            });
+            ValidateResultsCommand = new RelayCommand(ValidateResults);
             SaveSettingsCommand = new RelayCommand(SaveSettings);
+            AddCandidatesCommand = new RelayCommand(() => AddCandidatesRequested?.Invoke(this, EventArgs.Empty));
             PrintListCommand = new RelayCommand(() =>
             {
                 if (IsExisting)
@@ -59,12 +71,20 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>Asks the shell to print the session's official list (Model 01); carries the session id.</summary>
         public event EventHandler<string>? PrintListRequested;
 
+        /// <summary>Asks the shell to open a candidate's file; carries the candidate id.</summary>
+        public event EventHandler<string>? OpenCandidateRequested;
+
+        /// <summary>Asks the shell for the candidates board, on the candidates ready for an exam.</summary>
+        public event EventHandler? AddCandidatesRequested;
+
         public Localizer L { get; }
 
         /// <summary>The licence category new sessions are created for; set by the shell.</summary>
         public Func<string> CategoryForNewSessions { get; set; } = () => "";
 
         public ObservableCollection<SessionItemViewModel> Sessions { get; } = new ObservableCollection<SessionItemViewModel>();
+
+        public ObservableCollection<SessionStepViewModel> Steps { get; } = new ObservableCollection<SessionStepViewModel>();
 
         public ObservableCollection<SessionListViewModel> Lists { get; } = new ObservableCollection<SessionListViewModel>();
 
@@ -74,11 +94,21 @@ namespace AutoEcole.Desktop.ViewModels
 
         public RelayCommand SaveCommand { get; }
 
+        public RelayCommand EditCommand { get; }
+
+        public RelayCommand CancelCommand { get; }
+
         public RelayCommand ShowListCommand { get; }
 
         public RelayCommand ShowResultsCommand { get; }
 
+        public RelayCommand ValidateResultsCommand { get; }
+
         public RelayCommand SaveSettingsCommand { get; }
+
+        public RelayCommand AddCandidatesCommand { get; }
+
+        public RelayCommand PrintListCommand { get; }
 
         /// <summary>Rows per list (Model 01), as typed.</summary>
         public string MaxPerListText { get; set; } = "";
@@ -90,28 +120,80 @@ namespace AutoEcole.Desktop.ViewModels
 
         public bool HasSettingsError => SettingsError.Length > 0;
 
-        /// <summary>The session's day has come: results can be recorded.</summary>
-        public bool ResultsAllowed => _record != null && string.CompareOrdinal(_record.ExamOn, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) <= 0;
-
-        public string ResultsHint => _record != null && !ResultsAllowed
-            ? L.Format("sessions.resultsFrom", Display(_record.ExamOn))
-            : L["sessions.resultsHint"];
-
-        public RelayCommand PrintListCommand { get; }
-
         public bool HasSessions => Sessions.Count > 0;
 
-        public bool HasDetail => _record != null || _isNew;
+        /// <summary>No session at all and none being created: the empty screen.</summary>
+        public bool IsEmpty => !HasSessions && !_isNew;
 
-        public bool HasNoDetail => !HasDetail;
+        public bool IsNew => _isNew;
 
         public bool IsExisting => _record != null && !_isNew;
 
-        public string Heading => _isNew || _record == null ? L["sessions.newHeading"] : L.Format("sessions.heading", Display(_record.ExamOn));
+        /// <summary>The centre and dates are being changed (always, for a new session).</summary>
+        public bool Editing
+        {
+            get => _editing || _isNew;
+            private set
+            {
+                if (SetProperty(ref _editing, value))
+                {
+                    OnPropertyChanged(nameof(Reading));
+                }
+            }
+        }
 
-        public string StatusText => _record == null || _isNew ? "" : L["sessions.status." + _record.Status];
+        public bool Reading => !Editing;
+
+        /// <summary>"CENTRE DE CHLEF · CATÉGORIE B", over the heading.</summary>
+        public string Caption
+        {
+            get
+            {
+                if (_record == null || _isNew)
+                {
+                    return "";
+                }
+
+                var text = _record.CentreName.Length > 0
+                    ? L.Format("sessions.caption", _record.CentreName, _record.CategoryCode)
+                    : L.Format("sessions.captionCategory", _record.CategoryCode);
+                return Upper(text);
+            }
+        }
+
+        public string Heading => _isNew || _record == null
+            ? Upper(L["sessions.newHeading"])
+            : Upper(L.Format("sessions.headingDay", DayName(_record.ExamOn), Display(_record.ExamOn)));
+
+        /// <summary>Candidates can still be put on the session (until its day).</summary>
+        public bool CanAddCandidates => _record != null && !_isNew
+            && string.CompareOrdinal(_record.ExamOn, Today()) >= 0;
 
         public bool HasNoCandidates => IsExisting && Lists.Count == 0;
+
+        public bool HasCandidates => IsExisting && Lists.Count > 0;
+
+        public string CentreText => _record == null ? "" : Dash(_record.CentreName);
+
+        public string DepositText => _record == null ? "" : Dash(Display(_record.DepositOn));
+
+        public string ExamText => _record == null ? "" : Dash(Display(_record.ExamOn));
+
+        /// <summary>The session's day has come: results can be recorded.</summary>
+        public bool ResultsAllowed => _record != null && string.CompareOrdinal(_record.ExamOn, Today()) <= 0;
+
+        public bool ResultsLocked => _resultsMode && !ResultsAllowed;
+
+        public string ResultsHint => _record == null ? "" : L.Format("sessions.resultsFrom", Display(_record.ExamOn));
+
+        /// <summary>The results band (explanation and "Valider") shows while entering results on the day.</summary>
+        public bool ShowValidateBand => _resultsMode && ResultsAllowed && PendingCount > 0;
+
+        public int PendingCount => Entries().Count(entry => entry.IsPending);
+
+        public int ChosenCount => Entries().Count(entry => entry.IsPending && entry.Choice.Length > 0);
+
+        public string ChosenText => L.Format("sessions.results.chosen", ChosenCount, PendingCount);
 
         public bool ResultsMode
         {
@@ -121,18 +203,23 @@ namespace AutoEcole.Desktop.ViewModels
                 if (SetProperty(ref _resultsMode, value))
                 {
                     OnPropertyChanged(nameof(ListMode));
-                    foreach (var list in Lists)
+                    OnPropertyChanged(nameof(ResultsLocked));
+                    OnPropertyChanged(nameof(ShowValidateBand));
+                    foreach (var entry in Entries())
                     {
-                        foreach (var entry in list.Entries)
-                        {
-                            entry.ResultsMode = value;
-                        }
+                        entry.ResultsMode = value;
                     }
                 }
             }
         }
 
         public bool ListMode => !_resultsMode;
+
+        public string PassLabel => Upper(L["sessions.result.passed"]);
+
+        public string FailLabel => Upper(L["sessions.result.failed"]);
+
+        public string AbsentLabel => Upper(L["sessions.result.absentShort"]);
 
         public string Centre
         {
@@ -157,6 +244,21 @@ namespace AutoEcole.Desktop.ViewModels
             get => _inspector;
             set => SetProperty(ref _inspector, value ?? "");
         }
+
+        /// <summary>What the last validation did; shown under the list until results are entered again.</summary>
+        public string ValidatedText
+        {
+            get => _validatedText;
+            private set
+            {
+                if (SetProperty(ref _validatedText, value))
+                {
+                    OnPropertyChanged(nameof(HasValidated));
+                }
+            }
+        }
+
+        public bool HasValidated => _validatedText.Length > 0;
 
         public string Toast
         {
@@ -186,7 +288,7 @@ namespace AutoEcole.Desktop.ViewModels
 
         public bool HasError => _error.Length > 0;
 
-        /// <summary>Reloads the session list (upcoming ones and those of the last two months).</summary>
+        /// <summary>Reloads the sessions (upcoming ones and those of the last two months) and the one shown.</summary>
         public void Refresh()
         {
             var settings = _sessions.Settings();
@@ -196,10 +298,16 @@ namespace AutoEcole.Desktop.ViewModels
             OnPropertyChanged(nameof(RequirePaid));
             var from = DateTime.Today.AddDays(-60).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             _summaries = _sessions.Sessions(from);
+            if (_selectedId.Length > 0 && _summaries.All(session => session.Id != _selectedId))
+            {
+                _selectedId = "";
+            }
+
             if (_selectedId.Length == 0 && !_isNew)
             {
-                var today = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                var next = _summaries.FirstOrDefault(session => string.CompareOrdinal(session.ExamOn, today) >= 0) ?? _summaries.LastOrDefault();
+                var today = Today();
+                var next = _summaries.OrderBy(session => session.ExamOn).FirstOrDefault(session => string.CompareOrdinal(session.ExamOn, today) >= 0)
+                    ?? _summaries.OrderBy(session => session.ExamOn).LastOrDefault();
                 _selectedId = next == null ? "" : next.Id;
             }
 
@@ -215,15 +323,18 @@ namespace AutoEcole.Desktop.ViewModels
             Rebuild();
         }
 
-        /// <summary>Rebuilds the labels after a language switch, from what is already loaded (no database access).</summary>
         /// <summary>Opens the screen on a session (from the board's "Voir la session"); the shell refreshes it next.</summary>
         public void Show(string sessionId)
         {
             _selectedId = sessionId ?? "";
             _isNew = false;
+            Editing = false;
+            ResultsMode = false;
+            ValidatedText = "";
             Error = "";
         }
 
+        /// <summary>Rebuilds the labels after a language switch, from what is already loaded (no database access).</summary>
         public void Relabel()
         {
             Rebuild();
@@ -232,91 +343,152 @@ namespace AutoEcole.Desktop.ViewModels
         private void Rebuild()
         {
             Sessions.Clear();
-            foreach (var summary in _summaries.OrderByDescending(session => session.ExamOn))
+            foreach (var summary in _summaries.OrderBy(session => session.ExamOn))
             {
                 var id = summary.Id;
                 Sessions.Add(new SessionItemViewModel(
-                    L.Format("sessions.item", Display(summary.ExamOn), summary.CentreName),
+                    Display(summary.ExamOn),
                     L.Format("sessions.itemSub", summary.CandidateCount, L["sessions.status." + summary.Status]),
                     id == _selectedId && !_isNew,
                     new RelayCommand(() => Select(id))));
             }
 
-            OnPropertyChanged(nameof(HasSessions));
             BuildDetail();
+            foreach (var name in new[]
+            {
+                nameof(HasSessions), nameof(IsEmpty), nameof(IsNew), nameof(IsExisting), nameof(Editing), nameof(Reading),
+                nameof(Caption), nameof(Heading), nameof(CanAddCandidates), nameof(HasNoCandidates), nameof(HasCandidates),
+                nameof(CentreText), nameof(DepositText), nameof(ExamText), nameof(ResultsAllowed), nameof(ResultsLocked),
+                nameof(ResultsHint), nameof(PassLabel), nameof(FailLabel), nameof(AbsentLabel)
+            })
+            {
+                OnPropertyChanged(name);
+            }
+
+            Recount();
         }
 
         private void Select(string id)
         {
             _selectedId = id;
             _isNew = false;
+            Editing = false;
+            ResultsMode = false;
+            ValidatedText = "";
             Error = "";
             Refresh();
         }
 
         private void StartNew()
         {
-            Centre = LastCentre();
+            _returnId = _selectedId;
+            Centre = _record != null ? _record.CentreName : "";
             _isNew = true;
             _record = null;
             ExamDate = "";
             DepositDate = "";
             Inspector = "";
+            ResultsMode = false;
+            ValidatedText = "";
             Error = "";
             Refresh();
         }
 
-        private string LastCentre()
+        private void Cancel()
         {
-            var last = _selectedId.Length > 0 ? _sessions.Load(_selectedId) : null;
-            return last == null ? "" : last.CentreName;
+            Error = "";
+            if (_isNew)
+            {
+                _isNew = false;
+                _selectedId = _returnId;
+            }
+
+            Editing = false;
+            Refresh();
         }
 
         private void BuildDetail()
         {
             Lists.Clear();
             Tally.Clear();
-            if (_record != null)
+            Steps.Clear();
+            if (_record == null)
             {
-                foreach (var list in _record.Lists)
-                {
-                    var item = new SessionListViewModel(
-                        L.Format("sessions.listTitle", list.ListNumber),
-                        L.Format("sessions.listCount", list.Entries.Count, _record.MaxPerList));
-                    var number = 1;
-                    foreach (var entry in list.Entries)
-                    {
-                        item.Entries.Add(Entry(entry, number++));
-                    }
-
-                    Lists.Add(item);
-                }
-
-                foreach (var row in ExamSessionRules.Tally(_record))
-                {
-                    Tally.Add(new TallyRowViewModel(
-                        row.ExamType == "total" ? L["sessions.tally.total"] : L["exam.type." + row.ExamType],
-                        row.ExamType == "total",
-                        row.ExaminedMen, row.ExaminedWomen, row.PassedMen, row.PassedWomen));
-                }
+                return;
             }
 
-            OnPropertyChanged(nameof(HasDetail));
-            OnPropertyChanged(nameof(HasNoDetail));
-            OnPropertyChanged(nameof(IsExisting));
-            OnPropertyChanged(nameof(Heading));
-            OnPropertyChanged(nameof(StatusText));
-            OnPropertyChanged(nameof(HasNoCandidates));
-            OnPropertyChanged(nameof(ResultsAllowed));
-            OnPropertyChanged(nameof(ResultsHint));
+            foreach (var list in _record.Lists.Where(list => list.Entries.Count > 0))
+            {
+                var item = new SessionListViewModel(
+                    Upper(L.Format("sessions.listTitle", list.ListNumber)),
+                    L.Format("sessions.listCount", list.Entries.Count, _record.MaxPerList));
+                var number = 1;
+                foreach (var entry in list.Entries)
+                {
+                    item.Entries.Add(Entry(entry, number++));
+                }
+
+                Lists.Add(item);
+            }
+
+            foreach (var row in ExamSessionRules.Tally(_record))
+            {
+                Tally.Add(new TallyRowViewModel(
+                    row.ExamType == "total" ? L["sessions.tally.total"] : L["exam.type." + row.ExamType],
+                    row.ExamType == "total",
+                    row.ExaminedMen, row.ExaminedWomen, row.PassedMen, row.PassedWomen));
+            }
+
+            BuildSteps();
+        }
+
+        /// <summary>1 list prepared, 2 list deposited, 3 exam, 4 results: done, current (the first not done) or to come.</summary>
+        private void BuildSteps()
+        {
+            var record = _record!;
+            var today = Today();
+            var entries = record.Lists.SelectMany(list => list.Entries).ToList();
+            var count = entries.Count;
+            var recorded = entries.Count(entry => entry.Result != ExamResults.Pending);
+            var deposited = record.DepositOn.Length > 0 && string.CompareOrdinal(record.DepositOn, today) <= 0;
+            var examPassed = string.CompareOrdinal(record.ExamOn, today) < 0;
+            var allRecorded = count > 0 && recorded == count;
+            var done = new[] { count > 0, deposited, examPassed || allRecorded, allRecorded };
+            var current = Array.IndexOf(done, false);
+
+            var details = new[]
+            {
+                count > 0
+                    ? L.Format("sessions.step.preparedDetail", count, record.Lists.Count(list => list.Entries.Count > 0))
+                    : L["sessions.step.preparedEmpty"],
+                record.DepositOn.Length == 0
+                    ? L["sessions.step.depositNone"]
+                    : L.Format(deposited ? "sessions.step.depositedOn" : "sessions.step.depositDue", Display(record.DepositOn)),
+                DayName(record.ExamOn) + " " + Display(record.ExamOn),
+                recorded == 0 && !ResultsAllowed
+                    ? L["sessions.step.resultsLater"]
+                    : L.Format("sessions.step.resultsProgress", recorded, count)
+            };
+            var labels = new[] { "sessions.step.prepared", "sessions.step.deposited", "sessions.step.exam", "sessions.step.results" };
+            for (var index = 0; index < 4; index++)
+            {
+                var state = done[index] ? SessionStepViewModel.Done : index == current ? SessionStepViewModel.Current : SessionStepViewModel.ToCome;
+                Steps.Add(new SessionStepViewModel(
+                    (index + 1).ToString(CultureInfo.InvariantCulture) + " · " + Upper(L[labels[index]]),
+                    details[index],
+                    state));
+            }
         }
 
         private SessionEntryViewModel Entry(ExamSessionEntry entry, int number)
         {
             var name = entry.FamilyName + " " + entry.GivenName;
             var examinationId = entry.ExaminationId;
-            return new SessionEntryViewModel
+            var candidateId = entry.CandidateId;
+            var pending = entry.Result == ExamResults.Pending;
+            var row = new SessionEntryViewModel
             {
+                ExaminationId = examinationId,
                 Number = number.ToString("00", CultureInfo.InvariantCulture),
                 FileNumber = entry.DelegationFileNumber.Length > 0 ? entry.DelegationFileNumber : "—",
                 Name = name,
@@ -328,28 +500,65 @@ namespace AutoEcole.Desktop.ViewModels
                 ExamText = L["exam.type." + entry.ExamType],
                 LastExam = entry.LastExamOn.Length == 0 ? L["board.lastExam.new"] : Display(entry.LastExamOn),
                 ResultKey = entry.Result,
-                ResultText = L["exam.result." + entry.Result],
-                IsPending = entry.Result == ExamResults.Pending,
-                ResultsMode = _resultsMode,
+                ResultText = pending ? "—" : Upper(L["sessions.result." + entry.Result]),
+                IsPending = pending,
                 ResultsAllowed = ResultsAllowed,
-                PassCommand = new RelayCommand(() => Record(examinationId, name, ExamResults.Passed)),
-                FailCommand = new RelayCommand(() => Record(examinationId, name, ExamResults.Failed)),
-                AbsentCommand = new RelayCommand(() => Record(examinationId, name, ExamResults.Absent)),
+                ResultsMode = _resultsMode,
+                OpenCommand = new RelayCommand(() => OpenCandidateRequested?.Invoke(this, candidateId)),
                 WithdrawCommand = new RelayCommand(() => Withdraw(examinationId, name))
             };
+            row.ChoiceChanged = Recount;
+            return row;
         }
 
-        private void Record(string examinationId, string name, string result)
+        private IEnumerable<SessionEntryViewModel> Entries()
         {
-            var saved = _sessions.RecordResult(examinationId, result, Now());
-            if (saved.Errors.Count > 0)
+            return Lists.SelectMany(list => list.Entries);
+        }
+
+        private void Recount()
+        {
+            OnPropertyChanged(nameof(PendingCount));
+            OnPropertyChanged(nameof(ChosenCount));
+            OnPropertyChanged(nameof(ChosenText));
+            OnPropertyChanged(nameof(ShowValidateBand));
+        }
+
+        /// <summary>Records every result chosen on the list at once; admitted candidates move to the next phase.</summary>
+        private void ValidateResults()
+        {
+            var chosen = Entries().Where(entry => entry.IsPending && entry.Choice.Length > 0).ToList();
+            if (chosen.Count == 0)
             {
-                Error = string.Join(" ", saved.Errors.Select(key => L[key]));
+                Error = L["sessions.results.none"];
                 return;
             }
 
-            Error = "";
-            ShowToast(L.Format("sessions.toast.result", name, L["exam.result." + result]));
+            var errors = new List<string>();
+            var passed = 0;
+            var others = 0;
+            foreach (var entry in chosen)
+            {
+                var saved = _sessions.RecordResult(entry.ExaminationId, entry.Choice, Now());
+                if (saved.Errors.Count > 0)
+                {
+                    errors.Add(entry.Name + " : " + string.Join(" ", saved.Errors.Select(key => L[key])));
+                    continue;
+                }
+
+                if (entry.Choice == ExamResults.Passed)
+                {
+                    passed++;
+                }
+                else
+                {
+                    others++;
+                }
+            }
+
+            Error = string.Join(" ", errors);
+            ResultsMode = errors.Count > 0;
+            ValidatedText = passed + others > 0 ? L.Format("sessions.validatedDetail", passed, others) : "";
             Refresh();
         }
 
@@ -362,6 +571,7 @@ namespace AutoEcole.Desktop.ViewModels
                 return;
             }
 
+            Error = "";
             ShowToast(L.Format("sessions.toast.withdrawn", name));
             Refresh();
         }
@@ -403,6 +613,7 @@ namespace AutoEcole.Desktop.ViewModels
 
             Error = "";
             _isNew = false;
+            Editing = false;
             _selectedId = saved.Id;
             ShowToast(L["sessions.toast.saved"]);
             Refresh();
@@ -413,6 +624,34 @@ namespace AutoEcole.Desktop.ViewModels
             Toast = text;
             _toastTimer.Stop();
             _toastTimer.Start();
+        }
+
+        private string Upper(string text)
+        {
+            return text.ToUpper(Culture());
+        }
+
+        /// <summary>"mercredi" or "الأربعاء", for an ISO date.</summary>
+        private string DayName(string iso)
+        {
+            return DateTime.TryParseExact(iso, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+                ? Culture().DateTimeFormat.GetDayName(day.DayOfWeek)
+                : "";
+        }
+
+        private CultureInfo Culture()
+        {
+            return CultureInfo.GetCultureInfo(L.Language == "ar" ? "ar-DZ" : "fr-FR");
+        }
+
+        private static string Dash(string text)
+        {
+            return text.Length > 0 ? text : "—";
+        }
+
+        private static string Today()
+        {
+            return DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
 
         private static string Now()
@@ -445,6 +684,33 @@ namespace AutoEcole.Desktop.ViewModels
         public RelayCommand Command { get; }
     }
 
+    /// <summary>One of the four steps over the list: done (check), current (filled sign) or to come (empty ring).</summary>
+    public sealed class SessionStepViewModel
+    {
+        public const string Done = "done";
+        public const string Current = "current";
+        public const string ToCome = "todo";
+
+        public SessionStepViewModel(string label, string detail, string state)
+        {
+            Label = label;
+            Detail = detail;
+            State = state;
+        }
+
+        public string Label { get; }
+
+        public string Detail { get; }
+
+        public string State { get; }
+
+        public bool IsDone => State == Done;
+
+        public bool IsCurrent => State == Current;
+
+        public bool IsToCome => State == ToCome;
+    }
+
     public sealed class SessionListViewModel
     {
         public SessionListViewModel(string title, string count)
@@ -463,6 +729,16 @@ namespace AutoEcole.Desktop.ViewModels
     public sealed class SessionEntryViewModel : ObservableObject
     {
         private bool _resultsMode;
+        private string _choice = "";
+
+        public SessionEntryViewModel()
+        {
+            PassCommand = new RelayCommand(() => Toggle(ExamResults.Passed));
+            FailCommand = new RelayCommand(() => Toggle(ExamResults.Failed));
+            AbsentCommand = new RelayCommand(() => Toggle(ExamResults.Absent));
+        }
+
+        public string ExaminationId { get; set; } = "";
 
         public string Number { get; set; } = "";
 
@@ -471,6 +747,8 @@ namespace AutoEcole.Desktop.ViewModels
         public string Name { get; set; } = "";
 
         public string ArabicName { get; set; } = "";
+
+        public bool HasArabicName => ArabicName.Length > 0;
 
         public string BirthDate { get; set; } = "";
 
@@ -492,6 +770,12 @@ namespace AutoEcole.Desktop.ViewModels
 
         public bool IsPending { get; set; }
 
+        /// <summary>The session's day has come; before it a result is refused.</summary>
+        public bool ResultsAllowed { get; set; }
+
+        /// <summary>Called when a result is picked or unpicked, so the screen can count them.</summary>
+        public Action? ChoiceChanged { get; set; }
+
         public bool ResultsMode
         {
             get => _resultsMode;
@@ -506,26 +790,52 @@ namespace AutoEcole.Desktop.ViewModels
             }
         }
 
+        /// <summary>The result picked, not yet recorded: passed, failed, absent or empty.</summary>
+        public string Choice
+        {
+            get => _choice;
+            private set
+            {
+                if (SetProperty(ref _choice, value))
+                {
+                    OnPropertyChanged(nameof(PassChosen));
+                    OnPropertyChanged(nameof(FailChosen));
+                    OnPropertyChanged(nameof(AbsentChosen));
+                    ChoiceChanged?.Invoke();
+                }
+            }
+        }
+
+        public bool PassChosen => _choice == ExamResults.Passed;
+
+        public bool FailChosen => _choice == ExamResults.Failed;
+
+        public bool AbsentChosen => _choice == ExamResults.Absent;
+
         /// <summary>
         /// Result buttons only on pending rows: a pass has already moved the candidate on,
         /// so a recorded result is not re-entered from here.
         /// </summary>
         public bool ShowResultButtons => _resultsMode && IsPending && ResultsAllowed;
 
-        /// <summary>The session's day has come; before it a result is refused.</summary>
-        public bool ResultsAllowed { get; set; }
-
         public bool ShowPlate => !ShowResultButtons;
 
         public bool CanWithdraw => !_resultsMode && IsPending;
 
-        public RelayCommand PassCommand { get; set; } = new RelayCommand(() => { });
+        public RelayCommand PassCommand { get; }
 
-        public RelayCommand FailCommand { get; set; } = new RelayCommand(() => { });
+        public RelayCommand FailCommand { get; }
 
-        public RelayCommand AbsentCommand { get; set; } = new RelayCommand(() => { });
+        public RelayCommand AbsentCommand { get; }
+
+        public RelayCommand OpenCommand { get; set; } = new RelayCommand(() => { });
 
         public RelayCommand WithdrawCommand { get; set; } = new RelayCommand(() => { });
+
+        private void Toggle(string result)
+        {
+            Choice = _choice == result ? "" : result;
+        }
     }
 
     public sealed class TallyRowViewModel
