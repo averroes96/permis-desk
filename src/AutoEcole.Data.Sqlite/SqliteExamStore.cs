@@ -152,6 +152,11 @@ WHERE id = $enrolmentId AND status IN ('draft', 'active', 'training_complete', '
                     throw new InvalidOperationException("exam.enrolmentMissing");
                 }
 
+                if (phase == Phases.Licensed && Balance(connection, transaction, enrolmentId) > 0)
+                {
+                    throw new InvalidOperationException("exam.balanceLicence");
+                }
+
                 WritePhase(connection, transaction, enrolmentId, phase, savedAt);
                 connection.Execute(@"
 INSERT INTO audit_events (id, occurred_at, user_id, operation, entity_type, entity_id, summary)
@@ -165,6 +170,14 @@ VALUES ($id, $savedAt, $userId, 'enrolment.phase', 'enrolment', $enrolmentId, $s
                 }, transaction);
                 transaction.Commit();
             }
+        }
+
+        /// <summary>What the enrolment still owes, in centimes.</summary>
+        internal static long Balance(System.Data.IDbConnection connection, System.Data.IDbTransaction? transaction, string enrolmentId)
+        {
+            return connection.ExecuteScalar<long>(@"
+SELECT COALESCE(SUM(CASE WHEN effect = 'increase_balance' THEN amount_minor ELSE -amount_minor END), 0)
+FROM financial_transactions WHERE enrolment_id = $enrolmentId;", new { enrolmentId }, transaction);
         }
 
         /// <summary>A pass of the current phase's exam moves the enrolment on; any other pass changes nothing.</summary>
@@ -244,6 +257,8 @@ WHERE cd.enrolment_id = $enrolmentId;", new { programmeId, enrolmentId }, transa
                 LabelFr = row.LabelFr,
                 LabelAr = row.LabelAr
             }).ToList();
+            snapshot.BalanceMinor = Balance(connection, transaction, enrolmentId);
+            snapshot.RequirePaid = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.require_paid';", null, transaction) == "1";
             return snapshot;
         }
 

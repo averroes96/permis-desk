@@ -76,7 +76,7 @@ namespace AutoEcole.Desktop
             _localizer = new Localizer(catalog);
             var examStore = new SqliteExamStore(paths.DatabaseFile);
             _board = new ViewModels.CandidatesBoardViewModel(_localizer, new SqliteCandidateBoardStore(paths.DatabaseFile),
-                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), new ExamEditor(examStore), () => _session?.UserId)
+                new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile)), new ExamEditor(examStore), _candidateEditor, () => _session?.UserId)
             {
                 CategoryForNewSessions = () => _programmes.CurrentProgrammes().Select(programme => programme.CategoryId).FirstOrDefault() ?? ""
             };
@@ -138,10 +138,15 @@ namespace AutoEcole.Desktop
                 _board.Select(request.Phase, request.Filter);
                 ShowCandidateBoard();
             };
-            _board.OpenCandidateRequested += (sender, candidateId) =>
+            _board.OpenCandidateRequested += (sender, request) =>
             {
                 ShowCandidates();
-                ShowCandidate(candidateId);
+                ShowCandidate(request.CandidateId, request.Tab);
+            };
+            _board.OpenSessionRequested += (sender, sessionId) =>
+            {
+                _examSessions.Show(sessionId);
+                ShowExamSessions();
             };
             _board.NewCandidateRequested += (sender, args) => StartNewCandidate();
             _idle = new IdleLock(new SystemClock());

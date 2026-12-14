@@ -181,6 +181,15 @@ WHERE candidate_id = $candidateId AND category_id = $categoryId
             }
         }
 
+        public void Restore(string candidateId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                connection.Execute("UPDATE candidates SET status = 'active', archived_at = NULL, updated_at = $savedAt WHERE id = $candidateId;",
+                    new { candidateId, savedAt });
+            }
+        }
+
         public void Archive(string candidateId, string savedAt)
         {
             using (var connection = SqliteSession.Open(_databaseFile))

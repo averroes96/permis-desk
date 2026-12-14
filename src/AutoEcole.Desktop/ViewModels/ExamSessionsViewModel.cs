@@ -47,6 +47,7 @@ namespace AutoEcole.Desktop.ViewModels
             ShowListCommand = new RelayCommand(() => ResultsMode = false);
             ShowResultsCommand = new RelayCommand(() => ResultsMode = true);
             SingleExamsCommand = new RelayCommand(() => SingleExamsRequested?.Invoke(this, EventArgs.Empty));
+            SaveSettingsCommand = new RelayCommand(SaveSettings);
             PrintListCommand = new RelayCommand(() =>
             {
                 if (IsExisting)
@@ -82,6 +83,25 @@ namespace AutoEcole.Desktop.ViewModels
         public RelayCommand ShowResultsCommand { get; }
 
         public RelayCommand SingleExamsCommand { get; }
+
+        public RelayCommand SaveSettingsCommand { get; }
+
+        /// <summary>Rows per list (Model 01), as typed.</summary>
+        public string MaxPerListText { get; set; } = "";
+
+        /// <summary>Every exam needs the account settled first; the circulation exam always does.</summary>
+        public bool RequirePaid { get; set; }
+
+        public string SettingsError { get; private set; } = "";
+
+        public bool HasSettingsError => SettingsError.Length > 0;
+
+        /// <summary>The session's day has come: results can be recorded.</summary>
+        public bool ResultsAllowed => _record != null && string.CompareOrdinal(_record.ExamOn, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) <= 0;
+
+        public string ResultsHint => _record != null && !ResultsAllowed
+            ? L.Format("sessions.resultsFrom", Display(_record.ExamOn))
+            : L["sessions.resultsHint"];
 
         public RelayCommand PrintListCommand { get; }
 
@@ -175,6 +195,11 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>Reloads the session list (upcoming ones and those of the last two months).</summary>
         public void Refresh()
         {
+            var settings = _sessions.Settings();
+            MaxPerListText = settings.MaxPerList.ToString(CultureInfo.InvariantCulture);
+            RequirePaid = settings.RequirePaid;
+            OnPropertyChanged(nameof(MaxPerListText));
+            OnPropertyChanged(nameof(RequirePaid));
             var from = DateTime.Today.AddDays(-60).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             _summaries = _sessions.Sessions(from);
             if (_selectedId.Length == 0 && !_isNew)
@@ -197,6 +222,14 @@ namespace AutoEcole.Desktop.ViewModels
         }
 
         /// <summary>Rebuilds the labels after a language switch, from what is already loaded (no database access).</summary>
+        /// <summary>Opens the screen on a session (from the board's "Voir la session"); the shell refreshes it next.</summary>
+        public void Show(string sessionId)
+        {
+            _selectedId = sessionId ?? "";
+            _isNew = false;
+            Error = "";
+        }
+
         public void Relabel()
         {
             Rebuild();
@@ -280,6 +313,8 @@ namespace AutoEcole.Desktop.ViewModels
             OnPropertyChanged(nameof(Heading));
             OnPropertyChanged(nameof(StatusText));
             OnPropertyChanged(nameof(HasNoCandidates));
+            OnPropertyChanged(nameof(ResultsAllowed));
+            OnPropertyChanged(nameof(ResultsHint));
         }
 
         private SessionEntryViewModel Entry(ExamSessionEntry entry, int number)
@@ -302,6 +337,7 @@ namespace AutoEcole.Desktop.ViewModels
                 ResultText = L["exam.result." + entry.Result],
                 IsPending = entry.Result == ExamResults.Pending,
                 ResultsMode = _resultsMode,
+                ResultsAllowed = ResultsAllowed,
                 PassCommand = new RelayCommand(() => Record(examinationId, name, ExamResults.Passed)),
                 FailCommand = new RelayCommand(() => Record(examinationId, name, ExamResults.Failed)),
                 AbsentCommand = new RelayCommand(() => Record(examinationId, name, ExamResults.Absent)),
@@ -334,6 +370,19 @@ namespace AutoEcole.Desktop.ViewModels
 
             ShowToast(L.Format("sessions.toast.withdrawn", name));
             Refresh();
+        }
+
+        private void SaveSettings()
+        {
+            var errors = _sessions.SaveSettings(MaxPerListText, RequirePaid);
+            SettingsError = string.Join(" ", errors.Select(key => L[key]));
+            OnPropertyChanged(nameof(SettingsError));
+            OnPropertyChanged(nameof(HasSettingsError));
+            if (errors.Count == 0)
+            {
+                ShowToast(L["shell.saved"]);
+                Refresh();
+            }
         }
 
         private void Save()
@@ -467,7 +516,10 @@ namespace AutoEcole.Desktop.ViewModels
         /// Result buttons only on pending rows: a pass has already moved the candidate on,
         /// so a recorded result is not re-entered from here.
         /// </summary>
-        public bool ShowResultButtons => _resultsMode && IsPending;
+        public bool ShowResultButtons => _resultsMode && IsPending && ResultsAllowed;
+
+        /// <summary>The session's day has come; before it a result is refused.</summary>
+        public bool ResultsAllowed { get; set; }
 
         public bool ShowPlate => !ShowResultButtons;
 

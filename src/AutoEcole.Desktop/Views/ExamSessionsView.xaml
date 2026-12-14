@@ -95,6 +95,22 @@
                 <Button Style="{StaticResource PrimaryButton}" Command="{Binding NewSessionCommand}" Content="{Binding L[sessions.new]}" HorizontalAlignment="Stretch" />
             </StackPanel>
             <Button DockPanel.Dock="Bottom" Style="{StaticResource NameLink}" Command="{Binding SingleExamsCommand}" Content="{Binding L[sessions.single]}" HorizontalAlignment="Left" Margin="4,10,0,0" />
+            <!-- School rules for the lists -->
+            <Border DockPanel.Dock="Bottom" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding L[sessions.rules]}" FontWeight="ExtraBold" Margin="0,0,0,8" />
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBox DockPanel.Dock="Right" Width="64" Text="{Binding MaxPerListText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding L[sessions.maxPerList]}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                    </DockPanel>
+                    <CheckBox IsChecked="{Binding RequirePaid}" Margin="0,0,0,4">
+                        <TextBlock Text="{Binding L[sessions.requirePaid]}" FontSize="13" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <TextBlock Text="{Binding L[sessions.licenceRule]}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                    <TextBlock Text="{Binding SettingsError}" Foreground="{StaticResource Brush.Danger}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" Visibility="{Binding HasSettingsError, Converter={StaticResource Visible}}" />
+                    <Button HorizontalAlignment="Left" Command="{Binding SaveSettingsCommand}" Content="{Binding L[candidate.save]}" />
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource ListPane}" Margin="0">
                 <Grid>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -196,7 +212,7 @@
                             </Button.Style>
                         </Button>
                     </StackPanel>
-                    <TextBlock Style="{StaticResource MutedText}" Text="{Binding L[sessions.resultsHint]}" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource MutedText}" Text="{Binding ResultsHint}" VerticalAlignment="Center" />
                 </DockPanel>
 
                 <TextBlock Style="{StaticResource MutedText}" Text="{Binding L[sessions.noCandidates]}" Margin="0,8,0,16" Visibility="{Binding HasNoCandidates, Converter={StaticResource Visible}}" />

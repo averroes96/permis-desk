@@ -199,6 +199,9 @@ namespace AutoEcole.Application
 
         void Archive(string candidateId, string savedAt);
 
+        /// <summary>Brings an archived candidate back into the lists.</summary>
+        void Restore(string candidateId, string savedAt);
+
         /// <param name="comments">The refusal reason; null leaves the comment as it is.</param>
         void SetDocumentStatus(string documentId, string status, string expiryOn, Guid userId, string savedAt, string? comments = null);
 
@@ -306,6 +309,11 @@ namespace AutoEcole.Application
         public void Archive(string candidateId, string savedAt)
         {
             _store.Archive(candidateId, savedAt);
+        }
+
+        public void Restore(string candidateId, string savedAt)
+        {
+            _store.Restore(candidateId, savedAt);
         }
 
         /// <summary>

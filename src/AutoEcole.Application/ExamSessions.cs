@@ -38,6 +38,13 @@ namespace AutoEcole.Application
     {
         public string Id { get; set; } = "";
 
+        public string CategoryId { get; set; } = "";
+
+        /// <summary>Candidates on each numbered list, in list order.</summary>
+        public List<int> ListSizes { get; set; } = new List<int>();
+
+        public int MaxPerList { get; set; }
+
         public string CategoryCode { get; set; } = "";
 
         public string CentreName { get; set; } = "";
@@ -144,8 +151,34 @@ namespace AutoEcole.Application
         public List<string> Errors { get; set; } = new List<string>();
     }
 
+    /// <summary>School rules for putting candidates on exam lists.</summary>
+    public sealed class ExamEnrolmentSettings
+    {
+        public const int DefaultMaxPerList = 15;
+
+        /// <summary>Rows on one list of Model 01 (one vehicle).</summary>
+        public int MaxPerList { get; set; } = DefaultMaxPerList;
+
+        /// <summary>Every exam needs the account settled first. The circulation exam always does, whatever this says.</summary>
+        public bool RequirePaid { get; set; }
+    }
+
+    /// <summary>Where the next candidate put on a session goes: list number and how many are already on it.</summary>
+    public sealed class SessionPlacement
+    {
+        public int ListNumber { get; set; }
+
+        public int Count { get; set; }
+
+        public int Max { get; set; }
+    }
+
     public interface IExamSessionStore
     {
+        ExamEnrolmentSettings Settings();
+
+        void SaveSettings(ExamEnrolmentSettings settings);
+
         string Create(ExamSessionDraft draft, string examOn, string depositOn, Guid userId, string savedAt);
 
         void Update(string sessionId, ExamSessionDraft draft, string examOn, string depositOn, string savedAt);
@@ -203,6 +236,35 @@ namespace AutoEcole.Application
         /// so it can be filled in at deposit time; "passed" counts recorded passes. Candidates whose sex is
         /// not recorded are left out of the men/women columns.
         /// </summary>
+        /// <summary>A session takes candidates until its exam day, whatever its status.</summary>
+        public static bool IsOpen(ExamSessionSummary session, string today)
+        {
+            return string.CompareOrdinal(session.ExamOn, today) >= 0;
+        }
+
+        /// <summary>Sessions a candidate of this category can still be put on, soonest first.</summary>
+        public static IReadOnlyList<ExamSessionSummary> OpenFor(IEnumerable<ExamSessionSummary> sessions, string categoryCode, string today)
+        {
+            return sessions.Where(session => session.CategoryCode == categoryCode && IsOpen(session, today))
+                .OrderBy(session => session.ExamOn, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        /// <summary>The first list with room, or the next list to open.</summary>
+        public static SessionPlacement Placement(ExamSessionSummary session)
+        {
+            var max = session.MaxPerList > 0 ? session.MaxPerList : ExamEnrolmentSettings.DefaultMaxPerList;
+            for (var index = 0; index < session.ListSizes.Count; index++)
+            {
+                if (session.ListSizes[index] < max)
+                {
+                    return new SessionPlacement { ListNumber = index + 1, Count = session.ListSizes[index], Max = max };
+                }
+            }
+
+            return new SessionPlacement { ListNumber = session.ListSizes.Count + 1, Count = 0, Max = max };
+        }
+
         public static IReadOnlyList<ExamTally> Tally(ExamSessionRecord session)
         {
             var entries = session.Lists.SelectMany(list => list.Entries).ToList();
@@ -273,6 +335,23 @@ namespace AutoEcole.Application
         public SessionSaveResult Enrol(string sessionId, string enrolmentId, Guid userId, string today, string savedAt)
         {
             return Guard(() => _store.Enrol(sessionId, enrolmentId, userId, today, savedAt));
+        }
+
+        public ExamEnrolmentSettings Settings()
+        {
+            return _store.Settings();
+        }
+
+        /// <summary>Rows per list (1 to 40) and whether every exam needs the account settled.</summary>
+        public IReadOnlyList<string> SaveSettings(string maxPerList, bool requirePaid)
+        {
+            if (!int.TryParse((maxPerList ?? "").Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var max) || max < 1 || max > 40)
+            {
+                return new[] { "session.maxPerList" };
+            }
+
+            _store.SaveSettings(new ExamEnrolmentSettings { MaxPerList = max, RequirePaid = requirePaid });
+            return new string[0];
         }
 
         public SessionSaveResult Withdraw(string examinationId, string savedAt)
