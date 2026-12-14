@@ -480,5 +480,7 @@
   "journey.printCard": "بطاقة التكوين (الملحق 04)",
   "forms.saved": "تم إنشاء ملف PDF: {0}",
   "forms.failed": "تعذر إنشاء ملف PDF: {0}",
-  "candidate.birthPlace": "مكان الازدياد (اختياري)"
+  "candidate.birthPlace": "مكان الازدياد (اختياري)",
+  "nav.brand": "مدرسة السياقة",
+  "nav.more": "المزيد"
 }

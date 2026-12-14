@@ -24,6 +24,10 @@
       <Link>fonts\OFL.txt</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- Interface faces of the Signalisation theme: Overpass (Latin) and Noto Kufi Arabic, SIL OFL 1.1. -->
+    <None Include="fonts\*.ttf;fonts\*.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\tests\keys\dev-licence-public.json">

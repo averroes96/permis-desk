@@ -128,17 +128,16 @@ namespace AutoEcole.Desktop
             }
         }
 
+        /// <summary>
+        /// Signalisation faces, bundled under fonts\: Overpass for French, Noto Kufi Arabic for Arabic. Each falls back to
+        /// the other for the script it lacks (Arabic names on French screens, Latin codes on Arabic ones), then to Segoe UI.
+        /// Without the folder the window keeps Segoe UI.
+        /// </summary>
         private void ApplyFont()
         {
             FontFamily = new FontFamily("Segoe UI");
-            if (!_catalog.IsRightToLeft)
-            {
-                return;
-            }
-
-            var fontPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf");
-            var directory = Path.GetDirectoryName(fontPath);
-            if (string.IsNullOrEmpty(directory) || !File.Exists(fontPath))
+            var directory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts");
+            if (!File.Exists(Path.Combine(directory, "Overpass-Regular.ttf")) || !File.Exists(Path.Combine(directory, "NotoKufiArabic-Regular.ttf")))
             {
                 return;
             }
@@ -148,8 +147,10 @@ namespace AutoEcole.Desktop
                 directory += Path.DirectorySeparatorChar;
             }
 
-            // Segoe UI draws Latin text and Arabic; the bundled Noto face covers any glyph it lacks.
-            FontFamily = new FontFamily(new Uri(directory, UriKind.Absolute), "Segoe UI, ./#Noto Naskh Arabic");
+            var faces = _catalog.IsRightToLeft
+                ? "./#Noto Kufi Arabic, ./#Overpass, Segoe UI"
+                : "./#Overpass, ./#Noto Kufi Arabic, Segoe UI";
+            FontFamily = new FontFamily(new Uri(directory, UriKind.Absolute), faces);
         }
 
         private void OpenCandidateBoard_Click(object sender, RoutedEventArgs e)
@@ -337,6 +338,8 @@ namespace AutoEcole.Desktop
             NavFrenchButton.Content = _catalog.Get("language.fr");
             NavArabicButton.Content = _catalog.Get("language.ar");
             NavSchool.Text = _store.Get("school.name") ?? "";
+            NavBrand.Text = _catalog.Get("nav.brand");
+            NavMoreLabel.Text = _catalog.Get("nav.more");
             NavDay.Content = _catalog.Get("desk.heading");
             NavCandidates.Content = _catalog.Get("candidate.open");
             NavLessons.Content = _catalog.Get("lesson.open");
