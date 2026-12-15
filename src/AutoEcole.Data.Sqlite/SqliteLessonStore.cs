@@ -81,6 +81,53 @@ WHERE e.id = $id;", new { id = enrolmentId });
             }
         }
 
+        public IReadOnlyList<PracticeDue> PracticeDue(string now, int limit)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Query<PracticeRow>(@"
+SELECT e.id AS EnrolmentId, c.id AS CandidateId, c.family_name AS FamilyName, c.given_name AS GivenName, cat.code AS CategoryCode,
+       COALESCE((SELECT SUM(duration_minutes) FROM lessons WHERE enrolment_id = e.id AND lesson_type = 'practical' AND counts_toward_hours = 1), 0) AS Practical,
+       COALESCE(p.practical_minutes_required, 0) AS PracticalRequired,
+       COALESCE((SELECT substr(MAX(starts_at), 1, 10) FROM lessons WHERE enrolment_id = e.id AND lesson_type = 'practical' AND status = 'completed'), '') AS LastPracticalOn
+FROM enrolments e
+JOIN candidates c ON c.id = e.candidate_id
+JOIN licence_categories cat ON cat.id = e.category_id
+JOIN training_programmes p ON p.id = e.programme_id
+WHERE c.status = 'active'
+  AND e.status IN ('draft', 'active', 'training_complete', 'exam_ready', 'suspended')
+  AND e.phase IN ('manoeuvres', 'circulation')
+  AND NOT EXISTS (SELECT 1 FROM lessons l WHERE l.enrolment_id = e.id AND l.lesson_type = 'practical' AND l.status = 'scheduled' AND l.starts_at >= $now)
+ORDER BY LastPracticalOn, c.family_name, c.given_name;", new { now }).Select(row => new PracticeDue
+                {
+                    EnrolmentId = row.EnrolmentId,
+                    CandidateId = row.CandidateId,
+                    FamilyName = row.FamilyName,
+                    GivenName = row.GivenName,
+                    CategoryCode = row.CategoryCode,
+                    PracticalMinutes = (int)row.Practical,
+                    PracticalRequired = (int)row.PracticalRequired,
+                    LastPracticalOn = row.LastPracticalOn
+                }).Where(row => row.PracticalRequired == 0 || row.PracticalMinutes < row.PracticalRequired).Take(limit).ToList();
+            }
+        }
+
+        public IReadOnlyList<UpcomingExam> Exams(string fromDay, string toDayExclusive)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Query<UpcomingExam>(@"
+SELECT c.id AS CandidateId, c.family_name AS FamilyName, c.given_name AS GivenName,
+       COALESCE(c.arabic_family_name, '') AS ArabicFamilyName, COALESCE(c.arabic_given_name, '') AS ArabicGivenName,
+       x.exam_type AS ExamType, x.exam_on AS ExamOn, COALESCE(x.centre_name, '') AS CentreName
+FROM examinations x
+JOIN enrolments e ON e.id = x.enrolment_id
+JOIN candidates c ON c.id = e.candidate_id
+WHERE x.result = 'pending' AND x.exam_on >= $fromDay AND x.exam_on < $toDayExclusive
+ORDER BY x.exam_on, x.exam_type, c.family_name, c.given_name;", new { fromDay, toDayExclusive }).ToList();
+            }
+        }
+
         public TrainingProgress Progress(string enrolmentId)
         {
             using (var connection = SqliteSession.Open(_databaseFile))
@@ -312,6 +359,25 @@ LEFT JOIN vehicles v ON v.id = l.vehicle_id";
             public string Transmission { get; set; } = "";
 
             public string Comments { get; set; } = "";
+        }
+
+        private sealed class PracticeRow
+        {
+            public string EnrolmentId { get; set; } = "";
+
+            public string CandidateId { get; set; } = "";
+
+            public string FamilyName { get; set; } = "";
+
+            public string GivenName { get; set; } = "";
+
+            public string CategoryCode { get; set; } = "";
+
+            public long Practical { get; set; }
+
+            public long PracticalRequired { get; set; }
+
+            public string LastPracticalOn { get; set; } = "";
         }
 
         private sealed class ProgressRow

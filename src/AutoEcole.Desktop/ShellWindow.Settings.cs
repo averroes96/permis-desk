@@ -89,7 +89,6 @@ namespace AutoEcole.Desktop
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
             CandidatePanel.Visibility = Visibility.Collapsed;
-            LessonPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
         }
@@ -116,6 +115,47 @@ namespace AutoEcole.Desktop
         private static string SelectedTag(ComboBox box)
         {
             return box.SelectedItem is ComboBoxItem item && item.Tag is string value ? value : "";
+        }
+
+        private void FillFixed(ComboBox box, string[] values, string prefix, string selected)
+        {
+            box.Items.Clear();
+            foreach (var value in values)
+            {
+                AddChoice(box, _catalog.Get(prefix + value), value, value == selected);
+            }
+
+            SelectFirst(box);
+        }
+
+        private static void AddChoice(ComboBox box, string label, string id, bool selected)
+        {
+            var item = new ComboBoxItem { Content = label, Tag = id };
+            box.Items.Add(item);
+            if (selected)
+            {
+                box.SelectedItem = item;
+            }
+        }
+
+        private static void SelectTag(ComboBox box, string id)
+        {
+            foreach (var entry in box.Items)
+            {
+                if (entry is ComboBoxItem item && item.Tag is string tag && tag == id)
+                {
+                    box.SelectedItem = item;
+                    return;
+                }
+            }
+        }
+
+        private static void SelectFirst(ComboBox box)
+        {
+            if (box.SelectedItem == null && box.Items.Count > 0)
+            {
+                box.SelectedIndex = 0;
+            }
         }
     }
 }

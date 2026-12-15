@@ -109,6 +109,41 @@ public class LessonStoreTests
         Assert.Empty(editor.Lessons(new DateTime(2026, 12, 8), false));
     }
 
+    [Fact]
+    public void Practice_due_lists_candidates_in_a_practical_phase_with_nothing_booked_ahead()
+    {
+        var editor = Editor(out var candidates, out var fleet, out var userId);
+        var exams = new ExamEditor(new SqliteExamStore(LastPaths.DatabaseFile));
+        var instructor = Instructor(fleet, "Kaci", ReferenceIds.CategoryB.ToString());
+        var vehicle = Vehicle(fleet, "11111-116-16", ReferenceIds.CategoryB.ToString());
+        string Enrol(string family, string phase)
+        {
+            var candidateId = candidates.Register(Person(family, "Amine"), userId, "2026-12-07T08:00:00");
+            var enrolmentId = candidates.Load(candidateId).Enrolments[0].Id;
+            if (phase != Phases.Code)
+            {
+                Assert.Empty(exams.SetPhase(enrolmentId, phase, userId, "2026-12-07T08:00:00"));
+            }
+
+            return enrolmentId;
+        }
+
+        var practised = Enrol("Benali", Phases.Manoeuvres);
+        Enrol("Cherif", Phases.Circulation);
+        Enrol("Hamidi", Phases.Code);
+        var booked = Enrol("Rahmani", Phases.Manoeuvres);
+        Assert.Empty(Save(editor, practised, instructor, vehicle, "09:00", "10:00", LessonStatuses.Completed).Errors);
+        Assert.Empty(Save(editor, booked, instructor, vehicle, "11:00", "12:00", LessonStatuses.Scheduled).Errors);
+
+        var due = editor.PracticeDue(new DateTime(2026, 12, 7, 10, 30, 0));
+
+        Assert.Equal(new[] { "Cherif", "Benali" }, due.Select(row => row.FamilyName));
+        Assert.Equal("", due[0].LastPracticalOn);
+        Assert.Equal("2026-12-07", due[1].LastPracticalOn);
+        Assert.Equal(60, due[1].PracticalMinutes);
+        Assert.Equal(due[1].PracticalRequired > 0 ? due[1].PracticalRequired - 60 : (int?)null, due[1].RemainingMinutes);
+    }
+
     private static DataPaths LastPaths = null!;
 
     private static LessonEditor Editor(out SqliteCandidateStore candidates, out FleetEditor fleet, out Guid userId)
