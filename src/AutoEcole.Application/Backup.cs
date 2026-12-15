@@ -56,6 +56,22 @@ namespace AutoEcole.Application
         public List<string> Errors { get; } = new List<string>();
     }
 
+    public sealed class BackupHealth
+    {
+        /// <summary>yyyy-MM-ddTHH:mm:ss of the newest backup on record, or empty.</summary>
+        public string LastSuccessAt { get; set; } = "";
+
+        /// <summary>When the last automatic or manual backup failed; empty when the last one worked.</summary>
+        public string FailedAt { get; set; } = "";
+
+        /// <summary>backup.failure.folder or backup.failure.other.</summary>
+        public string FailureKey { get; set; } = "";
+
+        public string Folder { get; set; } = "";
+
+        public bool Failed => FailedAt.Length > 0;
+    }
+
     public interface IBackupStore
     {
         void SnapshotDatabase(string destinationFile);
@@ -237,17 +253,70 @@ namespace AutoEcole.Application
             }
         }
 
+        /// <summary>
+        /// The automatic backups that are due. A failure (the USB key unplugged, a full disk) is kept in the settings
+        /// so the home screen and Paramètres can show it; the next backup that works clears it.
+        /// </summary>
         public IReadOnlyList<BackupResult> RunScheduled(DateTime localNow)
         {
-            var stamp = localNow.ToString("yyyy-MM-ddTHH:mm:ss");
+            var stamp = localNow.ToString("yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
             var results = new List<BackupResult>();
             foreach (var kind in BackupRules.Due(localNow, _store.Records()))
             {
-                results.Add(Create(kind, "", stamp));
+                var result = CreateSafely(kind, "", stamp);
+                results.Add(result);
+                if (result.Errors.Count > 0)
+                {
+                    break;
+                }
             }
 
             return results;
         }
+
+        /// <summary>Like <see cref="Create"/>, but a disk or folder problem comes back as an error and is remembered.</summary>
+        public BackupResult CreateSafely(string kind, string password, string createdAt)
+        {
+            try
+            {
+                var result = Create(kind, password, createdAt);
+                _store.SetSetting(FailedAtKey, "");
+                _store.SetSetting(FailureKey, "");
+                return result;
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException || exception is NotSupportedException || exception is ArgumentException)
+            {
+                var key = exception is IOException || exception is UnauthorizedAccessException ? "backup.failure.folder" : "backup.failure.other";
+                _store.SetSetting(FailedAtKey, createdAt);
+                _store.SetSetting(FailureKey, key);
+                var failed = new BackupResult();
+                failed.Errors.Add(key);
+                return failed;
+            }
+        }
+
+        /// <summary>The last backup that worked, and the failure since then if there is one.</summary>
+        public BackupHealth Health()
+        {
+            var records = _store.Records();
+            return new BackupHealth
+            {
+                LastSuccessAt = records.Select(row => row.CreatedAt).OrderByDescending(at => at, StringComparer.Ordinal).FirstOrDefault() ?? "",
+                FailedAt = _store.Setting(FailedAtKey) ?? "",
+                FailureKey = _store.Setting(FailureKey) ?? "",
+                Folder = SettingFolder()
+            };
+        }
+
+        /// <summary>How many backups of each kind are kept (daily, weekly, monthly).</summary>
+        public (int Daily, int Weekly, int Monthly) Retention()
+        {
+            return (Keep(BackupKinds.Daily), Keep(BackupKinds.Weekly), Keep(BackupKinds.Monthly));
+        }
+
+        public const string FailedAtKey = "backup.failed_at";
+
+        public const string FailureKey = "backup.failure";
 
         public IReadOnlyList<BackupRow> List()
         {

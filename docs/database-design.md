@@ -95,6 +95,9 @@ Keys in use:
 | `backup.folder`, `backup.daily_retention`, `backup.weekly_retention`, `backup.monthly_retention` | Backup target and retention |
 | `docs.receipt_prefix` | Prefix of receipt numbers |
 | `exam.max_per_list` | Rows per exam session list (Model 01). Default 15, added by migration 4 |
+| `school.approval_number` | The ministry approval number (Paramètres › L'école). Printed under the school name on receipts and the account statement when set |
+| `exam.default_centre` | The exam centre a new session starts with (Paramètres › Examens). Empty means the centre of the session shown |
+| `backup.failed_at`, `backup.failure` | When the last backup failed and why (`backup.failure.folder` or `backup.failure.other`). Both empty once a backup works again. The home screen and Paramètres › Sauvegarde show them |
 | `exam.require_paid` | `1` when every exam needs the account settled first. The circulation exam always does, whatever this says: no licence without full payment. Absent means `0` |
 | `app.schema_version` | The last migration applied, kept in step by each migration since migration 3 |
 
@@ -517,6 +520,20 @@ Since 15 December 2026 it also holds the candidate's history, shown in the "Modi
 | `candidate.archive`, `candidate.restore` | `{}` |
 
 Candidates created before that date have no rows until their next change.
+
+Paramètres writes these too:
+
+| operation | entity_type | summary |
+| --- | --- | --- |
+| `school.update` | `school` | `{}`, the school's details or receipt prefix saved |
+| `user.create` | `user` | `{"username":"nadia","role":"receptionist"}` |
+| `user.password` | `user` | `{}`, a new password set by the manager |
+| `user.role` | `user` | `{"from":"receptionist","to":"owner"}` |
+| `user.activate`, `user.deactivate` | `user` | `{}` |
+
+The school always keeps one active `owner`: the last one cannot be deactivated or given another role, and nobody deactivates their own account.
+
+The receipt prefix edited in Paramètres › L'école is `number_sequences.prefix` for the `receipt` key, the one receipt numbers are built from. The older `docs.receipt_prefix` setting is not read.
 
 | Column | Notes |
 | --- | --- |

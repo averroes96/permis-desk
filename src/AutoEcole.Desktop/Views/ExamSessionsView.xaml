@@ -652,23 +652,6 @@
                                 <TextBlock Text="{Binding L[sessions.tally.note]}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
-
-                        <!-- School rules for the lists -->
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Caps}" Text="{Binding L[sessions.rules]}" Margin="0,0,0,10" />
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBox DockPanel.Dock="Right" Width="64" Text="{Binding MaxPerListText, UpdateSourceTrigger=PropertyChanged}" />
-                                    <TextBlock Text="{Binding L[sessions.maxPerList]}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                </DockPanel>
-                                <CheckBox IsChecked="{Binding RequirePaid}" Margin="0,0,0,4">
-                                    <TextBlock Text="{Binding L[sessions.requirePaid]}" FontSize="13" TextWrapping="Wrap" />
-                                </CheckBox>
-                                <TextBlock Text="{Binding L[sessions.licenceRule]}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,4,0,8" />
-                                <TextBlock Text="{Binding SettingsError}" Foreground="{StaticResource Brush.Danger}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" Visibility="{Binding HasSettingsError, Converter={StaticResource Visible}}" />
-                                <Button HorizontalAlignment="Left" Command="{Binding SaveSettingsCommand}" Content="{Binding L[candidate.save]}" />
-                            </StackPanel>
-                        </Border>
                     </StackPanel>
                 </Grid>
             </StackPanel>

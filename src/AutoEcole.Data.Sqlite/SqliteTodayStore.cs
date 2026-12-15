@@ -85,6 +85,9 @@ JOIN enrolments e ON e.id = x.enrolment_id
 JOIN candidates c ON c.id = e.candidate_id
 WHERE x.result = 'pending' AND x.exam_on >= $today AND x.exam_on < $weekEnd
 ORDER BY x.exam_on, c.family_name, c.given_name;", new { today, weekEnd }).ToList();
+                snapshot.BackupFailedAt = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'backup.failed_at';") ?? "";
+                snapshot.BackupFailureKey = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'backup.failure';") ?? "";
+                snapshot.LastBackupAt = connection.ExecuteScalar<string>("SELECT MAX(created_at) FROM backup_records;") ?? "";
                 return snapshot;
             }
         }

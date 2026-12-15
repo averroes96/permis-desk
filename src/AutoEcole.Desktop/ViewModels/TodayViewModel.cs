@@ -44,7 +44,8 @@ namespace AutoEcole.Desktop.ViewModels
 
         public event EventHandler? OpenLedgerRequested;
 
-        public event EventHandler? OpenVehiclesRequested;
+        /// <summary>A warning about something set in Paramètres (vehicles, backup); carries the section.</summary>
+        public event EventHandler<string>? OpenSettingsRequested;
 
         public event EventHandler? OpenSessionsRequested;
 
@@ -257,8 +258,23 @@ namespace AutoEcole.Desktop.ViewModels
                 var detail = string.Join(" · ", new[] { (first.Brand + " " + first.Model).Trim(), first.RegistrationNumber, L["today.todo.vehicle." + first.Kind] + " " + when }
                     .Where(part => part.Length > 0));
                 Todos.Add(new TodoViewModel(vehicles.Count, L["today.todo.vehicles"], detail, days < 0 ? "danger" : "warning",
-                    new RelayCommand(() => OpenVehiclesRequested?.Invoke(this, EventArgs.Empty))));
+                    new RelayCommand(() => OpenSettingsRequested?.Invoke(this, "vehicles"))));
             }
+
+            if (_snapshot.BackupFailedAt.Length > 0)
+            {
+                var detail = L[_snapshot.BackupFailureKey.Length > 0 ? _snapshot.BackupFailureKey : "backup.failure.other"] + " "
+                    + (_snapshot.LastBackupAt.Length > 0 ? L.Format("today.todo.backupLast", When(_snapshot.LastBackupAt)) : L["settings.backup.none"]);
+                Todos.Insert(0, new TodoViewModel(1, L.Format("today.todo.backup", When(_snapshot.BackupFailedAt)), detail, "danger",
+                    new RelayCommand(() => OpenSettingsRequested?.Invoke(this, "backup"))));
+            }
+        }
+
+        private static string When(string at)
+        {
+            return DateTime.TryParseExact(at, "yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var value)
+                ? value.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)
+                : at;
         }
 
         private void BuildExams(CultureInfo culture)

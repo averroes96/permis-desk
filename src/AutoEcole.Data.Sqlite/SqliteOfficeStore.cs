@@ -86,7 +86,8 @@ WHERE (insurance_expires_on IS NOT NULL AND insurance_expires_on <= $limit)
                     Wilaya = Read("school.wilaya"),
                     Commune = Read("school.commune"),
                     Phone = Read("school.phone"),
-                    LogoPath = Read("school.logo_path")
+                    LogoPath = Read("school.logo_path"),
+                    ApprovalNumber = Read("school.approval_number")
                 };
             }
         }

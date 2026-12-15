@@ -96,6 +96,15 @@ namespace AutoEcole.Application
 
         /// <summary>Pending exams from today to six days later, soonest first.</summary>
         public List<UpcomingExam> ExamsThisWeek { get; set; } = new List<UpcomingExam>();
+
+        /// <summary>When the last backup failed (yyyy-MM-ddTHH:mm:ss); empty when the last one worked.</summary>
+        public string BackupFailedAt { get; set; } = "";
+
+        /// <summary>backup.failure.folder or backup.failure.other.</summary>
+        public string BackupFailureKey { get; set; } = "";
+
+        /// <summary>The newest backup on record, or empty.</summary>
+        public string LastBackupAt { get; set; } = "";
     }
 
     public interface ITodayStore

@@ -63,6 +63,9 @@ namespace AutoEcole.Application
         public string Phone { get; set; } = "";
 
         public string LogoPath { get; set; } = "";
+
+        /// <summary>The ministry approval number; printed under the school name when set.</summary>
+        public string ApprovalNumber { get; set; } = "";
     }
 
     public sealed class PrintField

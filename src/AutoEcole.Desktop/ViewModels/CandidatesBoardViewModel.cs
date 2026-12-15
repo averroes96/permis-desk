@@ -525,7 +525,7 @@ namespace AutoEcole.Desktop.ViewModels
             DialogTitle = targets.Count == 0 ? L["board.session.title"]
                 : DialogCandidates.Count <= 1 ? L["board.dialog.title"] : L.Format("board.dialog.titleMany", DialogCandidates.Count);
             NoSessionText = L.Format("board.dialog.noSession", categoryCode);
-            SessionCentre = _open.Select(session => session.CentreName).FirstOrDefault() ?? "";
+            SessionCentre = _settings.DefaultCentre.Length > 0 ? _settings.DefaultCentre : _open.Select(session => session.CentreName).FirstOrDefault() ?? "";
             SessionExamDate = "";
             SessionDepositDate = "";
             DialogError = DialogCandidates.Count == 0 && targets.Count > 0 ? L["board.dialog.nobody"] : "";

@@ -831,6 +831,11 @@ namespace AutoEcole.Documents
                 {
                     block.Item().Element(cell => LabelValue(cell, text.Get("pdf.phone"), school.Phone, arabic, 8.5f));
                 }
+
+                if (!string.IsNullOrWhiteSpace(school.ApprovalNumber))
+                {
+                    block.Item().Element(cell => LabelValue(cell, text.Get("pdf.approval"), school.ApprovalNumber, arabic, 8.5f));
+                }
             });
         }
 
