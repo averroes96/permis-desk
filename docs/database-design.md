@@ -2,7 +2,7 @@
 
 Status: approved on 30 November 2026. The first migration creates this schema. Later changes are new migrations. Applied migrations are not edited.
 
-Updated on 14 December 2026 for migrations 4 and 5: exam phases, exam sessions, the delegation file, and the candidate's sex and place of birth. Section 11 lists every migration.
+Updated on 14 December 2026 for migrations 4 and 5: exam phases, exam sessions, the delegation file, and the candidate's sex and place of birth. Updated on 15 December 2026 for migrations 6 and 7: sessions reopened before their exam day, and the parental authorization mandatory under 18. Section 11 lists every migration.
 
 The engine is SQLite. Types below are the logical types. SQLite stores them as INTEGER, TEXT, or BLOB. Boolean values are INTEGER 0 or 1. Instants and civil date-times are ISO-8601 text in school-local time (`YYYY-MM-DDTHH:MM:SS`). Calendar dates are `YYYY-MM-DD`. Money is an INTEGER count of centimes.
 
@@ -95,6 +95,10 @@ Keys in use:
 | `backup.folder`, `backup.daily_retention`, `backup.weekly_retention`, `backup.monthly_retention` | Backup target and retention |
 | `docs.receipt_prefix` | Prefix of receipt numbers |
 | `exam.max_per_list` | Rows per exam session list (Model 01). Default 15, added by migration 4 |
+| `school.approval_number` | The ministry approval number (Paramètres › L'école). Printed under the school name on receipts and the account statement when set |
+| `exam.default_centre` | The exam centre a new session starts with (Paramètres › Examens). Empty means the centre of the session shown |
+| `backup.failed_at`, `backup.failure` | When the last backup failed and why (`backup.failure.folder` or `backup.failure.other`). Both empty once a backup works again. The home screen and Paramètres › Sauvegarde show them |
+| `exam.require_paid` | `1` when every exam needs the account settled first. The circulation exam always does, whatever this says: no licence without full payment. Absent means `0` |
 | `app.schema_version` | The last migration applied, kept in step by each migration since migration 3 |
 
 ### number_sequences
@@ -204,7 +208,7 @@ Proposed as available, and not mandatory, until the school turns them on:
 
 | Code | French label | Arabic label | Why it is optional |
 | --- | --- | --- | --- |
-| parental_authorization | Autorisation parentale | تصريح أبوي | Some schools ask for it when the candidate is 18 or 19, or slightly under 18 with an age exemption. |
+| parental_authorization | Autorisation parentale | تصريح أبوي | Optional in the programme, but mandatory for a candidate under 18 whatever the programme says (migration 7, see `candidate_document_requirements`). |
 | drug_screening | Analyses de dépistage | تحاليل الكشف عن المخدرات | Law 26-09 of 12 May 2026 says a candidate must present negative drug-screening analyses. Schools do not all collect this the same way yet, so the line is present and unchecked. |
 
 A tax stamp and the daïra application form are part of the government deposit, not of the school's training file. They are not seeded as candidate documents.
@@ -292,6 +296,18 @@ Documents belong to the enrolment, because the requirement set belongs to the pr
 | updated_at | |
 
 A daily check inside the application marks a validated document `expired` when `expiry_on` is before today. Eligibility treats `expired` as not satisfied.
+
+#### candidate_document_requirements (view)
+
+Whether each document row is mandatory, in one place. Added by migration 7.
+
+| Column | Notes |
+| --- | --- |
+| document_id | candidate_documents.id |
+| enrolment_id | |
+| is_mandatory | `1` when the programme says so, or when the document is `parental_authorization` and the candidate is under 18 today (`date_of_birth > date('now', 'localtime', '-18 years')`) |
+
+Every query that counts missing documents reads this view: the candidate file, the board, exam eligibility, the home screen and the office report. The parental authorization stops blocking on the candidate's 18th birthday without any write.
 
 ## 6. Instructors and vehicles
 
@@ -494,6 +510,31 @@ A replacement receipt after a reversal is a new payment or refund row and a new 
 
 Written in the first release for financial reversals, user and role changes, programme publication, backup restore, and licence activation. Since migration 4 it also records phases set by hand (`enrolment.phase`). A general audit browser is a later release. The table is created now.
 
+Since 15 December 2026 it also holds the candidate's history, shown in the "Modifier le candidat" panel. These rows have `entity_type = 'candidate'` and `entity_id` = the candidate id:
+
+| operation | summary |
+| --- | --- |
+| `candidate.create` | `{"enrolment":"EN-0099","category":"B"}`, the enrolment opened with the file |
+| `candidate.update` | `{"changes":[{"field":"phone","before":"…","after":"…"}]}`, one entry per field changed; dates are `YYYY-MM-DD`, a photo change has empty values. Nothing is written when nothing changed |
+| `candidate.enrol` | `{"enrolment":"EN-0120","category":"A"}`, a later enrolment |
+| `candidate.archive`, `candidate.restore` | `{}` |
+
+Candidates created before that date have no rows until their next change.
+
+Paramètres writes these too:
+
+| operation | entity_type | summary |
+| --- | --- | --- |
+| `school.update` | `school` | `{}`, the school's details or receipt prefix saved |
+| `user.create` | `user` | `{"username":"nadia","role":"receptionist"}` |
+| `user.password` | `user` | `{}`, a new password set by the manager |
+| `user.role` | `user` | `{"from":"receptionist","to":"owner"}` |
+| `user.activate`, `user.deactivate` | `user` | `{}` |
+
+The school always keeps one active `owner`: the last one cannot be deactivated or given another role, and nobody deactivates their own account.
+
+The receipt prefix edited in Paramètres › L'école is `number_sequences.prefix` for the `receipt` key, the one receipt numbers are built from. The older `docs.receipt_prefix` setting is not read.
+
 | Column | Notes |
 | --- | --- |
 | id | PK |
@@ -555,10 +596,12 @@ Migrations are FluentMigrator classes in `src/AutoEcole.Data.Sqlite/Migrations`:
 | 3 | `SchemaVersion` | Adds the `app.schema_version` setting. School rows are left in place |
 | 4 | `ExamPhasesAndSessions` | Exam phases, the delegation file, `candidates.sex`, exam sessions and their lists; converts existing exams and requirements to the three exam types and sets each enrolment's phase; adds `exam.max_per_list` |
 | 5 | `CandidateBirthPlace` | Adds `candidates.birth_place` |
+| 6 | `ReopenFutureSessions` | Data only: sessions marked `completed` whose exam day is still ahead go back to `draft` or `deposited` |
+| 7 | `ParentalAuthorizationUnder18` | Creates the `candidate_document_requirements` view |
 
-- Migrations 3 to 5 also set `app.schema_version`.
+- Migrations 3 to 7 also set `app.schema_version`.
 - Each migration has a `Down` that reverses it.
-- Migrations 4 and 5 only add columns and tables, so SQLite never has to rebuild a table.
+- Migrations 4 to 7 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
 - The `wilayas` table stays empty. No seed is planned while the official forms take wilaya names from code.
 - A migration that has been applied in any shared build is immutable.
 - Upgrade runs migrations after the pre-upgrade backup.

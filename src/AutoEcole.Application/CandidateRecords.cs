@@ -175,6 +175,9 @@ namespace AutoEcole.Application
 
         public List<EnrolmentRecord> Enrolments { get; set; } = new List<EnrolmentRecord>();
 
+        /// <summary>Sessions whose list (Model 01) is already at the delegation with this candidate on it, waiting for a result.</summary>
+        public List<DepositedSession> DepositedSessions { get; set; } = new List<DepositedSession>();
+
         public bool HasIncompleteMandatoryDocuments
         {
             get
@@ -185,6 +188,98 @@ namespace AutoEcole.Application
         }
     }
 
+    /// <summary>A session list already deposited at the delegation; dates yyyy-MM-dd.</summary>
+    public sealed class DepositedSession
+    {
+        public string ExamOn { get; set; } = "";
+
+        public string DepositOn { get; set; } = "";
+    }
+
+    /// <summary>The identity fields, as named in the change history and its texts ("history.field.&lt;name&gt;").</summary>
+    public static class CandidateFields
+    {
+        public const string Family = "family";
+        public const string Given = "given";
+        public const string ArabicFamily = "arabicFamily";
+        public const string ArabicGiven = "arabicGiven";
+        public const string Birth = "birth";
+        public const string BirthPlace = "birthPlace";
+        public const string Sex = "sex";
+        public const string Phone = "phone";
+        public const string Address = "address";
+        public const string Commune = "commune";
+        public const string Notes = "notes";
+        public const string Photo = "photo";
+        public const string Category = "category";
+
+        /// <summary>Printed on the deposited list (Model 01) and the training card (Annex 04).</summary>
+        public static bool Official(string field)
+        {
+            return field == Family || field == Given || field == ArabicFamily || field == ArabicGiven || field == Birth || field == Sex;
+        }
+    }
+
+    /// <summary>One field changed; dates are yyyy-MM-dd, the photo only says it changed.</summary>
+    public sealed class CandidateChange
+    {
+        public string Field { get; set; } = "";
+
+        public string Before { get; set; } = "";
+
+        public string After { get; set; } = "";
+    }
+
+    /// <summary>What the audit table says happened to a candidate.</summary>
+    public static class CandidateOperations
+    {
+        public const string Create = "candidate.create";
+        public const string Update = "candidate.update";
+        public const string Enrol = "candidate.enrol";
+        public const string Archive = "candidate.archive";
+        public const string Restore = "candidate.restore";
+    }
+
+    public sealed class CandidateHistoryEntry
+    {
+        /// <summary>yyyy-MM-ddTHH:mm:ss.</summary>
+        public string OccurredAt { get; set; } = "";
+
+        public string UserName { get; set; } = "";
+
+        /// <summary>One of <see cref="CandidateOperations"/>.</summary>
+        public string Operation { get; set; } = "";
+
+        public List<CandidateChange> Changes { get; set; } = new List<CandidateChange>();
+
+        /// <summary>The enrolment opened, for a creation or a new enrolment (EN-0099).</summary>
+        public string EnrolmentCode { get; set; } = "";
+
+        public string CategoryCode { get; set; } = "";
+    }
+
+    /// <summary>Someone already on file under the same name; shown as a warning, never a refusal.</summary>
+    public sealed class CandidateMatch
+    {
+        public string Id { get; set; } = "";
+
+        public string PublicCode { get; set; } = "";
+
+        public string FamilyName { get; set; } = "";
+
+        public string GivenName { get; set; } = "";
+
+        /// <summary>yyyy-MM-dd.</summary>
+        public string BirthDate { get; set; } = "";
+
+        public string Status { get; set; } = "";
+
+        /// <summary>The latest enrolment: its category and phase (licensed when the permit was obtained).</summary>
+        public string CategoryCode { get; set; } = "";
+
+        public string Phase { get; set; } = "";
+    }
+
     public interface ICandidateStore
     {
         IReadOnlyList<CandidateSummary> Search(string term);
@@ -193,14 +288,21 @@ namespace AutoEcole.Application
 
         string Register(CandidateDraft draft, Guid userId, string savedAt);
 
-        void Update(string candidateId, CandidateDraft draft, string savedAt);
+        /// <summary>Saves the identity and records <paramref name="changes"/> in the history (nothing is recorded when empty).</summary>
+        void Update(string candidateId, CandidateDraft draft, IReadOnlyList<CandidateChange> changes, Guid userId, string savedAt);
 
         string Enrol(string candidateId, string categoryId, Guid userId, string savedAt);
 
-        void Archive(string candidateId, string savedAt);
+        void Archive(string candidateId, Guid userId, string savedAt);
 
         /// <summary>Brings an archived candidate back into the lists.</summary>
-        void Restore(string candidateId, string savedAt);
+        void Restore(string candidateId, Guid userId, string savedAt);
+
+        /// <summary>The candidate's history, newest first.</summary>
+        IReadOnlyList<CandidateHistoryEntry> History(string candidateId);
+
+        /// <summary>Candidates whose family and given names are the same, letter case and accents aside.</summary>
+        IReadOnlyList<CandidateMatch> SameName(string familyName, string givenName);
 
         /// <param name="comments">The refusal reason; null leaves the comment as it is.</param>
         void SetDocumentStatus(string documentId, string status, string expiryOn, Guid userId, string savedAt, string? comments = null);
@@ -216,6 +318,121 @@ namespace AutoEcole.Application
 
     public static class CandidateRules
     {
+        /// <summary>Under this age the parental authorization is a mandatory document (see migration 7).</summary>
+        public const int MajorityAge = 18;
+
+        public const string ParentalAuthorization = "parental_authorization";
+
+        /// <summary>Whole years on <paramref name="today"/> for a dd/MM/yyyy or yyyy-MM-dd birth date; null when it is not a date.</summary>
+        public static int? Age(string birthDate, string today)
+        {
+            var text = (birthDate ?? "").Trim();
+            if (!DateTime.TryParseExact(text, new[] { "dd/MM/yyyy", "yyyy-MM-dd" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var born)
+                || !DateTime.TryParseExact(today ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+            {
+                return null;
+            }
+
+            var age = day.Year - born.Year;
+            if (born.Date > day.AddYears(-age))
+            {
+                age--;
+            }
+
+            return age;
+        }
+
+        public static bool IsMinor(string birthDate, string today)
+        {
+            var age = Age(birthDate, today);
+            return age.HasValue && age.Value < MajorityAge;
+        }
+
+        /// <summary>
+        /// What is wrong, field by field (keys of <see cref="CandidateFields"/>), for a form that marks each field.
+        /// The same rules as <see cref="Validate"/>.
+        /// </summary>
+        public static IReadOnlyDictionary<string, string> FieldErrors(CandidateDraft draft, bool needsCategory)
+        {
+            var errors = new Dictionary<string, string>();
+            void Required(string field, string value)
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    errors[field] = "candidate.field.required";
+                }
+            }
+
+            Required(CandidateFields.Family, draft.FamilyName);
+            Required(CandidateFields.Given, draft.GivenName);
+            Required(CandidateFields.Phone, draft.Phone);
+            Required(CandidateFields.Address, draft.AddressLine);
+            Required(CandidateFields.Commune, draft.Commune);
+            var birth = (draft.BirthDate ?? "").Trim();
+            if (birth.Length == 0)
+            {
+                errors[CandidateFields.Birth] = "candidate.field.required";
+            }
+            else if (!DateTime.TryParseExact(birth, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            {
+                errors[CandidateFields.Birth] = "candidate.field.date";
+            }
+
+            var sex = (draft.Sex ?? "").Trim();
+            if (sex.Length == 0 || !Sexes.Valid(sex))
+            {
+                errors[CandidateFields.Sex] = "candidate.field.sex";
+            }
+
+            if (needsCategory && string.IsNullOrWhiteSpace(draft.CategoryId))
+            {
+                errors[CandidateFields.Category] = "candidate.categoryMissing";
+            }
+
+            return errors;
+        }
+
+        /// <summary>The identity fields that differ between the file and the draft, in form order.</summary>
+        public static IReadOnlyList<CandidateChange> Changes(CandidateFile file, CandidateDraft draft)
+        {
+            var changes = new List<CandidateChange>();
+            void Compare(string field, string before, string after)
+            {
+                var was = (before ?? "").Trim();
+                var now = (after ?? "").Trim();
+                if (!string.Equals(was, now, StringComparison.Ordinal))
+                {
+                    changes.Add(new CandidateChange { Field = field, Before = was, After = now });
+                }
+            }
+
+            Compare(CandidateFields.Family, file.FamilyName, draft.FamilyName);
+            Compare(CandidateFields.Given, file.GivenName, draft.GivenName);
+            Compare(CandidateFields.ArabicFamily, file.ArabicFamilyName, draft.ArabicFamilyName);
+            Compare(CandidateFields.ArabicGiven, file.ArabicGivenName, draft.ArabicGivenName);
+            Compare(CandidateFields.Birth, file.BirthDate, ToIsoDate(draft.BirthDate));
+            Compare(CandidateFields.BirthPlace, file.BirthPlace, draft.BirthPlace);
+            Compare(CandidateFields.Sex, file.Sex, draft.Sex);
+            Compare(CandidateFields.Phone, file.Phone, draft.Phone);
+            Compare(CandidateFields.Address, file.AddressLine, draft.AddressLine);
+            Compare(CandidateFields.Commune, file.Commune, draft.Commune);
+            Compare(CandidateFields.Notes, file.Notes, draft.Notes);
+            if (!string.Equals(file.PhotoRelativePath ?? "", draft.PhotoRelativePath ?? "", StringComparison.Ordinal))
+            {
+                changes.Add(new CandidateChange { Field = CandidateFields.Photo });
+            }
+
+            return changes;
+        }
+
+        /// <summary>Upper case without accents, for comparing names typed differently.</summary>
+        public static string NameKey(string name)
+        {
+            var decomposed = (name ?? "").Trim().Normalize(System.Text.NormalizationForm.FormD);
+            var kept = decomposed.Where(letter => CharUnicodeInfo.GetUnicodeCategory(letter) != UnicodeCategory.NonSpacingMark).ToArray();
+            return string.Join(" ", new string(kept).ToUpperInvariant().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+        }
+
         public static IReadOnlyList<string> Validate(CandidateDraft draft)
         {
             var errors = new List<string>();
@@ -294,7 +511,8 @@ namespace AutoEcole.Application
             return errors;
         }
 
-        public IReadOnlyList<string> Update(string candidateId, CandidateDraft draft, string savedAt)
+        /// <summary>Saves the identity when something changed, and records each change in the history.</summary>
+        public IReadOnlyList<string> Update(string candidateId, CandidateDraft draft, Guid userId, string savedAt)
         {
             var errors = CandidateRules.Validate(draft);
             if (errors.Count > 0)
@@ -302,18 +520,39 @@ namespace AutoEcole.Application
                 return errors;
             }
 
-            _store.Update(candidateId, draft, savedAt);
+            var changes = CandidateRules.Changes(_store.Load(candidateId), draft);
+            if (changes.Count > 0)
+            {
+                _store.Update(candidateId, draft, changes, userId, savedAt);
+            }
+
             return errors;
         }
 
-        public void Archive(string candidateId, string savedAt)
+        public void Archive(string candidateId, Guid userId, string savedAt)
         {
-            _store.Archive(candidateId, savedAt);
+            _store.Archive(candidateId, userId, savedAt);
         }
 
-        public void Restore(string candidateId, string savedAt)
+        public void Restore(string candidateId, Guid userId, string savedAt)
         {
-            _store.Restore(candidateId, savedAt);
+            _store.Restore(candidateId, userId, savedAt);
+        }
+
+        public IReadOnlyList<CandidateHistoryEntry> History(string candidateId)
+        {
+            return _store.History(candidateId);
+        }
+
+        /// <summary>Others on file under the same name (a duplicate is allowed; the form only warns).</summary>
+        public IReadOnlyList<CandidateMatch> PossibleDuplicates(string familyName, string givenName, string exceptCandidateId = "")
+        {
+            if (string.IsNullOrWhiteSpace(familyName) || string.IsNullOrWhiteSpace(givenName))
+            {
+                return Array.Empty<CandidateMatch>();
+            }
+
+            return _store.SameName(familyName, givenName).Where(match => match.Id != exceptCandidateId).ToList();
         }
 
         /// <summary>

@@ -247,8 +247,8 @@ SELECT r.is_mandatory AS Mandatory, cd.status AS Status, COALESCE(cd.expiry_on, 
        d.code AS Code, d.label_fr AS LabelFr, d.label_ar AS LabelAr
 FROM candidate_documents cd
 JOIN document_types d ON d.id = cd.document_type_id
-JOIN programme_document_requirements r ON r.programme_id = $programmeId AND r.document_type_id = cd.document_type_id
-WHERE cd.enrolment_id = $enrolmentId;", new { programmeId, enrolmentId }, transaction).Select(row => new ExamDocumentFact
+JOIN candidate_document_requirements r ON r.document_id = cd.id
+WHERE cd.enrolment_id = $enrolmentId;", new { enrolmentId }, transaction).Select(row => new ExamDocumentFact
             {
                 Mandatory = row.Mandatory == 1,
                 Status = row.Status,

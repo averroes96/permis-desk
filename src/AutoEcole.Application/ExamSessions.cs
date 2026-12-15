@@ -164,6 +164,9 @@ namespace AutoEcole.Application
 
         /// <summary>Every exam needs the account settled first. The circulation exam always does, whatever this says.</summary>
         public bool RequirePaid { get; set; }
+
+        /// <summary>The exam centre a new session starts with; empty to type it each time.</summary>
+        public string DefaultCentre { get; set; } = "";
     }
 
     /// <summary>Where the next candidate put on a session goes: list number and how many are already on it.</summary>
@@ -346,14 +349,14 @@ namespace AutoEcole.Application
         }
 
         /// <summary>Rows per list (1 to 40) and whether every exam needs the account settled.</summary>
-        public IReadOnlyList<string> SaveSettings(string maxPerList, bool requirePaid)
+        public IReadOnlyList<string> SaveSettings(string maxPerList, bool requirePaid, string defaultCentre = "")
         {
             if (!int.TryParse((maxPerList ?? "").Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var max) || max < 1 || max > 40)
             {
                 return new[] { "session.maxPerList" };
             }
 
-            _store.SaveSettings(new ExamEnrolmentSettings { MaxPerList = max, RequirePaid = requirePaid });
+            _store.SaveSettings(new ExamEnrolmentSettings { MaxPerList = max, RequirePaid = requirePaid, DefaultCentre = (defaultCentre ?? "").Trim() });
             return new string[0];
         }
 

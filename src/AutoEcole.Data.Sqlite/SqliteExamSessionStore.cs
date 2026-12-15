@@ -295,7 +295,8 @@ SELECT l.session_id FROM examinations x JOIN exam_session_lists l ON l.id = x.se
                 return new ExamEnrolmentSettings
                 {
                     MaxPerList = MaxPerList(connection, null),
-                    RequirePaid = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.require_paid';") == "1"
+                    RequirePaid = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.require_paid';") == "1",
+                    DefaultCentre = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.default_centre';") ?? ""
                 };
             }
         }
@@ -308,7 +309,8 @@ SELECT l.session_id FROM examinations x JOIN exam_session_lists l ON l.id = x.se
                 foreach (var pair in new[]
                 {
                     new { key = "exam.max_per_list", value = settings.MaxPerList.ToString(CultureInfo.InvariantCulture) },
-                    new { key = "exam.require_paid", value = settings.RequirePaid ? "1" : "0" }
+                    new { key = "exam.require_paid", value = settings.RequirePaid ? "1" : "0" },
+                    new { key = "exam.default_centre", value = settings.DefaultCentre ?? "" }
                 })
                 {
                     connection.Execute(@"

@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using AutoEcole.Application;
 using Dapper;
 
 namespace AutoEcole.Data.Sqlite
 {
-    public sealed class SqliteSchoolStore : IUserAccountStore, ISchoolSettingsStore
+    public sealed class SqliteSchoolStore : IUserAccountStore, ISchoolSettingsStore, ISchoolProfileStore, IUserAdminStore
     {
         private readonly string _databaseFile;
 
@@ -164,6 +166,167 @@ ON CONFLICT(key) DO UPDATE SET value = excluded.value;", setting, transaction);
             return int.TryParse(raw, out var minutes) && minutes > 0 ? minutes : 15;
         }
 
+        public SchoolProfile LoadProfile()
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                var rows = connection.Query<SettingRow>("SELECT key AS Key, value AS Value FROM school_settings;").ToDictionary(row => row.Key, row => row.Value);
+                string Read(string key)
+                {
+                    return rows.TryGetValue(key, out var value) ? value ?? "" : "";
+                }
+
+                var sequence = connection.QuerySingleOrDefault<SequenceRow>("SELECT prefix AS Prefix, next_value AS NextValue FROM number_sequences WHERE key = 'receipt';");
+                return new SchoolProfile
+                {
+                    Name = Read("school.name"),
+                    ApprovalNumber = Read("school.approval_number"),
+                    AddressLine = Read("school.address_line"),
+                    Commune = Read("school.commune"),
+                    Wilaya = Read("school.wilaya"),
+                    Phone = Read("school.phone"),
+                    Email = Read("school.email"),
+                    LogoRelativePath = Read("school.logo_path"),
+                    ReceiptPrefix = sequence?.Prefix ?? "REC",
+                    NextReceiptNumber = sequence?.NextValue ?? 1,
+                    IdleLockMinutes = int.TryParse(Read("ui.idle_lock_minutes"), out var minutes) && minutes > 0 ? minutes : 15
+                };
+            }
+        }
+
+        public void SaveProfile(SchoolProfile profile, Guid userId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                foreach (var setting in new[]
+                {
+                    Pair("school.name", profile.Name.Trim()),
+                    Pair("school.approval_number", (profile.ApprovalNumber ?? "").Trim()),
+                    Pair("school.address_line", profile.AddressLine.Trim()),
+                    Pair("school.commune", profile.Commune.Trim()),
+                    Pair("school.wilaya", profile.Wilaya.Trim()),
+                    Pair("school.phone", profile.Phone.Trim()),
+                    Pair("school.email", (profile.Email ?? "").Trim()),
+                    Pair("school.logo_path", profile.LogoRelativePath ?? ""),
+                    Pair("ui.idle_lock_minutes", profile.IdleLockMinutes.ToString(CultureInfo.InvariantCulture))
+                })
+                {
+                    connection.Execute(@"
+INSERT INTO school_settings (key, value) VALUES ($key, $value)
+ON CONFLICT(key) DO UPDATE SET value = excluded.value;", setting, transaction);
+                }
+
+                connection.Execute("UPDATE number_sequences SET prefix = $prefix WHERE key = 'receipt';", new { prefix = profile.ReceiptPrefix.Trim() }, transaction);
+                Audit(connection, transaction, userId, "school.update", "school", "school", "{}", savedAt);
+                transaction.Commit();
+            }
+        }
+
+        public IReadOnlyList<UserAccount> Users()
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Query<AccountRow>(@"
+SELECT u.id AS Id, u.username AS Username, u.display_name AS DisplayName, r.code AS RoleCode, u.is_active AS IsActive
+FROM users u JOIN roles r ON r.id = u.role_id
+ORDER BY u.is_active DESC, u.display_name;").Select(row => new UserAccount
+                {
+                    Id = Guid.Parse(row.Id),
+                    Username = row.Username,
+                    DisplayName = row.DisplayName,
+                    RoleCode = row.RoleCode,
+                    IsActive = row.IsActive != 0
+                }).ToList();
+            }
+        }
+
+        public Guid AddUser(string username, string displayName, string roleCode, PasswordHash password, Guid byUserId, string savedAt)
+        {
+            var id = Guid.NewGuid();
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                connection.Execute(@"
+INSERT INTO users (
+    id, username, display_name, password_hash, password_salt, password_iterations, role_id, is_active, created_at
+) VALUES (
+    $id, $username, $displayName, $hash, $salt, $iterations, (SELECT id FROM roles WHERE code = $roleCode), 1, $savedAt
+);", new
+                {
+                    id = id.ToString(),
+                    username,
+                    displayName,
+                    hash = password.Hash,
+                    salt = password.Salt,
+                    iterations = password.Iterations,
+                    roleCode,
+                    savedAt
+                }, transaction);
+                Audit(connection, transaction, byUserId, "user.create", "user", id.ToString(),
+                    JsonSerializer.Serialize(new { username, role = roleCode }), savedAt);
+                transaction.Commit();
+            }
+
+            return id;
+        }
+
+        public void SetPassword(Guid userId, PasswordHash password, Guid byUserId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                connection.Execute(@"
+UPDATE users SET password_hash = $hash, password_salt = $salt, password_iterations = $iterations WHERE id = $id;",
+                    new { hash = password.Hash, salt = password.Salt, iterations = password.Iterations, id = userId.ToString() }, transaction);
+                Audit(connection, transaction, byUserId, "user.password", "user", userId.ToString(), "{}", savedAt);
+                transaction.Commit();
+            }
+        }
+
+        public void SetActive(Guid userId, bool active, Guid byUserId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                connection.Execute(@"
+UPDATE users SET is_active = $active, deactivated_at = CASE WHEN $active = 1 THEN NULL ELSE $savedAt END WHERE id = $id;",
+                    new { active = active ? 1 : 0, savedAt, id = userId.ToString() }, transaction);
+                Audit(connection, transaction, byUserId, active ? "user.activate" : "user.deactivate", "user", userId.ToString(), "{}", savedAt);
+                transaction.Commit();
+            }
+        }
+
+        public void SetRole(Guid userId, string roleCode, Guid byUserId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                var before = connection.ExecuteScalar<string>("SELECT r.code FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $id;", new { id = userId.ToString() }, transaction) ?? "";
+                connection.Execute("UPDATE users SET role_id = (SELECT id FROM roles WHERE code = $roleCode) WHERE id = $id;",
+                    new { roleCode, id = userId.ToString() }, transaction);
+                Audit(connection, transaction, byUserId, "user.role", "user", userId.ToString(),
+                    JsonSerializer.Serialize(new { from = before, to = roleCode }), savedAt);
+                transaction.Commit();
+            }
+        }
+
+        private static void Audit(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, Guid userId, string operation, string entityType, string entityId, string summary, string savedAt)
+        {
+            connection.Execute(@"
+INSERT INTO audit_events (id, occurred_at, user_id, operation, entity_type, entity_id, summary)
+VALUES ($id, $savedAt, $userId, $operation, $entityType, $entityId, $summary);", new
+            {
+                id = Guid.NewGuid().ToString(),
+                savedAt,
+                userId = userId.ToString(),
+                operation,
+                entityType,
+                entityId,
+                summary
+            }, transaction);
+        }
+
         private static IEnumerable<object> SettingsOf(FirstRunRequest request)
         {
             yield return Pair("school.name", request.SchoolName.Trim());
@@ -180,6 +343,33 @@ ON CONFLICT(key) DO UPDATE SET value = excluded.value;", setting, transaction);
         private static object Pair(string key, string value)
         {
             return new { key, value };
+        }
+
+        private sealed class SettingRow
+        {
+            public string Key { get; set; } = "";
+
+            public string? Value { get; set; }
+        }
+
+        private sealed class SequenceRow
+        {
+            public string Prefix { get; set; } = "";
+
+            public long NextValue { get; set; }
+        }
+
+        private sealed class AccountRow
+        {
+            public string Id { get; set; } = "";
+
+            public string Username { get; set; } = "";
+
+            public string DisplayName { get; set; } = "";
+
+            public string RoleCode { get; set; } = "";
+
+            public long IsActive { get; set; }
         }
 
         private sealed class UserRow

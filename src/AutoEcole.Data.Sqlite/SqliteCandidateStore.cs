@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using AutoEcole.Application;
 using Dapper;
 
@@ -70,9 +71,9 @@ SELECT d.id AS Id, d.document_type_id AS TypeId, t.code AS Code, t.label_fr AS L
        substr(COALESCE(d.submitted_on, ''), 1, 10) AS SubmittedOn, COALESCE(d.comments, '') AS Comments, t.has_expiry AS HasExpiry
 FROM candidate_documents d
 JOIN document_types t ON t.id = d.document_type_id
-JOIN programme_document_requirements r ON r.programme_id = $programmeId AND r.document_type_id = d.document_type_id
+JOIN candidate_document_requirements r ON r.document_id = d.id
 WHERE d.enrolment_id = $enrolmentId
-ORDER BY t.code;", new { enrolmentId = enrolment.Id, programmeId = enrolment.ProgrammeId }).Select(row => new EnrolmentDocument
+ORDER BY t.code;", new { enrolmentId = enrolment.Id }).Select(row => new EnrolmentDocument
                     {
                         Id = row.Id,
                         TypeId = row.TypeId,
@@ -89,7 +90,48 @@ ORDER BY t.code;", new { enrolmentId = enrolment.Id, programmeId = enrolment.Pro
                     }).ToList();
                 }
 
+                file.DepositedSessions = connection.Query<DepositedSession>(@"
+SELECT DISTINCT s.exam_on AS ExamOn, s.deposit_on AS DepositOn
+FROM examinations x
+JOIN enrolments e ON e.id = x.enrolment_id
+JOIN exam_session_lists l ON l.id = x.session_list_id
+JOIN exam_sessions s ON s.id = l.session_id
+WHERE e.candidate_id = $candidateId AND x.result = 'pending'
+  AND s.deposit_on IS NOT NULL AND s.deposit_on <= date('now', 'localtime')
+ORDER BY s.exam_on;", new { candidateId }).ToList();
                 return file;
+            }
+        }
+
+        public IReadOnlyList<CandidateHistoryEntry> History(string candidateId)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Query<AuditRow>(@"
+SELECT a.occurred_at AS OccurredAt, COALESCE(u.display_name, '') AS UserName, a.operation AS Operation, a.summary AS Summary
+FROM audit_events a
+LEFT JOIN users u ON u.id = a.user_id
+WHERE a.entity_type = 'candidate' AND a.entity_id = $candidateId
+ORDER BY a.occurred_at DESC, a.rowid DESC;", new { candidateId }).Select(ReadHistory).ToList();
+            }
+        }
+
+        public IReadOnlyList<CandidateMatch> SameName(string familyName, string givenName)
+        {
+            var family = CandidateRules.NameKey(familyName);
+            var given = CandidateRules.NameKey(givenName);
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                // NOCASE only folds ASCII; accents and spacing are compared in code.
+                return connection.Query<CandidateMatch>(@"
+SELECT c.id AS Id, c.public_code AS PublicCode, c.family_name AS FamilyName, c.given_name AS GivenName,
+       c.date_of_birth AS BirthDate, c.status AS Status,
+       COALESCE(cat.code, '') AS CategoryCode, COALESCE(e.phase, '') AS Phase
+FROM candidates c
+LEFT JOIN enrolments e ON e.id = (SELECT id FROM enrolments WHERE candidate_id = c.id ORDER BY registered_on DESC, public_code DESC LIMIT 1)
+LEFT JOIN licence_categories cat ON cat.id = e.category_id
+WHERE length(c.family_name) BETWEEN length($family) - 4 AND length($family) + 4
+ORDER BY c.public_code;", new { family }).Where(match => CandidateRules.NameKey(match.FamilyName) == family && CandidateRules.NameKey(match.GivenName) == given).ToList();
             }
         }
 
@@ -125,15 +167,17 @@ INSERT INTO candidates (
                     notes = BlankToNull(draft.Notes),
                     savedAt
                 }, transaction);
-                OpenEnrolment(connection, transaction, candidateId, draft.CategoryId, savedAt);
+                var enrolmentId = OpenEnrolment(connection, transaction, candidateId, draft.CategoryId, savedAt);
+                Audit(connection, transaction, userId, CandidateOperations.Create, candidateId, EnrolmentSummary(connection, transaction, enrolmentId), savedAt);
                 transaction.Commit();
                 return candidateId;
             }
         }
 
-        public void Update(string candidateId, CandidateDraft draft, string savedAt)
+        public void Update(string candidateId, CandidateDraft draft, IReadOnlyList<CandidateChange> changes, Guid userId, string savedAt)
         {
             using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
             {
                 connection.Execute(@"
 UPDATE candidates
@@ -156,7 +200,17 @@ WHERE id = $id;", new
                     photo = BlankToNull(draft.PhotoRelativePath),
                     notes = BlankToNull(draft.Notes),
                     savedAt
-                });
+                }, transaction);
+                if (changes.Count > 0)
+                {
+                    var summary = JsonSerializer.Serialize(new
+                    {
+                        changes = changes.Select(change => new { field = change.Field, before = change.Before, after = change.After })
+                    });
+                    Audit(connection, transaction, userId, CandidateOperations.Update, candidateId, summary, savedAt);
+                }
+
+                transaction.Commit();
             }
         }
 
@@ -176,28 +230,35 @@ WHERE candidate_id = $candidateId AND category_id = $categoryId
                 }
 
                 var enrolmentId = OpenEnrolment(connection, transaction, candidateId, categoryId, savedAt);
+                Audit(connection, transaction, userId, CandidateOperations.Enrol, candidateId, EnrolmentSummary(connection, transaction, enrolmentId), savedAt);
                 transaction.Commit();
                 return enrolmentId;
             }
         }
 
-        public void Restore(string candidateId, string savedAt)
+        public void Restore(string candidateId, Guid userId, string savedAt)
         {
             using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
             {
                 connection.Execute("UPDATE candidates SET status = 'active', archived_at = NULL, updated_at = $savedAt WHERE id = $candidateId;",
-                    new { candidateId, savedAt });
+                    new { candidateId, savedAt }, transaction);
+                Audit(connection, transaction, userId, CandidateOperations.Restore, candidateId, "{}", savedAt);
+                transaction.Commit();
             }
         }
 
-        public void Archive(string candidateId, string savedAt)
+        public void Archive(string candidateId, Guid userId, string savedAt)
         {
             using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
             {
                 connection.Execute(@"
 UPDATE candidates
 SET status = 'archived', archived_at = $savedAt, updated_at = $savedAt
-WHERE id = $candidateId;", new { candidateId, savedAt });
+WHERE id = $candidateId;", new { candidateId, savedAt }, transaction);
+                Audit(connection, transaction, userId, CandidateOperations.Archive, candidateId, "{}", savedAt);
+                transaction.Commit();
             }
         }
 
@@ -340,6 +401,81 @@ VALUES ($id, $enrolmentId, $typeId, 'missing', $savedAt);", new
             return enrolmentId;
         }
 
+        private static void Audit(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, Guid userId, string operation, string candidateId, string summary, string savedAt)
+        {
+            connection.Execute(@"
+INSERT INTO audit_events (id, occurred_at, user_id, operation, entity_type, entity_id, summary)
+VALUES ($id, $savedAt, $userId, $operation, 'candidate', $candidateId, $summary);", new
+            {
+                id = Guid.NewGuid().ToString(),
+                savedAt,
+                userId = userId.ToString(),
+                operation,
+                candidateId,
+                summary
+            }, transaction);
+        }
+
+        /// <summary>{"enrolment":"EN-0099","category":"B"} for the history.</summary>
+        private static string EnrolmentSummary(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, string enrolmentId)
+        {
+            var row = connection.QuerySingle<EnrolmentCodeRow>(@"
+SELECT e.public_code AS Code, c.code AS Category
+FROM enrolments e JOIN licence_categories c ON c.id = e.category_id
+WHERE e.id = $enrolmentId;", new { enrolmentId }, transaction);
+            return JsonSerializer.Serialize(new { enrolment = row.Code, category = row.Category });
+        }
+
+        private static CandidateHistoryEntry ReadHistory(AuditRow row)
+        {
+            var entry = new CandidateHistoryEntry { OccurredAt = row.OccurredAt, UserName = row.UserName, Operation = row.Operation };
+            try
+            {
+                using (var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(row.Summary) ? "{}" : row.Summary))
+                {
+                    var root = document.RootElement;
+                    if (root.ValueKind != JsonValueKind.Object)
+                    {
+                        return entry;
+                    }
+
+                    if (root.TryGetProperty("enrolment", out var enrolment))
+                    {
+                        entry.EnrolmentCode = enrolment.GetString() ?? "";
+                    }
+
+                    if (root.TryGetProperty("category", out var category))
+                    {
+                        entry.CategoryCode = category.GetString() ?? "";
+                    }
+
+                    if (root.TryGetProperty("changes", out var changes) && changes.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var change in changes.EnumerateArray())
+                        {
+                            entry.Changes.Add(new CandidateChange
+                            {
+                                Field = Text(change, "field"),
+                                Before = Text(change, "before"),
+                                After = Text(change, "after")
+                            });
+                        }
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                // A summary that is not JSON still shows as an entry, without details.
+            }
+
+            return entry;
+        }
+
+        private static string Text(JsonElement element, string name)
+        {
+            return element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+        }
+
         private static string NextCode(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, string key)
         {
             var row = connection.QuerySingle<SequenceRow>(
@@ -386,6 +522,24 @@ VALUES ($id, $enrolmentId, $typeId, 'missing', $savedAt);", new
             public string Comments { get; set; } = "";
 
             public long HasExpiry { get; set; }
+        }
+
+        private sealed class AuditRow
+        {
+            public string OccurredAt { get; set; } = "";
+
+            public string UserName { get; set; } = "";
+
+            public string Operation { get; set; } = "";
+
+            public string Summary { get; set; } = "";
+        }
+
+        private sealed class EnrolmentCodeRow
+        {
+            public string Code { get; set; } = "";
+
+            public string Category { get; set; } = "";
         }
 
         private sealed class FileRow

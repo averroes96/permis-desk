@@ -16,7 +16,7 @@ SELECT e.id AS EnrolmentId, c.id AS CandidateId, c.public_code AS PublicCode,
        COALESCE(e.delegation_file_number, '') AS DelegationFileNumber, e.registered_on AS RegisteredOn, e.phase AS Phase,
        COALESCE(last.exam_on, '') AS LastExamOn, COALESCE(last.exam_type, '') AS LastExamType, COALESCE(last.result, '') AS LastExamResult,
        (SELECT COUNT(*) FROM candidate_documents d
-        JOIN programme_document_requirements r ON r.programme_id = e.programme_id AND r.document_type_id = d.document_type_id
+        JOIN candidate_document_requirements r ON r.document_id = d.id
         WHERE d.enrolment_id = e.id AND r.is_mandatory = 1 AND d.status <> 'validated') AS MissingDocuments,
        COALESCE((SELECT SUM(CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END)
                  FROM financial_transactions t WHERE t.enrolment_id = e.id), 0) AS BalanceMinor,

@@ -188,14 +188,6 @@
                 <ColumnDefinition Width="380" />
             </Grid.ColumnDefinitions>
 
-            <!-- New candidate: a short word where the documents will be -->
-            <Border Style="{StaticResource Card}" VerticalAlignment="Top" Visibility="{Binding IsNew, Converter={StaticResource Visible}}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource CardTitle}" Text="{Binding L[candidate.new]}" FontSize="20" />
-                    <TextBlock Text="{Binding L[dossier.newHint]}" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                </StackPanel>
-            </Border>
-
             <!-- Documents -->
             <StackPanel Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
                 <DockPanel Margin="0,0,0,12">
@@ -399,27 +391,13 @@
                 </Border>
             </StackPanel>
 
-            <!-- Identity, enrolment, archiving. Alone and wider for a new candidate. -->
+            <!-- Identity (changed in the "Modifier" panel), enrolment, archiving -->
             <StackPanel Grid.Column="2">
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsNew}" Value="True">
-                                <Setter Property="Grid.Column" Value="0" />
-                                <Setter Property="Grid.ColumnSpan" Value="3" />
-                                <Setter Property="Margin" Value="0,100,0,0" />
-                                <Setter Property="MaxWidth" Value="720" />
-                                <Setter Property="HorizontalAlignment" Value="Left" />
-                                <Setter Property="Width" Value="720" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
 
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,12">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding EditCommand}" Content="{Binding L[dossier.edit]}" Visibility="{Binding Reading, Converter={StaticResource Visible}}" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding EditCommand}" Content="{Binding L[dossier.edit]}" />
                             <TextBlock Style="{StaticResource CardTitle}" Text="{Binding L[dossier.identity]}" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,14">
@@ -435,8 +413,8 @@
                             </StackPanel>
                         </DockPanel>
 
-                        <!-- Read -->
-                        <Grid Visibility="{Binding Reading, Converter={StaticResource Visible}}" TextElement.FontSize="14">
+                        <!-- Identity on file -->
+                        <Grid TextElement.FontSize="14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="110" />
                                 <ColumnDefinition Width="*" />
@@ -466,50 +444,6 @@
                             <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" Foreground="{StaticResource Brush.Muted}" Text="{Binding ShownNotes}" Visibility="{Binding HasNotes, Converter={StaticResource Visible}}" />
                         </Grid>
 
-                        <!-- Edit (and new candidate) -->
-                        <StackPanel Visibility="{Binding Editing, Converter={StaticResource Visible}}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="12" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.family]}" />
-                                    <TextBox Style="{StaticResource Box}" Text="{Binding FamilyName, UpdateSourceTrigger=PropertyChanged}" />
-                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.arabicFamily]}" />
-                                    <TextBox Style="{StaticResource Box}" FlowDirection="RightToLeft" Text="{Binding ArabicFamilyName, UpdateSourceTrigger=PropertyChanged}" />
-                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.birth]}" />
-                                    <local:DateField Margin="0,0,0,10" Value="{Binding BirthDate, UpdateSourceTrigger=PropertyChanged}" />
-                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.sexLabel]}" />
-                                    <ComboBox Margin="0,0,0,10" ItemsSource="{Binding Sexes}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Sex}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.given]}" />
-                                    <TextBox Style="{StaticResource Box}" Text="{Binding GivenName, UpdateSourceTrigger=PropertyChanged}" />
-                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.arabicGiven]}" />
-                                    <TextBox Style="{StaticResource Box}" FlowDirection="RightToLeft" Text="{Binding ArabicGivenName, UpdateSourceTrigger=PropertyChanged}" />
-                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.birthPlace]}" />
-                                    <TextBox Style="{StaticResource Box}" Text="{Binding BirthPlace, UpdateSourceTrigger=PropertyChanged}" />
-                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.phone]}" />
-                                    <TextBox Style="{StaticResource Box}" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.address]}" />
-                            <TextBox Style="{StaticResource Box}" Text="{Binding AddressLine, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.commune]}" />
-                            <TextBox Style="{StaticResource Box}" Text="{Binding Commune, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.notes]}" />
-                            <TextBox Style="{StaticResource Box}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
-                            <StackPanel Visibility="{Binding IsNew, Converter={StaticResource Visible}}">
-                                <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.category]}" />
-                                <ComboBox Margin="0,0,0,10" ItemsSource="{Binding Categories}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding CategoryId}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Content="{Binding L[candidate.save]}" Margin="0,0,8,0" />
-                                <Button Command="{Binding CancelCommand}" Content="{Binding L[file.cancel]}" Visibility="{Binding HasFile, Converter={StaticResource Visible}}" />
-                            </StackPanel>
-                        </StackPanel>
                     </StackPanel>
                 </Border>
 

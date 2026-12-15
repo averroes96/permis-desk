@@ -57,7 +57,6 @@ namespace AutoEcole.Desktop.ViewModels
                 ResultsMode = true;
             });
             ValidateResultsCommand = new RelayCommand(ValidateResults);
-            SaveSettingsCommand = new RelayCommand(SaveSettings);
             AddCandidatesCommand = new RelayCommand(() => AddCandidatesRequested?.Invoke(this, EventArgs.Empty));
             PrintListCommand = new RelayCommand(() =>
             {
@@ -104,21 +103,9 @@ namespace AutoEcole.Desktop.ViewModels
 
         public RelayCommand ValidateResultsCommand { get; }
 
-        public RelayCommand SaveSettingsCommand { get; }
-
         public RelayCommand AddCandidatesCommand { get; }
 
         public RelayCommand PrintListCommand { get; }
-
-        /// <summary>Rows per list (Model 01), as typed.</summary>
-        public string MaxPerListText { get; set; } = "";
-
-        /// <summary>Every exam needs the account settled first; the circulation exam always does.</summary>
-        public bool RequirePaid { get; set; }
-
-        public string SettingsError { get; private set; } = "";
-
-        public bool HasSettingsError => SettingsError.Length > 0;
 
         public bool HasSessions => Sessions.Count > 0;
 
@@ -291,11 +278,6 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>Reloads the sessions (upcoming ones and those of the last two months) and the one shown.</summary>
         public void Refresh()
         {
-            var settings = _sessions.Settings();
-            MaxPerListText = settings.MaxPerList.ToString(CultureInfo.InvariantCulture);
-            RequirePaid = settings.RequirePaid;
-            OnPropertyChanged(nameof(MaxPerListText));
-            OnPropertyChanged(nameof(RequirePaid));
             var from = DateTime.Today.AddDays(-60).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             _summaries = _sessions.Sessions(from);
             if (_selectedId.Length > 0 && _summaries.All(session => session.Id != _selectedId))
@@ -382,7 +364,9 @@ namespace AutoEcole.Desktop.ViewModels
         private void StartNew()
         {
             _returnId = _selectedId;
-            Centre = _record != null ? _record.CentreName : "";
+            // The centre set in Paramètres › Examens, else the one of the session shown.
+            var defaultCentre = _sessions.Settings().DefaultCentre;
+            Centre = defaultCentre.Length > 0 ? defaultCentre : _record != null ? _record.CentreName : "";
             _isNew = true;
             _record = null;
             ExamDate = "";
@@ -493,6 +477,7 @@ namespace AutoEcole.Desktop.ViewModels
                 FileNumber = entry.DelegationFileNumber.Length > 0 ? entry.DelegationFileNumber : "—",
                 Name = name,
                 ArabicName = (entry.ArabicFamilyName + " " + entry.ArabicGivenName).Trim(),
+                ArabicWarning = CandidatesBoardViewModel.ArabicNameMissing(entry.ArabicFamilyName, entry.ArabicGivenName) ? L["sessions.arabicMissing"] : "",
                 BirthDate = Display(entry.BirthDate),
                 Sex = entry.Sex.Length > 0 ? L["board.sex." + entry.Sex] : "",
                 Category = entry.CategoryCode,
@@ -574,19 +559,6 @@ namespace AutoEcole.Desktop.ViewModels
             Error = "";
             ShowToast(L.Format("sessions.toast.withdrawn", name));
             Refresh();
-        }
-
-        private void SaveSettings()
-        {
-            var errors = _sessions.SaveSettings(MaxPerListText, RequirePaid);
-            SettingsError = string.Join(" ", errors.Select(key => L[key]));
-            OnPropertyChanged(nameof(SettingsError));
-            OnPropertyChanged(nameof(HasSettingsError));
-            if (errors.Count == 0)
-            {
-                ShowToast(L["shell.saved"]);
-                Refresh();
-            }
         }
 
         private void Save()
@@ -749,6 +721,11 @@ namespace AutoEcole.Desktop.ViewModels
         public string ArabicName { get; set; } = "";
 
         public bool HasArabicName => ArabicName.Length > 0;
+
+        /// <summary>The Arabic name is missing: Model 01 would print it empty.</summary>
+        public string ArabicWarning { get; set; } = "";
+
+        public bool HasArabicWarning => ArabicWarning.Length > 0;
 
         public string BirthDate { get; set; } = "";
 

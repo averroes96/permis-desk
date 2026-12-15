@@ -407,6 +407,7 @@
                                                             </Run.Style>
                                                         </Run>
                                                     </TextBlock>
+                                                    <TextBlock Text="{Binding Warning}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Brush.Warning}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding HasWarning, Converter={StaticResource Visible}}" />
                                                 </StackPanel>
                                             </DockPanel>
                                         </Border>

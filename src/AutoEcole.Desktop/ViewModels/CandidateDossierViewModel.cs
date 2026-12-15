@@ -50,7 +50,6 @@ namespace AutoEcole.Desktop.ViewModels
         private string _enrolmentId = "";
         private string _filter = All;
         private string _reviewId = "";
-        private bool _editing;
         private string _error = "";
         private string _reviewError = "";
         private string _photoPath = "";
@@ -68,9 +67,7 @@ namespace AutoEcole.Desktop.ViewModels
             _attachScan = attachScan;
             _pickPhoto = pickPhoto;
             _loadPhoto = loadPhoto;
-            EditCommand = new RelayCommand(StartEditing);
-            SaveCommand = new RelayCommand(Save);
-            CancelCommand = new RelayCommand(CancelEditing);
+            EditCommand = new RelayCommand(() => EditRequested?.Invoke(this, EventArgs.Empty));
             ChangePhotoCommand = new RelayCommand(ChangePhoto);
             ValidateCommand = new RelayCommand(() => Review(true));
             RejectCommand = new RelayCommand(() => Review(false));
@@ -86,8 +83,8 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The file changed: the shell reloads it.</summary>
         public event EventHandler? Changed;
 
-        /// <summary>A new candidate was saved; carries their id.</summary>
-        public event EventHandler<string>? Registered;
+        /// <summary>"Modifier": the file opens the edit panel.</summary>
+        public event EventHandler? EditRequested;
 
         public event EventHandler? Archived;
 
@@ -107,10 +104,6 @@ namespace AutoEcole.Desktop.ViewModels
 
         public RelayCommand EditCommand { get; }
 
-        public RelayCommand SaveCommand { get; }
-
-        public RelayCommand CancelCommand { get; }
-
         public RelayCommand ChangePhotoCommand { get; }
 
         public RelayCommand ValidateCommand { get; }
@@ -127,15 +120,9 @@ namespace AutoEcole.Desktop.ViewModels
 
         public RelayCommand ArchiveCommand { get; }
 
-        public bool IsNew => _file == null;
-
         public bool HasFile => _file != null;
 
         public bool HasEnrolment => Enrolment != null;
-
-        public bool Editing => _editing || _file == null;
-
-        public bool Reading => !Editing;
 
         public string Error
         {
@@ -240,35 +227,7 @@ namespace AutoEcole.Desktop.ViewModels
 
         // Identity: edit
 
-        public string FamilyName { get; set; } = "";
-
-        public string GivenName { get; set; } = "";
-
-        public string ArabicFamilyName { get; set; } = "";
-
-        public string ArabicGivenName { get; set; } = "";
-
-        /// <summary>dd/MM/yyyy, bound to the DateField.</summary>
-        public string BirthDate { get; set; } = "";
-
-        public string BirthPlace { get; set; } = "";
-
-        public string Sex { get; set; } = "";
-
-        public string Phone { get; set; } = "";
-
-        public string AddressLine { get; set; } = "";
-
-        public string Commune { get; set; } = "";
-
-        public string Notes { get; set; } = "";
-
-        public ObservableCollection<OptionViewModel> Sexes { get; } = new ObservableCollection<OptionViewModel>();
-
-        /// <summary>Licence categories; chosen for a new candidate, or for a new enrolment.</summary>
         public ObservableCollection<OptionViewModel> Categories { get; } = new ObservableCollection<OptionViewModel>();
-
-        public string CategoryId { get; set; } = "";
 
         // Enrolment card
 
@@ -302,12 +261,6 @@ namespace AutoEcole.Desktop.ViewModels
             {
                 _filter = All;
                 _reviewId = "";
-                _editing = false;
-            }
-
-            if (!_editing)
-            {
-                FillFields(file);
             }
 
             _photoPath = file.PhotoRelativePath;
@@ -321,42 +274,9 @@ namespace AutoEcole.Desktop.ViewModels
             Rebuild();
         }
 
-        /// <summary>The new-candidate form, empty.</summary>
-        public void StartNew()
-        {
-            _file = null;
-            _enrolmentId = "";
-            _reviewId = "";
-            _editing = true;
-            _photoPath = "";
-            _photoFolder = Guid.NewGuid().ToString();
-            Photo = null;
-            FamilyName = GivenName = ArabicFamilyName = ArabicGivenName = BirthDate = BirthPlace = Sex = Phone = AddressLine = Commune = Notes = "";
-            var categories = _categories();
-            CategoryId = categories.Count > 0 ? categories[0].Id : "";
-            Error = "";
-            Rebuild();
-        }
-
         public void Relabel()
         {
             Rebuild();
-        }
-
-        private void FillFields(CandidateFile file)
-        {
-            FamilyName = file.FamilyName;
-            GivenName = file.GivenName;
-            ArabicFamilyName = file.ArabicFamilyName;
-            ArabicGivenName = file.ArabicGivenName;
-            BirthDate = Display(file.BirthDate);
-            BirthPlace = file.BirthPlace;
-            Sex = file.Sex;
-            Phone = file.Phone;
-            AddressLine = file.AddressLine;
-            Commune = file.Commune;
-            Notes = file.Notes;
-            CategoryId = Enrolment?.CategoryId ?? file.Enrolments.Select(item => item.CategoryId).LastOrDefault() ?? "";
         }
 
         private void Rebuild()
@@ -368,11 +288,9 @@ namespace AutoEcole.Desktop.ViewModels
             BuildReview();
             foreach (var name in new[]
             {
-                nameof(IsNew), nameof(HasFile), nameof(HasEnrolment), nameof(Editing), nameof(Reading), nameof(Complete), nameof(Incomplete),
+                nameof(HasFile), nameof(HasEnrolment), nameof(Complete), nameof(Incomplete),
                 nameof(BandTitle), nameof(BandText), nameof(MandatoryText), nameof(HasNoDocuments), nameof(ShownName), nameof(ShownArabicName),
-                nameof(ShownBirth), nameof(ShownSex), nameof(ShownPhone), nameof(ShownAddress), nameof(ShownNotes), nameof(HasNotes),
-                nameof(FamilyName), nameof(GivenName), nameof(ArabicFamilyName), nameof(ArabicGivenName), nameof(BirthDate), nameof(BirthPlace),
-                nameof(Sex), nameof(Phone), nameof(AddressLine), nameof(Commune), nameof(Notes), nameof(CategoryId), nameof(CategoryCode),
+                nameof(ShownBirth), nameof(ShownSex), nameof(ShownPhone), nameof(ShownAddress), nameof(ShownNotes), nameof(HasNotes), nameof(CategoryCode),
                 nameof(EnrolmentTitle), nameof(EnrolmentDetail), nameof(DelegationNumber), nameof(DelegationDate), nameof(HasOtherEnrolments),
                 nameof(NewCategoryId)
             })
@@ -383,10 +301,6 @@ namespace AutoEcole.Desktop.ViewModels
 
         private void BuildChoices()
         {
-            Sexes.Clear();
-            Sexes.Add(new OptionViewModel("", "—"));
-            Sexes.Add(new OptionViewModel(Application.Sexes.Male, L["candidate.sex.M"]));
-            Sexes.Add(new OptionViewModel(Application.Sexes.Female, L["candidate.sex.F"]));
             Categories.Clear();
             foreach (var category in _categories())
             {
@@ -682,32 +596,6 @@ namespace AutoEcole.Desktop.ViewModels
             }
         }
 
-        private void StartEditing()
-        {
-            if (_file != null)
-            {
-                FillFields(_file);
-            }
-
-            _editing = true;
-            Error = "";
-            Rebuild();
-        }
-
-        private void CancelEditing()
-        {
-            _editing = false;
-            if (_file != null)
-            {
-                FillFields(_file);
-                Photo = _file.PhotoRelativePath.Length > 0 ? _loadPhoto(_file.PhotoRelativePath) : null;
-                _photoPath = _file.PhotoRelativePath;
-            }
-
-            Error = "";
-            Rebuild();
-        }
-
         private void ChangePhoto()
         {
             var picked = _pickPhoto(_photoFolder.Length > 0 ? _photoFolder : Guid.NewGuid().ToString());
@@ -718,9 +606,9 @@ namespace AutoEcole.Desktop.ViewModels
 
             _photoPath = picked;
             Photo = _loadPhoto(picked);
-            if (_file != null && !_editing)
+            if (_file != null)
             {
-                // Outside the form, a new photo is saved at once.
+                // A new photo is saved at once.
                 SaveIdentity(FillDraftFromFile(_file), L["dossier.toast.photo"]);
             }
         }
@@ -745,64 +633,21 @@ namespace AutoEcole.Desktop.ViewModels
             };
         }
 
-        private void Save()
-        {
-            var draft = new CandidateDraft
-            {
-                FamilyName = FamilyName,
-                GivenName = GivenName,
-                ArabicFamilyName = ArabicFamilyName,
-                ArabicGivenName = ArabicGivenName,
-                BirthDate = BirthDate,
-                BirthPlace = BirthPlace,
-                Sex = Sex,
-                Phone = Phone,
-                AddressLine = AddressLine,
-                Commune = Commune,
-                Notes = Notes,
-                CategoryId = CategoryId,
-                PhotoRelativePath = _photoPath
-            };
-            if (_file == null)
-            {
-                var user = _currentUser();
-                if (user == null)
-                {
-                    return;
-                }
-
-                var errors = _candidates.Register(draft, user.Value, Now(), out var candidateId);
-                if (errors.Count > 0)
-                {
-                    Error = string.Join(" ", errors.Select(key => L[key]));
-                    return;
-                }
-
-                _editing = false;
-                Error = "";
-                Notify?.Invoke(this, L["dossier.toast.registered"]);
-                Registered?.Invoke(this, candidateId);
-                return;
-            }
-
-            SaveIdentity(draft, L["shell.saved"]);
-        }
-
         private void SaveIdentity(CandidateDraft draft, string message)
         {
-            if (_file == null)
+            var user = _currentUser();
+            if (_file == null || user == null)
             {
                 return;
             }
 
-            var errors = _candidates.Update(_file.Id, draft, Now());
+            var errors = _candidates.Update(_file.Id, draft, user.Value, Now());
             if (errors.Count > 0)
             {
                 Error = string.Join(" ", errors.Select(key => L[key]));
                 return;
             }
 
-            _editing = false;
             Done(message);
         }
 
@@ -845,12 +690,13 @@ namespace AutoEcole.Desktop.ViewModels
 
         private void Archive()
         {
-            if (_file == null || !Confirm(L["dossier.archiveConfirm"]))
+            var user = _currentUser();
+            if (_file == null || user == null || !Confirm(L["dossier.archiveConfirm"]))
             {
                 return;
             }
 
-            _candidates.Archive(_file.Id, Now());
+            _candidates.Archive(_file.Id, user.Value, Now());
             Notify?.Invoke(this, L["dossier.toast.archived"]);
             Archived?.Invoke(this, EventArgs.Empty);
         }

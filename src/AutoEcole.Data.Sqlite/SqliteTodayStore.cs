@@ -43,7 +43,7 @@ SELECT COUNT(DISTINCT c.id)
 FROM candidates c
 JOIN enrolments e ON e.candidate_id = c.id
 JOIN candidate_documents d ON d.enrolment_id = e.id
-JOIN programme_document_requirements r ON r.programme_id = e.programme_id AND r.document_type_id = d.document_type_id AND r.is_mandatory = 1
+JOIN candidate_document_requirements r ON r.document_id = d.id AND r.is_mandatory = 1
 WHERE " + OpenEnrolment + @"
   AND (d.status <> 'validated' OR (d.expiry_on IS NOT NULL AND d.expiry_on < $today));", new { today });
 
@@ -85,6 +85,9 @@ JOIN enrolments e ON e.id = x.enrolment_id
 JOIN candidates c ON c.id = e.candidate_id
 WHERE x.result = 'pending' AND x.exam_on >= $today AND x.exam_on < $weekEnd
 ORDER BY x.exam_on, c.family_name, c.given_name;", new { today, weekEnd }).ToList();
+                snapshot.BackupFailedAt = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'backup.failed_at';") ?? "";
+                snapshot.BackupFailureKey = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'backup.failure';") ?? "";
+                snapshot.LastBackupAt = connection.ExecuteScalar<string>("SELECT MAX(created_at) FROM backup_records;") ?? "";
                 return snapshot;
             }
         }

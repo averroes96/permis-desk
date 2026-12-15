@@ -40,7 +40,7 @@ namespace AutoEcole.Desktop
         private readonly ViewModels.CandidateJourneyViewModel _journey;
         private readonly ViewModels.CandidateFileViewModel _candidateFile;
         private readonly ViewModels.TodayViewModel _today;
-        private readonly List<BackupRow> _backupRows = new List<BackupRow>();
+        private readonly ViewModels.SettingsViewModel _settings;
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
         private string? _logoSource;
@@ -108,14 +108,22 @@ namespace AutoEcole.Desktop
             };
             dossier.Notify += (sender, text) => ShowToastText(text);
             dossier.Changed += (sender, args) => ReloadCandidate();
-            dossier.Registered += (sender, candidateId) => ShowCandidate(candidateId, ViewModels.CandidateFileViewModel.FileTab);
             dossier.Archived += (sender, args) =>
             {
                 _openCandidateId = "";
                 ShowCandidateBoard();
             };
             dossier.OpenFileRequested += (sender, relativePath) => OpenStoredFile(relativePath);
-            _candidateFile = new ViewModels.CandidateFileViewModel(_localizer, _journey, dossier, _exams, _ledger, _lessons, () => _session?.UserId,
+            var newCandidate = new ViewModels.CandidateNewViewModel(_localizer, _candidateEditor, () => _session?.UserId, () => _programmes.CurrentProgrammes(), PickPhoto,
+                relative => ViewModels.PhotoLoader.Load(Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar))));
+            newCandidate.Notify += (sender, text) => ShowToastText(text);
+            newCandidate.Registered += (sender, candidateId) => ShowCandidate(candidateId, ViewModels.CandidateFileViewModel.FileTab);
+            newCandidate.OpenCandidateRequested += (sender, candidateId) => ShowCandidate(candidateId);
+            newCandidate.Cancelled += (sender, args) => ShowCandidateBoard();
+            var edit = new ViewModels.CandidateEditViewModel(_localizer, _candidateEditor, () => _session?.UserId);
+            edit.Notify += (sender, text) => ShowToastText(text);
+            edit.Saved += (sender, args) => ReloadCandidate();
+            _candidateFile = new ViewModels.CandidateFileViewModel(_localizer, _journey, dossier, newCandidate, edit, _exams, _ledger, _lessons, () => _session?.UserId,
                 relative => Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar)))
             {
                 Confirm = message => MessageBox.Show(this, message, _catalog.Get("ledger.open"), MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK
@@ -135,7 +143,36 @@ namespace AutoEcole.Desktop
             _today.NewCandidateRequested += (sender, args) => StartNewCandidate();
             _today.OpenLessonsRequested += (sender, args) => ShowLessons();
             _today.OpenLedgerRequested += (sender, args) => ShowLedger();
-            _today.OpenVehiclesRequested += (sender, args) => OpenVehiclesButton_Click(this, new RoutedEventArgs());
+            _today.OpenSettingsRequested += (sender, section) => ShowSettings(section);
+            var school = new ViewModels.SchoolSettingsViewModel(_localizer, new SchoolSettingsEditor(_store), () => _session?.UserId, PickLogo,
+                relative => ViewModels.PhotoLoader.Load(Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar))));
+            school.Saved += (sender, args) => Apply();
+            var backup = new ViewModels.BackupSettingsViewModel(_localizer, _backups, PickFolder,
+                message => MessageBox.Show(this, message, _catalog.Get("backup.title"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) == MessageBoxResult.OK,
+                () => _session?.UserId);
+            backup.Restored += (sender, args) => ShowHome();
+            _settings = new ViewModels.SettingsViewModel(_localizer, new ViewModels.SettingsSection[]
+            {
+                school,
+                new ViewModels.UsersSettingsViewModel(_localizer, new UserAdminEditor(_store), () => _session?.UserId),
+                new ViewModels.ProgrammeSettingsViewModel(_localizer, _programmeEditor, () => _programmes.CurrentProgrammes(), () => _session?.UserId),
+                new ViewModels.InstructorsSettingsViewModel(_localizer, _fleet, () => _programmes.CurrentProgrammes()),
+                new ViewModels.VehiclesSettingsViewModel(_localizer, _fleet, () => _programmes.CurrentProgrammes(), _store),
+                new ViewModels.ExamRulesSettingsViewModel(_localizer, new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile))),
+                backup
+            });
+            foreach (var section in _settings.All)
+            {
+                section.Notify += (sender, text) => ShowToastText(text);
+            }
+
+            _settings.AlertsChanged += (sender, args) =>
+            {
+                if (NavSettingsBadge != null)
+                {
+                    UpdateSettingsBadge();
+                }
+            };
             _today.OpenSessionsRequested += (sender, args) => ShowExamSessions();
             _today.OpenCandidateRequested += (sender, request) =>
             {
@@ -162,8 +199,9 @@ namespace AutoEcole.Desktop
             InitializeComponent();
             CandidateBoard.DataContext = _board;
             ExamSessionsBoard.DataContext = _examSessions;
-            CandidateFileHost.DataContext = _candidateFile;
+            CandidatePanel.DataContext = _candidateFile;
             TodayBoard.DataContext = _today;
+            SettingsBoard.DataContext = _settings;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
@@ -249,10 +287,8 @@ namespace AutoEcole.Desktop
             ExamSessionsBoard.Visibility = section == "sessions" ? Visibility.Visible : Visibility.Collapsed;
             NavLedger.Style = section == "ledger" ? selected : idle;
             NavDocuments.Style = section == "documents" ? selected : idle;
-            NavInstructors.Style = section == "instructors" ? selected : idle;
-            NavVehicles.Style = section == "vehicles" ? selected : idle;
-            NavProgramme.Style = section == "programme" ? selected : idle;
-            NavBackup.Style = section == "backup" ? selected : idle;
+            NavSettings.Style = section == "settings" ? selected : idle;
+            SettingsBoard.Visibility = section == "settings" ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void ShowWizard()
@@ -264,12 +300,9 @@ namespace AutoEcole.Desktop
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
             CandidatePanel.Visibility = Visibility.Collapsed;
-            InstructorPanel.Visibility = Visibility.Collapsed;
-            VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
-            BackupPanel.Visibility = Visibility.Collapsed;
             SetDesk(false, "");
             Apply();
             ShowStep();
@@ -282,12 +315,9 @@ namespace AutoEcole.Desktop
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
             CandidatePanel.Visibility = Visibility.Collapsed;
-            InstructorPanel.Visibility = Visibility.Collapsed;
-            VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
-            BackupPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
             LoginError.Text = "";
             SetDesk(false, "");
@@ -301,24 +331,18 @@ namespace AutoEcole.Desktop
             LicencePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
             CandidatePanel.Visibility = Visibility.Collapsed;
-            InstructorPanel.Visibility = Visibility.Collapsed;
-            VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
-            BackupPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Visible;
             SetDesk(true, "home");
             _timer.Start();
             Apply();
+            // A failure is kept by the backup editor and shown on the home screen and in Paramètres.
+            _backups.RunScheduled(DateTime.Now);
             RefreshDashboard();
-            try
-            {
-                _backups.RunScheduled(DateTime.Now);
-            }
-            catch (Exception)
-            {
-            }
+            _settings.RefreshAlerts();
+            UpdateSettingsBadge();
         }
 
         private void ShowActivation(string errorKey)
@@ -328,12 +352,9 @@ namespace AutoEcole.Desktop
             HomePanel.Visibility = Visibility.Collapsed;
             ProgrammePanel.Visibility = Visibility.Collapsed;
             CandidatePanel.Visibility = Visibility.Collapsed;
-            InstructorPanel.Visibility = Visibility.Collapsed;
-            VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
-            BackupPanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Visible;
             SetDesk(false, "");
             LicenceError.Text = string.IsNullOrEmpty(errorKey) ? "" : _catalog.Get(errorKey);
@@ -351,6 +372,8 @@ namespace AutoEcole.Desktop
             _journey.Relabel();
             _candidateFile.Relabel();
             _today.Relabel();
+            _settings.Relabel();
+            UpdateSettingsBadge();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -388,17 +411,12 @@ namespace AutoEcole.Desktop
             NavSchool.Text = _store.Get("school.name") ?? "";
             NavSchool.ToolTip = string.IsNullOrEmpty(_licenseeName) ? null : _catalog.Get("shell.licensee") + " " + _licenseeName;
             NavBrand.Text = _catalog.Get("nav.brand");
-            NavMoreLabel.Text = _catalog.Get("nav.more");
             NavDay.Content = _catalog.Get("desk.heading");
             NavCandidates.Content = _catalog.Get("candidate.open");
             NavLessons.Content = _catalog.Get("lesson.open");
             NavExams.Content = _catalog.Get("exam.open");
             NavLedger.Content = _catalog.Get("ledger.open");
             NavDocuments.Content = _catalog.Get("doc.open");
-            NavInstructors.Content = _catalog.Get("fleet.instructors");
-            NavVehicles.Content = _catalog.Get("fleet.vehicles");
-            NavProgramme.Content = _catalog.Get("programme.open");
-            NavBackup.Content = _catalog.Get("home.backup");
             LicenceTitle.Text = _catalog.Get("licence.title");
             LicenceExplain.Text = _catalog.Get("licence.explain");
             FingerprintLabel.Text = _catalog.Get("licence.fingerprint");
@@ -409,8 +427,6 @@ namespace AutoEcole.Desktop
             LicenceArabicButton.Content = _catalog.Get("language.ar");
             OpenProgrammeButton.Content = _catalog.Get("programme.open");
             OpenCandidatesButton.Content = _catalog.Get("candidate.open");
-            OpenInstructorsButton.Content = _catalog.Get("fleet.instructors");
-            OpenVehiclesButton.Content = _catalog.Get("fleet.vehicles");
             OpenLessonsButton.Content = _catalog.Get("lesson.open");
             LessonTitle.Text = _catalog.Get("lesson.open");
             LessonBackButton.Content = _catalog.Get("wizard.back");
@@ -453,44 +469,6 @@ namespace AutoEcole.Desktop
             DocumentPaymentLabel.Text = _catalog.Get("doc.receipt");
             DocumentPreviewButton.Content = _catalog.Get("doc.preview");
             DocumentPdfButton.Content = _catalog.Get("doc.pdf");
-            OpenBackupButton.Content = _catalog.Get("home.backup");
-            BackupTitle.Text = _catalog.Get("backup.title");
-            BackupInstructions.Text = _catalog.Get("backup.instructions");
-            BackupFolderLabel.Text = _catalog.Get("backup.folder");
-            BackupFolderButton.Content = _catalog.Get("backup.browse");
-            BackupPasswordLabel.Text = _catalog.Get("backup.password");
-            BackupPasswordHint.Text = _catalog.Get("backup.passwordHint");
-            BackupNowButton.Content = _catalog.Get("backup.now");
-            BackupRestoreButton.Content = _catalog.Get("backup.restore");
-            BackupBackButton.Content = _catalog.Get("wizard.back");
-            InstructorTitle.Text = _catalog.Get("fleet.instructors");
-            InstructorBackButton.Content = _catalog.Get("wizard.back");
-            InstructorNewButton.Content = _catalog.Get("fleet.instructorNew");
-            InstructorFamilyLabel.Text = _catalog.Get("candidate.family");
-            InstructorGivenLabel.Text = _catalog.Get("candidate.given");
-            InstructorPhoneLabel.Text = _catalog.Get("candidate.phone");
-            InstructorAddressLabel.Text = _catalog.Get("candidate.address");
-            InstructorQualificationsLabel.Text = _catalog.Get("fleet.qualifications");
-            InstructorStatusLabel.Text = _catalog.Get("fleet.statusLabel");
-            InstructorNotesLabel.Text = _catalog.Get("candidate.notes");
-            InstructorCategoriesLabel.Text = _catalog.Get("fleet.categories");
-            InstructorAvailabilityLabel.Text = _catalog.Get("fleet.availabilityLabel");
-            AddAvailabilityButton.Content = _catalog.Get("fleet.addWindow");
-            InstructorSaveButton.Content = _catalog.Get("candidate.save");
-            VehicleTitle.Text = _catalog.Get("fleet.vehicles");
-            VehicleBackButton.Content = _catalog.Get("wizard.back");
-            VehicleNewButton.Content = _catalog.Get("fleet.vehicleNew");
-            RegistrationLabel.Text = _catalog.Get("fleet.registration");
-            BrandLabel.Text = _catalog.Get("fleet.brand");
-            ModelLabel.Text = _catalog.Get("fleet.model");
-            VehicleTypeLabel.Text = _catalog.Get("fleet.type");
-            TransmissionLabel.Text = _catalog.Get("fleet.transmissionLabel");
-            InsuranceLabel.Text = _catalog.Get("fleet.insurance");
-            InspectionLabel.Text = _catalog.Get("fleet.inspection");
-            VehicleStatusLabel.Text = _catalog.Get("fleet.statusLabel");
-            VehicleNotesLabel.Text = _catalog.Get("candidate.notes");
-            VehicleCategoriesLabel.Text = _catalog.Get("fleet.categories");
-            VehicleSaveButton.Content = _catalog.Get("candidate.save");
             ProgrammeTitle.Text = _programmeMode == ProgrammeMode.Revise ? _catalog.Get("programme.open") : _catalog.Get("wizard.step.programme");
             ProgrammeProposal.Text = _catalog.Get("programme.proposal");
             TheoryHoursLabel.Text = _catalog.Get("programme.theoryHours");
@@ -800,14 +778,8 @@ namespace AutoEcole.Desktop
                 case "documents":
                     ShowDocuments();
                     break;
-                case "instructors":
-                    ShowInstructors();
-                    break;
-                case "vehicles":
-                    ShowVehicles();
-                    break;
-                case "backup":
-                    ShowBackup();
+                case "settings":
+                    ShowSettings(null);
                     break;
             }
         }
@@ -856,11 +828,6 @@ namespace AutoEcole.Desktop
             ShowHome();
         }
 
-        private void OpenProgrammeButton_Click(object sender, RoutedEventArgs e)
-        {
-            ShowProgramme(ProgrammeMode.Revise);
-        }
-
         private void ShowProgramme(ProgrammeMode mode)
         {
             _programmeMode = mode;
@@ -871,12 +838,9 @@ namespace AutoEcole.Desktop
             ProgrammePanel.Visibility = Visibility.Visible;
             SetDesk(true, "programme");
             CandidatePanel.Visibility = Visibility.Collapsed;
-            InstructorPanel.Visibility = Visibility.Collapsed;
-            VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
-            BackupPanel.Visibility = Visibility.Collapsed;
             ProgrammeError.Text = "";
             var programmes = _programmes.CurrentProgrammes();
             var selected = mode == ProgrammeMode.Wizard
@@ -961,12 +925,9 @@ namespace AutoEcole.Desktop
                 _step = 3;
                 ProgrammePanel.Visibility = Visibility.Collapsed;
             CandidatePanel.Visibility = Visibility.Collapsed;
-            InstructorPanel.Visibility = Visibility.Collapsed;
-            VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
-            BackupPanel.Visibility = Visibility.Collapsed;
                 WizardPanel.Visibility = Visibility.Visible;
                 ShowStep();
                 return;
