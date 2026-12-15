@@ -340,6 +340,12 @@ namespace AutoEcole.Desktop.ViewModels
             Select(_phase == FormerTab ? Phases.Code : _phase, BoardFilters.Ready);
         }
 
+        /// <summary>Model 01 is written in Arabic: a candidate without an Arabic name prints with an empty name there.</summary>
+        public static bool ArabicNameMissing(string family, string given)
+        {
+            return string.IsNullOrWhiteSpace(family) || string.IsNullOrWhiteSpace(given);
+        }
+
         public void Select(string phase, string filter)
         {
             _phase = PhaseOrder.Contains(phase) || phase == FormerTab ? phase : Phases.Code;
@@ -503,7 +509,8 @@ namespace AutoEcole.Desktop.ViewModels
                     L["board.arabic." + phase],
                     row.LastExamOn.Length == 0 ? L["board.dialog.firstAttempt"] : L.Format("board.dialog.lastExam", Display(row.LastExamOn)),
                     row.BalanceMinor > 0 ? L.Format("board.dialog.owes", Money(row.BalanceMinor)) : L["board.dialog.paid"],
-                    row.BalanceMinor > 0));
+                    row.BalanceMinor > 0,
+                    ArabicNameMissing(row.ArabicFamilyName, row.ArabicGivenName) ? L["exam.arabicMissing"] : ""));
             }
 
             _dialogCategoryId = categoryId;
@@ -654,7 +661,13 @@ namespace AutoEcole.Desktop.ViewModels
 
         private void Restore(CandidateBoardRow row)
         {
-            _candidates.Restore(row.CandidateId, Now());
+            var user = _currentUser();
+            if (user == null)
+            {
+                return;
+            }
+
+            _candidates.Restore(row.CandidateId, user.Value, Now());
             ShowToast(L.Format("board.toast.restored", Name(row)));
             Refresh();
         }
@@ -718,8 +731,9 @@ namespace AutoEcole.Desktop.ViewModels
     /// <summary>One candidate in the enrolment dialog.</summary>
     public sealed class EnrolCandidateViewModel
     {
-        public EnrolCandidateViewModel(string name, string detail, string exam, string examArabic, string lastExam, string balance, bool owes)
+        public EnrolCandidateViewModel(string name, string detail, string exam, string examArabic, string lastExam, string balance, bool owes, string warning = "")
         {
+            Warning = warning;
             Name = name;
             Detail = detail;
             Exam = exam;
@@ -743,6 +757,11 @@ namespace AutoEcole.Desktop.ViewModels
 
         /// <summary>Still owes money (allowed for this exam): shown in amber as a reminder.</summary>
         public bool Owes { get; }
+
+        /// <summary>Something to fix before the list is printed (the name in Arabic); enrolling is still allowed.</summary>
+        public string Warning { get; }
+
+        public bool HasWarning => Warning.Length > 0;
     }
 
     public sealed class PhaseTabViewModel

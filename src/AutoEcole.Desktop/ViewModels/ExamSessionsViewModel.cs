@@ -493,6 +493,7 @@ namespace AutoEcole.Desktop.ViewModels
                 FileNumber = entry.DelegationFileNumber.Length > 0 ? entry.DelegationFileNumber : "—",
                 Name = name,
                 ArabicName = (entry.ArabicFamilyName + " " + entry.ArabicGivenName).Trim(),
+                ArabicWarning = CandidatesBoardViewModel.ArabicNameMissing(entry.ArabicFamilyName, entry.ArabicGivenName) ? L["sessions.arabicMissing"] : "",
                 BirthDate = Display(entry.BirthDate),
                 Sex = entry.Sex.Length > 0 ? L["board.sex." + entry.Sex] : "",
                 Category = entry.CategoryCode,
@@ -749,6 +750,11 @@ namespace AutoEcole.Desktop.ViewModels
         public string ArabicName { get; set; } = "";
 
         public bool HasArabicName => ArabicName.Length > 0;
+
+        /// <summary>The Arabic name is missing: Model 01 would print it empty.</summary>
+        public string ArabicWarning { get; set; } = "";
+
+        public bool HasArabicWarning => ArabicWarning.Length > 0;
 
         public string BirthDate { get; set; } = "";
 

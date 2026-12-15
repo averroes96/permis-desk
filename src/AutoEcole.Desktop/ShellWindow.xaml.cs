@@ -108,14 +108,22 @@ namespace AutoEcole.Desktop
             };
             dossier.Notify += (sender, text) => ShowToastText(text);
             dossier.Changed += (sender, args) => ReloadCandidate();
-            dossier.Registered += (sender, candidateId) => ShowCandidate(candidateId, ViewModels.CandidateFileViewModel.FileTab);
             dossier.Archived += (sender, args) =>
             {
                 _openCandidateId = "";
                 ShowCandidateBoard();
             };
             dossier.OpenFileRequested += (sender, relativePath) => OpenStoredFile(relativePath);
-            _candidateFile = new ViewModels.CandidateFileViewModel(_localizer, _journey, dossier, _exams, _ledger, _lessons, () => _session?.UserId,
+            var newCandidate = new ViewModels.CandidateNewViewModel(_localizer, _candidateEditor, () => _session?.UserId, () => _programmes.CurrentProgrammes(), PickPhoto,
+                relative => ViewModels.PhotoLoader.Load(Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar))));
+            newCandidate.Notify += (sender, text) => ShowToastText(text);
+            newCandidate.Registered += (sender, candidateId) => ShowCandidate(candidateId, ViewModels.CandidateFileViewModel.FileTab);
+            newCandidate.OpenCandidateRequested += (sender, candidateId) => ShowCandidate(candidateId);
+            newCandidate.Cancelled += (sender, args) => ShowCandidateBoard();
+            var edit = new ViewModels.CandidateEditViewModel(_localizer, _candidateEditor, () => _session?.UserId);
+            edit.Notify += (sender, text) => ShowToastText(text);
+            edit.Saved += (sender, args) => ReloadCandidate();
+            _candidateFile = new ViewModels.CandidateFileViewModel(_localizer, _journey, dossier, newCandidate, edit, _exams, _ledger, _lessons, () => _session?.UserId,
                 relative => Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar)))
             {
                 Confirm = message => MessageBox.Show(this, message, _catalog.Get("ledger.open"), MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK
@@ -162,7 +170,7 @@ namespace AutoEcole.Desktop
             InitializeComponent();
             CandidateBoard.DataContext = _board;
             ExamSessionsBoard.DataContext = _examSessions;
-            CandidateFileHost.DataContext = _candidateFile;
+            CandidatePanel.DataContext = _candidateFile;
             TodayBoard.DataContext = _today;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };

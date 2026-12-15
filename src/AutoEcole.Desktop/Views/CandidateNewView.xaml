@@ -1,0 +1,414 @@
+<UserControl x:Class="AutoEcole.Desktop.Views.CandidateNewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/AutoEcoleManager;component/Views/CandidateForm.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- A licence category to pick: a sign plate, filled when picked. -->
+            <Style x:Key="CategoryPlate" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+                <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Brush.Ink}" />
+                <Setter Property="Width" Value="140" />
+                <Setter Property="Height" Value="88" />
+                <Setter Property="Margin" Value="0,0,10,10" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="3" CornerRadius="8">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                        <Setter Property="Foreground" Value="White" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="Check" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,6,16">
+                <!-- CANDIDATS › NOUVEAU CANDIDAT -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" FontSize="12" FontWeight="ExtraBold" Command="{Binding CancelCommand}" Content="{Binding L[form.breadcrumb]}" />
+                    <TextBlock Text=" › " FontSize="12" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding L[form.newTitle]}" FontSize="12" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Sign band -->
+                <Border Background="{StaticResource Brush.Primary}" CornerRadius="12" Padding="5" Margin="0,0,0,16">
+                    <Border BorderBrush="White" BorderThickness="3" CornerRadius="8" Padding="20,16">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding L[form.newExplain]}" Foreground="#DCE7F5" FontSize="14" TextWrapping="Wrap" MaxWidth="420" VerticalAlignment="Center" Margin="16,0,0,0" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding L[form.newCaption]}" Foreground="#DCE7F5" FontSize="12" FontWeight="ExtraBold" />
+                                <TextBlock Text="{Binding L[form.newTitle]}" Foreground="White" FontSize="30" FontWeight="Black" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </Border>
+
+                <!-- Not saved: what is missing -->
+                <Border Background="{StaticResource Brush.DangerSoft}" BorderBrush="{StaticResource Brush.Danger}" BorderThickness="2" CornerRadius="10" Padding="16,12" Margin="0,0,0,16" Visibility="{Binding HasErrorSummary, Converter={StaticResource Visible}}">
+                    <TextBlock TextWrapping="Wrap" FontSize="14">
+                        <Run Text="{Binding L[form.notSaved], Mode=OneWay}" FontWeight="ExtraBold" />
+                        <Run Text="{Binding ErrorSummary, Mode=OneWay}" />
+                    </TextBlock>
+                </Border>
+                <TextBlock Text="{Binding Error}" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="{Binding HasError, Converter={StaticResource Visible}}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
+                        <ColumnDefinition Width="360" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <!-- 1 Identity -->
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,16">
+                                    <Border DockPanel.Dock="Right" BorderBrush="{StaticResource Brush.Ink}" BorderThickness="2" CornerRadius="4" Padding="8,2" VerticalAlignment="Center" Visibility="{Binding HasAge, Converter={StaticResource Visible}}">
+                                        <TextBlock Text="{Binding AgeText}" FontSize="12" FontWeight="ExtraBold" />
+                                    </Border>
+                                    <Border Style="{StaticResource StepPlate}">
+                                        <TextBlock Text="1" Foreground="White" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding L[form.section.identity]}" />
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <ContentControl Content="{Binding Form.Family}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                                    <ContentControl Grid.Column="2" Content="{Binding Form.Given}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                                    <ContentControl Grid.Row="1" Content="{Binding Form.Birth}" ContentTemplate="{StaticResource DateFormField}" Focusable="False" />
+                                    <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding Form.BirthPlace}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Style="{StaticResource FieldLabelText}" Text="{Binding L[form.field.sex]}" />
+                                    <TextBlock Style="{StaticResource RequiredStar}" />
+                                </StackPanel>
+                                <UniformGrid Columns="2" HorizontalAlignment="Left" Width="440">
+                                    <Button Command="{Binding Form.MaleCommand}" Content="{Binding L[candidate.sex.M]}" Margin="0,0,8,0">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SexChoice}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Form.HasSexError}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Form.IsMale}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                                                        <Setter Property="Foreground" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button Command="{Binding Form.FemaleCommand}" Content="{Binding L[candidate.sex.F]}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SexChoice}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Form.HasSexError}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Form.IsFemale}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                                                        <Setter Property="Foreground" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </UniformGrid>
+                                <TextBlock Style="{StaticResource ErrorNote}" Text="{Binding Form.SexError}" Visibility="{Binding Form.HasSexError, Converter={StaticResource Visible}}" />
+                                <TextBlock Style="{StaticResource SmallNote}" Text="{Binding L[form.hint.sex]}" />
+                                <Border Background="{StaticResource Brush.PrimarySoft}" CornerRadius="8" Padding="14,10" Margin="0,12,0,0" Visibility="{Binding IsMinor, Converter={StaticResource Visible}}">
+                                    <TextBlock Text="{Binding L[form.minor]}" FontSize="13" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2 Name in Arabic -->
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,16">
+                                    <Border Style="{StaticResource StepPlate}">
+                                        <TextBlock Text="2" Foreground="White" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource SectionTitle}">
+                                        <Run Text="{Binding L[form.section.arabic], Mode=OneWay}" />
+                                        <Run Text="  ·  " Foreground="{StaticResource Brush.Muted}" />
+                                        <Run Text="كما في بطاقة التعريف" FontWeight="Normal" Foreground="{StaticResource Brush.Muted}" />
+                                    </TextBlock>
+                                </DockPanel>
+                                <Grid FlowDirection="RightToLeft">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentControl Content="{Binding Form.ArabicFamily}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                                    <ContentControl Grid.Column="2" Content="{Binding Form.ArabicGiven}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource SmallNote}" Text="{Binding L[form.arabicHint]}" Margin="0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 3 Contact -->
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,16">
+                                    <Border Style="{StaticResource StepPlate}">
+                                        <TextBlock Text="3" Foreground="White" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding L[form.section.contact]}" />
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentControl Content="{Binding Form.Phone}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                                    <ContentControl Grid.Column="2" Content="{Binding Form.Commune}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                                </Grid>
+                                <ContentControl Content="{Binding Form.Address}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 4 Category -->
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,16">
+                                    <Border Style="{StaticResource StepPlate}">
+                                        <TextBlock Text="4" Foreground="White" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding L[form.section.category]}" />
+                                        <TextBlock Style="{StaticResource RequiredStar}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Text="{Binding L[form.noCategory]}" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding HasNoCategory, Converter={StaticResource Visible}}" />
+                                <ItemsControl ItemsSource="{Binding Categories}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource CategoryPlate}" Command="{Binding Command}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Code}" FontSize="30" FontWeight="Black" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="6,0" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Style="{StaticResource ErrorNote}" Text="{Binding Form.CategoryError}" Visibility="{Binding Form.HasCategoryError, Converter={StaticResource Visible}}" />
+                                <TextBlock Text="{Binding L[form.categoryHint]}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                                <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DocumentsTitle}" FontSize="12" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Muted}" Margin="0,0,0,10" />
+                                        <ItemsControl ItemsSource="{Binding Documents}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border BorderThickness="2" CornerRadius="4" Padding="10,4" Margin="0,0,8,8">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.LineStrong}" />
+                                                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Muted}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsMandatory}" Value="True">
+                                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Ink}" />
+                                                                        <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Ink}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Bold" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Style="{StaticResource SmallNote}" Text="{Binding L[form.documentsLegend]}" Margin="0" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 5 Photo and notes -->
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,16">
+                                    <Border Style="{StaticResource StepPlate}">
+                                        <TextBlock Text="5" Foreground="White" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding L[form.section.more]}" />
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="300" />
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <DockPanel VerticalAlignment="Top">
+                                        <Border DockPanel.Dock="Left" Width="96" Height="120" CornerRadius="8" Background="{StaticResource Brush.PrimarySoft}" Margin="0,0,14,0" ClipToBounds="True">
+                                            <Grid>
+                                                <Image Source="{Binding Photo}" Stretch="UniformToFill" Visibility="{Binding HasPhoto, Converter={StaticResource Visible}}" />
+                                                <TextBlock Text="{Binding L[candidate.photo]}" Foreground="{StaticResource Brush.Primary}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoPhoto, Converter={StaticResource Visible}}" />
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding L[form.photoHint]}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                            <Button HorizontalAlignment="Left" Command="{Binding ChangePhotoCommand}" Content="{Binding L[form.pickPhoto]}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <ContentControl Grid.Column="2" Content="{Binding Form.Notes}" ContentTemplate="{StaticResource FormField}" Focusable="False" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- What saving does, and who may already be on file -->
+                    <StackPanel Grid.Column="2">
+                        <Border Background="#FFF7ED" BorderBrush="{StaticResource Brush.Warning}" BorderThickness="2" CornerRadius="12" Padding="16" Margin="0,0,0,16" Visibility="{Binding HasDuplicates, Converter={StaticResource Visible}}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <Viewbox DockPanel.Dock="Left" Width="24" Height="24" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Grid Width="26" Height="26">
+                                            <Path Data="M13,2.5 L24.5,23 L1.5,23 Z" Fill="White" Stroke="{StaticResource Brush.Danger}" StrokeThickness="3" StrokeLineJoin="Round" />
+                                            <Path Data="M13,10 L13,16 M13,19.2 L13,19.3" Stroke="{StaticResource Brush.Ink}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        </Grid>
+                                    </Viewbox>
+                                    <TextBlock Text="{Binding L[form.duplicate.title]}" FontSize="15" FontWeight="ExtraBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Duplicates}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,0,0,10">
+                                                <Border DockPanel.Dock="Left" Background="{StaticResource Brush.Primary}" CornerRadius="4" Padding="7,1" Margin="0,2,10,0" VerticalAlignment="Top" Visibility="{Binding HasCategory, Converter={StaticResource Visible}}">
+                                                    <TextBlock Text="{Binding CategoryCode}" Foreground="White" FontSize="12" FontWeight="ExtraBold" />
+                                                </Border>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Detail}" FontSize="13" TextWrapping="Wrap" />
+                                                    <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Command="{Binding OpenCommand}" Content="{Binding DataContext.L[form.duplicate.open], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding L[form.duplicate.hint]}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" HorizontalAlignment="Left" Command="{Binding DismissDuplicatesCommand}" Content="{Binding L[form.duplicate.other]}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}" Padding="16">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding L[form.preview.title]}" Margin="0,0,0,12" />
+                                <Border Background="{StaticResource Brush.Primary}" CornerRadius="10" Padding="4" Margin="0,0,0,14">
+                                    <Border BorderBrush="White" BorderThickness="3" CornerRadius="7" Padding="12,10">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Background="White" CornerRadius="6" Padding="10,4" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding CategoryCode}" Foreground="{StaticResource Brush.Primary}" FontSize="22" FontWeight="Black" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="{Binding L[file.category]}" Foreground="{StaticResource Brush.Primary}" FontSize="8" FontWeight="Black" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding PreviewCaption}" Foreground="#DCE7F5" FontSize="10" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding PreviewName}" Foreground="White" FontSize="18" FontWeight="Black" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding PreviewArabicName}" Foreground="#DCE7F5" FontSize="14" Visibility="{Binding HasPreviewArabicName, Converter={StaticResource Visible}}" />
+                                                <TextBlock Text="{Binding PreviewDetails}" Foreground="#DCE7F5" FontSize="12" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </Border>
+                                <DockPanel Margin="0,0,0,10">
+                                    <Viewbox DockPanel.Dock="Left" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Top">
+                                        <Grid Width="26" Height="26">
+                                            <Ellipse Fill="{StaticResource Brush.Primary}" />
+                                            <Path Data="M7.5,13.5 L11,17 L18.5,9" Stroke="White" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Grid>
+                                    </Viewbox>
+                                    <TextBlock Style="{StaticResource Check}" Text="{Binding L[form.step.number]}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <Viewbox DockPanel.Dock="Left" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Top">
+                                        <Grid Width="26" Height="26">
+                                            <Ellipse Fill="{StaticResource Brush.Primary}" />
+                                            <Path Data="M7.5,13.5 L11,17 L18.5,9" Stroke="White" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Grid>
+                                    </Viewbox>
+                                    <TextBlock Style="{StaticResource Check}" Text="{Binding EnrolmentStep}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <Viewbox DockPanel.Dock="Left" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Top">
+                                        <Grid Width="26" Height="26">
+                                            <Ellipse Fill="{StaticResource Brush.Primary}" />
+                                            <Path Data="M7.5,13.5 L11,17 L18.5,9" Stroke="White" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Grid>
+                                    </Viewbox>
+                                    <TextBlock Style="{StaticResource Check}" Text="{Binding DocumentsStep}" />
+                                </DockPanel>
+                                <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                                    <TextBlock Text="{Binding L[form.preview.fees]}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Actions, always in view -->
+        <Border Grid.Row="1" BorderBrush="{StaticResource Brush.Ink}" BorderThickness="2" CornerRadius="12" Padding="16,12" Margin="0,8,6,0" Background="{StaticResource Brush.Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Command="{Binding SaveAndNextCommand}" Content="{Binding L[form.saveAndNext]}" Margin="0,0,10,0" />
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Content="{Binding L[form.saveAndOpen]}" />
+                </StackPanel>
+                <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" FontSize="14" HorizontalAlignment="Left" Command="{Binding CancelCommand}" Content="{Binding L[file.cancel]}" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

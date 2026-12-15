@@ -305,7 +305,13 @@ namespace AutoEcole.Desktop.ViewModels
                 return;
             }
 
-            Done(L.Format("board.toast.enrolled", 1, Display(examOn)));
+            var message = L.Format("board.toast.enrolled", 1, Display(examOn));
+            if (_file != null && CandidatesBoardViewModel.ArabicNameMissing(_file.ArabicFamilyName, _file.ArabicGivenName))
+            {
+                message += " · " + L["exam.arabicMissing"];
+            }
+
+            Done(message);
         }
 
         private void Skip(string enrolmentId, string next)

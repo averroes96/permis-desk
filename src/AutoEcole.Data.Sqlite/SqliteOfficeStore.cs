@@ -35,7 +35,7 @@ SELECT COUNT(DISTINCT c.id)
 FROM candidates c
 JOIN enrolments e ON e.candidate_id = c.id
 JOIN candidate_documents d ON d.enrolment_id = e.id
-JOIN programme_document_requirements r ON r.programme_id = e.programme_id AND r.document_type_id = d.document_type_id AND r.is_mandatory = 1
+JOIN candidate_document_requirements r ON r.document_id = d.id AND r.is_mandatory = 1
 WHERE c.status = 'active'
   AND (d.status <> 'validated' OR (d.expiry_on IS NOT NULL AND d.expiry_on < $today));", new { today }),
                     TodaysLessons = (int)connection.ExecuteScalar<long>(@"

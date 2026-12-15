@@ -400,6 +400,7 @@
                                                                                 <Run Text="·" />
                                                                                 <Run Text="{Binding Sex, Mode=OneWay}" />
                                                                             </TextBlock>
+                                                                            <TextBlock Text="{Binding ArabicWarning}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Brush.Warning}" TextWrapping="Wrap" Visibility="{Binding HasArabicWarning, Converter={StaticResource Visible}}" />
                                                                         </StackPanel>
                                                                     </Button>
                                                                     <TextBlock Grid.Column="3" Style="{StaticResource Cell}" Text="{Binding BirthDate}" />

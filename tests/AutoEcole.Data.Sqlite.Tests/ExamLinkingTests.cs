@@ -104,7 +104,7 @@ public class FormerCandidatesTests
         ExamStoreTests.Enrol(candidates, userId, "Rahmani");
         Assert.Empty(exams.SetPhase(licensed, Phases.Licensed, userId, "2026-12-10T09:00:00"));
         var archivedCandidate = board.Rows().Single(row => row.EnrolmentId == archived).CandidateId;
-        editor.Archive(archivedCandidate, "2026-12-10T09:00:00");
+        editor.Archive(archivedCandidate, userId, "2026-12-10T09:00:00");
 
         Assert.Equal(new[] { "Rahmani" }, board.Rows().Select(row => row.FamilyName));
         var former = board.Former();
@@ -113,7 +113,7 @@ public class FormerCandidatesTests
         Assert.True(former[1].IsArchived);
         Assert.Equal("B", former[0].CategoryCode);
 
-        editor.Restore(archivedCandidate, "2026-12-11T09:00:00");
+        editor.Restore(archivedCandidate, userId, "2026-12-11T09:00:00");
         Assert.Contains(board.Rows(), row => row.EnrolmentId == archived);
     }
 

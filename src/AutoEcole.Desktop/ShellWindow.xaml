@@ -15,6 +15,9 @@
         WindowStartupLocation="CenterScreen"
         PreviewMouseDown="Window_PreviewMouseDown"
         PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="ShellVisible" />
+    </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="NavColumn" Width="0" />
@@ -207,10 +210,14 @@
         <views:ExamSessionsView x:Name="ExamSessionsBoard" Visibility="Collapsed" />
 
         <Grid x:Name="CandidatePanel" Visibility="Collapsed">
-            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
-                <!-- Header band and tabs, the Dossier tab included; alone it is the new-candidate form. -->
+            <!-- A candidate file: header band and tabs. -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ShowsFile, Converter={StaticResource ShellVisible}}"><StackPanel Margin="0,0,6,0">
                 <views:CandidateFileView x:Name="CandidateFileHost" />
             </StackPanel></ScrollViewer>
+            <!-- The new-candidate page, instead of a file. -->
+            <views:CandidateNewView DataContext="{Binding NewCandidate}" Visibility="{Binding DataContext.IsCreating, RelativeSource={RelativeSource AncestorType=Grid}, Converter={StaticResource ShellVisible}}" />
+            <!-- "Modifier le candidat", over the file. -->
+            <views:CandidateEditPanel DataContext="{Binding Edit}" />
         </Grid>
 
         <Grid x:Name="InstructorPanel" Visibility="Collapsed">

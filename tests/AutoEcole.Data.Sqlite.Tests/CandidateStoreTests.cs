@@ -16,7 +16,7 @@ public class CandidateStoreTests
         Assert.Equal("Chlef", store.Load(id).BirthPlace);
 
         draft.BirthPlace = "";
-        store.Update(id, draft, "2026-12-02T03:00:00");
+        store.Update(id, draft, CandidateRules.Changes(store.Load(id), draft), userId, "2026-12-02T03:00:00");
         Assert.Equal("", store.Load(id).BirthPlace);
     }
 
@@ -105,7 +105,7 @@ INSERT INTO financial_transactions (
             command.ExecuteNonQuery();
         }
 
-        store.Archive(candidateId, "2026-12-02T04:00:00");
+        store.Archive(candidateId, userId, "2026-12-02T04:00:00");
 
         Assert.Empty(store.Search("Benali"));
         var archived = store.Load(candidateId);

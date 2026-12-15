@@ -33,6 +33,7 @@ namespace AutoEcole.Desktop.ViewModels
         private readonly Func<Guid?> _currentUser;
         private readonly Func<string, string> _fullPath;
         private CandidateFile? _file;
+        private bool _creating;
         private string _enrolmentId = "";
         private string _tab = Overview;
         private string _preferredEnrolmentId = "";
@@ -52,12 +53,22 @@ namespace AutoEcole.Desktop.ViewModels
         private string _payNotes = "";
         private string _payError = "";
 
-        public CandidateFileViewModel(Localizer localizer, CandidateJourneyViewModel journey, CandidateDossierViewModel dossier, ExamEditor exams, LedgerEditor ledger,
+        public CandidateFileViewModel(Localizer localizer, CandidateJourneyViewModel journey, CandidateDossierViewModel dossier,
+            CandidateNewViewModel newCandidate, CandidateEditViewModel edit, ExamEditor exams, LedgerEditor ledger,
             LessonEditor lessons, Func<Guid?> currentUser, Func<string, string> fullPath)
         {
             L = localizer;
             Journey = journey;
             Dossier = dossier;
+            NewCandidate = newCandidate;
+            Edit = edit;
+            Dossier.EditRequested += (sender, args) =>
+            {
+                if (_file != null)
+                {
+                    Edit.Open(_file, _enrolmentId);
+                }
+            };
             Dossier.OpenEnrolmentRequested += (sender, enrolmentId) => SelectedEnrolmentId = enrolmentId;
             Dossier.EnrolmentOpened += (sender, enrolmentId) =>
             {
@@ -111,6 +122,18 @@ namespace AutoEcole.Desktop.ViewModels
 
         public CandidateDossierViewModel Dossier { get; }
 
+        /// <summary>The "Nouveau candidat" page, shown instead of a file.</summary>
+        public CandidateNewViewModel NewCandidate { get; }
+
+        /// <summary>The "Modifier le candidat" panel, over the file.</summary>
+        public CandidateEditViewModel Edit { get; }
+
+        /// <summary>The new-candidate page is shown.</summary>
+        public bool IsCreating => _creating;
+
+        /// <summary>A file (or nothing yet) is shown, not the new-candidate page.</summary>
+        public bool ShowsFile => !_creating;
+
         /// <summary>Asks the person to confirm; set by the shell (a message box).</summary>
         public Func<string, bool> Confirm { get; set; } = message => true;
 
@@ -139,7 +162,7 @@ namespace AutoEcole.Desktop.ViewModels
         public bool HasEnrolment => _enrolmentId.Length > 0;
 
         /// <summary>The Dossier tab shows, and alone for a new candidate or a file without enrolment.</summary>
-        public bool IsDossier => _file == null || _tab == FileTab || _enrolmentId.Length == 0;
+        public bool IsDossier => _file != null && (_tab == FileTab || _enrolmentId.Length == 0);
 
         public bool IsOverview => HasEnrolment && _tab == Overview;
 
@@ -352,6 +375,12 @@ namespace AutoEcole.Desktop.ViewModels
         {
             var sameCandidate = _file != null && _file.Id == file.Id;
             _file = file;
+            _creating = false;
+            if (!sameCandidate)
+            {
+                Edit.Close();
+            }
+
             if (!sameCandidate || file.Enrolments.All(enrolment => enrolment.Id != _enrolmentId))
             {
                 // The newest enrolment: the store lists them oldest first.
@@ -386,8 +415,10 @@ namespace AutoEcole.Desktop.ViewModels
             _entries = Array.Empty<LedgerRow>();
             _lessonRows = Array.Empty<LessonRecord>();
             Photo = null;
+            _creating = true;
+            Edit.Close();
             Journey.Clear();
-            Dossier.StartNew();
+            NewCandidate.Start();
             Rebuild();
         }
 
@@ -395,6 +426,8 @@ namespace AutoEcole.Desktop.ViewModels
         {
             Rebuild();
             Dossier.Relabel();
+            NewCandidate.Relabel();
+            Edit.Relabel();
         }
 
         private void LoadEnrolment()
@@ -432,7 +465,7 @@ namespace AutoEcole.Desktop.ViewModels
             BuildLessons();
             foreach (var name in new[]
             {
-                nameof(HasFile), nameof(HasEnrolment), nameof(IsDossier), nameof(IsOverview), nameof(IsExams), nameof(IsPayments),
+                nameof(HasFile), nameof(IsCreating), nameof(ShowsFile), nameof(HasEnrolment), nameof(IsDossier), nameof(IsOverview), nameof(IsExams), nameof(IsPayments),
                 nameof(IsLessons), nameof(Caption), nameof(Name), nameof(HeaderName), nameof(BackLabel), nameof(PayLabel), nameof(ArabicName), nameof(Details), nameof(CategoryCode), nameof(EnrolmentLine),
                 nameof(DelegationLine), nameof(HasManyEnrolments), nameof(SelectedEnrolmentId), nameof(HasExamHistory), nameof(HasNoExamHistory), nameof(ChargedText),
                 nameof(DiscountText), nameof(PaidText), nameof(BalanceText), nameof(HasBalanceDue), nameof(HasEntries), nameof(HasNoEntries), nameof(HasLessons), nameof(HasNoLessons), nameof(PayTitle)
