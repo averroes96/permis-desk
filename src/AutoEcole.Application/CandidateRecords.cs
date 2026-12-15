@@ -100,6 +100,15 @@ namespace AutoEcole.Application
         public string ExpiryOn { get; set; } = "";
 
         public string FileRelativePath { get; set; } = "";
+
+        /// <summary>yyyy-MM-dd the document was handed in (scan or paper), or empty.</summary>
+        public string SubmittedOn { get; set; } = "";
+
+        /// <summary>Free text; the reason when the document was refused.</summary>
+        public string Comments { get; set; } = "";
+
+        /// <summary>The document type has a validity date (a medical certificate): validating it needs one.</summary>
+        public bool HasExpiry { get; set; }
     }
 
     public sealed class EnrolmentRecord
@@ -190,7 +199,11 @@ namespace AutoEcole.Application
 
         void Archive(string candidateId, string savedAt);
 
-        void SetDocumentStatus(string documentId, string status, string expiryOn, Guid userId, string savedAt);
+        /// <summary>Brings an archived candidate back into the lists.</summary>
+        void Restore(string candidateId, string savedAt);
+
+        /// <param name="comments">The refusal reason; null leaves the comment as it is.</param>
+        void SetDocumentStatus(string documentId, string status, string expiryOn, Guid userId, string savedAt, string? comments = null);
 
         void AttachFile(string documentId, string relativePath, string sha256, string savedAt);
 
@@ -296,6 +309,100 @@ namespace AutoEcole.Application
         public void Archive(string candidateId, string savedAt)
         {
             _store.Archive(candidateId, savedAt);
+        }
+
+        public void Restore(string candidateId, string savedAt)
+        {
+            _store.Restore(candidateId, savedAt);
+        }
+
+        /// <summary>
+        /// Accepts or refuses a document handed in. Accepting one whose type has a validity date needs that date
+        /// (dd/MM/yyyy), not already past; refusing needs a reason, kept as the document's comment.
+        /// </summary>
+        public IReadOnlyList<string> ReviewDocument(string documentId, bool accepted, bool hasExpiry, string expiryOn, string reason, Guid userId, string today, string savedAt)
+        {
+            if (!accepted)
+            {
+                var why = (reason ?? "").Trim();
+                if (why.Length == 0)
+                {
+                    return new[] { "candidate.reasonRequired" };
+                }
+
+                _store.SetDocumentStatus(documentId, DocumentStatuses.Rejected, "", userId, savedAt, why);
+                return new string[0];
+            }
+
+            var iso = "";
+            var day = (expiryOn ?? "").Trim();
+            if (hasExpiry && day.Length == 0)
+            {
+                return new[] { "candidate.expiryRequired" };
+            }
+
+            if (day.Length > 0)
+            {
+                if (!DateTime.TryParseExact(day, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                {
+                    return new[] { "candidate.expiryDate" };
+                }
+
+                iso = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                if (string.CompareOrdinal(iso, today) < 0)
+                {
+                    return new[] { "candidate.expiryPast" };
+                }
+            }
+
+            _store.SetDocumentStatus(documentId, DocumentStatuses.Validated, iso, userId, savedAt, "");
+            return new string[0];
+        }
+
+        /// <summary>The original was handed in on paper: the document waits for its check.</summary>
+        public void MarkReceived(string documentId, Guid userId, string savedAt)
+        {
+            _store.SetDocumentStatus(documentId, DocumentStatuses.Submitted, "", userId, savedAt, "");
+        }
+
+        /// <summary>A scan was attached (or replaced): the document waits for its check again.</summary>
+        public void AttachFile(string documentId, string relativePath, string sha256, string savedAt)
+        {
+            _store.AttachFile(documentId, relativePath, sha256, savedAt);
+        }
+
+        /// <summary>Reuses the scan of the same document from another enrolment of the candidate.</summary>
+        public IReadOnlyList<string> CopyFile(string sourceDocumentId, string targetEnrolmentId, string savedAt)
+        {
+            try
+            {
+                _store.CopyFile(sourceDocumentId, targetEnrolmentId, savedAt);
+                return new string[0];
+            }
+            catch (InvalidOperationException exception) when (exception.Message.StartsWith("candidate.", StringComparison.Ordinal))
+            {
+                return new[] { exception.Message };
+            }
+        }
+
+        /// <summary>Opens a new enrolment in another category (one open enrolment per category).</summary>
+        public IReadOnlyList<string> Enrol(string candidateId, string categoryId, Guid userId, string savedAt, out string enrolmentId)
+        {
+            enrolmentId = "";
+            if (string.IsNullOrWhiteSpace(categoryId))
+            {
+                return new[] { "candidate.categoryMissing" };
+            }
+
+            try
+            {
+                enrolmentId = _store.Enrol(candidateId, categoryId, userId, savedAt);
+                return new string[0];
+            }
+            catch (InvalidOperationException exception) when (exception.Message.StartsWith("candidate.", StringComparison.Ordinal))
+            {
+                return new[] { exception.Message };
+            }
         }
 
         /// <summary>Records the delegation's file number and date (dd/MM/yyyy). Both empty clears them.</summary>

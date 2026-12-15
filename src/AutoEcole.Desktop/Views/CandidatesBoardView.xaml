@@ -1,6 +1,7 @@
 <UserControl x:Class="AutoEcole.Desktop.Views.CandidatesBoardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AutoEcole.Desktop">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
 
@@ -108,6 +109,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Header -->
@@ -127,7 +129,7 @@
         <ItemsControl Grid.Row="1" ItemsSource="{Binding Tabs}" Margin="0,0,-12,0">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <UniformGrid Columns="3" />
+                    <UniformGrid Columns="4" />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
@@ -169,7 +171,8 @@
                             </Border>
                             <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Label}" FontSize="18" FontWeight="Bold" />
-                                <TextBlock Text="{Binding Hint}" FontSize="13" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ArabicLabel}" FontSize="13" />
+                                <TextBlock Text="{Binding Hint}" FontSize="12" TextWrapping="Wrap" />
                             </StackPanel>
                             <TextBlock Grid.Column="2" Text="{Binding Count}" FontSize="30" FontWeight="Bold" VerticalAlignment="Center" />
                             <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Detail}" FontSize="12" FontWeight="SemiBold" Margin="0,8,0,0" />
@@ -183,8 +186,14 @@
         <StackPanel Grid.Row="2" Margin="0,14,0,0">
             <Border Background="{StaticResource Brush.PrimarySoft}" BorderBrush="{StaticResource Brush.Primary}" BorderThickness="2" CornerRadius="10" Padding="14,10">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Command="{Binding OpenSessionFormCommand}" Content="{Binding L[board.session.create]}" />
-                    <TextBlock Text="{Binding NextSessionText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SmallPrimary}" Command="{Binding OpenNextSessionCommand}" Content="{Binding L[board.session.see]}" Visibility="{Binding HasNextSession, Converter={StaticResource Visible}}" />
+                        <Button Style="{StaticResource SmallButton}" Command="{Binding NewSessionCommand}" Content="{Binding L[board.session.create]}" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding NextSessionText}" FontWeight="Bold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding NextSessionDetail}" FontSize="12" TextWrapping="Wrap" Visibility="{Binding HasNextSession, Converter={StaticResource Visible}}" />
+                    </StackPanel>
                 </DockPanel>
             </Border>
             <TextBlock Text="{Binding Error}" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding HasError, Converter={StaticResource Visible}}" />
@@ -192,7 +201,7 @@
 
         <!-- Filters and bulk actions -->
         <StackPanel Grid.Row="3" Margin="0,14,0,10">
-            <ItemsControl ItemsSource="{Binding Filters}">
+            <ItemsControl ItemsSource="{Binding Filters}" Visibility="{Binding HasFilters, Converter={StaticResource Visible}}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel />
@@ -255,14 +264,19 @@
                                             <ColumnDefinition Width="130" />
                                             <ColumnDefinition Width="300" />
                                         </Grid.ColumnDefinitions>
-                                        <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CanSelect, Converter={StaticResource Visible}}" />
                                         <Button Grid.Column="1" Style="{StaticResource NameLink}" Command="{Binding OpenCommand}" Margin="8,0" HorizontalAlignment="Left">
                                             <StackPanel Orientation="Horizontal">
                                                 <Border Width="36" Height="36" CornerRadius="6" Background="{StaticResource Brush.Primary}" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                                 <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                                                        <Border BorderBrush="{StaticResource Brush.Primary}" BorderThickness="1.5" CornerRadius="3" Padding="5,0" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding ShowPhase, Converter={StaticResource Visible}}">
+                                                            <TextBlock Text="{Binding PhaseText}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Primary}" />
+                                                        </Border>
+                                                    </StackPanel>
                                                     <TextBlock FontSize="12" Foreground="{StaticResource Brush.Muted}">
                                                         <Run Text="{Binding Subline, Mode=OneWay}" />
                                                         <Run Text="  " />
@@ -323,9 +337,18 @@
                                             <Border Background="{StaticResource Brush.Primary}" CornerRadius="4" Padding="8,4" VerticalAlignment="Center" Visibility="{Binding IsRegistered, Converter={StaticResource Visible}}">
                                                 <TextBlock Text="{Binding RegisteredText}" Foreground="White" FontSize="12" FontWeight="Bold" />
                                             </Border>
+                                            <Button Style="{StaticResource NameLink}" Command="{Binding WithdrawCommand}" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding CanWithdraw, Converter={StaticResource Visible}}">
+                                                <TextBlock Text="{Binding DataContext.L[sessions.withdraw], RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{StaticResource Brush.Muted}" FontSize="12" FontWeight="Bold" TextDecorations="Underline" />
+                                            </Button>
                                             <Button Style="{StaticResource SmallPrimary}" Command="{Binding EnrolCommand}" Content="{Binding DataContext.L[board.enrol], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanEnrol, Converter={StaticResource Visible}}" />
-                                            <TextBlock Text="{Binding BlockReason}" Foreground="{StaticResource Brush.Warning}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Visibility="{Binding IsBlocked, Converter={StaticResource Visible}}" />
-                                            <Button Style="{StaticResource SmallButton}" Command="{Binding AdvanceCommand}" Content="{Binding AdvanceText}" ToolTip="{Binding AdvanceHint}" />
+                                            <Button Style="{StaticResource NameLink}" Command="{Binding BlockCommand}" Margin="0,0,8,0" VerticalAlignment="Center" Visibility="{Binding IsBlocked, Converter={StaticResource Visible}}">
+                                                <TextBlock Text="{Binding BlockReason}" Foreground="{StaticResource Brush.Warning}" FontSize="12" FontWeight="Bold" TextDecorations="Underline" />
+                                            </Button>
+                                            <Button Style="{StaticResource SmallButton}" Command="{Binding AdvanceCommand}" Content="{Binding AdvanceText}" ToolTip="{Binding AdvanceHint}" Visibility="{Binding CanAdvance, Converter={StaticResource Visible}}" />
+                                            <Border CornerRadius="4" Padding="8,4" VerticalAlignment="Center" BorderBrush="{StaticResource Brush.Primary}" BorderThickness="2" Visibility="{Binding IsFormer, Converter={StaticResource Visible}}">
+                                                <TextBlock Text="{Binding FormerText}" Foreground="{StaticResource Brush.Primary}" FontSize="12" FontWeight="Bold" />
+                                            </Border>
+                                            <Button Style="{StaticResource SmallButton}" Command="{Binding RestoreCommand}" Content="{Binding DataContext.L[board.restore], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanRestore, Converter={StaticResource Visible}}" />
                                         </WrapPanel>
                                     </Grid>
                                 </Border>
@@ -337,38 +360,105 @@
             </Grid>
         </Border>
 
+        <!-- What "Admis →" does -->
+        <TextBlock Grid.Row="6" Text="{Binding AdvanceNote}" Style="{StaticResource MutedText}" FontSize="12" Margin="0,8,0,0" />
+
         <!-- Toast -->
-        <Border Grid.RowSpan="6" Background="{StaticResource Brush.Ink}" CornerRadius="10" Padding="18,11" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" IsHitTestVisible="False" Visibility="{Binding HasToast, Converter={StaticResource Visible}}">
+        <Border Grid.RowSpan="7" Background="{StaticResource Brush.Ink}" CornerRadius="10" Padding="18,11" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" IsHitTestVisible="False" Visibility="{Binding HasToast, Converter={StaticResource Visible}}">
             <TextBlock Text="{Binding Toast}" Foreground="White" FontWeight="SemiBold" />
         </Border>
 
-        <!-- New session form -->
-        <Grid Grid.RowSpan="6" Background="#990F172A" Visibility="{Binding IsSessionFormOpen, Converter={StaticResource Visible}}">
-            <Border Background="{StaticResource Brush.Card}" CornerRadius="12" Padding="24" Width="460" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <!-- Enrolment dialog: who goes on which list, who is left out and why; creates the session when there is none -->
+        <Grid Grid.RowSpan="7" Background="#990F172A" Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}}">
+            <Border Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Ink}" BorderThickness="3" CornerRadius="12" Width="560" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding L[board.session.title]}" />
-                    <TextBlock Style="{StaticResource MutedText}" Text="{Binding L[board.session.explain]}" Margin="0,4,0,14" />
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[board.session.centre]}" Margin="0,0,0,6" />
-                    <TextBox Text="{Binding SessionCentre, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="16" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[board.session.examDate]}" Margin="0,0,0,6" />
-                            <TextBox Text="{Binding SessionExamDate, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Background="{StaticResource Brush.Primary}" CornerRadius="9,9,0,0" Padding="22,14">
+                        <TextBlock Text="{Binding DialogTitle}" Foreground="White" FontSize="18" FontWeight="ExtraBold" />
+                    </Border>
+                    <ScrollViewer MaxHeight="460" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="22,16,22,6">
+                            <ItemsControl ItemsSource="{Binding DialogCandidates}" Visibility="{Binding HasDialogCandidates, Converter={StaticResource Visible}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,10">
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Right" BorderBrush="{StaticResource Brush.Primary}" BorderThickness="2" CornerRadius="4" Padding="8,3" VerticalAlignment="Top" Margin="10,0,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Exam}" Foreground="{StaticResource Brush.Primary}" FontSize="12" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+                                                        <TextBlock Text="{Binding ExamArabic}" Foreground="{StaticResource Brush.Primary}" FontSize="11" HorizontalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="ExtraBold" FontSize="15" />
+                                                    <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource Brush.Muted}" />
+                                                    <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                        <Run Text="{Binding LastExam, Mode=OneWay}" Foreground="{StaticResource Brush.Muted}" />
+                                                        <Run Text=" · " Foreground="{StaticResource Brush.Muted}" />
+                                                        <Run Text="{Binding Balance, Mode=OneWay}" FontWeight="Bold">
+                                                            <Run.Style>
+                                                                <Style TargetType="Run">
+                                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Primary}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Owes}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Run.Style>
+                                                        </Run>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <StackPanel Visibility="{Binding HasDialogSkipped, Converter={StaticResource Visible}}" Margin="0,0,0,12">
+                                <TextBlock Text="{Binding L[board.dialog.skipped]}" FontSize="12" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Warning}" Margin="0,0,0,4" />
+                                <ItemsControl ItemsSource="{Binding DialogSkipped}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,2" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <StackPanel Visibility="{Binding HasSessionChoices, Converter={StaticResource Visible}}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[board.dialog.session]}" Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding SessionChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedSessionId}" />
+                                <TextBlock Text="{Binding PlacementText}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </StackPanel>
+
+                            <StackPanel Visibility="{Binding NeedsNewSession, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding NoSessionText}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                <TextBlock Style="{StaticResource MutedText}" FontSize="12" Text="{Binding L[board.session.explain]}" Margin="0,0,0,10" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[board.session.centre]}" Margin="0,0,0,6" />
+                                <TextBox Text="{Binding SessionCentre, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[board.session.examDate]}" Margin="0,0,0,6" />
+                                        <local:DateField Value="{Binding SessionExamDate, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[board.session.depositDate]}" Margin="0,0,0,6" />
+                                        <local:DateField Value="{Binding SessionDepositDate, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding DialogError}" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="{Binding HasDialogError, Converter={StaticResource Visible}}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[board.session.depositDate]}" Margin="0,0,0,6" />
-                            <TextBox Text="{Binding SessionDepositDate, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock Text="{Binding SessionError}" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="{Binding HasSessionError, Converter={StaticResource Visible}}" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-                        <Button Command="{Binding CancelSessionCommand}" Content="{Binding L[board.cancel]}" Margin="0,0,10,0" />
-                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveSessionCommand}" Content="{Binding L[candidate.save]}" />
+                    </ScrollViewer>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="22,10,22,18">
+                        <Button Command="{Binding CancelDialogCommand}" Content="{Binding L[board.cancel]}" Margin="0,0,10,0" />
+                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding ConfirmDialogCommand}" Content="{Binding ConfirmText}" IsEnabled="{Binding CanConfirm}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

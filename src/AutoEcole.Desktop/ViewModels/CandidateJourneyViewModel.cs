@@ -26,6 +26,7 @@ namespace AutoEcole.Desktop.ViewModels
         private CandidateFile? _file;
         private string _enrolmentId = "";
         private long _balanceMinor;
+        private bool _requirePaid;
         private Dictionary<string, IReadOnlyList<ExamRecord>> _attempts = new Dictionary<string, IReadOnlyList<ExamRecord>>();
         private IReadOnlyList<ExamSessionSummary> _upcoming = Array.Empty<ExamSessionSummary>();
         private string _error = "";
@@ -77,10 +78,12 @@ namespace AutoEcole.Desktop.ViewModels
             _attempts = file.Enrolments.Where(enrolment => enrolment.Id == enrolmentId)
                 .ToDictionary(enrolment => enrolment.Id, enrolment => _exams.Attempts(enrolment.Id));
             _balanceMinor = enrolmentId.Length == 0 ? 0 : _ledger.Statement(enrolmentId).BalanceMinor;
-            _upcoming = _sessions.Sessions(Today())
-                .Where(session => session.Status != SessionStatuses.Completed)
-                .OrderBy(session => session.ExamOn)
+            var today = Today();
+            _upcoming = _sessions.Sessions(today)
+                .Where(session => ExamSessionRules.IsOpen(session, today))
+                .OrderBy(session => session.ExamOn, StringComparer.Ordinal)
                 .ToList();
+            _requirePaid = _sessions.Settings().RequirePaid;
             Error = "";
             Rebuild();
         }
@@ -132,9 +135,12 @@ namespace AutoEcole.Desktop.ViewModels
             var nextLabel = next == Phases.Licensed ? L["journey.step.licensed"] : L["exam.type." + next];
             var mandatory = enrolment.Documents.Where(document => document.Mandatory).ToList();
             var missing = mandatory.Count(document => document.Status != DocumentStatuses.Validated);
-            var session = _upcoming.FirstOrDefault(item => item.CategoryCode == enrolment.CategoryCode);
+            var session = ExamSessionRules.OpenFor(_upcoming, enrolment.CategoryCode, Today()).FirstOrDefault();
             var pending = journey.PendingExam;
             var enrolmentId = enrolment.Id;
+            // No licence without full payment: the circulation exam always needs the account settled, the others by setting.
+            var paymentBlocks = _balanceMinor > 0 && (_requirePaid || phase == Phases.Circulation);
+            var examDayCame = pending != null && string.CompareOrdinal(pending.ExamOn, Today()) <= 0;
             var card = new EnrolmentJourneyViewModel
             {
                 EnrolmentId = enrolmentId,
@@ -153,11 +159,16 @@ namespace AutoEcole.Desktop.ViewModels
                 IsRegistered = pending != null,
                 RegisteredText = pending == null ? "" : L.Format("journey.registered", Display(pending.ExamOn), pending.CentreName),
                 AdmitLabel = L.Format("journey.admit", nextLabel),
-                IsBlocked = pending == null && missing > 0,
-                BlockedText = L.Format("journey.blocked", missing),
-                CanEnrol = pending == null && missing == 0 && session != null,
+                IsBlocked = pending == null && (missing > 0 || paymentBlocks),
+                BlockedText = missing > 0
+                    ? L.Format("journey.blocked", missing)
+                    : L.Format(phase == Phases.Circulation ? "journey.blockedLicence" : "journey.blockedBalance", Money(_balanceMinor)),
+                BlockedByBalance = pending == null && missing == 0 && paymentBlocks,
+                CanRecord = pending != null && examDayCame,
+                CanWithdraw = pending != null && !examDayCame,
+                CanEnrol = pending == null && missing == 0 && !paymentBlocks && session != null,
                 EnrolLabel = session == null ? "" : L.Format("journey.enrol", Display(session.ExamOn), session.CentreName),
-                HasNoSession = pending == null && missing == 0 && session == null,
+                HasNoSession = pending == null && missing == 0 && !paymentBlocks && session == null,
                 SkipLabel = L.Format("journey.skip", nextLabel),
                 DocumentsText = L.Format("journey.documents", mandatory.Count - missing, mandatory.Count),
                 DocumentsComplete = missing == 0,
@@ -195,6 +206,7 @@ namespace AutoEcole.Desktop.ViewModels
                 card.PassCommand = new RelayCommand(() => Record(examinationId, ExamResults.Passed, next));
                 card.FailCommand = new RelayCommand(() => Record(examinationId, ExamResults.Failed, next));
                 card.AbsentCommand = new RelayCommand(() => Record(examinationId, ExamResults.Absent, next));
+                card.WithdrawCommand = new RelayCommand(() => Withdraw(examinationId));
             }
 
             if (session != null)
@@ -266,6 +278,17 @@ namespace AutoEcole.Desktop.ViewModels
                 : next == Phases.Licensed
                     ? L.Format("board.toast.licensed", name)
                     : L.Format("board.toast.advanced", name, L["exam.type." + next]));
+        }
+
+        private void Withdraw(string examinationId)
+        {
+            var saved = _sessions.Withdraw(examinationId, Now());
+            if (Failed(saved.Errors))
+            {
+                return;
+            }
+
+            Done(L.Format("sessions.toast.withdrawn", Name()));
         }
 
         private void Enrol(string sessionId, string examOn, string enrolmentId)
@@ -443,6 +466,17 @@ namespace AutoEcole.Desktop.ViewModels
         public RelayCommand SaveDelegationCommand { get; set; } = Nothing;
 
         public RelayCommand PayCommand { get; set; } = Nothing;
+
+        public RelayCommand WithdrawCommand { get; set; } = Nothing;
+
+        /// <summary>Booked, and the exam day has come: the result can be recorded.</summary>
+        public bool CanRecord { get; set; }
+
+        /// <summary>Booked, exam still to come: the candidate can be taken off the list.</summary>
+        public bool CanWithdraw { get; set; }
+
+        /// <summary>Only the balance stands in the way: "Encaisser" is offered beside the message.</summary>
+        public bool BlockedByBalance { get; set; }
 
         public string BalanceText { get; set; } = "";
 

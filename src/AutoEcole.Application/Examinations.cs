@@ -117,6 +117,12 @@ namespace AutoEcole.Application
         public int PracticalMinutes { get; set; }
 
         public List<ExamDocumentFact> Documents { get; set; } = new List<ExamDocumentFact>();
+
+        /// <summary>What the enrolment still owes, in centimes (0 or less: settled).</summary>
+        public long BalanceMinor { get; set; }
+
+        /// <summary>School setting: every exam needs the account settled first. The circulation exam always does.</summary>
+        public bool RequirePaid { get; set; }
     }
 
     public sealed class BlockingDocument
@@ -233,6 +239,12 @@ namespace AutoEcole.Application
             if (decision.Documents.Count > 0)
             {
                 decision.Reasons.Add("exam.document");
+            }
+
+            // No licence without full payment: the last exam always needs the account settled; the others when the school says so.
+            if (snapshot.BalanceMinor > 0 && (snapshot.ExamType == ExamTypes.Circulation || snapshot.RequirePaid))
+            {
+                decision.Reasons.Add(snapshot.ExamType == ExamTypes.Circulation ? "exam.balanceLicence" : "exam.balance");
             }
 
             decision.Accepted = decision.Reasons.Count == 0;

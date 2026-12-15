@@ -33,37 +33,6 @@
             <Setter Property="Margin" Value="6,0,0,0" />
         </Style>
 
-        <!-- White plate on the blue header band. -->
-        <Style x:Key="BandButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource Brush.Primary}" />
-            <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="White" />
-            <Setter Property="Padding" Value="16,8" />
-            <Setter Property="MinHeight" Value="40" />
-            <Setter Property="FontWeight" Value="ExtraBold" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Opacity" Value="0.88" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="BandOutline" TargetType="Button" BasedOn="{StaticResource BandButton}">
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-
         <Style x:Key="LinkButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -192,52 +161,71 @@
     </UserControl.Resources>
 
     <StackPanel>
-        <!-- Breadcrumb back to the board -->
-        <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,0,0,10" Command="{Binding BackCommand}" Content="{Binding L[file.back]}" />
+        <!-- Breadcrumb back to the board: CANDIDATS › NAME -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Style="{StaticResource LinkButton}" Command="{Binding BackCommand}">
+                <TextBlock Text="{Binding BackLabel}" FontSize="12" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Muted}" />
+            </Button>
+            <TextBlock Text=" › " FontSize="12" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" Visibility="{Binding HasFile, Converter={StaticResource Visible}}" />
+            <TextBlock Text="{Binding HeaderName}" FontSize="12" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Ink}" VerticalAlignment="Center" Visibility="{Binding HasFile, Converter={StaticResource Visible}}" />
+        </StackPanel>
 
         <StackPanel Visibility="{Binding HasFile, Converter={StaticResource Visible}}">
-            <!-- Header band -->
-            <Border Background="{StaticResource Brush.Primary}" CornerRadius="12" Padding="20,18">
-                <StackPanel>
+            <!-- Header band: a sign plate, white border inside the blue -->
+            <Border Background="{StaticResource Brush.Primary}" CornerRadius="12" Padding="5">
+                <Border BorderBrush="White" BorderThickness="3" CornerRadius="8" Padding="20,18">
                     <DockPanel>
-                        <Border DockPanel.Dock="Left" Width="76" Height="76" CornerRadius="8" Background="White" Margin="0,0,18,0" VerticalAlignment="Top" ClipToBounds="True">
+                        <Border DockPanel.Dock="Left" Width="76" Height="76" CornerRadius="8" Background="White" Margin="0,0,18,0" VerticalAlignment="Center" ClipToBounds="True">
                             <Grid>
                                 <Image Source="{Binding Photo}" Stretch="UniformToFill" Visibility="{Binding HasPhoto, Converter={StaticResource Visible}}" />
                                 <TextBlock Text="{Binding L[candidate.photo]}" Foreground="{StaticResource Brush.Primary}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoPhoto, Converter={StaticResource Visible}}" />
                             </Grid>
                         </Border>
-                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top" Margin="18,0,0,0">
-                            <Button Style="{StaticResource BandButton}" Command="{Binding PayCommand}" Content="{Binding L[file.pay]}" Margin="0,0,0,8" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}" />
-                            <Button Style="{StaticResource BandOutline}" Command="{Binding PrintProgressCommand}" Content="{Binding L[file.printProgress]}" Margin="0,0,0,8" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}" />
-                            <Button Style="{StaticResource BandOutline}" Command="{Binding PrintCardCommand}" Content="{Binding L[journey.printCard]}" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}" />
-                        </StackPanel>
-                        <Border DockPanel.Dock="Right" BorderBrush="White" BorderThickness="3" CornerRadius="8" Width="76" Padding="4,6" VerticalAlignment="Top" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
+                        <Border DockPanel.Dock="Right" Background="White" CornerRadius="6" Padding="14,6" Margin="18,0,0,0" VerticalAlignment="Center" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
                             <StackPanel>
-                                <TextBlock Text="{Binding CategoryCode}" Foreground="White" FontSize="30" FontWeight="ExtraBold" HorizontalAlignment="Center" />
-                                <TextBlock Text="{Binding L[file.category]}" Foreground="White" FontSize="10" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+                                <TextBlock Text="{Binding CategoryCode}" Foreground="{StaticResource Brush.Primary}" FontSize="28" FontWeight="Black" HorizontalAlignment="Center" />
+                                <TextBlock Text="{Binding L[file.category]}" Foreground="{StaticResource Brush.Primary}" FontSize="10" FontWeight="Black" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Caption}" Foreground="{StaticResource Brush.SidebarMuted}" FontSize="12" FontWeight="ExtraBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Name}" Foreground="White" FontSize="26" FontWeight="ExtraBold" TextWrapping="Wrap" Margin="0,2,0,0" />
-                            <TextBlock Text="{Binding ArabicName}" Foreground="White" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Details}" Foreground="{StaticResource Brush.SidebarMuted}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding Caption}" Foreground="#DCE7F5" FontSize="12" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                            <WrapPanel Margin="0,4,0,0">
+                                <TextBlock Text="{Binding HeaderName}" Foreground="White" FontSize="30" FontWeight="Black" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Bottom" />
+                                <TextBlock Text="{Binding ArabicName}" Foreground="#DCE7F5" FontSize="18" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding Details}" Foreground="#DCE7F5" FontSize="14" TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
                     </DockPanel>
-                    <Border BorderBrush="#4D7CC0" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,12,0,0">
-                        <StackPanel>
-                            <DockPanel>
-                                <ComboBox DockPanel.Dock="Right" Width="260" ItemsSource="{Binding EnrolmentChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedEnrolmentId}" Visibility="{Binding HasManyEnrolments, Converter={StaticResource Visible}}" />
-                                <TextBlock Text="{Binding EnrolmentLine}" Foreground="White" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                            </DockPanel>
-                            <TextBlock Text="{Binding DelegationLine}" Foreground="{StaticResource Brush.SidebarMuted}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                </Border>
             </Border>
 
+            <!-- INSCRIPTION: which enrolment, its delegation file, printing and payment -->
+            <DockPanel Margin="0,12,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
+                    <Button Margin="0,0,10,0" Click="PrintButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding L[file.print]}" VerticalAlignment="Center" />
+                            <Path Data="M0,0 L8,0 L4,5 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="8,1,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{Binding L[file.printProgress]}" Command="{Binding PrintProgressCommand}" />
+                                <MenuItem Header="{Binding L[journey.printCard]}" Command="{Binding PrintCardCommand}" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding PayCommand}" Content="{Binding PayLabel}" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Left" Text="{Binding L[file.enrolmentCaption]}" FontSize="13" FontWeight="ExtraBold" Foreground="#475569" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox DockPanel.Dock="Left" Width="260" Margin="0,0,12,0" VerticalAlignment="Center" ItemsSource="{Binding EnrolmentChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedEnrolmentId}" Visibility="{Binding HasManyEnrolments, Converter={StaticResource Visible}}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding EnrolmentLine}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Brush.Ink}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding DelegationLine}" FontSize="13" Foreground="#475569" TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+
             <!-- Tabs -->
-            <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1" Margin="0,8,0,16">
+            <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1" Margin="0,16,0,16">
                 <ItemsControl ItemsSource="{Binding Tabs}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -555,5 +543,8 @@
                 </StackPanel>
             </StackPanel>
         </StackPanel>
+
+        <!-- Dossier: documents, identity, enrolment. Alone for a new candidate. -->
+        <views:CandidateDossierView DataContext="{Binding Dossier}" Visibility="{Binding DataContext.IsDossier, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}" />
     </StackPanel>
 </UserControl>

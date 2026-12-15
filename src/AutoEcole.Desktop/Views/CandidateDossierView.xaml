@@ -1,0 +1,590 @@
+<UserControl x:Class="AutoEcole.Desktop.Views.CandidateDossierView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AutoEcole.Desktop">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+
+        <Style x:Key="Caps" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Muted}" />
+        </Style>
+
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="Margin" Value="0,0,0,16" />
+        </Style>
+
+        <Style x:Key="Field" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+
+        <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,6,4" />
+        </Style>
+
+        <Style x:Key="SmallPrimary" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Padding" Value="12,3" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,6,4" />
+        </Style>
+
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Primary}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,8,4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="0,5">
+                            <TextBlock Text="{TemplateBinding Content}" TextDecorations="Underline" TextWrapping="Wrap" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Chip" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" CornerRadius="16" Padding="12,5">
+                            <ContentPresenter RecognizesAccessKey="False" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="ExtraBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StatusPlate" TargetType="Border">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
+            <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Danger}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusKey}" Value="validated">
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                    <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                    <Setter Property="TextElement.Foreground" Value="White" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="submitted">
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Warning}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKey}" Value="under_review">
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Warning}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMandatory}" Value="False">
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Neutral}" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Neutral}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Box" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock Text="{Binding Error}" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="{Binding HasError, Converter={StaticResource Visible}}" />
+
+        <!-- Ready for the next exam, or what blocks it -->
+        <Border CornerRadius="12" Padding="18,14" Margin="0,0,0,18" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Ink}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Complete}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource Brush.Primary}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="TextElement.Foreground" Value="White" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <Border DockPanel.Dock="Right" BorderThickness="2" CornerRadius="4" Padding="8,3" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Complete}" Value="True">
+                                    <Setter Property="BorderBrush" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding MandatoryText}" FontSize="12" FontWeight="ExtraBold" />
+                </Border>
+                <Viewbox DockPanel.Dock="Left" Width="30" Height="30" Margin="0,0,14,0" VerticalAlignment="Center">
+                    <Grid Width="26" Height="26">
+                        <Grid Visibility="{Binding Complete, Converter={StaticResource Visible}}">
+                            <Ellipse Fill="White" />
+                            <Path Data="M7.5,13.5 L11,17 L18.5,9" Stroke="{StaticResource Brush.Primary}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                        </Grid>
+                        <Grid Visibility="{Binding Incomplete, Converter={StaticResource Visible}}">
+                            <Path Data="M13,2.5 L24.5,23 L1.5,23 Z" Fill="White" Stroke="{StaticResource Brush.Danger}" StrokeThickness="3" StrokeLineJoin="Round" />
+                            <Path Data="M13,10 L13,16 M13,19.2 L13,19.3" Stroke="{StaticResource Brush.Ink}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Grid>
+                    </Grid>
+                </Viewbox>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding BandTitle}" FontSize="16" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding BandText}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="380" />
+            </Grid.ColumnDefinitions>
+
+            <!-- New candidate: a short word where the documents will be -->
+            <Border Style="{StaticResource Card}" VerticalAlignment="Top" Visibility="{Binding IsNew, Converter={StaticResource Visible}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="{Binding L[candidate.new]}" FontSize="20" />
+                    <TextBlock Text="{Binding L[dossier.newHint]}" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Documents -->
+            <StackPanel Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
+                <DockPanel Margin="0,0,0,12">
+                    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Filters}" VerticalAlignment="Bottom">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Chip}" Command="{Binding Command}" Content="{Binding Label}" Margin="6,0,0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{Binding L[dossier.documents]}" />
+                        <TextBlock Text="{Binding L[dossier.documentsHint]}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Background="{StaticResource Brush.Ink}" CornerRadius="8,8,0,0" Padding="0,9">
+                    <Grid TextElement.Foreground="White" TextElement.FontWeight="Bold" TextElement.FontSize="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="112" />
+                            <ColumnDefinition Width="230" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Margin="14,0" Text="{Binding L[dossier.col.document]}" />
+                        <TextBlock Grid.Column="1" Margin="10,0" Text="{Binding L[dossier.col.status]}" />
+                        <TextBlock Grid.Column="2" Margin="10,0" Text="{Binding L[dossier.col.submitted]}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="3" Margin="10,0" Text="{Binding L[dossier.col.expiry]}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="4" Margin="10,0" Text="{Binding L[dossier.col.actions]}" />
+                    </Grid>
+                </Border>
+                <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="1,0,1,1" CornerRadius="0,0,8,8" Background="{StaticResource Brush.Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding L[dossier.noDocuments]}" Foreground="{StaticResource Brush.Muted}" Margin="14,12" Visibility="{Binding HasNoDocuments, Converter={StaticResource Visible}}" />
+                        <ItemsControl ItemsSource="{Binding Documents}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1" Padding="0,10">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource Brush.PrimarySoft}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="96" />
+                                                <ColumnDefinition Width="112" />
+                                                <ColumnDefinition Width="230" />
+                                            </Grid.ColumnDefinitions>
+                                            <DockPanel Margin="14,0,8,0">
+                                                <!-- Sign-like mark -->
+                                                <Viewbox DockPanel.Dock="Left" Width="24" Height="24" Margin="0,0,12,0" VerticalAlignment="Top">
+                                                    <Grid Width="26" Height="26">
+                                                        <Grid>
+                                                            <Grid.Style>
+                                                                <Style TargetType="Grid">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Mark}" Value="ok">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Grid.Style>
+                                                            <Ellipse Fill="{StaticResource Brush.Primary}" />
+                                                            <Path Data="M7.5,13.5 L11,17 L18.5,9" Stroke="White" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                                        </Grid>
+                                                        <Grid>
+                                                            <Grid.Style>
+                                                                <Style TargetType="Grid">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Mark}" Value="check">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Grid.Style>
+                                                            <Path Data="M13,2.5 L24.5,23 L1.5,23 Z" Fill="White" Stroke="{StaticResource Brush.Danger}" StrokeThickness="3" StrokeLineJoin="Round" />
+                                                            <Path Data="M13,10 L13,16 M13,19.2 L13,19.3" Stroke="{StaticResource Brush.Ink}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                        </Grid>
+                                                        <Grid>
+                                                            <Grid.Style>
+                                                                <Style TargetType="Grid">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Mark}" Value="missing">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Grid.Style>
+                                                            <Ellipse Fill="White" Stroke="{StaticResource Brush.Danger}" StrokeThickness="3.4" Margin="1.5" />
+                                                            <Path Data="M7,19 L19,7" Stroke="{StaticResource Brush.Danger}" StrokeThickness="3.4" />
+                                                        </Grid>
+                                                        <Ellipse Stroke="{StaticResource Brush.LineStrong}" StrokeThickness="2.4" StrokeDashArray="1.6 1.2" Margin="2">
+                                                            <Ellipse.Style>
+                                                                <Style TargetType="Ellipse">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Mark}" Value="optional">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Ellipse.Style>
+                                                        </Ellipse>
+                                                    </Grid>
+                                                </Viewbox>
+                                                <StackPanel>
+                                                    <TextBlock TextWrapping="Wrap">
+                                                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="Bold" />
+                                                        <Run Text="  " />
+                                                        <Run Text="{Binding Tag, Mode=OneWay}" FontSize="10" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Muted}" />
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding ArabicName}" FontSize="12" Foreground="{StaticResource Brush.Muted}" />
+                                                    <TextBlock Text="{Binding Note}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding HasNote, Converter={StaticResource Visible}}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <Border Grid.Column="1" Margin="10,0" VerticalAlignment="Top" Style="{StaticResource StatusPlate}">
+                                                <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="ExtraBold" />
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Margin="10,2" Text="{Binding Submitted}" />
+                                            <TextBlock Grid.Column="3" Margin="10,2" Text="{Binding Expiry}" TextWrapping="Wrap">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource Brush.Muted}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ExpiryState}" Value="set">
+                                                                <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+                                                                <Setter Property="FontWeight" Value="Bold" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding ExpiryState}" Value="soon">
+                                                                <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                                                                <Setter Property="FontWeight" Value="Bold" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding ExpiryState}" Value="past">
+                                                                <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                                                <Setter Property="FontWeight" Value="Bold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <WrapPanel Grid.Column="4" Margin="10,0,8,0" VerticalAlignment="Top">
+                                                <Button Style="{StaticResource SmallPrimary}" Command="{Binding ReviewCommand}" Content="{Binding DataContext.L[dossier.review], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReview, Converter={StaticResource Visible}}" />
+                                                <Button Style="{StaticResource SmallButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Command="{Binding AttachCommand}" Content="{Binding DataContext.L[dossier.attach], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanAttach, Converter={StaticResource Visible}}" />
+                                                <Button Style="{StaticResource SmallButton}" Command="{Binding PaperCommand}" Content="{Binding DataContext.L[dossier.paper], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanAttach, Converter={StaticResource Visible}}" />
+                                                <Button Style="{StaticResource LinkButton}" Command="{Binding CopyCommand}" Content="{Binding CopyLabel}" Visibility="{Binding CanCopy, Converter={StaticResource Visible}}" />
+                                                <Button Style="{StaticResource SmallButton}" Command="{Binding ViewCommand}" Content="{Binding DataContext.L[dossier.view], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanView, Converter={StaticResource Visible}}" />
+                                                <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" Command="{Binding ReplaceCommand}" Content="{Binding DataContext.L[dossier.replace], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReplace, Converter={StaticResource Visible}}" />
+                                            </WrapPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding L[dossier.rule]}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,8,0,14" />
+
+                <!-- Check of the document picked -->
+                <Border Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Ink}" BorderThickness="3" CornerRadius="12" Padding="18" Margin="0,0,0,16" Visibility="{Binding IsReviewing, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Caps}" Text="{Binding L[dossier.reviewTitle]}" />
+                        <TextBlock Text="{Binding ReviewName}" FontSize="20" FontWeight="ExtraBold" Margin="0,2,0,0" TextWrapping="Wrap" />
+                        <DockPanel Margin="0,2,0,12">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Command="{Binding ViewReviewFileCommand}" Content="{Binding L[dossier.openScan]}" Visibility="{Binding ReviewHasFile, Converter={StaticResource Visible}}" />
+                            <TextBlock Text="{Binding ReviewDetail}" FontSize="13" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                        <StackPanel Visibility="{Binding ReviewHasExpiry, Converter={StaticResource Visible}}" Margin="0,0,0,12" HorizontalAlignment="Left" Width="260">
+                            <TextBlock Style="{StaticResource Field}" Text="{Binding L[dossier.validUntil]}" />
+                            <local:DateField Value="{Binding ReviewExpiry, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,12">
+                            <CheckBox Content="{Binding L[dossier.check.name]}" Margin="0,0,0,6" />
+                            <CheckBox Content="{Binding L[dossier.check.stamp]}" Margin="0,0,0,6" />
+                            <CheckBox Content="{Binding L[dossier.check.fit]}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ReviewError}" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding HasReviewError, Converter={StaticResource Visible}}" />
+                        <WrapPanel>
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding ValidateCommand}" Content="{Binding L[dossier.validate]}" Margin="0,0,14,6" />
+                            <TextBlock Style="{StaticResource Field}" Text="{Binding L[dossier.reason]}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                            <ComboBox Width="190" Margin="0,0,8,6" ItemsSource="{Binding ReviewReasons}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding ReviewReason}" />
+                            <Button BorderBrush="{StaticResource Brush.Danger}" Foreground="{StaticResource Brush.Danger}" Command="{Binding RejectCommand}" Content="{Binding L[dossier.reject]}" Margin="0,0,8,6" />
+                            <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" Command="{Binding CloseReviewCommand}" Content="{Binding L[dossier.later]}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Identity, enrolment, archiving. Alone and wider for a new candidate. -->
+            <StackPanel Grid.Column="2">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                <Setter Property="Grid.Column" Value="0" />
+                                <Setter Property="Grid.ColumnSpan" Value="3" />
+                                <Setter Property="Margin" Value="0,100,0,0" />
+                                <Setter Property="MaxWidth" Value="720" />
+                                <Setter Property="HorizontalAlignment" Value="Left" />
+                                <Setter Property="Width" Value="720" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding EditCommand}" Content="{Binding L[dossier.edit]}" Visibility="{Binding Reading, Converter={StaticResource Visible}}" />
+                            <TextBlock Style="{StaticResource CardTitle}" Text="{Binding L[dossier.identity]}" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,14">
+                            <Border DockPanel.Dock="Left" Width="72" Height="90" CornerRadius="8" Background="{StaticResource Brush.PrimarySoft}" Margin="0,0,14,0" ClipToBounds="True">
+                                <Grid>
+                                    <Image Source="{Binding Photo}" Stretch="UniformToFill" Visibility="{Binding HasPhoto, Converter={StaticResource Visible}}" />
+                                    <TextBlock Text="{Binding L[candidate.photo]}" Foreground="{StaticResource Brush.Primary}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoPhoto, Converter={StaticResource Visible}}" />
+                                </Grid>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding L[dossier.photoHint]}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Command="{Binding ChangePhotoCommand}" Content="{Binding L[dossier.changePhoto]}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Read -->
+                        <Grid Visibility="{Binding Reading, Converter={StaticResource Visible}}" TextElement.FontSize="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Foreground="{StaticResource Brush.Muted}" Margin="0,0,0,8" Text="{Binding L[dossier.name]}" />
+                            <TextBlock Grid.Column="1" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,8" Text="{Binding ShownName}" />
+                            <TextBlock Grid.Row="1" Foreground="{StaticResource Brush.Muted}" Margin="0,0,0,8" Text="{Binding L[dossier.arabicName]}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8" Text="{Binding ShownArabicName}" />
+                            <TextBlock Grid.Row="2" Foreground="{StaticResource Brush.Muted}" Margin="0,0,0,8" Text="{Binding L[dossier.born]}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8" Text="{Binding ShownBirth}" />
+                            <TextBlock Grid.Row="3" Foreground="{StaticResource Brush.Muted}" Margin="0,0,0,8" Text="{Binding L[candidate.sexLabel]}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,0,0,8" Text="{Binding ShownSex}" />
+                            <TextBlock Grid.Row="4" Foreground="{StaticResource Brush.Muted}" Margin="0,0,0,8" Text="{Binding L[candidate.phone]}" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Margin="0,0,0,8" Text="{Binding ShownPhone}" />
+                            <TextBlock Grid.Row="5" Foreground="{StaticResource Brush.Muted}" Margin="0,0,0,8" Text="{Binding L[candidate.address]}" />
+                            <TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8" Text="{Binding ShownAddress}" />
+                            <TextBlock Grid.Row="6" Foreground="{StaticResource Brush.Muted}" Text="{Binding L[candidate.notes]}" Visibility="{Binding HasNotes, Converter={StaticResource Visible}}" />
+                            <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" Foreground="{StaticResource Brush.Muted}" Text="{Binding ShownNotes}" Visibility="{Binding HasNotes, Converter={StaticResource Visible}}" />
+                        </Grid>
+
+                        <!-- Edit (and new candidate) -->
+                        <StackPanel Visibility="{Binding Editing, Converter={StaticResource Visible}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.family]}" />
+                                    <TextBox Style="{StaticResource Box}" Text="{Binding FamilyName, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.arabicFamily]}" />
+                                    <TextBox Style="{StaticResource Box}" FlowDirection="RightToLeft" Text="{Binding ArabicFamilyName, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.birth]}" />
+                                    <local:DateField Margin="0,0,0,10" Value="{Binding BirthDate, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.sexLabel]}" />
+                                    <ComboBox Margin="0,0,0,10" ItemsSource="{Binding Sexes}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Sex}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.given]}" />
+                                    <TextBox Style="{StaticResource Box}" Text="{Binding GivenName, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.arabicGiven]}" />
+                                    <TextBox Style="{StaticResource Box}" FlowDirection="RightToLeft" Text="{Binding ArabicGivenName, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.birthPlace]}" />
+                                    <TextBox Style="{StaticResource Box}" Text="{Binding BirthPlace, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.phone]}" />
+                                    <TextBox Style="{StaticResource Box}" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.address]}" />
+                            <TextBox Style="{StaticResource Box}" Text="{Binding AddressLine, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.commune]}" />
+                            <TextBox Style="{StaticResource Box}" Text="{Binding Commune, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.notes]}" />
+                            <TextBox Style="{StaticResource Box}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+                            <StackPanel Visibility="{Binding IsNew, Converter={StaticResource Visible}}">
+                                <TextBlock Style="{StaticResource Field}" Text="{Binding L[candidate.category]}" />
+                                <ComboBox Margin="0,0,0,10" ItemsSource="{Binding Categories}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding CategoryId}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Content="{Binding L[candidate.save]}" Margin="0,0,8,0" />
+                                <Button Command="{Binding CancelCommand}" Content="{Binding L[file.cancel]}" Visibility="{Binding HasFile, Converter={StaticResource Visible}}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Enrolment -->
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{Binding L[dossier.enrolment]}" Margin="0,0,0,12" />
+                        <DockPanel Margin="0,0,0,12">
+                            <Border DockPanel.Dock="Left" Background="{StaticResource Brush.Primary}" CornerRadius="6" Padding="10,4" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding CategoryCode}" Foreground="White" FontSize="22" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding EnrolmentTitle}" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding EnrolmentDetail}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Caps}" Text="{Binding L[journey.card.delegation]}" Margin="0,0,0,8" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Field}" Text="{Binding L[journey.delegation.number]}" />
+                                        <TextBox Text="{Binding DelegationNumber, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Field}" Text="{Binding L[dossier.filedOn]}" />
+                                        <local:DateField Value="{Binding DelegationDate, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+                                <DockPanel Margin="0,8,0,0">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding SaveDelegationCommand}" Content="{Binding L[candidate.save]}" />
+                                    <TextBlock Text="{Binding L[dossier.delegationHint]}" FontSize="12" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Caps}" Text="{Binding L[dossier.otherEnrolments]}" Margin="0,0,0,8" Visibility="{Binding HasOtherEnrolments, Converter={StaticResource Visible}}" />
+                                <ItemsControl ItemsSource="{Binding OtherEnrolments}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,0,0,8">
+                                                <Border DockPanel.Dock="Left" Background="{StaticResource Brush.Primary}" CornerRadius="4" Padding="7,1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding CategoryCode}" Foreground="White" FontSize="12" FontWeight="ExtraBold" />
+                                                </Border>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Margin="8,0,0,0" Command="{Binding Command}" Content="{Binding DataContext.L[dossier.open], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                                <TextBlock Text="{Binding Detail}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Style="{StaticResource Field}" Text="{Binding L[dossier.newEnrolment]}" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Command="{Binding OpenEnrolmentCommand}" Content="{Binding L[dossier.openEnrolment]}" />
+                                    <ComboBox ItemsSource="{Binding Categories}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding NewCategoryId}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Archiving, set apart -->
+                <Border BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="2" CornerRadius="12" Padding="16" Visibility="{Binding HasFile, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding L[dossier.archiveTitle]}" FontWeight="ExtraBold" />
+                        <TextBlock Text="{Binding L[dossier.archiveHint]}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                        <Button Style="{StaticResource DangerButton}" HorizontalAlignment="Left" Command="{Binding ArchiveCommand}" Content="{Binding L[dossier.archive]}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</UserControl>

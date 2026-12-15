@@ -9,8 +9,6 @@ namespace AutoEcole.Data.Sqlite
 {
     public sealed class SqliteExamSessionStore : IExamSessionStore
     {
-        private const int DefaultMaxPerList = 15;
-
         private readonly string _databaseFile;
 
         public SqliteExamSessionStore(string databaseFile)
@@ -76,8 +74,9 @@ WHERE result = 'pending' AND session_list_id IN (SELECT id FROM exam_session_lis
         {
             using (var connection = SqliteSession.Open(_databaseFile))
             {
+                var max = MaxPerList(connection, null);
                 return connection.Query<SummaryRow>(@"
-SELECT s.id AS Id, c.code AS CategoryCode, s.centre_name AS CentreName, s.exam_on AS ExamOn,
+SELECT s.id AS Id, s.category_id AS CategoryId, c.code AS CategoryCode, s.centre_name AS CentreName, s.exam_on AS ExamOn,
        COALESCE(s.deposit_on, '') AS DepositOn, s.status AS Status,
        (SELECT COUNT(*) FROM examinations x JOIN exam_session_lists l ON l.id = x.session_list_id WHERE l.session_id = s.id) AS CandidateCount
 FROM exam_sessions s
@@ -86,6 +85,11 @@ WHERE s.exam_on >= $fromDay
 ORDER BY s.exam_on, s.created_at;", new { fromDay }).Select(row => new ExamSessionSummary
                 {
                     Id = row.Id,
+                    CategoryId = row.CategoryId,
+                    MaxPerList = max,
+                    ListSizes = connection.Query<long>(@"
+SELECT (SELECT COUNT(*) FROM examinations x WHERE x.session_list_id = l.id)
+FROM exam_session_lists l WHERE l.session_id = $id ORDER BY l.list_number;", new { id = row.Id }).Select(size => (int)size).ToList(),
                     CategoryCode = row.CategoryCode,
                     CentreName = row.CentreName,
                     ExamOn = row.ExamOn,
@@ -125,7 +129,7 @@ FROM exam_session_lists WHERE session_id = $sessionId ORDER BY list_number;", ne
                 foreach (var list in session.Lists)
                 {
                     list.Entries = connection.Query<EntryRow>(@"
-SELECT x.id AS ExaminationId, x.enrolment_id AS EnrolmentId, COALESCE(x.list_position, 0) AS Position,
+SELECT x.id AS ExaminationId, x.enrolment_id AS EnrolmentId, c.id AS CandidateId, COALESCE(x.list_position, 0) AS Position,
        COALESCE(e.delegation_file_number, '') AS DelegationFileNumber,
        c.family_name AS FamilyName, c.given_name AS GivenName,
        COALESCE(c.arabic_family_name, '') AS ArabicFamilyName, COALESCE(c.arabic_given_name, '') AS ArabicGivenName,
@@ -142,6 +146,7 @@ ORDER BY x.list_position, x.created_at;", new { listId = list.Id }).Select(row =
                     {
                         ExaminationId = row.ExaminationId,
                         EnrolmentId = row.EnrolmentId,
+                        CandidateId = row.CandidateId,
                         Position = (int)row.Position,
                         DelegationFileNumber = row.DelegationFileNumber,
                         FamilyName = row.FamilyName,
@@ -174,7 +179,8 @@ FROM exam_sessions WHERE id = $sessionId;", new { sessionId }, transaction);
                     throw new InvalidOperationException("session.missing");
                 }
 
-                if (session.Status == SessionStatuses.Completed)
+                // A session takes candidates until its exam day, whatever its status says.
+                if (string.CompareOrdinal(session.ExamOn, today) < 0)
                 {
                     throw new InvalidOperationException("session.closed");
                 }
@@ -256,6 +262,7 @@ INSERT INTO examinations (
                 connection.Execute(@"
 UPDATE enrolments SET status = 'exam_ready', updated_at = $savedAt
 WHERE id = $enrolmentId AND status IN ('draft', 'active', 'training_complete', 'suspended');", new { enrolmentId, savedAt }, transaction);
+                RefreshStatus(connection, transaction, sessionId, today, savedAt);
                 transaction.Commit();
                 return examinationId;
             }
@@ -264,14 +271,75 @@ WHERE id = $enrolmentId AND status IN ('draft', 'active', 'training_complete', '
         public void Withdraw(string examinationId, string savedAt)
         {
             using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
             {
+                var sessionId = connection.ExecuteScalar<string>(@"
+SELECT l.session_id FROM examinations x JOIN exam_session_lists l ON l.id = x.session_list_id WHERE x.id = $examinationId;",
+                    new { examinationId }, transaction) ?? "";
                 var removed = connection.Execute(
-                    "DELETE FROM examinations WHERE id = $examinationId AND result = 'pending' AND session_list_id IS NOT NULL;", new { examinationId });
+                    "DELETE FROM examinations WHERE id = $examinationId AND result = 'pending' AND session_list_id IS NOT NULL;", new { examinationId }, transaction);
                 if (removed == 0)
                 {
                     throw new InvalidOperationException("session.notPending");
                 }
+
+                RefreshStatus(connection, transaction, sessionId, savedAt.Length >= 10 ? savedAt.Substring(0, 10) : savedAt, savedAt);
+                transaction.Commit();
             }
+        }
+
+        public ExamEnrolmentSettings Settings()
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return new ExamEnrolmentSettings
+                {
+                    MaxPerList = MaxPerList(connection, null),
+                    RequirePaid = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.require_paid';") == "1"
+                };
+            }
+        }
+
+        public void SaveSettings(ExamEnrolmentSettings settings)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                foreach (var pair in new[]
+                {
+                    new { key = "exam.max_per_list", value = settings.MaxPerList.ToString(CultureInfo.InvariantCulture) },
+                    new { key = "exam.require_paid", value = settings.RequirePaid ? "1" : "0" }
+                })
+                {
+                    connection.Execute(@"
+INSERT INTO school_settings (key, value) VALUES ($key, $value)
+ON CONFLICT(key) DO UPDATE SET value = excluded.value;", pair, transaction);
+                }
+
+                transaction.Commit();
+            }
+        }
+
+        /// <summary>
+        /// Completed once the exam day has come and no candidate waits for a result; before that, draft or deposited
+        /// (a list without deposit date is still being prepared).
+        /// </summary>
+        private static void RefreshStatus(System.Data.IDbConnection connection, System.Data.IDbTransaction transaction, string sessionId, string day, string savedAt)
+        {
+            if (sessionId.Length == 0)
+            {
+                return;
+            }
+
+            connection.Execute(@"
+UPDATE exam_sessions
+SET status = CASE
+        WHEN exam_on <= $day AND NOT EXISTS (SELECT 1 FROM examinations x JOIN exam_session_lists l ON l.id = x.session_list_id
+                                             WHERE l.session_id = $sessionId AND x.result = 'pending') THEN 'completed'
+        WHEN deposit_on IS NULL THEN 'draft'
+        ELSE 'deposited' END,
+    updated_at = $savedAt
+WHERE id = $sessionId;", new { sessionId, day, savedAt }, transaction);
         }
 
         public void RecordResult(string examinationId, string result, string savedAt)
@@ -280,12 +348,18 @@ WHERE id = $enrolmentId AND status IN ('draft', 'active', 'training_complete', '
             using (var transaction = connection.BeginTransaction())
             {
                 var exam = connection.QuerySingleOrDefault<ExamRow>(@"
-SELECT x.enrolment_id AS EnrolmentId, x.exam_type AS ExamType, l.session_id AS SessionId
+SELECT x.enrolment_id AS EnrolmentId, x.exam_type AS ExamType, x.exam_on AS ExamOn, l.session_id AS SessionId
 FROM examinations x LEFT JOIN exam_session_lists l ON l.id = x.session_list_id
 WHERE x.id = $examinationId;", new { examinationId }, transaction);
                 if (exam == null)
                 {
                     throw new InvalidOperationException("exam.missing");
+                }
+
+                var day = savedAt.Length >= 10 ? savedAt.Substring(0, 10) : savedAt;
+                if (result != ExamResults.Pending && string.CompareOrdinal(exam.ExamOn, day) > 0)
+                {
+                    throw new InvalidOperationException("exam.resultTooEarly");
                 }
 
                 connection.Execute("UPDATE examinations SET result = $result WHERE id = $examinationId;", new { examinationId, result }, transaction);
@@ -296,15 +370,7 @@ WHERE x.id = $examinationId;", new { examinationId }, transaction);
 
                 if (!string.IsNullOrEmpty(exam.SessionId))
                 {
-                    connection.Execute(@"
-UPDATE exam_sessions
-SET status = CASE
-        WHEN NOT EXISTS (SELECT 1 FROM examinations x JOIN exam_session_lists l ON l.id = x.session_list_id
-                         WHERE l.session_id = $sessionId AND x.result = 'pending') THEN 'completed'
-        WHEN deposit_on IS NULL THEN 'draft'
-        ELSE 'deposited' END,
-    updated_at = $savedAt
-WHERE id = $sessionId;", new { sessionId = exam.SessionId, savedAt }, transaction);
+                    RefreshStatus(connection, transaction, exam.SessionId, day, savedAt);
                 }
 
                 transaction.Commit();
@@ -314,7 +380,7 @@ WHERE id = $sessionId;", new { sessionId = exam.SessionId, savedAt }, transactio
         private static int MaxPerList(System.Data.IDbConnection connection, System.Data.IDbTransaction? transaction)
         {
             var text = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.max_per_list';", null, transaction);
-            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var max) && max > 0 ? max : DefaultMaxPerList;
+            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var max) && max > 0 ? max : ExamEnrolmentSettings.DefaultMaxPerList;
         }
 
         private static string? Blank(string value)
@@ -325,6 +391,8 @@ WHERE id = $sessionId;", new { sessionId = exam.SessionId, savedAt }, transactio
         private sealed class SummaryRow
         {
             public string Id { get; set; } = "";
+
+            public string CategoryId { get; set; } = "";
 
             public string CategoryCode { get; set; } = "";
 
@@ -399,6 +467,8 @@ WHERE id = $sessionId;", new { sessionId = exam.SessionId, savedAt }, transactio
             public string Result { get; set; } = "";
 
             public string LastExamOn { get; set; } = "";
+
+            public string CandidateId { get; set; } = "";
         }
 
         private sealed class ExamRow
@@ -406,6 +476,8 @@ WHERE id = $sessionId;", new { sessionId = exam.SessionId, savedAt }, transactio
             public string EnrolmentId { get; set; } = "";
 
             public string ExamType { get; set; } = "";
+
+            public string ExamOn { get; set; } = "";
 
             public string SessionId { get; set; } = "";
         }

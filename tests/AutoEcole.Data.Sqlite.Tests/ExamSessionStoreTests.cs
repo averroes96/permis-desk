@@ -30,6 +30,7 @@ public class ExamSessionStoreTests
             Assert.Equal(ExamResults.Pending, entry.Result);
             Assert.Equal("", entry.LastExamOn);
             Assert.Equal("B", entry.CategoryCode);
+            Assert.Equal(ExamStoreTests.Scalar(database, "SELECT candidate_id FROM enrolments WHERE id = $id;", entry.EnrolmentId), entry.CandidateId);
         });
         Assert.Equal("exam_ready", ExamStoreTests.Scalar(database, "SELECT status FROM enrolments WHERE id = $id;", ids[0]));
 
@@ -151,14 +152,14 @@ public class ExamSessionStoreTests
         Assert.Equal(Phases.Code, file.Enrolments[0].Phase);
     }
 
-    private static ExamSessionEditor Sessions(out SqliteCandidateStore candidates, out Guid userId, out string database)
+    internal static ExamSessionEditor Sessions(out SqliteCandidateStore candidates, out Guid userId, out string database)
     {
         database = TestSchool.Create(out userId);
         candidates = new SqliteCandidateStore(database);
         return new ExamSessionEditor(new SqliteExamSessionStore(database));
     }
 
-    private static string NewSession(ExamSessionEditor sessions, Guid userId)
+    internal static string NewSession(ExamSessionEditor sessions, Guid userId)
     {
         var saved = sessions.Save("", new ExamSessionDraft
         {
@@ -171,14 +172,14 @@ public class ExamSessionStoreTests
         return saved.Id;
     }
 
-    private static string Ready(SqliteCandidateStore candidates, Guid userId, string family, string sex)
+    internal static string Ready(SqliteCandidateStore candidates, Guid userId, string family, string sex)
     {
         var enrolmentId = ExamStoreTests.Enrol(candidates, userId, family, sex);
         ExamStoreTests.ValidateDocuments(candidates, enrolmentId, userId, "", "");
         return enrolmentId;
     }
 
-    private static void SetMaxPerList(string database, int max)
+    internal static void SetMaxPerList(string database, int max)
     {
         using var connection = SqliteSession.Open(database);
         connection.Execute("UPDATE school_settings SET value = $max WHERE key = 'exam.max_per_list';", new { max = max.ToString(System.Globalization.CultureInfo.InvariantCulture) });

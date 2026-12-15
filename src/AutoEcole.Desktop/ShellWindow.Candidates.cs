@@ -1,13 +1,19 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Windows;
-using System.Windows.Controls;
-using AutoEcole.Application;
+using AutoEcole.Desktop.ViewModels;
 using Microsoft.Win32;
 
 namespace AutoEcole.Desktop
 {
+    /// <summary>
+    /// The candidate file panel. Its content is <see cref="CandidateFileViewModel"/>; the shell opens files, and does what
+    /// a view model cannot: file pickers, copying scans and photos under Documents, opening a stored file.
+    /// </summary>
     public partial class ShellWindow
     {
         private void OpenCandidatesButton_Click(object sender, RoutedEventArgs e)
@@ -25,84 +31,33 @@ namespace AutoEcole.Desktop
             InstructorPanel.Visibility = Visibility.Collapsed;
             VehiclePanel.Visibility = Visibility.Collapsed;
             LessonPanel.Visibility = Visibility.Collapsed;
-            ExamPanel.Visibility = Visibility.Collapsed;
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
             BackupPanel.Visibility = Visibility.Collapsed;
             CandidatePanel.Visibility = Visibility.Visible;
             SetDesk(true, "candidates");
-            CandidateError.Text = "";
             _timer.Start();
             Apply();
         }
 
-        private void CandidateNewButton_Click(object sender, RoutedEventArgs e)
+        /// <summary>The new-candidate form (from the board, the home screen).</summary>
+        private void StartNewCandidate()
         {
+            ShowCandidates();
             _openCandidateId = "";
-            _photoRelativePath = "";
-            CandidateForm.Visibility = Visibility.Visible;
-            CandidateCode.Text = _catalog.Get("candidate.new");
-            FamilyBox.Text = "";
-            GivenBox.Text = "";
-            ArabicFamilyBox.Text = "";
-            ArabicGivenBox.Text = "";
-            BirthBox.Text = "";
-            BirthPlaceBox.Text = "";
-            CandidatePhoneBox.Text = "";
-            CandidateAddressBox.Text = "";
-            CandidateCommuneBox.Text = "";
-            CandidateNotesBox.Text = "";
-            CandidatePhotoName.Text = "";
-            CandidateWarning.Text = "";
-            CandidateError.Text = "";
-            CandidateArchiveButton.Visibility = Visibility.Collapsed;
-            CandidateEnrolButton.Visibility = Visibility.Collapsed;
-            EnrolmentList.Children.Clear();
-            SelectSex("");
-            _candidateFile.Clear();
-            FillCategoryList("");
+            _candidateFile.StartNew();
         }
 
         /// <summary>Opens a candidate file. <paramref name="tab"/> picks the tab; otherwise the one already open stays.</summary>
         private void ShowCandidate(string candidateId, string? tab = null)
         {
-            var file = _candidateEditor.Open(candidateId, DateTime.Now.ToString("yyyy-MM-dd"), DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
+            var now = DateTime.Now;
+            var file = _candidateEditor.Open(candidateId, now.ToString("yyyy-MM-dd"), now.ToString("yyyy-MM-ddTHH:mm:ss"));
             _openCandidateId = file.Id;
-            _photoRelativePath = file.PhotoRelativePath;
-            CandidateForm.Visibility = Visibility.Visible;
-            CandidateCode.Text = file.PublicCode;
-            FamilyBox.Text = file.FamilyName;
-            GivenBox.Text = file.GivenName;
-            ArabicFamilyBox.Text = file.ArabicFamilyName;
-            ArabicGivenBox.Text = file.ArabicGivenName;
-            BirthBox.Text = CandidateRules.ToDisplayDate(file.BirthDate);
-            BirthPlaceBox.Text = file.BirthPlace;
-            CandidatePhoneBox.Text = file.Phone;
-            CandidateAddressBox.Text = file.AddressLine;
-            CandidateCommuneBox.Text = file.Commune;
-            CandidateNotesBox.Text = file.Notes;
-            SelectSex(file.Sex);
-            CandidatePhotoName.Text = file.PhotoRelativePath;
-            CandidateWarning.Text = file.HasIncompleteMandatoryDocuments ? _catalog.Get("candidate.incomplete") : "";
-            CandidateError.Text = "";
-            CandidateArchiveButton.Visibility = Visibility.Visible;
-            CandidateEnrolButton.Visibility = Visibility.Visible;
-            FillCategoryList(file.Enrolments.Count == 0 ? "" : file.Enrolments[0].CategoryId);
-            BuildEnrolments(file);
             _candidateFile.Load(file, tab);
         }
 
-        private void SelectSex(string sex)
-        {
-            CandidateSexList.SelectedItem = sex == Sexes.Male ? CandidateSexMale : sex == Sexes.Female ? CandidateSexFemale : CandidateSexNone;
-        }
-
-        private string SelectedSex()
-        {
-            return CandidateSexList.SelectedItem is ComboBoxItem item && item.Tag is string tag ? tag : "";
-        }
-
-        /// <summary>Re-reads the open file after an action in it (payment, result, enrolment), keeping the tab.</summary>
+        /// <summary>Re-reads the open file after an action in it (payment, result, document), keeping the tab.</summary>
         private void ReloadCandidate()
         {
             if (!string.IsNullOrEmpty(_openCandidateId))
@@ -111,263 +66,76 @@ namespace AutoEcole.Desktop
             }
         }
 
-        private void FillCategoryList(string selectedCategoryId)
+        /// <summary>Current licence categories, for a new candidate or a new enrolment.</summary>
+        private IReadOnlyList<OptionViewModel> CategoryOptions()
         {
-            CandidateCategoryList.Items.Clear();
-            foreach (var programme in _programmes.CurrentProgrammes())
+            return _programmes.CurrentProgrammes()
+                .Select(programme => new OptionViewModel(programme.CategoryId, programme.CategoryCode + " · " + (_catalog.Language == "ar" ? programme.CategoryNameAr : programme.CategoryNameFr)))
+                .ToList();
+        }
+
+        /// <summary>Picks a scan for a document and copies it under Documents/Candidates/{candidate}; null when cancelled.</summary>
+        private AttachedScan? AttachScan(string candidateId, string documentId)
+        {
+            var dialog = new OpenFileDialog { Filter = "PDF, PNG, JPEG|*.pdf;*.png;*.jpg;*.jpeg" };
+            if (dialog.ShowDialog(this) != true)
             {
-                var item = new ComboBoxItem
-                {
-                    Content = _catalog.Language == "ar" ? programme.CategoryNameAr : programme.CategoryNameFr,
-                    Tag = programme.CategoryId
-                };
-                CandidateCategoryList.Items.Add(item);
-                if (programme.CategoryId == selectedCategoryId)
-                {
-                    CandidateCategoryList.SelectedItem = item;
-                }
+                return null;
             }
 
-            if (CandidateCategoryList.SelectedItem == null && CandidateCategoryList.Items.Count > 0)
+            try
             {
-                CandidateCategoryList.SelectedIndex = 0;
+                return new AttachedScan(CopyCandidateFile(dialog.FileName, candidateId, documentId), Sha256(dialog.FileName));
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                ShowToastText(exception.Message);
+                return null;
             }
         }
 
-        private void BuildEnrolments(CandidateFile file)
-        {
-            _loadingCandidate = true;
-            EnrolmentList.Children.Clear();
-            foreach (var enrolment in file.Enrolments)
-            {
-                var block = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
-                block.Children.Add(new TextBlock { Text = enrolment.PublicCode + "  ·  " + enrolment.CategoryCode, FontSize = 18 });
-                foreach (var document in enrolment.Documents)
-                {
-                    var row = new Grid { Margin = new Thickness(0, 8, 0, 0) };
-                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
-                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(180) });
-                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
-                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
-                    var label = (_catalog.Language == "ar" ? document.LabelAr : document.LabelFr) + (document.Mandatory ? "" : "");
-                    var name = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
-                    var status = new ComboBox { Margin = new Thickness(8, 0, 0, 0), Tag = document.Id };
-                    foreach (var code in new[] { DocumentStatuses.Missing, DocumentStatuses.Submitted, DocumentStatuses.UnderReview, DocumentStatuses.Validated, DocumentStatuses.Rejected, DocumentStatuses.Expired })
-                    {
-                        var item = new ComboBoxItem { Content = _catalog.Get("candidate.status." + code), Tag = code };
-                        status.Items.Add(item);
-                        if (code == document.Status)
-                        {
-                            status.SelectedItem = item;
-                        }
-                    }
-
-                    status.SelectionChanged += DocumentStatus_SelectionChanged;
-                    var attach = new Button { Content = _catalog.Get("candidate.attach"), Margin = new Thickness(8, 0, 0, 0), Tag = document.Id };
-                    attach.Click += AttachDocument_Click;
-                    Grid.SetColumn(status, 1);
-                    Grid.SetColumn(attach, 2);
-                    row.Children.Add(name);
-                    row.Children.Add(status);
-                    row.Children.Add(attach);
-                    var source = FindCopySource(file, enrolment.Id, document.Code);
-                    if (source != null)
-                    {
-                        var copy = new Button
-                        {
-                            Content = _catalog.Get("candidate.copy"),
-                            Margin = new Thickness(8, 0, 0, 0),
-                            Tag = source.Id + "|" + enrolment.Id
-                        };
-                        copy.Click += CopyDocument_Click;
-                        Grid.SetColumn(copy, 3);
-                        row.Children.Add(copy);
-                    }
-
-                    block.Children.Add(row);
-                }
-
-                EnrolmentList.Children.Add(block);
-            }
-
-            _loadingCandidate = false;
-        }
-
-        private static EnrolmentDocument? FindCopySource(CandidateFile file, string enrolmentId, string code)
-        {
-            foreach (var enrolment in file.Enrolments)
-            {
-                if (enrolment.Id == enrolmentId)
-                {
-                    continue;
-                }
-
-                foreach (var document in enrolment.Documents)
-                {
-                    if (document.Code == code && !string.IsNullOrWhiteSpace(document.FileRelativePath))
-                    {
-                        return document;
-                    }
-                }
-            }
-
-            return null;
-        }
-
-        private void CandidateSaveButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (_session == null)
-            {
-                return;
-            }
-
-            CandidateError.Text = "";
-            var draft = ReadCandidate();
-            var savedAt = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
-            if (string.IsNullOrEmpty(_openCandidateId))
-            {
-                var errors = _candidateEditor.Register(draft, _session.UserId, savedAt, out var candidateId);
-                if (errors.Count > 0)
-                {
-                    CandidateError.Text = _catalog.Get(errors[0]);
-                    return;
-                }
-
-                ShowCandidate(candidateId, ViewModels.CandidateFileViewModel.FileTab);
-                ShowToast("shell.saved");
-                return;
-            }
-
-            var updateErrors = _candidateEditor.Update(_openCandidateId, draft, savedAt);
-            if (updateErrors.Count > 0)
-            {
-                CandidateError.Text = _catalog.Get(updateErrors[0]);
-                return;
-            }
-
-            ShowCandidate(_openCandidateId);
-            ShowToast("shell.saved");
-        }
-
-        private CandidateDraft ReadCandidate()
-        {
-            var categoryId = "";
-            if (CandidateCategoryList.SelectedItem is ComboBoxItem item && item.Tag is string tag)
-            {
-                categoryId = tag;
-            }
-
-            return new CandidateDraft
-            {
-                FamilyName = FamilyBox.Text,
-                GivenName = GivenBox.Text,
-                ArabicFamilyName = ArabicFamilyBox.Text,
-                ArabicGivenName = ArabicGivenBox.Text,
-                BirthDate = BirthBox.Text,
-                BirthPlace = BirthPlaceBox.Text,
-                Phone = CandidatePhoneBox.Text,
-                AddressLine = CandidateAddressBox.Text,
-                Commune = CandidateCommuneBox.Text,
-                Notes = CandidateNotesBox.Text,
-                Sex = SelectedSex(),
-                CategoryId = categoryId,
-                PhotoRelativePath = _photoRelativePath
-            };
-        }
-
-        private void CandidatePhotoButton_Click(object sender, RoutedEventArgs e)
+        /// <summary>Picks a photo and copies it as Documents/Candidates/{folder}/photo; null when cancelled.</summary>
+        private string? PickPhoto(string folderId)
         {
             var dialog = new OpenFileDialog { Filter = "PNG, JPEG|*.png;*.jpg;*.jpeg" };
             if (dialog.ShowDialog(this) != true)
             {
-                return;
+                return null;
             }
 
-            var folderId = string.IsNullOrEmpty(_openCandidateId) ? Guid.NewGuid().ToString() : _openCandidateId;
-            _photoRelativePath = CopyCandidateFile(dialog.FileName, folderId, "photo");
-            CandidatePhotoName.Text = _photoRelativePath;
-        }
-
-        private void CandidateArchiveButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (string.IsNullOrEmpty(_openCandidateId))
+            try
             {
-                return;
+                return CopyCandidateFile(dialog.FileName, folderId, "photo");
             }
-
-            _candidates.Archive(_openCandidateId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
-            _openCandidateId = "";
-            CandidateForm.Visibility = Visibility.Collapsed;
-            EnrolmentList.Children.Clear();
-            _candidateFile.Clear();
-            ShowCandidateBoard();
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                ShowToastText(exception.Message);
+                return null;
+            }
         }
 
-        private void CandidateEnrolButton_Click(object sender, RoutedEventArgs e)
+        private void OpenStoredFile(string relativePath)
         {
-            if (_session == null || string.IsNullOrEmpty(_openCandidateId) || !(CandidateCategoryList.SelectedItem is ComboBoxItem item) || !(item.Tag is string categoryId))
+            var full = DataPath(relativePath);
+            if (!File.Exists(full))
             {
+                ShowToastText(_catalog.Get("dossier.fileMissing"));
                 return;
             }
 
             try
             {
-                _candidates.Enrol(_openCandidateId, categoryId, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
-                ShowCandidate(_openCandidateId);
+                Process.Start(new ProcessStartInfo(full) { UseShellExecute = true });
             }
-            catch (InvalidOperationException exception)
+            catch (Exception exception) when (exception is System.ComponentModel.Win32Exception || exception is FileNotFoundException)
             {
-                CandidateError.Text = _catalog.Get(exception.Message);
+                ShowToastText(exception.Message);
             }
         }
 
-        private void DocumentStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private string DataPath(string relativePath)
         {
-            if (_loadingCandidate || _session == null || !(sender is ComboBox box) || !(box.Tag is string documentId) || !(box.SelectedItem is ComboBoxItem item) || !(item.Tag is string status))
-            {
-                return;
-            }
-
-            _candidates.SetDocumentStatus(documentId, status, "", _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
-            var file = _candidateEditor.Open(_openCandidateId, DateTime.Now.ToString("yyyy-MM-dd"), DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
-            CandidateWarning.Text = file.HasIncompleteMandatoryDocuments ? _catalog.Get("candidate.incomplete") : "";
-        }
-
-        private void AttachDocument_Click(object sender, RoutedEventArgs e)
-        {
-            if (!(sender is Button button) || !(button.Tag is string documentId) || string.IsNullOrEmpty(_openCandidateId))
-            {
-                return;
-            }
-
-            var dialog = new OpenFileDialog { Filter = "PDF, PNG, JPEG|*.pdf;*.png;*.jpg;*.jpeg" };
-            if (dialog.ShowDialog(this) != true)
-            {
-                return;
-            }
-
-            var relative = CopyCandidateFile(dialog.FileName, _openCandidateId, documentId);
-            _candidates.AttachFile(documentId, relative, Sha256(dialog.FileName), DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
-            ShowCandidate(_openCandidateId);
-        }
-
-        private void CopyDocument_Click(object sender, RoutedEventArgs e)
-        {
-            if (!(sender is Button button) || !(button.Tag is string pair))
-            {
-                return;
-            }
-
-            var parts = pair.Split('|');
-            try
-            {
-                _candidates.CopyFile(parts[0], parts[1], DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
-                ShowCandidate(_openCandidateId);
-            }
-            catch (InvalidOperationException exception)
-            {
-                CandidateError.Text = _catalog.Get(exception.Message);
-            }
+            return Path.Combine(_paths.Root, relativePath.Replace('/', Path.DirectorySeparatorChar));
         }
 
         private string CopyCandidateFile(string source, string folderId, string name)
