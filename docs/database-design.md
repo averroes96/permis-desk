@@ -170,8 +170,8 @@ A category has many versions. An enrolment points at one version and keeps that 
 | theory_minutes_required | INTEGER. Proposed default for category B: 1800 (30 hours). The setup screen shows this figure and saves whatever the administrator confirms. |
 | practical_minutes_required | INTEGER. Proposed default for category B: 1800 (30 hours), same confirmation step. |
 | default_lesson_minutes | INTEGER. Proposed default: 60. The 2024 programme states hourly volume, not the length of one booking. |
-| theory_price_minor | INTEGER, centimes, default 0 (no price). The price of the theory part (migration 9). Never charged by itself: the Caisse and the candidate's file suggest it for a `theory_training` charge, taken from the category's current version. |
-| practical_price_minor | INTEGER, centimes, default 0. The price of the practical part, suggested for a `practical_training` charge; a `training_package` charge is suggested at both together. |
+| theory_price_minor | INTEGER, centimes. Starts at 1 000 000 (10 000 DA) for every programme; 0 means no price. The price of the theory part (migration 9). Never charged by itself: the Caisse and the candidate's file suggest it for a `theory_training` charge, taken from the category's current version. |
+| practical_price_minor | INTEGER, centimes. Starts at 2 400 000 (24 000 DA). The price of the practical part, suggested for a `practical_training` charge; a `training_package` charge is suggested at both together. |
 | is_current | At most one current row per category |
 | defaults_source | `proposed` until the administrator saves the setup screen, then `school`. Later edits stay `school`. |
 | notes | |

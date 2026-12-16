@@ -143,7 +143,8 @@ INSERT INTO training_programmes (
     {
         var editor = Editor(out var paths, out var userId);
         var original = OnlyCurrent(paths);
-        Assert.Equal(0, original.TheoryPriceMinor);
+        Assert.Equal(1000000, original.TheoryPriceMinor);
+        Assert.Equal(2400000, original.PracticalPriceMinor);
         var priced = Copy(original);
         priced.TheoryPriceMinor = 2500000;
         priced.PracticalPriceMinor = 3500000;
