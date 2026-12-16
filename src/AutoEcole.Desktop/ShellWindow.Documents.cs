@@ -1,18 +1,19 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
 using AutoEcole.Application;
-using AutoEcole.Data.Sqlite;
 using AutoEcole.Documents;
 
 namespace AutoEcole.Desktop
 {
+    /// <summary>Documents. The screen is <see cref="ViewModels.DocumentsViewModel"/>; the shell writes, prints and previews.</summary>
     public partial class ShellWindow
     {
-        private bool _loadingDocument;
+        private readonly Dictionary<string, TextCatalog> _documentCatalogs = new Dictionary<string, TextCatalog>();
 
         private void OpenDocumentsButton_Click(object sender, RoutedEventArgs e)
         {
@@ -29,165 +30,62 @@ namespace AutoEcole.Desktop
             HideWorkPanels();
             DocumentPanel.Visibility = Visibility.Visible;
             SetDesk(true, "documents");
-            DocumentError.Text = "";
             _timer.Start();
             Apply();
-            _loadingDocument = true;
-            FillDocumentTypes(DocumentKinds.Receipt);
-            FillDocumentEnrolments();
-            DocumentDateBox.Text = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-            _loadingDocument = false;
-            ApplyDocumentType();
+            _documents.Show();
         }
 
-        private void DocumentBackButton_Click(object sender, RoutedEventArgs e)
+        private void HandleDocument(ViewModels.DocumentRequest request)
         {
-            ShowHome();
-        }
-
-        private void DocumentTypeList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (_loadingDocument)
+            switch (request.Action)
             {
-                return;
-            }
-
-            ApplyDocumentType();
-        }
-
-        private void DocumentEnrolmentList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (_loadingDocument)
-            {
-                return;
-            }
-
-            FillDocumentPayments();
-        }
-
-        private void ApplyDocumentType()
-        {
-            var kind = SelectedTag(DocumentTypeList);
-            var needsEnrolment = kind == DocumentKinds.Receipt || kind == DocumentKinds.Statement || kind == DocumentKinds.Registration || kind == DocumentKinds.Information || kind == DocumentKinds.Progress;
-            var needsDate = kind == DocumentKinds.Attendance || kind == DocumentKinds.InstructorSchedule || kind == DocumentKinds.VehicleSchedule;
-            var needsPayment = kind == DocumentKinds.Receipt;
-            DocumentEnrolmentLabel.Visibility = needsEnrolment ? Visibility.Visible : Visibility.Collapsed;
-            DocumentPeople.Visibility = needsEnrolment ? Visibility.Visible : Visibility.Collapsed;
-            DocumentDateLabel.Visibility = needsDate ? Visibility.Visible : Visibility.Collapsed;
-            DocumentDateBox.Visibility = needsDate ? Visibility.Visible : Visibility.Collapsed;
-            DocumentPaymentLabel.Visibility = needsPayment ? Visibility.Visible : Visibility.Collapsed;
-            DocumentPayments.Visibility = needsPayment ? Visibility.Visible : Visibility.Collapsed;
-            MarkButtons(DocumentTypeButtons, kind);
-            if (needsEnrolment)
-            {
-                MarkButtons(DocumentPeople, SelectedTag(DocumentEnrolmentList));
-            }
-
-            if (needsPayment)
-            {
-                FillDocumentPayments();
+                case ViewModels.DocumentAction.Preview:
+                    new PrintPreviewWindow(request.Document, TextFor(request.Document)) { Owner = this }.Show();
+                    break;
+                case ViewModels.DocumentAction.Pdf:
+                    OpenSchoolDocument(request.Document);
+                    break;
+                default:
+                    PrintSchoolDocument(request.Document);
+                    break;
             }
         }
 
-        private void DocumentPreviewButton_Click(object sender, RoutedEventArgs e)
+        /// <summary>Writes the PDF and sends it to the printer through the PDF viewer; without one that prints, opens it.</summary>
+        private void PrintSchoolDocument(PrintableDocument document)
         {
-            var document = BuildSelectedDocument(false);
-            if (document != null)
-            {
-                new PrintPreviewWindow(document, _catalog.Get) { Owner = this }.Show();
-            }
-        }
-
-        private void DocumentPdfButton_Click(object sender, RoutedEventArgs e)
-        {
-            var document = BuildSelectedDocument(true);
-            if (document == null)
-            {
-                return;
-            }
-
-            WritePdf(document);
-            new PrintPreviewWindow(document, _catalog.Get) { Owner = this }.Show();
-        }
-
-        private PrintableDocument? BuildSelectedDocument(bool allocateReceipt)
-        {
+            string path;
             try
             {
-                var kind = SelectedTag(DocumentTypeList);
-                var enrolmentId = SelectedTag(DocumentEnrolmentList);
-                var language = _catalog.Language;
-                if (kind == DocumentKinds.Receipt)
-                {
-                    var paymentId = SelectedTag(DocumentPaymentList);
-                    if (paymentId.Length == 0 || _session == null)
-                    {
-                        DocumentError.Text = _catalog.Get("doc.notReceipt");
-                        return null;
-                    }
-
-                    if (!allocateReceipt)
-                    {
-                        var facts = new SqliteOfficeStore(_paths.DatabaseFile).Receipt(paymentId);
-                        if (facts.Kind != LedgerKinds.Payment && facts.Kind != LedgerKinds.Refund)
-                        {
-                            DocumentError.Text = _catalog.Get("doc.notReceipt");
-                            return null;
-                        }
-
-                        var preview = _office.IssueReceipt(paymentId, language, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
-                        DocumentError.Text = "";
-                        return preview;
-                    }
-
-                    var issued = _office.IssueReceipt(paymentId, language, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
-                    DocumentError.Text = "";
-                    return issued;
-                }
-
-                PrintableDocument document;
-                if (kind == DocumentKinds.Statement)
-                {
-                    document = _office.Statement(enrolmentId, language, _session?.DisplayName ?? "", DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
-                }
-                else if (kind == DocumentKinds.Registration)
-                {
-                    document = _office.Registration(enrolmentId, language);
-                }
-                else if (kind == DocumentKinds.Information)
-                {
-                    document = _office.Information(enrolmentId, language);
-                }
-                else if (kind == DocumentKinds.Progress)
-                {
-                    document = _office.Progress(enrolmentId, language, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
-                }
-                else if (kind == DocumentKinds.ExamPreparation)
-                {
-                    document = _office.ExamPreparation(DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), language);
-                }
-                else
-                {
-                    if (!DateTime.TryParseExact(DocumentDateBox.Text.Trim(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                    {
-                        DocumentError.Text = _catalog.Get("lesson.date");
-                        return null;
-                    }
-
-                    var day = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                    document = kind == DocumentKinds.Attendance ? _office.Attendance(day, language)
-                        : kind == DocumentKinds.InstructorSchedule ? _office.InstructorSchedule(day, language)
-                        : _office.VehicleSchedule(day, language);
-                }
-
-                DocumentError.Text = "";
-                return document;
+                path = WritePdf(document);
             }
-            catch (InvalidOperationException exception) when (exception.Message.StartsWith("doc.", StringComparison.Ordinal))
+            catch (Exception exception) when (!(exception is InvalidOperationException invalid && invalid.Message.StartsWith("doc.", StringComparison.Ordinal)))
             {
-                DocumentError.Text = _catalog.Get(exception.Message);
-                return null;
+                ShowToastText(string.Format(CultureInfo.InvariantCulture, _catalog.Get("forms.failed"), exception.Message));
+                return;
             }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo(path) { Verb = "print", UseShellExecute = true });
+            }
+            catch (Exception exception) when (exception is Win32Exception || exception is FileNotFoundException || exception is InvalidOperationException)
+            {
+                OpenPdf(path);
+            }
+        }
+
+        /// <summary>The captions of a document in its own language, which may not be the interface's.</summary>
+        private Func<string, string> TextFor(PrintableDocument document)
+        {
+            var language = document.Language == "ar" ? "ar" : "fr";
+            if (!_documentCatalogs.TryGetValue(language, out var catalog))
+            {
+                catalog = TextCatalog.Load(language);
+                _documentCatalogs[language] = catalog;
+            }
+
+            return catalog.Get;
         }
 
         /// <summary>Writes the PDF under the data folder and returns its full path.</summary>
@@ -208,135 +106,13 @@ namespace AutoEcole.Desktop
                 ? Path.Combine("Documents", "Generated", document.Kind + "-" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ".pdf")
                 : document.RelativePath;
             var full = Path.IsPathRooted(relative) ? relative : Path.Combine(_paths.Root, relative.Replace('/', Path.DirectorySeparatorChar));
-            QuestPdfDocuments.Write(document, _catalog.Get, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf"), full);
+            QuestPdfDocuments.Write(document, TextFor(document), Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf"), full);
             return full;
         }
 
         private void RefreshDashboard()
         {
             _today.Refresh();
-        }
-
-        private void FillDocumentTypes(string selected)
-        {
-            var kinds = new[]
-            {
-                DocumentKinds.Receipt, DocumentKinds.Statement, DocumentKinds.Registration, DocumentKinds.Information,
-                DocumentKinds.Progress, DocumentKinds.Attendance, DocumentKinds.InstructorSchedule, DocumentKinds.VehicleSchedule,
-                DocumentKinds.ExamPreparation
-            };
-            FillFixed(DocumentTypeList, kinds, "doc.", selected);
-            DocumentTypeButtons.Children.Clear();
-            foreach (var kind in kinds)
-            {
-                var button = new Button
-                {
-                    Style = RowStyle,
-                    Content = new TextBlock { Text = _catalog.Get("doc." + kind), TextWrapping = TextWrapping.Wrap },
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(0, 0, 0, 8),
-                    Tag = kind
-                };
-                button.Click += OpenDocumentKind_Click;
-                DocumentTypeButtons.Children.Add(button);
-            }
-
-            MarkButtons(DocumentTypeButtons, SelectedTag(DocumentTypeList));
-        }
-
-        private void OpenDocumentKind_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button button && button.Tag is string kind)
-            {
-                SelectTag(DocumentTypeList, kind);
-                ApplyDocumentType();
-            }
-        }
-
-        private void FillDocumentEnrolments()
-        {
-            var selected = SelectedTag(DocumentEnrolmentList);
-            DocumentEnrolmentList.Items.Clear();
-            DocumentPeople.Children.Clear();
-            foreach (var option in _ledger.OpenEnrolments())
-            {
-                var name = _catalog.Language == "ar" && !string.IsNullOrWhiteSpace(option.ArabicFamilyName)
-                    ? option.ArabicGivenName + " " + option.ArabicFamilyName
-                    : option.FamilyName + " " + option.GivenName;
-                var category = _catalog.Language == "ar" ? option.CategoryNameAr : option.CategoryNameFr;
-                AddChoice(DocumentEnrolmentList, option.PublicCode + "   " + name, option.Id, option.Id == selected);
-                var button = new Button
-                {
-                    Style = RowStyle,
-                    Content = new TextBlock
-                    {
-                        Text = name + "\n" + option.PublicCode + "   " + category,
-                        TextWrapping = TextWrapping.Wrap
-                    },
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(0, 0, 0, 8),
-                    Tag = option.Id
-                };
-                button.Click += OpenDocumentPerson_Click;
-                DocumentPeople.Children.Add(button);
-            }
-
-            if (DocumentPeople.Children.Count == 0)
-            {
-                DocumentPeople.Children.Add(new TextBlock { Text = _catalog.Get("lesson.enrolmentEmpty"), Foreground = FindResource("Brush.Muted") as Brush, TextWrapping = TextWrapping.Wrap });
-            }
-
-            SelectFirst(DocumentEnrolmentList);
-            MarkButtons(DocumentPeople, SelectedTag(DocumentEnrolmentList));
-        }
-
-        private void OpenDocumentPerson_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button button && button.Tag is string id)
-            {
-                SelectTag(DocumentEnrolmentList, id);
-                MarkButtons(DocumentPeople, id);
-            }
-        }
-
-        private void FillDocumentPayments()
-        {
-            var selected = SelectedTag(DocumentPaymentList);
-            DocumentPaymentList.Items.Clear();
-            DocumentPayments.Children.Clear();
-            var enrolmentId = SelectedTag(DocumentEnrolmentList);
-            if (enrolmentId.Length == 0)
-            {
-                return;
-            }
-
-            foreach (var row in new SqliteOfficeStore(_paths.DatabaseFile).ReceiptChoices(enrolmentId))
-            {
-                var label = row.PublicCode + "   " + LedgerRules.FormatDinars(row.AmountMinor);
-                AddChoice(DocumentPaymentList, label, row.Id, row.Id == selected);
-                var button = new Button
-                {
-                    Style = RowStyle,
-                    Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap },
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(0, 0, 0, 8),
-                    Tag = row.Id
-                };
-                button.Click += OpenDocumentPayment_Click;
-                DocumentPayments.Children.Add(button);
-            }
-
-            SelectFirst(DocumentPaymentList);
-            MarkButtons(DocumentPayments, SelectedTag(DocumentPaymentList));
-        }
-
-        private void OpenDocumentPayment_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button button && button.Tag is string id)
-            {
-                SelectTag(DocumentPaymentList, id);
-                MarkButtons(DocumentPayments, id);
-            }
         }
     }
 }

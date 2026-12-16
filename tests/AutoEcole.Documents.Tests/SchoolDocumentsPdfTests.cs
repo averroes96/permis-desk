@@ -107,6 +107,32 @@ public class SchoolDocumentsPdfTests
     [Theory]
     [InlineData("fr")]
     [InlineData("ar")]
+    public void A_sheet_of_rows_prints_as_a_table_in_its_own_language(string language)
+    {
+        var text = TextCatalog.Load(language);
+        var document = new PrintableDocument
+        {
+            Kind = DocumentKinds.CashJournal,
+            TitleKey = "doc.cashJournal",
+            Language = language,
+            RightToLeft = language == "ar",
+            School = School
+        };
+        document.Fields.Add(new PrintField { CaptionKey = "doc.period", Value = "16/12/2026" });
+        document.ColumnKeys.AddRange(new[] { "doc.reference", "doc.date", "doc.candidate", "doc.kind", "doc.method", "doc.amount" });
+        for (var index = 0; index < 60; index++)
+        {
+            document.Rows.Add(new[] { "TR-" + (400 + index), "16/12/2026", "Benali Amine · EN-0098", text.Get("ledger.kind.payment"), "Espèces", "+8 000,00" });
+        }
+
+        var path = Output("journal-" + language);
+        QuestPdfDocuments.Write(document, text.Get, Fonts(), path);
+        Assert.True(Pages(path) >= 2);
+    }
+
+    [Theory]
+    [InlineData("fr")]
+    [InlineData("ar")]
     public void A_statement_prints_with_its_running_balance(string language)
     {
         var form = Statement(language);

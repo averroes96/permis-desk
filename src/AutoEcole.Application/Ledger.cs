@@ -107,6 +107,59 @@ namespace AutoEcole.Application
 
         /// <summary>Receipt number issued for this payment or refund, or empty.</summary>
         public string ReceiptNumber { get; set; } = "";
+
+        // Who the line is for: filled by the school-wide journal (and by Entries, for one enrolment).
+        public string CandidateId { get; set; } = "";
+
+        public string FamilyName { get; set; } = "";
+
+        public string GivenName { get; set; } = "";
+
+        public string ArabicFamilyName { get; set; } = "";
+
+        public string ArabicGivenName { get; set; } = "";
+
+        public string EnrolmentCode { get; set; } = "";
+
+        public string CategoryCode { get; set; } = "";
+
+        /// <summary>For a reversal: the kind and payment method of the entry it cancels.</summary>
+        public string ReversesKind { get; set; } = "";
+
+        public string ReversesMethodLabelFr { get; set; } = "";
+
+        public string ReversesMethodLabelAr { get; set; } = "";
+
+        /// <summary>When the line was recorded (yyyy-MM-ddTHH:mm:ss), to order a day's lines.</summary>
+        public string CreatedAt { get; set; } = "";
+    }
+
+    /// <summary>The money of a period, as the Caisse shows it.</summary>
+    public sealed class CashSummary
+    {
+        /// <summary>Money taken in: payments, less refunds; a reversed one and its reversal cancel out.</summary>
+        public long TakenMinor { get; set; }
+
+        /// <summary>Payments still standing (not reversed).</summary>
+        public int Payments { get; set; }
+
+        public int Refunds { get; set; }
+
+        /// <summary>Payments or refunds cancelled by a reversal.</summary>
+        public int Reversed { get; set; }
+
+        /// <summary>Money taken in by method label, in the order first seen.</summary>
+        public List<KeyValuePair<string, long>> ByMethod { get; set; } = new List<KeyValuePair<string, long>>();
+    }
+
+    /// <summary>What an enrolment owes: charges less discounts, what was paid, and the difference.</summary>
+    public sealed class AccountTotals
+    {
+        public long DueMinor { get; set; }
+
+        public long PaidMinor { get; set; }
+
+        public long BalanceMinor { get; set; }
     }
 
     public sealed class LedgerStatement
@@ -134,10 +187,109 @@ namespace AutoEcole.Application
         string Post(LedgerDraft draft, string occurredOn, Guid userId, string savedAt);
 
         string Reverse(string transactionId, string occurredOn, string notes, Guid userId, string savedAt);
+
+        /// <summary>Every line of every enrolment dated from..to (yyyy-MM-dd, inclusive), newest first.</summary>
+        IReadOnlyList<LedgerRow> Journal(string from, string to);
+
+        /// <summary>Open enrolments that still owe money, with how long.</summary>
+        IReadOnlyList<OpenBalance> OpenBalances();
     }
 
     public static class LedgerRules
     {
+        /// <summary>
+        /// The money a line moves in the cash box: + for a payment, - for a refund, and the opposite for their reversal.
+        /// Null for a line that only changes what is owed (charge, discount, their reversal).
+        /// </summary>
+        public static long? CashIn(LedgerRow row)
+        {
+            switch (row.Kind)
+            {
+                case LedgerKinds.Payment:
+                    return row.AmountMinor;
+                case LedgerKinds.Refund:
+                    return -row.AmountMinor;
+                case LedgerKinds.Reversal:
+                    return row.ReversesKind == LedgerKinds.Payment ? -row.AmountMinor
+                        : row.ReversesKind == LedgerKinds.Refund ? row.AmountMinor
+                        : (long?)null;
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>The payment method of a cash line; a reversal takes the one of the line it cancels.</summary>
+        public static string MethodOf(LedgerRow row, bool arabic)
+        {
+            if (row.Kind == LedgerKinds.Reversal)
+            {
+                return arabic ? row.ReversesMethodLabelAr : row.ReversesMethodLabelFr;
+            }
+
+            return arabic ? row.MethodLabelAr : row.MethodLabelFr;
+        }
+
+        public static CashSummary Summarize(IEnumerable<LedgerRow> rows, bool arabic)
+        {
+            var summary = new CashSummary();
+            var byMethod = new List<KeyValuePair<string, long>>();
+            foreach (var row in rows)
+            {
+                var cash = CashIn(row);
+                if (cash == null)
+                {
+                    continue;
+                }
+
+                summary.TakenMinor += cash.Value;
+                if (row.Kind == LedgerKinds.Payment && !row.Reversed)
+                {
+                    summary.Payments++;
+                }
+                else if (row.Kind == LedgerKinds.Refund && !row.Reversed)
+                {
+                    summary.Refunds++;
+                }
+                else if (row.Reversed)
+                {
+                    summary.Reversed++;
+                }
+
+                var method = MethodOf(row, arabic);
+                var index = byMethod.FindIndex(pair => pair.Key == method);
+                if (index < 0)
+                {
+                    byMethod.Add(new KeyValuePair<string, long>(method, cash.Value));
+                }
+                else
+                {
+                    byMethod[index] = new KeyValuePair<string, long>(method, byMethod[index].Value + cash.Value);
+                }
+            }
+
+            summary.ByMethod = byMethod;
+            return summary;
+        }
+
+        /// <summary>Due (charges less discounts), paid (payments less refunds) and balance of one enrolment's lines.</summary>
+        public static AccountTotals Totals(IEnumerable<LedgerRow> rows)
+        {
+            var totals = new AccountTotals();
+            foreach (var row in rows)
+            {
+                var signed = row.Effect == "increase_balance" ? row.AmountMinor : -row.AmountMinor;
+                totals.BalanceMinor += signed;
+                var cash = CashIn(row);
+                if (cash != null)
+                {
+                    totals.PaidMinor += cash.Value;
+                }
+            }
+
+            totals.DueMinor = totals.BalanceMinor + totals.PaidMinor;
+            return totals;
+        }
+
         public static IReadOnlyList<string> Validate(LedgerDraft draft)
         {
             var errors = new List<string>();
@@ -252,6 +404,17 @@ namespace AutoEcole.Application
         public LedgerStatement Statement(string enrolmentId)
         {
             return _store.Statement(enrolmentId);
+        }
+
+        /// <summary>The school-wide journal of from..to, both days included, newest first.</summary>
+        public IReadOnlyList<LedgerRow> Journal(DateTime from, DateTime to)
+        {
+            return _store.Journal(from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), to.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
+
+        public IReadOnlyList<OpenBalance> OpenBalances()
+        {
+            return _store.OpenBalances();
         }
 
         public LedgerSaveResult Post(LedgerDraft draft, Guid userId, string savedAt)

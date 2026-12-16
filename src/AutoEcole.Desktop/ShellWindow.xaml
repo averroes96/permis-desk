@@ -239,99 +239,11 @@
         </Grid>
 
         <Grid x:Name="DocumentPanel" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <DockPanel Margin="0,0,0,16">
-                    <Button x:Name="DocumentBackButton" Visibility="Collapsed" DockPanel.Dock="Right" Click="DocumentBackButton_Click" />
-                    <TextBlock x:Name="DocumentTitle" Style="{StaticResource PageTitle}" />
-                </DockPanel>
-                <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="320" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="DocumentTypeLabel" Margin="0,0,0,8" />
-                        <ComboBox x:Name="DocumentTypeList" Visibility="Collapsed" SelectionChanged="DocumentTypeList_SelectionChanged" />
-                        <StackPanel x:Name="DocumentTypeButtons" />
-                    </StackPanel></Border></ScrollViewer>
-                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="DocumentEnrolmentLabel" Margin="0,0,0,8" />
-                        <ComboBox x:Name="DocumentEnrolmentList" Visibility="Collapsed" SelectionChanged="DocumentEnrolmentList_SelectionChanged" />
-                        <StackPanel x:Name="DocumentPeople" Margin="0,0,0,12" />
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="DocumentDateLabel" Margin="0,0,0,8" />
-                        <local:DateField x:Name="DocumentDateBox" Margin="0,0,0,12" />
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="DocumentPaymentLabel" Margin="0,0,0,8" />
-                        <ComboBox x:Name="DocumentPaymentList" Visibility="Collapsed" />
-                        <StackPanel x:Name="DocumentPayments" Margin="0,0,0,12" />
-                        <TextBlock x:Name="DocumentError" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                            <Button x:Name="DocumentPreviewButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="DocumentPreviewButton_Click" />
-                            <Button x:Name="DocumentPdfButton" Click="DocumentPdfButton_Click" />
-                        </StackPanel>
-                    </StackPanel></ScrollViewer>
-                </Grid>
+            <views:DocumentsView x:Name="DocumentsBoard" />
         </Grid>
 
         <Grid x:Name="LedgerPanel" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <DockPanel Margin="0,0,0,16">
-                    <Button x:Name="LedgerBackButton" Visibility="Collapsed" DockPanel.Dock="Right" Click="LedgerBackButton_Click" />
-                    <TextBlock x:Name="LedgerTitle" Style="{StaticResource PageTitle}" />
-                </DockPanel>
-                <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="320" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource ListPane}"><StackPanel>
-                        <TextBlock Style="{StaticResource FieldLabel}" x:Name="LedgerEnrolmentLabel" Margin="0,0,0,8" />
-                        <ComboBox x:Name="LedgerEnrolmentList" Visibility="Collapsed" SelectionChanged="LedgerEnrolmentList_SelectionChanged" />
-                        <StackPanel x:Name="LedgerPeople" />
-                    </StackPanel></Border></ScrollViewer>
-                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
-                <TextBlock x:Name="LedgerBalance" FontSize="22" Margin="0,0,0,12" TextWrapping="Wrap" />
-                <StackPanel x:Name="LedgerRows" />
-                <Grid x:Name="LedgerForm" local:Gate.Requires="finance.write" Margin="0,16,0,0" MaxWidth="720" HorizontalAlignment="Left">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="20" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerKindLabel" />
-                    <ComboBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="LedgerKindList" SelectionChanged="LedgerKindList_SelectionChanged" />
-                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerChargeLabel" />
-                    <ComboBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="LedgerChargeList" />
-                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerMethodLabel" />
-                    <ComboBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="LedgerMethodList" />
-                    <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerAmountLabel" />
-                    <TextBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="LedgerAmountBox" />
-                    <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerDateLabel" />
-                    <local:DateField Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="LedgerDateBox" />
-                    <TextBlock Grid.Row="4" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerReferenceLabel" />
-                    <TextBox Grid.Row="5" Grid.Column="2" Margin="0,0,0,16" x:Name="LedgerReferenceBox" />
-                    <TextBlock Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LedgerNotesLabel" />
-                    <TextBox Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="LedgerNotesBox" />
-                </Grid>
-                <TextBlock x:Name="LedgerError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-                <Button x:Name="LedgerSaveButton" local:Gate.Requires="finance.write" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LedgerSaveButton_Click" />
-                    </StackPanel></ScrollViewer>
-                </Grid>
+            <views:CaisseView x:Name="CaisseBoard" />
         </Grid>
 
         <views:PlanningView x:Name="PlanningBoard" Visibility="Collapsed" />

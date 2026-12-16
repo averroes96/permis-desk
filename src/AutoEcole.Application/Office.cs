@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace AutoEcole.Application
 {
@@ -16,6 +17,9 @@ namespace AutoEcole.Application
         public const string VehicleSchedule = "vehicleSchedule";
         public const string ExamPreparation = "examPreparation";
 
+        /// <summary>The Caisse's journal of a period: every line, with the money taken in by method.</summary>
+        public const string CashJournal = "cashJournal";
+
         public static readonly string[] CaptionKeys =
         {
             "doc.internal", "doc.receipt", "doc.statement", "doc.registration", "doc.information", "doc.progress",
@@ -23,7 +27,8 @@ namespace AutoEcole.Application
             "doc.number", "doc.candidate", "doc.arabicName", "doc.enrolment", "doc.amount", "doc.balance",
             "doc.date", "doc.method", "doc.phone", "doc.address", "doc.birth", "doc.commune", "doc.document",
             "doc.status", "doc.theory", "doc.practical", "doc.required", "doc.completed", "doc.time", "doc.type",
-            "doc.instructor", "doc.vehicle", "doc.exam", "doc.centre", "doc.attempt", "doc.reference", "doc.kind"
+            "doc.instructor", "doc.vehicle", "doc.exam", "doc.centre", "doc.attempt", "doc.reference", "doc.kind",
+            "doc.cashJournal", "doc.period", "doc.taken"
         };
     }
 
@@ -267,6 +272,88 @@ namespace AutoEcole.Application
             if (document.Receipt != null)
             {
                 document.Receipt.Number = number;
+            }
+
+            return document;
+        }
+
+        /// <summary>
+        /// A receipt as it will print, for the preview: nothing is numbered. A payment that has a receipt shows its number
+        /// and keeps the language it was first issued in; one that has none shows no number yet.
+        /// </summary>
+        public PrintableDocument PreviewReceipt(string transactionId, string language)
+        {
+            var facts = _print.Receipt(transactionId);
+            if (facts.Kind != LedgerKinds.Payment && facts.Kind != LedgerKinds.Refund)
+            {
+                throw new InvalidOperationException("doc.notReceipt");
+            }
+
+            var usedLanguage = string.IsNullOrEmpty(facts.ExistingLanguage) ? (language == "ar" ? "ar" : "fr") : facts.ExistingLanguage;
+            var document = ComposeReceipt(facts, usedLanguage);
+            document.Number = facts.ExistingNumber;
+            if (document.Receipt != null)
+            {
+                document.Receipt.Number = facts.ExistingNumber;
+            }
+
+            return document;
+        }
+
+        /// <summary>
+        /// The Caisse's journal of from..to: one row per line, then the money taken in, in total and by method.
+        /// Lines that only change what is owed (charges, discounts) are listed without counting in the cash.
+        /// </summary>
+        public PrintableDocument CashJournal(IReadOnlyList<LedgerRow> rows, DateTime from, DateTime to, string language)
+        {
+            var document = Shell(DocumentKinds.CashJournal, "doc.cashJournal", language);
+            var arabic = document.Language == "ar";
+            var text = TextCatalog.Load(document.Language);
+            var period = from.Date == to.Date
+                ? from.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)
+                : from.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + " – " + to.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+            document.Fields.Add(new PrintField { CaptionKey = "doc.period", Value = period });
+            var summary = LedgerRules.Summarize(rows, arabic);
+            document.Fields.Add(new PrintField { CaptionKey = "doc.taken", Value = LedgerRules.FormatDinars(summary.TakenMinor) + " DA" });
+            foreach (var method in summary.ByMethod)
+            {
+                document.Fields.Add(new PrintField { CaptionKey = "doc.method", Value = method.Key + " : " + LedgerRules.FormatDinars(method.Value) + " DA" });
+            }
+
+            document.ColumnKeys.AddRange(new[] { "doc.reference", "doc.date", "doc.candidate", "doc.kind", "doc.method", "doc.amount" });
+            foreach (var row in rows.OrderBy(item => item.OccurredOn, StringComparer.Ordinal).ThenBy(item => item.CreatedAt, StringComparer.Ordinal))
+            {
+                var name = arabic && row.ArabicFamilyName.Length > 0
+                    ? row.ArabicFamilyName + " " + row.ArabicGivenName
+                    : row.FamilyName + " " + row.GivenName;
+                var kind = text.Get("ledger.kind." + row.Kind);
+                if (row.Kind == LedgerKinds.Charge && ChargeCodes.Known(row.ChargeCode))
+                {
+                    kind += " · " + text.Get("ledger.charge." + row.ChargeCode);
+                }
+                else if (row.Kind == LedgerKinds.Reversal && row.ReversesCode.Length > 0)
+                {
+                    kind += " · " + row.ReversesCode;
+                }
+
+                if (row.Reversed)
+                {
+                    kind += " · " + text.Get("ledger.reversed");
+                }
+
+                var cash = LedgerRules.CashIn(row);
+                var amount = cash.HasValue
+                    ? (cash.Value > 0 ? "+" : "") + LedgerRules.FormatDinars(cash.Value)
+                    : "(" + LedgerRules.FormatDinars(row.AmountMinor) + ")";
+                document.Rows.Add(new[]
+                {
+                    row.PublicCode,
+                    FleetRules.ToDisplayDate(row.OccurredOn),
+                    (name + " · " + row.EnrolmentCode).Trim(' ', '·'),
+                    kind,
+                    cash.HasValue ? LedgerRules.MethodOf(row, arabic) : "",
+                    amount
+                });
             }
 
             return document;
