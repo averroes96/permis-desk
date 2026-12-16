@@ -117,16 +117,20 @@ Receipt and other document numbers come from `number_sequences`, not from the da
 
 Accounts are local. Passwords are stored as PBKDF2-HMAC-SHA256 hashes with a unique salt and a stored iteration count. The application never stores the password itself.
 
-Seeded roles:
+Seeded roles (the permission codes are listed in [database-design.md](database-design.md)):
 
-| Role | Main permissions |
-| --- | --- |
-| Owner / Administrator | Configuration, users, programmes, finance, backup, licence |
-| Receptionist | Candidates, documents, scheduling, student payments |
-| Instructor | Assigned lessons, lesson comments, progress of assigned candidates |
-| Accountant | Student ledger, receipts, financial totals |
+| Role | Shown as | What it does |
+| --- | --- | --- |
+| owner | Responsable | Everything, including Paramètres, reversing ledger lines and moving a phase by hand |
+| receptionist | Secrétaire | Candidates, documents, exams, planning, payments. Not Paramètres, not reversals |
+| instructor | Moniteur | Planning: status and comments of lessons, their own only when the account is linked to an instructor record. Candidate files in read-only |
+| accountant | Comptable | Caisse: payments, charges, reversals, receipts. Candidate files in read-only |
 
-An administrator can change which permissions a role has. The Owner role retains user management and backup so a school cannot lock itself out through the permission editor. That lock-out guard is a product rule, recorded here so it is not treated as an accident of the seed data.
+The roles are enforced in the desktop application. The sidebar shows only the screens a role may open, and the shell refuses the others. Inside a screen, write buttons are hidden for a role without the permission (`Gate.Requires` in XAML), and the view-model commands behind them do nothing without it (`Gate.Command`), so a hidden action cannot be reached another way. The home screen shows only the figures and to-dos a role can act on.
+
+An account created, or given a new password, by the manager has a provisional password: the person chooses their own at the next sign-in, before anything else.
+
+The Owner role keeps user management and backup, and the school always keeps one active manager, so a school cannot lock itself out. That guard is a product rule, recorded here so it is not treated as an accident of the seed data.
 
 The desktop shell locks after a configurable idle period. The default in settings is 15 minutes. Unlock requires the current user's password.
 

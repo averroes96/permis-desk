@@ -67,15 +67,15 @@ namespace AutoEcole.Desktop.ViewModels
             _attachScan = attachScan;
             _pickPhoto = pickPhoto;
             _loadPhoto = loadPhoto;
-            EditCommand = new RelayCommand(() => EditRequested?.Invoke(this, EventArgs.Empty));
-            ChangePhotoCommand = new RelayCommand(ChangePhoto);
-            ValidateCommand = new RelayCommand(() => Review(true));
-            RejectCommand = new RelayCommand(() => Review(false));
+            EditCommand = Gate.Command(Permissions.CandidatesWrite, () => EditRequested?.Invoke(this, EventArgs.Empty));
+            ChangePhotoCommand = Gate.Command(Permissions.CandidatesWrite, ChangePhoto);
+            ValidateCommand = Gate.Command(Permissions.DocumentsWrite, () => Review(true));
+            RejectCommand = Gate.Command(Permissions.DocumentsWrite, () => Review(false));
             CloseReviewCommand = new RelayCommand(() => SelectReview(""));
             ViewReviewFileCommand = new RelayCommand(() => OpenDocumentFile(_reviewId));
-            SaveDelegationCommand = new RelayCommand(SaveDelegation);
-            OpenEnrolmentCommand = new RelayCommand(OpenEnrolment);
-            ArchiveCommand = new RelayCommand(Archive);
+            SaveDelegationCommand = Gate.Command(Permissions.CandidatesWrite, SaveDelegation);
+            OpenEnrolmentCommand = Gate.Command(Permissions.CandidatesWrite, OpenEnrolment);
+            ArchiveCommand = Gate.Command(Permissions.CandidatesWrite, Archive);
         }
 
         public event EventHandler<string>? Notify;
@@ -461,9 +461,9 @@ namespace AutoEcole.Desktop.ViewModels
                 CanView = document.FileRelativePath.Length > 0 && !ToCheck(document),
                 CanReplace = document.Status == DocumentStatuses.Validated,
                 ReviewCommand = new RelayCommand(() => SelectReview(id)),
-                AttachCommand = new RelayCommand(() => Attach(id)),
-                PaperCommand = new RelayCommand(() => Received(id)),
-                CopyCommand = new RelayCommand(() =>
+                AttachCommand = Gate.Command(Permissions.DocumentsWrite, () => Attach(id)),
+                PaperCommand = Gate.Command(Permissions.DocumentsWrite, () => Received(id)),
+                CopyCommand = Gate.Command(Permissions.DocumentsWrite, () =>
                 {
                     if (source != null)
                     {
@@ -471,7 +471,7 @@ namespace AutoEcole.Desktop.ViewModels
                     }
                 }),
                 ViewCommand = new RelayCommand(() => OpenDocumentFile(id)),
-                ReplaceCommand = new RelayCommand(() => Attach(id))
+                ReplaceCommand = Gate.Command(Permissions.DocumentsWrite, () => Attach(id))
             };
         }
 

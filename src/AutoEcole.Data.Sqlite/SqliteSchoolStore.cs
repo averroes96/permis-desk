@@ -42,7 +42,8 @@ namespace AutoEcole.Data.Sqlite
                 var row = connection.QuerySingleOrDefault<UserRow>(@"
 SELECT u.id AS Id, u.username AS Username, u.display_name AS DisplayName,
        u.password_hash AS PasswordHash, u.password_salt AS PasswordSalt,
-       u.password_iterations AS PasswordIterations, r.code AS RoleCode, u.is_active AS IsActive
+       u.password_iterations AS PasswordIterations, r.code AS RoleCode, u.is_active AS IsActive,
+       u.must_change_password AS MustChangePassword, u.instructor_id AS InstructorId
 FROM users u
 JOIN roles r ON r.id = u.role_id
 WHERE u.username = $username COLLATE NOCASE;", new { username });
@@ -60,8 +61,23 @@ WHERE u.username = $username COLLATE NOCASE;", new { username });
                     PasswordSalt = row.PasswordSalt,
                     PasswordIterations = row.PasswordIterations,
                     RoleCode = row.RoleCode,
-                    IsActive = row.IsActive != 0
+                    IsActive = row.IsActive != 0,
+                    MustChangePassword = row.MustChangePassword != 0,
+                    InstructorId = string.IsNullOrEmpty(row.InstructorId) ? (Guid?)null : Guid.Parse(row.InstructorId)
                 };
+            }
+        }
+
+        public void SetOwnPassword(Guid userId, PasswordHash password, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                connection.Execute(@"
+UPDATE users SET password_hash = $hash, password_salt = $salt, password_iterations = $iterations, must_change_password = 0 WHERE id = $id;",
+                    new { hash = password.Hash, salt = password.Salt, iterations = password.Iterations, id = userId.ToString() }, transaction);
+                Audit(connection, transaction, userId, "user.password", "user", userId.ToString(), "{\"own\":true}", savedAt);
+                transaction.Commit();
             }
         }
 
@@ -228,7 +244,8 @@ ON CONFLICT(key) DO UPDATE SET value = excluded.value;", setting, transaction);
             using (var connection = SqliteSession.Open(_databaseFile))
             {
                 return connection.Query<AccountRow>(@"
-SELECT u.id AS Id, u.username AS Username, u.display_name AS DisplayName, r.code AS RoleCode, u.is_active AS IsActive
+SELECT u.id AS Id, u.username AS Username, u.display_name AS DisplayName, r.code AS RoleCode, u.is_active AS IsActive,
+       u.must_change_password AS MustChangePassword, u.instructor_id AS InstructorId
 FROM users u JOIN roles r ON r.id = u.role_id
 ORDER BY u.is_active DESC, u.display_name;").Select(row => new UserAccount
                 {
@@ -236,7 +253,9 @@ ORDER BY u.is_active DESC, u.display_name;").Select(row => new UserAccount
                     Username = row.Username,
                     DisplayName = row.DisplayName,
                     RoleCode = row.RoleCode,
-                    IsActive = row.IsActive != 0
+                    IsActive = row.IsActive != 0,
+                    MustChangePassword = row.MustChangePassword != 0,
+                    InstructorId = string.IsNullOrEmpty(row.InstructorId) ? (Guid?)null : Guid.Parse(row.InstructorId)
                 }).ToList();
             }
         }
@@ -249,9 +268,9 @@ ORDER BY u.is_active DESC, u.display_name;").Select(row => new UserAccount
             {
                 connection.Execute(@"
 INSERT INTO users (
-    id, username, display_name, password_hash, password_salt, password_iterations, role_id, is_active, created_at
+    id, username, display_name, password_hash, password_salt, password_iterations, role_id, is_active, created_at, must_change_password
 ) VALUES (
-    $id, $username, $displayName, $hash, $salt, $iterations, (SELECT id FROM roles WHERE code = $roleCode), 1, $savedAt
+    $id, $username, $displayName, $hash, $salt, $iterations, (SELECT id FROM roles WHERE code = $roleCode), 1, $savedAt, 1
 );", new
                 {
                     id = id.ToString(),
@@ -277,8 +296,10 @@ INSERT INTO users (
             using (var transaction = connection.BeginTransaction())
             {
                 connection.Execute(@"
-UPDATE users SET password_hash = $hash, password_salt = $salt, password_iterations = $iterations WHERE id = $id;",
-                    new { hash = password.Hash, salt = password.Salt, iterations = password.Iterations, id = userId.ToString() }, transaction);
+UPDATE users SET password_hash = $hash, password_salt = $salt, password_iterations = $iterations,
+       must_change_password = CASE WHEN $id = $byUserId THEN 0 ELSE 1 END
+WHERE id = $id;",
+                    new { hash = password.Hash, salt = password.Salt, iterations = password.Iterations, id = userId.ToString(), byUserId = byUserId.ToString() }, transaction);
                 Audit(connection, transaction, byUserId, "user.password", "user", userId.ToString(), "{}", savedAt);
                 transaction.Commit();
             }
@@ -303,10 +324,26 @@ UPDATE users SET is_active = $active, deactivated_at = CASE WHEN $active = 1 THE
             using (var transaction = connection.BeginTransaction())
             {
                 var before = connection.ExecuteScalar<string>("SELECT r.code FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $id;", new { id = userId.ToString() }, transaction) ?? "";
-                connection.Execute("UPDATE users SET role_id = (SELECT id FROM roles WHERE code = $roleCode) WHERE id = $id;",
+                connection.Execute(@"
+UPDATE users SET role_id = (SELECT id FROM roles WHERE code = $roleCode),
+       instructor_id = CASE WHEN $roleCode = 'instructor' THEN instructor_id ELSE NULL END
+WHERE id = $id;",
                     new { roleCode, id = userId.ToString() }, transaction);
                 Audit(connection, transaction, byUserId, "user.role", "user", userId.ToString(),
                     JsonSerializer.Serialize(new { from = before, to = roleCode }), savedAt);
+                transaction.Commit();
+            }
+        }
+
+        public void SetInstructor(Guid userId, Guid? instructorId, Guid byUserId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                connection.Execute("UPDATE users SET instructor_id = $instructorId WHERE id = $id;",
+                    new { instructorId = instructorId?.ToString(), id = userId.ToString() }, transaction);
+                Audit(connection, transaction, byUserId, "user.instructor", "user", userId.ToString(),
+                    JsonSerializer.Serialize(new { instructor = instructorId?.ToString() }), savedAt);
                 transaction.Commit();
             }
         }
@@ -370,6 +407,10 @@ VALUES ($id, $savedAt, $userId, $operation, $entityType, $entityId, $summary);",
             public string RoleCode { get; set; } = "";
 
             public long IsActive { get; set; }
+
+            public long MustChangePassword { get; set; }
+
+            public string? InstructorId { get; set; }
         }
 
         private sealed class UserRow
@@ -389,6 +430,10 @@ VALUES ($id, $savedAt, $userId, $operation, $entityType, $entityId, $summary);",
             public string RoleCode { get; set; } = "";
 
             public long IsActive { get; set; }
+
+            public long MustChangePassword { get; set; }
+
+            public string? InstructorId { get; set; }
         }
     }
 }

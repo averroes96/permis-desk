@@ -113,6 +113,11 @@
                             <TextBlock Style="{StaticResource Label}" Text="{Binding L[users.field.role]}" />
                             <ComboBox MinHeight="44" Margin="0,0,0,14" ItemsSource="{Binding RoleChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding RoleCode}" />
                         </StackPanel>
+                        <!-- A Moniteur account linked to its instructor record sees its own planning. -->
+                        <StackPanel Grid.Row="1" Grid.Column="2" Visibility="{Binding IsInstructorRole, Converter={StaticResource Visible}}">
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding L[users.field.instructor]}" />
+                            <ComboBox MinHeight="44" Margin="0,0,0,14" ItemsSource="{Binding InstructorChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding InstructorId}" />
+                        </StackPanel>
                     </Grid>
                     <Grid>
                         <Grid.ColumnDefinitions>

@@ -38,7 +38,7 @@ public class UpgradeStoreTests
         migrator.MigrateUp();
 
         using var after = SqliteSession.Open(paths.DatabaseFile);
-        Assert.Equal("7", after.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'app.schema_version';"));
+        Assert.Equal("8", after.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'app.schema_version';"));
         Assert.Equal("Benali", after.ExecuteScalar<string>("SELECT family_name FROM candidates WHERE id = $id;", new { id = candidateId }));
         Assert.Equal(1, after.ExecuteScalar<long>("SELECT COUNT(*) FROM enrolments WHERE id = $id;", new { id = enrolmentId }));
         Assert.Equal(50000, after.ExecuteScalar<long>("SELECT amount_minor FROM financial_transactions;"));
@@ -122,7 +122,9 @@ WHERE programme_id = $id ORDER BY exam_type;", new { id = ReferenceIds.Programme
             BackupFolder = Path.Combine(Path.GetTempPath(), "autoecole-upgrade-backups-" + Guid.NewGuid().ToString("N"))
         };
         accounts.SaveFirstRun(request, PasswordHasher.Hash(request.Password));
-        return new SignInService(accounts).SignIn(request.Username, request.Password)!.UserId;
+        // Signing in reads columns of the current schema; on an older one the account is looked up directly.
+        using var connection = SqliteSession.Open(paths.DatabaseFile);
+        return Guid.Parse(connection.ExecuteScalar<string>("SELECT id FROM users WHERE username = $username;", new { username = request.Username })!);
     }
 
     /// <summary>Writes rows with the columns every older schema has, so the test does not depend on today's stores.</summary>

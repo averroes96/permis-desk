@@ -63,20 +63,20 @@ namespace AutoEcole.Desktop.ViewModels
                 _toastTimer.Stop();
                 Toast = "";
             };
-            EnrolSelectedCommand = new RelayCommand(() => OpenDialog(SelectedRows()));
-            AdvanceSelectedCommand = new RelayCommand(() => Advance(SelectedRows()));
+            EnrolSelectedCommand = Gate.Command(Permissions.ExamsManage, () => OpenDialog(SelectedRows()));
+            AdvanceSelectedCommand = Gate.Command(Permissions.ExamsManage, () => Advance(SelectedRows()));
             ClearSelectionCommand = new RelayCommand(ClearSelection);
-            NewSessionCommand = new RelayCommand(() => OpenDialog(new CandidateBoardRow[0]));
-            OpenNextSessionCommand = new RelayCommand(() =>
+            NewSessionCommand = Gate.Command(Permissions.ExamsManage, () => OpenDialog(new CandidateBoardRow[0]));
+            OpenNextSessionCommand = Gate.Command(Permissions.ExamsManage, () =>
             {
                 if (NextSession != null)
                 {
                     OpenSessionRequested?.Invoke(this, NextSession.Id);
                 }
             });
-            ConfirmDialogCommand = new RelayCommand(ConfirmDialog);
+            ConfirmDialogCommand = Gate.Command(Permissions.ExamsManage, ConfirmDialog);
             CancelDialogCommand = new RelayCommand(() => IsDialogOpen = false);
-            NewCandidateCommand = new RelayCommand(() => NewCandidateRequested?.Invoke(this, EventArgs.Empty));
+            NewCandidateCommand = Gate.Command(Permissions.CandidatesWrite, () => NewCandidateRequested?.Invoke(this, EventArgs.Empty));
         }
 
         /// <summary>Open a candidate's file, on a tab when one is named.</summary>
@@ -419,13 +419,13 @@ namespace AutoEcole.Desktop.ViewModels
             foreach (var row in shown)
             {
                 var item = new BoardRowViewModel(row, L, requirePaid, today, IsSearching || IsFormerTab,
-                    enrol: new RelayCommand(() => OpenDialog(new[] { row })),
-                    advance: new RelayCommand(() => Advance(new[] { row })),
+                    enrol: Gate.Command(Permissions.ExamsManage, () => OpenDialog(new[] { row })),
+                    advance: Gate.Command(Permissions.ExamsManage, () => Advance(new[] { row })),
                     open: new RelayCommand(() => OpenCandidateRequested?.Invoke(this, new OpenFileRequest(row.CandidateId, CandidateFileViewModel.Overview))),
                     block: new RelayCommand(() => OpenCandidateRequested?.Invoke(this, new OpenFileRequest(row.CandidateId,
                         row.HasCompleteFile ? CandidateFileViewModel.PaymentsTab : CandidateFileViewModel.FileTab))),
-                    withdraw: new RelayCommand(() => Withdraw(row)),
-                    restore: new RelayCommand(() => Restore(row)));
+                    withdraw: Gate.Command(Permissions.ExamsManage, () => Withdraw(row)),
+                    restore: Gate.Command(Permissions.CandidatesWrite, () => Restore(row)));
                 item.PropertyChanged += RowChanged;
                 Rows.Add(item);
             }

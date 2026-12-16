@@ -19,6 +19,11 @@ namespace AutoEcole.Desktop
 
         private void ShowLedger()
         {
+            if (Refused(Screens.Ledger))
+            {
+                return;
+            }
+
             HideWorkPanels();
             LedgerPanel.Visibility = Visibility.Visible;
             SetDesk(true, "ledger");
@@ -113,7 +118,7 @@ namespace AutoEcole.Desktop
                     line.Children.Add(receipt);
                 }
 
-                if (!row.Reversed)
+                if (!row.Reversed && Gate.Allows(Permissions.FinanceReverse))
                 {
                     var reverse = new Button
                     {
@@ -196,7 +201,7 @@ namespace AutoEcole.Desktop
 
         private void ReverseLedger_Click(object sender, RoutedEventArgs e)
         {
-            if (_session == null || !(sender is Button button) || !(button.Tag is string id))
+            if (_session == null || !Gate.Allows(Permissions.FinanceReverse) || !(sender is Button button) || !(button.Tag is string id))
             {
                 return;
             }
@@ -220,7 +225,7 @@ namespace AutoEcole.Desktop
 
         private void LedgerSaveButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_session == null)
+            if (_session == null || !Gate.Allows(Permissions.FinanceWrite))
             {
                 return;
             }

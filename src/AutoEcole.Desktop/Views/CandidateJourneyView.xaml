@@ -1,6 +1,7 @@
 <UserControl x:Class="AutoEcole.Desktop.Views.CandidateJourneyView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AutoEcole.Desktop">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
 
@@ -253,21 +254,21 @@
                                                 <!-- Results from the exam day; before it, the candidate can be taken off the list -->
                                                 <StackPanel Orientation="Horizontal" Visibility="{Binding CanRecord, Converter={StaticResource Visible}}">
                                                     <TextBlock Text="{Binding DataContext.L[journey.result], RelativeSource={RelativeSource AncestorType=UserControl}}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                                    <Button Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Command="{Binding PassCommand}" Content="{Binding AdmitLabel}" />
-                                                    <Button Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Danger}" Foreground="{StaticResource Brush.Danger}" Command="{Binding FailCommand}" Content="{Binding DataContext.L[exam.result.failed], RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                                                    <Button Style="{StaticResource SmallButton}" Command="{Binding AbsentCommand}" Content="{Binding DataContext.L[exam.result.absent], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                                    <Button local:Gate.Requires="exams.manage" Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Command="{Binding PassCommand}" Content="{Binding AdmitLabel}" />
+                                                    <Button local:Gate.Requires="exams.manage" Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Danger}" Foreground="{StaticResource Brush.Danger}" Command="{Binding FailCommand}" Content="{Binding DataContext.L[exam.result.failed], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                                    <Button local:Gate.Requires="exams.manage" Style="{StaticResource SmallButton}" Command="{Binding AbsentCommand}" Content="{Binding DataContext.L[exam.result.absent], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                                 </StackPanel>
                                                 <StackPanel Orientation="Horizontal" Visibility="{Binding CanWithdraw, Converter={StaticResource Visible}}">
                                                     <TextBlock Text="{Binding DataContext.L[journey.resultLater], RelativeSource={RelativeSource AncestorType=UserControl}}" FontSize="12" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                                    <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" Command="{Binding WithdrawCommand}" Content="{Binding DataContext.L[journey.withdraw], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                                    <Button local:Gate.Requires="exams.manage" Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" Command="{Binding WithdrawCommand}" Content="{Binding DataContext.L[journey.withdraw], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                                 </StackPanel>
                                             </StackPanel>
                                             <!-- Not booked: enrol, or say what is missing -->
-                                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding EnrolCommand}" Content="{Binding EnrolLabel}" Margin="0,0,14,6" Visibility="{Binding CanEnrol, Converter={StaticResource Visible}}" />
+                                            <Button local:Gate.Requires="exams.manage" Style="{StaticResource PrimaryButton}" Command="{Binding EnrolCommand}" Content="{Binding EnrolLabel}" Margin="0,0,14,6" Visibility="{Binding CanEnrol, Converter={StaticResource Visible}}" />
                                             <TextBlock Text="{Binding BlockedText}" Foreground="{StaticResource Brush.Warning}" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,14,6" Visibility="{Binding IsBlocked, Converter={StaticResource Visible}}" />
-                                            <Button Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Margin="0,0,14,6" Command="{Binding PayCommand}" Content="{Binding DataContext.L[file.pay], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding BlockedByBalance, Converter={StaticResource Visible}}" />
+                                            <Button local:Gate.Requires="finance.write" Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Margin="0,0,14,6" Command="{Binding PayCommand}" Content="{Binding DataContext.L[file.pay], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding BlockedByBalance, Converter={StaticResource Visible}}" />
                                             <TextBlock Text="{Binding DataContext.L[journey.noSession], RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,14,6" Visibility="{Binding HasNoSession, Converter={StaticResource Visible}}" />
-                                            <Button Style="{StaticResource LinkButton}" Command="{Binding SkipCommand}" Content="{Binding SkipLabel}" Margin="0,0,0,6" Visibility="{Binding IsNotRegistered, Converter={StaticResource Visible}}" />
+                                            <Button local:Gate.Requires="phase.override" Style="{StaticResource LinkButton}" Command="{Binding SkipCommand}" Content="{Binding SkipLabel}" Margin="0,0,0,6" Visibility="{Binding IsNotRegistered, Converter={StaticResource Visible}}" />
                                         </WrapPanel>
                                     </StackPanel>
                                 </Border>
@@ -308,7 +309,7 @@
                                     </TextBlock>
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="2" Style="{StaticResource InfoCard}">
+                            <Border local:Gate.Requires="finance.read" Grid.Column="2" Style="{StaticResource InfoCard}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource Caps}" Text="{Binding DataContext.L[ledger.balance], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                     <TextBlock Text="{Binding BalanceText}" FontSize="18" FontWeight="ExtraBold" TextWrapping="Wrap">
@@ -323,7 +324,7 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <Button Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding PayCommand}" Content="{Binding DataContext.L[file.pay], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    <Button local:Gate.Requires="finance.write" Style="{StaticResource OutlineButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding PayCommand}" Content="{Binding DataContext.L[file.pay], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="4" Style="{StaticResource InfoCard}">
@@ -354,7 +355,7 @@
                                         <TextBox Grid.Row="1" Text="{Binding DelegationNumber, UpdateSourceTrigger=PropertyChanged}" />
                                         <TextBlock Grid.Column="2" FontSize="12" Text="{Binding DataContext.L[journey.delegation.date], RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,0,4" />
                                         <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding DelegationDate, UpdateSourceTrigger=PropertyChanged}" />
-                                        <Button Grid.Row="2" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding SaveDelegationCommand}" Content="{Binding DataContext.L[candidate.save], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        <Button local:Gate.Requires="candidates.write" Grid.Row="2" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding SaveDelegationCommand}" Content="{Binding DataContext.L[candidate.save], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                     </Grid>
                                 </StackPanel>
                             </Border>

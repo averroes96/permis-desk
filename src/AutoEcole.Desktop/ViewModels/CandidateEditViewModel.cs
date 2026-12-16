@@ -30,7 +30,7 @@ namespace AutoEcole.Desktop.ViewModels
             _currentUser = currentUser;
             Form = new CandidateFormViewModel(localizer);
             Form.Changed += (sender, args) => Refresh();
-            SaveCommand = new RelayCommand(Save);
+            SaveCommand = Gate.Command(Permissions.CandidatesWrite, Save);
             CloseCommand = new RelayCommand(Close);
         }
 

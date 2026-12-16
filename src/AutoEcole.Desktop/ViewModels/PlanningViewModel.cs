@@ -66,10 +66,10 @@ namespace AutoEcole.Desktop.ViewModels
             TodayCommand = new RelayCommand(() => Move(DateTime.Today));
             ByInstructorCommand = new RelayCommand(() => SetView(false));
             ByVehicleCommand = new RelayCommand(() => SetView(true));
-            NewLessonCommand = new RelayCommand(() => OpenNew("", "", "", NextHour()));
+            NewLessonCommand = Gate.Command(Permissions.ScheduleWrite, () => OpenNew("", "", "", NextHour()));
             PracticalCommand = new RelayCommand(() => LessonType = LessonTypes.Practical);
             TheoryCommand = new RelayCommand(() => LessonType = LessonTypes.Theory);
-            SaveCommand = new RelayCommand(Save);
+            SaveCommand = Gate.Command(Permissions.ScheduleWrite + "|" + Permissions.LessonsRecord, Save);
             CancelCommand = new RelayCommand(() => IsDialogOpen = false);
             OpenCandidateCommand = new RelayCommand(() =>
             {
@@ -197,7 +197,7 @@ namespace AutoEcole.Desktop.ViewModels
                 PracticeDue.Add(new PracticeDueViewModel(
                     due.FamilyName.ToUpperInvariant() + " " + due.GivenName,
                     PracticeDetail(due),
-                    new RelayCommand(() => OpenNew(enrolmentId, "", "", NextHour())),
+                    Gate.Command(Permissions.ScheduleWrite, () => OpenNew(enrolmentId, "", "", NextHour())),
                     new RelayCommand(() => OpenCandidateRequested?.Invoke(this, candidateId))));
             }
 
@@ -235,7 +235,7 @@ namespace AutoEcole.Desktop.ViewModels
 
         private void SetView(bool byVehicle)
         {
-            _byVehicle = byVehicle;
+            _byVehicle = byVehicle && !OwnRowOnly;
             Build();
         }
 
@@ -282,7 +282,9 @@ namespace AutoEcole.Desktop.ViewModels
             }
             else
             {
+                var own = OwnRowOnly ? Gate.Session?.InstructorId?.ToString() : null;
                 foreach (var instructor in _instructors.Where(item => item.EmploymentStatus == "active" || lessons.Any(lesson => lesson.InstructorId == item.Id))
+                    .Where(item => own == null || string.Equals(item.Id, own, StringComparison.OrdinalIgnoreCase))
                     .OrderBy(item => item.FamilyName).ThenBy(item => item.GivenName))
                 {
                     Rows.Add(InstructorRow(instructor, lessons.Where(lesson => lesson.InstructorId == instructor.Id).ToList()));
@@ -296,7 +298,7 @@ namespace AutoEcole.Desktop.ViewModels
             foreach (var name in new[]
             {
                 nameof(WeekCaption), nameof(ByVehicle), nameof(ByInstructor), nameof(RowHeader), nameof(HourCount), nameof(QuarterCount),
-                nameof(HasNoRows), nameof(NoRowsText), nameof(ShowNow), nameof(NowColumn), nameof(HasPracticeDue), nameof(HasNoPracticeDue), nameof(HasExams)
+                nameof(HasNoRows), nameof(NoRowsText), nameof(CanSchedule), nameof(CanSwitchView), nameof(ShowNow), nameof(NowColumn), nameof(HasPracticeDue), nameof(HasNoPracticeDue), nameof(HasExams)
             })
             {
                 OnPropertyChanged(name);
@@ -370,7 +372,7 @@ namespace AutoEcole.Desktop.ViewModels
                 var at = hour;
                 row.Slots.Add(new PlanningSlotViewModel((hour - _firstHour) * 4, 4,
                     L.Format("planning.bookAt", row.Name, at.ToString("00", CultureInfo.InvariantCulture) + ":00"),
-                    new RelayCommand(() => book(at))));
+                    Gate.Command(Permissions.ScheduleWrite, () => book(at))));
             }
         }
 
@@ -424,6 +426,19 @@ namespace AutoEcole.Desktop.ViewModels
         }
 
         public bool IsExisting => _lessonId.Length > 0;
+
+        /// <summary>Booking and moving lessons (manager, Accueil). Without it the dialog's fields are read-only.</summary>
+        public bool CanSchedule => Gate.Allows(Permissions.ScheduleWrite);
+
+        /// <summary>A Moniteur linked to its instructor record sees only its own row, by instructor.</summary>
+        public bool OwnRowOnly => !CanSchedule && Gate.Session?.InstructorId != null;
+
+        public bool CanSwitchView => !OwnRowOnly;
+
+        /// <summary>Status and comments: whoever books, and a Moniteur on a lesson that is theirs (any lesson when not linked).</summary>
+        public bool CanRecord => CanSchedule || (_lessonId.Length > 0 && Gate.Allows(Permissions.LessonsRecord) && IsOwnLesson(_instructorId));
+
+        public bool CanSave => CanSchedule || CanRecord;
 
         public string DialogTitle => Upper(_lessonId.Length > 0 ? L["planning.dialog.edit"] : L["planning.dialog.new"]);
 
@@ -665,7 +680,8 @@ namespace AutoEcole.Desktop.ViewModels
             foreach (var name in new[]
             {
                 nameof(IsExisting), nameof(DialogTitle), nameof(EnrolmentId), nameof(HasEnrolment), nameof(ProgressText), nameof(LessonType), nameof(IsPractical),
-                nameof(IsTheory), nameof(InstructorId), nameof(VehicleId), nameof(LessonDate), nameof(StartsAt), nameof(EndsAt), nameof(Status), nameof(Comments)
+                nameof(IsTheory), nameof(InstructorId), nameof(VehicleId), nameof(LessonDate), nameof(StartsAt), nameof(EndsAt), nameof(Status), nameof(Comments),
+                nameof(CanSchedule), nameof(CanRecord), nameof(CanSave)
             })
             {
                 OnPropertyChanged(name);
@@ -804,8 +820,20 @@ namespace AutoEcole.Desktop.ViewModels
             OnPropertyChanged(nameof(CheckTone));
         }
 
+        private static bool IsOwnLesson(string instructorId)
+        {
+            var own = Gate.Session?.InstructorId;
+            return own == null || string.Equals(own.Value.ToString(), instructorId, StringComparison.OrdinalIgnoreCase);
+        }
+
         private void Save()
         {
+            if (!CanSchedule)
+            {
+                RecordOnly();
+                return;
+            }
+
             var result = _lessons.Save(_lessonId, new LessonDraft
             {
                 EnrolmentId = _enrolmentId,
@@ -832,6 +860,43 @@ namespace AutoEcole.Desktop.ViewModels
 
             Refresh();
             ShowToast(result.Warnings.Count > 0 ? L["shell.saved"] + " · " + string.Join(" ", result.Warnings.Select(key => L[key])) : L["shell.saved"]);
+        }
+
+        /// <summary>A Moniteur saves the status and the comment only: the rest is taken back from the stored lesson.</summary>
+        private void RecordOnly()
+        {
+            if (_lessonId.Length == 0)
+            {
+                return;
+            }
+
+            var lesson = _lessons.Open(_lessonId);
+            if (!Gate.Allows(Permissions.LessonsRecord) || !IsOwnLesson(lesson.InstructorId))
+            {
+                return;
+            }
+
+            var result = _lessons.Save(_lessonId, new LessonDraft
+            {
+                EnrolmentId = lesson.EnrolmentId,
+                InstructorId = lesson.InstructorId,
+                VehicleId = lesson.VehicleId,
+                LessonType = lesson.LessonType,
+                Status = _status,
+                LessonDate = LessonRules.DisplayDate(lesson.StartsAt),
+                StartsAt = LessonRules.Clock(lesson.StartsAt),
+                EndsAt = LessonRules.Clock(lesson.EndsAt),
+                Comments = _comments.Trim()
+            }, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
+            if (result.Errors.Count > 0)
+            {
+                Error = string.Join(" ", result.Errors.Distinct().Select(key => L[key]));
+                return;
+            }
+
+            IsDialogOpen = false;
+            Refresh();
+            ShowToast(L["shell.saved"]);
         }
 
         // ---- Helpers ----

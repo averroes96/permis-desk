@@ -117,7 +117,7 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[board.search]}" Margin="0,0,8,0" />
                 <TextBox Width="240" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
-                <Button Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Command="{Binding NewCandidateCommand}" Content="{Binding L[candidate.new]}" />
+                <Button local:Gate.Requires="candidates.write" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Command="{Binding NewCandidateCommand}" Content="{Binding L[candidate.new]}" />
             </StackPanel>
             <StackPanel>
                 <TextBlock Style="{StaticResource PageTitle}" Text="{Binding L[board.title]}" />
@@ -187,8 +187,8 @@
             <Border Background="{StaticResource Brush.PrimarySoft}" BorderBrush="{StaticResource Brush.Primary}" BorderThickness="2" CornerRadius="10" Padding="14,10">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource SmallPrimary}" Command="{Binding OpenNextSessionCommand}" Content="{Binding L[board.session.see]}" Visibility="{Binding HasNextSession, Converter={StaticResource Visible}}" />
-                        <Button Style="{StaticResource SmallButton}" Command="{Binding NewSessionCommand}" Content="{Binding L[board.session.create]}" />
+                        <Button local:Gate.Requires="exams.manage" Style="{StaticResource SmallPrimary}" Command="{Binding OpenNextSessionCommand}" Content="{Binding L[board.session.see]}" Visibility="{Binding HasNextSession, Converter={StaticResource Visible}}" />
+                        <Button local:Gate.Requires="exams.manage" Style="{StaticResource SmallButton}" Command="{Binding NewSessionCommand}" Content="{Binding L[board.session.create]}" />
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding NextSessionText}" FontWeight="Bold" TextWrapping="Wrap" />
@@ -218,8 +218,8 @@
                     <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Command="{Binding ClearSelectionCommand}" Content="{Binding L[board.clear]}" />
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding SelectionText}" Foreground="White" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <Button Style="{StaticResource SmallPrimary}" Command="{Binding EnrolSelectedCommand}" Content="{Binding L[board.bulk.enrol]}" />
-                        <Button Style="{StaticResource SmallButton}" Command="{Binding AdvanceSelectedCommand}" Content="{Binding AdvanceSelectedText}" />
+                        <Button local:Gate.Requires="exams.manage" Style="{StaticResource SmallPrimary}" Command="{Binding EnrolSelectedCommand}" Content="{Binding L[board.bulk.enrol]}" />
+                        <Button local:Gate.Requires="exams.manage" Style="{StaticResource SmallButton}" Command="{Binding AdvanceSelectedCommand}" Content="{Binding AdvanceSelectedText}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -337,18 +337,18 @@
                                             <Border Background="{StaticResource Brush.Primary}" CornerRadius="4" Padding="8,4" VerticalAlignment="Center" Visibility="{Binding IsRegistered, Converter={StaticResource Visible}}">
                                                 <TextBlock Text="{Binding RegisteredText}" Foreground="White" FontSize="12" FontWeight="Bold" />
                                             </Border>
-                                            <Button Style="{StaticResource NameLink}" Command="{Binding WithdrawCommand}" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding CanWithdraw, Converter={StaticResource Visible}}">
+                                            <Button local:Gate.Requires="exams.manage" Style="{StaticResource NameLink}" Command="{Binding WithdrawCommand}" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding CanWithdraw, Converter={StaticResource Visible}}">
                                                 <TextBlock Text="{Binding DataContext.L[sessions.withdraw], RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{StaticResource Brush.Muted}" FontSize="12" FontWeight="Bold" TextDecorations="Underline" />
                                             </Button>
-                                            <Button Style="{StaticResource SmallPrimary}" Command="{Binding EnrolCommand}" Content="{Binding DataContext.L[board.enrol], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanEnrol, Converter={StaticResource Visible}}" />
+                                            <Button local:Gate.Requires="exams.manage" Style="{StaticResource SmallPrimary}" Command="{Binding EnrolCommand}" Content="{Binding DataContext.L[board.enrol], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanEnrol, Converter={StaticResource Visible}}" />
                                             <Button Style="{StaticResource NameLink}" Command="{Binding BlockCommand}" Margin="0,0,8,0" VerticalAlignment="Center" Visibility="{Binding IsBlocked, Converter={StaticResource Visible}}">
                                                 <TextBlock Text="{Binding BlockReason}" Foreground="{StaticResource Brush.Warning}" FontSize="12" FontWeight="Bold" TextDecorations="Underline" />
                                             </Button>
-                                            <Button Style="{StaticResource SmallButton}" Command="{Binding AdvanceCommand}" Content="{Binding AdvanceText}" ToolTip="{Binding AdvanceHint}" Visibility="{Binding CanAdvance, Converter={StaticResource Visible}}" />
+                                            <Button local:Gate.Requires="exams.manage" Style="{StaticResource SmallButton}" Command="{Binding AdvanceCommand}" Content="{Binding AdvanceText}" ToolTip="{Binding AdvanceHint}" Visibility="{Binding CanAdvance, Converter={StaticResource Visible}}" />
                                             <Border CornerRadius="4" Padding="8,4" VerticalAlignment="Center" BorderBrush="{StaticResource Brush.Primary}" BorderThickness="2" Visibility="{Binding IsFormer, Converter={StaticResource Visible}}">
                                                 <TextBlock Text="{Binding FormerText}" Foreground="{StaticResource Brush.Primary}" FontSize="12" FontWeight="Bold" />
                                             </Border>
-                                            <Button Style="{StaticResource SmallButton}" Command="{Binding RestoreCommand}" Content="{Binding DataContext.L[board.restore], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanRestore, Converter={StaticResource Visible}}" />
+                                            <Button local:Gate.Requires="candidates.write" Style="{StaticResource SmallButton}" Command="{Binding RestoreCommand}" Content="{Binding DataContext.L[board.restore], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanRestore, Converter={StaticResource Visible}}" />
                                         </WrapPanel>
                                     </Grid>
                                 </Border>

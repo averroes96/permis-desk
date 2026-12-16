@@ -33,9 +33,9 @@ namespace AutoEcole.Desktop.ViewModels
             _lessons = lessons;
             _board = board;
             _userName = userName;
-            NewCandidateCommand = new RelayCommand(() => NewCandidateRequested?.Invoke(this, EventArgs.Empty));
-            PlanLessonCommand = new RelayCommand(() => OpenLessonsRequested?.Invoke(this, EventArgs.Empty));
-            PayCommand = new RelayCommand(() => OpenLedgerRequested?.Invoke(this, EventArgs.Empty));
+            NewCandidateCommand = Gate.Command(Permissions.CandidatesWrite, () => NewCandidateRequested?.Invoke(this, EventArgs.Empty));
+            PlanLessonCommand = Gate.Command(Permissions.ScheduleWrite, () => OpenLessonsRequested?.Invoke(this, EventArgs.Empty));
+            PayCommand = Gate.Command(Permissions.FinanceWrite, () => OpenLedgerRequested?.Invoke(this, EventArgs.Empty));
         }
 
         public event EventHandler? NewCandidateRequested;
@@ -95,6 +95,12 @@ namespace AutoEcole.Desktop.ViewModels
             _now = DateTime.Now;
             _snapshot = _today.Snapshot(_now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             _lessonRows = _lessons.Lessons(_now.Date, false);
+            var own = Gate.Allows(Permissions.ScheduleWrite) ? null : Gate.Session?.InstructorId?.ToString();
+            if (own != null)
+            {
+                // A Moniteur linked to its instructor record: its own lessons only.
+                _lessonRows = _lessonRows.Where(lesson => string.Equals(lesson.InstructorId, own, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
             _boardRows = _board.Rows();
             if (_instructorFilter.Length > 0 && _lessonRows.All(lesson => lesson.InstructorId != _instructorFilter))
             {
@@ -135,17 +141,33 @@ namespace AutoEcole.Desktop.ViewModels
             Figures.Clear();
             var done = _lessonRows.Count(lesson => lesson.Status == LessonStatuses.Completed);
             var coming = _lessonRows.Count(lesson => lesson.Status == LessonStatuses.Scheduled);
-            Figures.Add(new FigureViewModel(L["today.lessons"], Count(_lessonRows.Count), L.Format("today.lessonsDetail", done, coming), false,
-                new RelayCommand(() => OpenLessonsRequested?.Invoke(this, EventArgs.Empty))));
-            Figures.Add(new FigureViewModel(L["today.paid"], Money(_snapshot.PaidTodayMinor), L.Format("today.paidDetail", _snapshot.PaymentsToday, _snapshot.ReceiptsToday), false,
-                new RelayCommand(() => OpenLedgerRequested?.Invoke(this, EventArgs.Empty))));
+            // Each figure and to-do is shown to the roles that can act on it.
+            if (Screens.CanOpen(Gate.Allows, Screens.Planning))
+            {
+                Figures.Add(new FigureViewModel(L["today.lessons"], Count(_lessonRows.Count), L.Format("today.lessonsDetail", done, coming), false,
+                    new RelayCommand(() => OpenLessonsRequested?.Invoke(this, EventArgs.Empty))));
+            }
+
+            if (Gate.Allows(Permissions.FinanceRead))
+            {
+                Figures.Add(new FigureViewModel(L["today.paid"], Money(_snapshot.PaidTodayMinor), L.Format("today.paidDetail", _snapshot.PaymentsToday, _snapshot.ReceiptsToday), false,
+                    new RelayCommand(() => OpenLedgerRequested?.Invoke(this, EventArgs.Empty))));
+            }
+
             var waiting = _snapshot.DocumentsToCheck.Count;
-            Figures.Add(new FigureViewModel(L["today.incomplete"], Count(_snapshot.IncompleteFiles), L.Format("today.incompleteDetail", waiting), _snapshot.IncompleteFiles > 0,
-                new RelayCommand(() => OpenBoardRequested?.Invoke(this, new BoardRequest(Phases.Code, BoardFilters.Blocked)))));
+            if (Gate.Allows(Permissions.CandidatesRead))
+            {
+                Figures.Add(new FigureViewModel(L["today.incomplete"], Count(_snapshot.IncompleteFiles), L.Format("today.incompleteDetail", waiting), _snapshot.IncompleteFiles > 0,
+                    new RelayCommand(() => OpenBoardRequested?.Invoke(this, new BoardRequest(Phases.Code, BoardFilters.Blocked)))));
+            }
+
             var next = _snapshot.ExamsThisWeek.FirstOrDefault();
-            Figures.Add(new FigureViewModel(L["today.exams"], Count(_snapshot.ExamsThisWeek.Count),
-                next == null ? L["today.examsNone"] : L.Format("today.examsNext", ShortDay(next.ExamOn, culture), next.CentreName), false,
-                new RelayCommand(() => OpenSessionsRequested?.Invoke(this, EventArgs.Empty))));
+            if (Gate.Allows(Permissions.ExamsManage))
+            {
+                Figures.Add(new FigureViewModel(L["today.exams"], Count(_snapshot.ExamsThisWeek.Count),
+                    next == null ? L["today.examsNone"] : L.Format("today.examsNext", ShortDay(next.ExamOn, culture), next.CentreName), false,
+                    new RelayCommand(() => OpenSessionsRequested?.Invoke(this, EventArgs.Empty))));
+            }
         }
 
         private void BuildLessons()
@@ -220,7 +242,7 @@ namespace AutoEcole.Desktop.ViewModels
             var today = _now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
             var documents = _snapshot.DocumentsToCheck;
-            if (documents.Count > 0)
+            if (documents.Count > 0 && Gate.Allows(Permissions.DocumentsWrite))
             {
                 var names = documents
                     .GroupBy(document => document.CandidateId)
@@ -232,7 +254,7 @@ namespace AutoEcole.Desktop.ViewModels
             }
 
             var late = TodayRules.Overdue(_snapshot.Balances, today);
-            if (late.Count > 0)
+            if (late.Count > 0 && Gate.Allows(Permissions.FinanceRead))
             {
                 var oldest = late[0];
                 Todos.Add(new TodoViewModel(late.Count, L["today.todo.balances"],
@@ -241,7 +263,7 @@ namespace AutoEcole.Desktop.ViewModels
             }
 
             var ready = _boardRows.Where(CandidateBoardRules.IsReady).ToList();
-            if (ready.Count > 0)
+            if (ready.Count > 0 && Gate.Allows(Permissions.ExamsManage))
             {
                 var phase = ready.GroupBy(row => row.Phase).OrderByDescending(group => group.Count()).First().Key;
                 Todos.Add(new TodoViewModel(ready.Count, L["today.todo.ready"],
@@ -250,7 +272,7 @@ namespace AutoEcole.Desktop.ViewModels
             }
 
             var vehicles = _snapshot.VehicleDeadlines;
-            if (vehicles.Count > 0)
+            if (vehicles.Count > 0 && Gate.Allows(Permissions.SettingsManage))
             {
                 var first = vehicles[0];
                 var days = TodayRules.DaysBetween(today, first.DueOn);
@@ -261,7 +283,7 @@ namespace AutoEcole.Desktop.ViewModels
                     new RelayCommand(() => OpenSettingsRequested?.Invoke(this, "vehicles"))));
             }
 
-            if (_snapshot.BackupFailedAt.Length > 0)
+            if (_snapshot.BackupFailedAt.Length > 0 && Gate.Allows(Permissions.SettingsManage))
             {
                 var detail = L[_snapshot.BackupFailureKey.Length > 0 ? _snapshot.BackupFailureKey : "backup.failure.other"] + " "
                     + (_snapshot.LastBackupAt.Length > 0 ? L.Format("today.todo.backupLast", When(_snapshot.LastBackupAt)) : L["settings.backup.none"]);

@@ -51,6 +51,8 @@ An exam session is one exam day at one centre for one category. Its candidates a
 | is_active | |
 | created_at | |
 | deactivated_at | Nullable |
+| must_change_password | 1 when the manager created the account or set its password: the person chooses their own at the next sign-in, which clears it (migration 8) |
+| instructor_id | Nullable FK instructors. Links a Moniteur account to its instructor record, so its planning shows only its own lessons. Cleared when the role changes to another one (migration 8) |
 
 ### roles
 
@@ -68,11 +70,27 @@ An exam session is one exam day at one centre for one category. Its candidates a
 | id | PK |
 | code | Stable token such as `candidates.write`, `finance.reverse`, `backup.restore` |
 
+Seeded permissions, and the roles that hold them:
+
+| Code | What it allows | owner | receptionist | instructor | accountant |
+| --- | --- | --- | --- | --- | --- |
+| `candidates.read` | Candidates screen and files | ✓ | ✓ | ✓ | ✓ (migration 8) |
+| `candidates.write` | Create, edit, archive a candidate; delegation file | ✓ | ✓ | | |
+| `documents.write` | Attach, receive, validate a candidate's documents | ✓ | ✓ | | |
+| `schedule.write` | Book and move lessons | ✓ | ✓ | | |
+| `lessons.record` | Status and comments of a lesson | ✓ | | ✓ | |
+| `exams.manage` | Exam sessions, enrolment on a list, results, withdrawal (migration 8) | ✓ | ✓ | | |
+| `phase.override` | Move a candidate's phase by hand (migration 8) | ✓ | | | |
+| `finance.read` | Caisse, balances, receipts, statements | ✓ | ✓ | | ✓ |
+| `finance.write` | Payments and charges | ✓ | ✓ | | ✓ |
+| `finance.reverse` | Reversing a ledger line | ✓ | | | ✓ |
+| `programmes.manage`, `users.manage`, `settings.manage`, `backup.create`, `backup.restore` | Paramètres | ✓ | | | |
+
 ### role_permissions
 
 Composite primary key `(role_id, permission_id)`.
 
-There is no per-user permission override in the first release. Administrators edit the role.
+There is no per-user permission override in the first release, and no screen yet to edit a role's permissions: they are the seed above.
 
 ## 3. School settings and sequences
 
@@ -527,7 +545,8 @@ Paramètres writes these too:
 | --- | --- | --- |
 | `school.update` | `school` | `{}`, the school's details or receipt prefix saved |
 | `user.create` | `user` | `{"username":"nadia","role":"receptionist"}` |
-| `user.password` | `user` | `{}`, a new password set by the manager |
+| `user.password` | `user` | `{}`, a new password set by the manager (provisional); `{"own":true}`, the person chose their own |
+| `user.instructor` | `user` | `{"instructor":"<id>"}`, or `null` when unlinked |
 | `user.role` | `user` | `{"from":"receptionist","to":"owner"}` |
 | `user.activate`, `user.deactivate` | `user` | `{}` |
 
@@ -598,10 +617,11 @@ Migrations are FluentMigrator classes in `src/AutoEcole.Data.Sqlite/Migrations`:
 | 5 | `CandidateBirthPlace` | Adds `candidates.birth_place` |
 | 6 | `ReopenFutureSessions` | Data only: sessions marked `completed` whose exam day is still ahead go back to `draft` or `deposited` |
 | 7 | `ParentalAuthorizationUnder18` | Creates the `candidate_document_requirements` view |
+| 8 | `RolesEnforced` | Adds `users.must_change_password` and `users.instructor_id`; adds the `exams.manage` and `phase.override` permissions; gives the Comptable `candidates.read` |
 
-- Migrations 3 to 7 also set `app.schema_version`.
+- Migrations 3 to 8 also set `app.schema_version`.
 - Each migration has a `Down` that reverses it.
-- Migrations 4 to 7 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
+- Migrations 4 to 8 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
 - The `wilayas` table stays empty. No seed is planned while the official forms take wilaya names from code.
 - A migration that has been applied in any shared build is immutable.
 - Upgrade runs migrations after the pre-upgrade backup.

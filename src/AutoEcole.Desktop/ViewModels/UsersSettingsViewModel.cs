@@ -16,16 +16,18 @@ namespace AutoEcole.Desktop.ViewModels
     {
         private readonly UserAdminEditor _users;
         private readonly Func<Guid?> _currentUser;
+        private readonly Func<IReadOnlyList<InstructorRecord>> _instructors;
         private IReadOnlyList<UserAccount> _accounts = Array.Empty<UserAccount>();
         private Guid _selectedId = Guid.Empty;
         private bool _adding;
         private string _error = "";
 
-        public UsersSettingsViewModel(Localizer localizer, UserAdminEditor users, Func<Guid?> currentUser)
+        public UsersSettingsViewModel(Localizer localizer, UserAdminEditor users, Func<Guid?> currentUser, Func<IReadOnlyList<InstructorRecord>> instructors)
             : base(localizer, "users")
         {
             _users = users;
             _currentUser = currentUser;
+            _instructors = instructors;
             AddCommand = new RelayCommand(StartAdding);
             SaveCommand = new RelayCommand(Save);
             CancelCommand = new RelayCommand(Close);
@@ -46,6 +48,9 @@ namespace AutoEcole.Desktop.ViewModels
         public ObservableCollection<UserRowViewModel> Rows { get; } = new ObservableCollection<UserRowViewModel>();
 
         public ObservableCollection<OptionViewModel> RoleChoices { get; } = new ObservableCollection<OptionViewModel>();
+
+        /// <summary>The instructor records a Moniteur account can be linked to; the first choice is none.</summary>
+        public ObservableCollection<OptionViewModel> InstructorChoices { get; } = new ObservableCollection<OptionViewModel>();
 
         public ObservableCollection<RoleCardViewModel> RoleCards { get; } = new ObservableCollection<RoleCardViewModel>();
 
@@ -73,6 +78,24 @@ namespace AutoEcole.Desktop.ViewModels
                 if (value != null)
                 {
                     _roleCode = value;
+                    OnPropertyChanged(nameof(IsInstructorRole));
+                }
+            }
+        }
+
+        public bool IsInstructorRole => _roleCode == Roles.Instructor;
+
+        private string _instructorId = "";
+
+        /// <summary>"" when the account is not linked. Null from a list being rebuilt is ignored.</summary>
+        public string InstructorId
+        {
+            get => _instructorId;
+            set
+            {
+                if (value != null)
+                {
+                    _instructorId = value;
                 }
             }
         }
@@ -118,6 +141,13 @@ namespace AutoEcole.Desktop.ViewModels
                 RoleCards.Add(new RoleCardViewModel(L["role." + role], L["role." + role + ".hint"]));
             }
 
+            InstructorChoices.Clear();
+            InstructorChoices.Add(new OptionViewModel("", L["users.instructorNone"]));
+            foreach (var instructor in _instructors().OrderBy(item => item.FamilyName).ThenBy(item => item.GivenName))
+            {
+                InstructorChoices.Add(new OptionViewModel(instructor.Id, instructor.FamilyName.ToUpperInvariant() + " " + instructor.GivenName));
+            }
+
             BuildRows();
             Summary = L.Format("settings.summary.users", _accounts.Count(account => account.IsActive));
             HasAlert = false;
@@ -146,7 +176,7 @@ namespace AutoEcole.Desktop.ViewModels
             var selected = _accounts.FirstOrDefault(account => account.Id == _selectedId);
             ToggleActiveText = selected == null ? "" : selected.IsActive ? L["users.deactivate"] : L["users.activate"];
             CanToggleActive = selected != null && selected.Id != me;
-            foreach (var name in new[] { nameof(IsEditing), nameof(IsAdding), nameof(IsChanging), nameof(EditTitle), nameof(Username), nameof(DisplayName), nameof(RoleCode), nameof(PasswordHint), nameof(ToggleActiveText), nameof(CanToggleActive) })
+            foreach (var name in new[] { nameof(IsEditing), nameof(IsAdding), nameof(IsChanging), nameof(EditTitle), nameof(Username), nameof(DisplayName), nameof(RoleCode), nameof(IsInstructorRole), nameof(InstructorId), nameof(PasswordHint), nameof(ToggleActiveText), nameof(CanToggleActive) })
             {
                 OnPropertyChanged(name);
             }
@@ -158,6 +188,7 @@ namespace AutoEcole.Desktop.ViewModels
             _selectedId = Guid.Empty;
             Username = DisplayName = "";
             RoleCode = Roles.Receptionist;
+            InstructorId = "";
             EditTitle = L["users.addTitle"];
             ClearPasswords();
             Error = "";
@@ -177,6 +208,7 @@ namespace AutoEcole.Desktop.ViewModels
             Username = account.Username;
             DisplayName = account.DisplayName;
             RoleCode = account.RoleCode;
+            InstructorId = account.InstructorId?.ToString() ?? "";
             EditTitle = account.DisplayName;
             ClearPasswords();
             Error = "";
@@ -215,6 +247,11 @@ namespace AutoEcole.Desktop.ViewModels
                     return;
                 }
 
+                if (RoleCode == Roles.Instructor)
+                {
+                    _users.SetInstructor(created, LinkedInstructor(), me.Value, Now());
+                }
+
                 _adding = false;
                 _selectedId = Guid.Empty;
                 ClearPasswords();
@@ -232,6 +269,11 @@ namespace AutoEcole.Desktop.ViewModels
             if (RoleCode != account.RoleCode && Failed(_users.SetRole(account.Id, RoleCode, me.Value, Now())))
             {
                 return;
+            }
+
+            if (RoleCode == Roles.Instructor)
+            {
+                _users.SetInstructor(account.Id, LinkedInstructor(), me.Value, Now());
             }
 
             if ((Password.Length > 0 || ConfirmPassword.Length > 0) && Failed(_users.ResetPassword(account.Id, Password, ConfirmPassword, me.Value, Now())))
@@ -262,6 +304,11 @@ namespace AutoEcole.Desktop.ViewModels
             _selectedId = Guid.Empty;
             Refresh();
             Toast(L.Format(account.IsActive ? "users.toast.deactivated" : "users.toast.activated", account.DisplayName));
+        }
+
+        private Guid? LinkedInstructor()
+        {
+            return Guid.TryParse(_instructorId, out var id) ? id : (Guid?)null;
         }
 
         private bool Failed(IReadOnlyList<string> errors)

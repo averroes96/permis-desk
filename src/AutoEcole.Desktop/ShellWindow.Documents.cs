@@ -21,6 +21,11 @@ namespace AutoEcole.Desktop
 
         private void ShowDocuments()
         {
+            if (Refused(Screens.Documents))
+            {
+                return;
+            }
+
             HideWorkPanels();
             DocumentPanel.Visibility = Visibility.Visible;
             SetDesk(true, "documents");
