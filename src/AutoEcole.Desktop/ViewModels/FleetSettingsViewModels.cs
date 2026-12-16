@@ -89,7 +89,20 @@ namespace AutoEcole.Desktop.ViewModels
 
         public ObservableCollection<OptionViewModel> Statuses { get; } = new ObservableCollection<OptionViewModel>();
 
-        public string Status { get; set; } = "active";
+        private string _status = "active";
+
+        /// <summary>A ComboBox writes null while its list is rebuilt: that is not a choice, so it is ignored.</summary>
+        public string Status
+        {
+            get => _status;
+            set
+            {
+                if (value != null)
+                {
+                    _status = value;
+                }
+            }
+        }
 
         public ObservableCollection<CategoryCheckViewModel> Categories { get; } = new ObservableCollection<CategoryCheckViewModel>();
 
@@ -97,7 +110,20 @@ namespace AutoEcole.Desktop.ViewModels
 
         public ObservableCollection<OptionViewModel> Weekdays { get; } = new ObservableCollection<OptionViewModel>();
 
-        public string NewWeekday { get; set; } = "5";
+        private string _newWeekday = "5";
+
+        /// <summary>A ComboBox writes null while its list is rebuilt: that is not a choice, so it is ignored.</summary>
+        public string NewWeekday
+        {
+            get => _newWeekday;
+            set
+            {
+                if (value != null)
+                {
+                    _newWeekday = value;
+                }
+            }
+        }
 
         public string NewStart { get; set; } = "08:00";
 
@@ -360,7 +386,7 @@ namespace AutoEcole.Desktop.ViewModels
             get => _warningDays;
             set
             {
-                if (SetProperty(ref _warningDays, value ?? "30") && int.TryParse(_warningDays, out var days) && days > 0)
+                if (value != null && SetProperty(ref _warningDays, value) && int.TryParse(_warningDays, out var days) && days > 0)
                 {
                     _settings.Set("vehicles.expiry_warning_days", days.ToString(CultureInfo.InvariantCulture));
                     Refresh();
@@ -382,7 +408,20 @@ namespace AutoEcole.Desktop.ViewModels
 
         public ObservableCollection<OptionViewModel> Transmissions { get; } = new ObservableCollection<OptionViewModel>();
 
-        public string Transmission { get; set; } = "manual";
+        private string _transmission = "manual";
+
+        /// <summary>A ComboBox writes null while its list is rebuilt: that is not a choice, so it is ignored.</summary>
+        public string Transmission
+        {
+            get => _transmission;
+            set
+            {
+                if (value != null)
+                {
+                    _transmission = value;
+                }
+            }
+        }
 
         public string InsuranceExpiresOn { get; set; } = "";
 
@@ -390,7 +429,20 @@ namespace AutoEcole.Desktop.ViewModels
 
         public ObservableCollection<OptionViewModel> Statuses { get; } = new ObservableCollection<OptionViewModel>();
 
-        public string Status { get; set; } = "available";
+        private string _status = "available";
+
+        /// <summary>A ComboBox writes null while its list is rebuilt: that is not a choice, so it is ignored.</summary>
+        public string Status
+        {
+            get => _status;
+            set
+            {
+                if (value != null)
+                {
+                    _status = value;
+                }
+            }
+        }
 
         public string Notes { get; set; } = "";
 

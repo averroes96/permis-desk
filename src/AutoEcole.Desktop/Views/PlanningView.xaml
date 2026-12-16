@@ -425,7 +425,7 @@
                     </Border>
                     <StackPanel Margin="20">
                         <TextBlock Style="{StaticResource DialogLabel}" Text="{Binding L[planning.dialog.candidate]}" />
-                        <ComboBox IsEditable="True" IsTextSearchEnabled="True" MinHeight="42" FontSize="15" ItemsSource="{Binding EnrolmentChoices}" DisplayMemberPath="Label" TextSearch.TextPath="Label" SelectedValuePath="Id" SelectedValue="{Binding EnrolmentId}" />
+                        <ComboBox IsTextSearchEnabled="True" MinHeight="42" FontSize="15" ItemsSource="{Binding EnrolmentChoices}" DisplayMemberPath="Label" TextSearch.TextPath="Label" SelectedValuePath="Id" SelectedValue="{Binding EnrolmentId}" />
                         <DockPanel Margin="0,4,0,14" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
                             <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" FontSize="12" Command="{Binding OpenCandidateCommand}" Content="{Binding L[planning.dialog.openFile]}" />
                             <TextBlock Text="{Binding ProgressText}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" VerticalAlignment="Center" />

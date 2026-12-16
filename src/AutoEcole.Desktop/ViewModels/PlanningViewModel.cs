@@ -179,6 +179,7 @@ namespace AutoEcole.Desktop.ViewModels
 
         public void Relabel()
         {
+            FillStatuses();
             Build();
         }
 
@@ -433,7 +434,13 @@ namespace AutoEcole.Desktop.ViewModels
             get => _enrolmentId;
             set
             {
-                if (SetProperty(ref _enrolmentId, value ?? ""))
+                // A ComboBox writes null while its list is rebuilt: that is not a choice.
+                if (value == null)
+                {
+                    return;
+                }
+
+                if (SetProperty(ref _enrolmentId, value))
                 {
                     if (!_loadingDialog)
                     {
@@ -494,7 +501,7 @@ namespace AutoEcole.Desktop.ViewModels
             get => _instructorId;
             set
             {
-                if (SetProperty(ref _instructorId, value ?? ""))
+                if (value != null && SetProperty(ref _instructorId, value))
                 {
                     Check();
                 }
@@ -508,7 +515,7 @@ namespace AutoEcole.Desktop.ViewModels
             get => _vehicleId;
             set
             {
-                if (SetProperty(ref _vehicleId, value ?? ""))
+                if (value != null && SetProperty(ref _vehicleId, value))
                 {
                     Check();
                 }
@@ -556,7 +563,13 @@ namespace AutoEcole.Desktop.ViewModels
         public string Status
         {
             get => _status;
-            set => SetProperty(ref _status, value ?? LessonStatuses.Scheduled);
+            set
+            {
+                if (value != null)
+                {
+                    SetProperty(ref _status, value);
+                }
+            }
         }
 
         public string Comments
@@ -644,10 +657,9 @@ namespace AutoEcole.Desktop.ViewModels
 
         private void OpenDialog()
         {
-            StatusChoices.Clear();
-            foreach (var status in new[] { LessonStatuses.Scheduled, LessonStatuses.Completed, LessonStatuses.CandidateAbsent, LessonStatuses.InstructorAbsent, LessonStatuses.Cancelled })
+            if (StatusChoices.Count == 0)
             {
-                StatusChoices.Add(new OptionViewModel(status, L["lesson.status." + status]));
+                FillStatuses();
             }
 
             foreach (var name in new[]
@@ -661,6 +673,20 @@ namespace AutoEcole.Desktop.ViewModels
 
             Check();
             IsDialogOpen = true;
+        }
+
+        /// <summary>Built once (and again on a language change), so the list is never empty under a chosen status.</summary>
+        private void FillStatuses()
+        {
+            var status = _status;
+            StatusChoices.Clear();
+            foreach (var choice in new[] { LessonStatuses.Scheduled, LessonStatuses.Completed, LessonStatuses.CandidateAbsent, LessonStatuses.InstructorAbsent, LessonStatuses.Cancelled })
+            {
+                StatusChoices.Add(new OptionViewModel(choice, L["lesson.status." + choice]));
+            }
+
+            _status = status;
+            OnPropertyChanged(nameof(Status));
         }
 
         private void FillEnrolments()

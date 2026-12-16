@@ -62,7 +62,20 @@ namespace AutoEcole.Desktop.ViewModels
 
         public string DisplayName { get; set; } = "";
 
-        public string RoleCode { get; set; } = Roles.Receptionist;
+        private string _roleCode = Roles.Receptionist;
+
+        /// <summary>A ComboBox writes null while its list is rebuilt: that is not a choice, so it is ignored.</summary>
+        public string RoleCode
+        {
+            get => _roleCode;
+            set
+            {
+                if (value != null)
+                {
+                    _roleCode = value;
+                }
+            }
+        }
 
         /// <summary>Set from the password box by the view.</summary>
         public string Password { get; set; } = "";
