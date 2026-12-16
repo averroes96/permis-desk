@@ -51,6 +51,40 @@ public class OfficeStoreTests
         Assert.Equal("DZD", new SqliteOfficeStore(database).Receipt(paymentId).CurrencyCode);
     }
 
+    [Fact]
+    public void The_receipt_preview_numbers_nothing_and_the_cash_journal_is_in_its_own_language()
+    {
+        var office = Fixture(out var userId, out var enrolmentId, out var database);
+        string paymentId;
+        using (var connection = SqliteSession.Open(database))
+        {
+            paymentId = connection.ExecuteScalar<string>("SELECT id FROM financial_transactions WHERE kind = 'payment';") ?? "";
+        }
+
+        var preview = office.PreviewReceipt(paymentId, "ar");
+        Assert.Equal("", preview.Number);
+        Assert.Equal("ar", preview.Language);
+        using (var connection = SqliteSession.Open(database))
+        {
+            Assert.Equal(0, connection.ExecuteScalar<long>("SELECT COUNT(*) FROM receipts;"));
+        }
+
+        var issued = office.IssueReceipt(paymentId, "fr", userId, "2026-12-03T15:00:00");
+        Assert.Equal("REC-1", issued.Number);
+        Assert.Equal("REC-1", office.PreviewReceipt(paymentId, "ar").Number);
+        Assert.Equal("fr", office.PreviewReceipt(paymentId, "ar").Language);
+
+        var ledger = new LedgerEditor(new SqliteLedgerStore(database));
+        var rows = ledger.Journal(new DateTime(2026, 1, 1), new DateTime(2026, 12, 31));
+        var journal = office.CashJournal(rows, new DateTime(2026, 12, 1), new DateTime(2026, 12, 7), "ar");
+        Assert.Equal(DocumentKinds.CashJournal, journal.Kind);
+        Assert.True(journal.RightToLeft);
+        Assert.Equal(rows.Count, journal.Rows.Count);
+        Assert.Equal(6, journal.ColumnKeys.Count);
+        Assert.Equal("01/12/2026 – 07/12/2026", journal.Fields.Single(field => field.CaptionKey == "doc.period").Value);
+        Assert.Contains(journal.Rows, row => row[3].StartsWith("دفع", StringComparison.Ordinal) || row[3].Contains("دفعة"));
+    }
+
     private static OfficeEditor Fixture(out Guid userId, out string readyEnrolment, out string database)
     {
         var paths = DataPaths.FromRoot(Path.Combine(Path.GetTempPath(), "autoecole-m10-" + Guid.NewGuid().ToString("N")));

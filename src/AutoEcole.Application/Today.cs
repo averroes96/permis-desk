@@ -33,6 +33,11 @@ namespace AutoEcole.Application
 
         public string GivenName { get; set; } = "";
 
+        /// <summary>EN-… and the category: filled by the Caisse's list, empty on the home screen.</summary>
+        public string EnrolmentCode { get; set; } = "";
+
+        public string CategoryCode { get; set; } = "";
+
         public long BalanceMinor { get; set; }
 
         /// <summary>yyyy-MM-dd of the first charge: how long the money has been owed.</summary>

@@ -58,6 +58,38 @@ ORDER BY code;").ToList();
             }
         }
 
+        public IReadOnlyList<LedgerRow> Journal(string from, string to)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Query<LedgerDbRow>(SelectSql + @"
+ WHERE t.enrolment_id IS NOT NULL AND t.occurred_on >= $from AND t.occurred_on <= $to
+ ORDER BY t.occurred_on DESC, t.created_at DESC, t.rowid DESC;", new { from, to })
+                    .Select(Finish)
+                    .ToList();
+            }
+        }
+
+        public IReadOnlyList<OpenBalance> OpenBalances()
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return connection.Query<OpenBalance>(@"
+SELECT c.id AS CandidateId, e.id AS EnrolmentId, c.family_name AS FamilyName, c.given_name AS GivenName,
+       e.public_code AS EnrolmentCode, cat.code AS CategoryCode,
+       SUM(CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END) AS BalanceMinor,
+       COALESCE(MIN(CASE WHEN t.kind = 'charge' THEN t.occurred_on END), MIN(t.occurred_on)) AS OwedSince
+FROM financial_transactions t
+JOIN enrolments e ON e.id = t.enrolment_id
+JOIN candidates c ON c.id = e.candidate_id
+JOIN licence_categories cat ON cat.id = e.category_id
+WHERE e.status IN ('draft', 'active', 'training_complete', 'exam_ready', 'suspended') AND c.status = 'active'
+GROUP BY e.id
+HAVING SUM(CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END) > 0
+ORDER BY OwedSince, c.family_name;").ToList();
+            }
+        }
+
         public LedgerStatement Statement(string enrolmentId)
         {
             using (var connection = SqliteSession.Open(_databaseFile))
@@ -202,11 +234,21 @@ SELECT t.id AS Id, t.public_code AS PublicCode, COALESCE(t.enrolment_id, '') AS 
        CASE WHEN EXISTS (SELECT 1 FROM financial_transactions r WHERE r.reverses_transaction_id = t.id) THEN 1 ELSE 0 END AS Reversed,
        COALESCE((SELECT r.public_code FROM financial_transactions r WHERE r.reverses_transaction_id = t.id), '') AS ReversedByCode,
        COALESCE(o.public_code, '') AS ReversesCode,
-       COALESCE(rc.public_number, '') AS ReceiptNumber
+       COALESCE(rc.public_number, '') AS ReceiptNumber,
+       COALESCE(c.id, '') AS CandidateId, COALESCE(c.family_name, '') AS FamilyName, COALESCE(c.given_name, '') AS GivenName,
+       COALESCE(c.arabic_family_name, '') AS ArabicFamilyName, COALESCE(c.arabic_given_name, '') AS ArabicGivenName,
+       COALESCE(e.public_code, '') AS EnrolmentCode, COALESCE(cat.code, '') AS CategoryCode,
+       COALESCE(o.kind, '') AS ReversesKind,
+       COALESCE(om.label_fr, '') AS ReversesMethodLabelFr, COALESCE(om.label_ar, '') AS ReversesMethodLabelAr,
+       t.created_at AS CreatedAt
 FROM financial_transactions t
 LEFT JOIN payment_methods m ON m.id = t.payment_method_id
 LEFT JOIN financial_transactions o ON o.id = t.reverses_transaction_id
-LEFT JOIN receipts rc ON rc.transaction_id = t.id";
+LEFT JOIN payment_methods om ON om.id = o.payment_method_id
+LEFT JOIN receipts rc ON rc.transaction_id = t.id
+LEFT JOIN enrolments e ON e.id = t.enrolment_id
+LEFT JOIN candidates c ON c.id = e.candidate_id
+LEFT JOIN licence_categories cat ON cat.id = e.category_id";
 
         private static LedgerRow Finish(LedgerDbRow row)
         {
@@ -229,7 +271,18 @@ LEFT JOIN receipts rc ON rc.transaction_id = t.id";
                 Reversed = row.Reversed == 1,
                 ReversedByCode = row.ReversedByCode,
                 ReversesCode = row.ReversesCode,
-                ReceiptNumber = row.ReceiptNumber
+                ReceiptNumber = row.ReceiptNumber,
+                CandidateId = row.CandidateId,
+                FamilyName = row.FamilyName,
+                GivenName = row.GivenName,
+                ArabicFamilyName = row.ArabicFamilyName,
+                ArabicGivenName = row.ArabicGivenName,
+                EnrolmentCode = row.EnrolmentCode,
+                CategoryCode = row.CategoryCode,
+                ReversesKind = row.ReversesKind,
+                ReversesMethodLabelFr = row.ReversesMethodLabelFr,
+                ReversesMethodLabelAr = row.ReversesMethodLabelAr,
+                CreatedAt = row.CreatedAt
             };
         }
 
@@ -288,6 +341,28 @@ LEFT JOIN receipts rc ON rc.transaction_id = t.id";
             public string ReversesCode { get; set; } = "";
 
             public string ReceiptNumber { get; set; } = "";
+
+            public string CandidateId { get; set; } = "";
+
+            public string FamilyName { get; set; } = "";
+
+            public string GivenName { get; set; } = "";
+
+            public string ArabicFamilyName { get; set; } = "";
+
+            public string ArabicGivenName { get; set; } = "";
+
+            public string EnrolmentCode { get; set; } = "";
+
+            public string CategoryCode { get; set; } = "";
+
+            public string ReversesKind { get; set; } = "";
+
+            public string ReversesMethodLabelFr { get; set; } = "";
+
+            public string ReversesMethodLabelAr { get; set; } = "";
+
+            public string CreatedAt { get; set; } = "";
         }
     }
 }

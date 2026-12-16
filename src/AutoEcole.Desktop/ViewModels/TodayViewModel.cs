@@ -35,7 +35,7 @@ namespace AutoEcole.Desktop.ViewModels
             _userName = userName;
             NewCandidateCommand = Gate.Command(Permissions.CandidatesWrite, () => NewCandidateRequested?.Invoke(this, EventArgs.Empty));
             PlanLessonCommand = Gate.Command(Permissions.ScheduleWrite, () => OpenLessonsRequested?.Invoke(this, EventArgs.Empty));
-            PayCommand = Gate.Command(Permissions.FinanceWrite, () => OpenLedgerRequested?.Invoke(this, EventArgs.Empty));
+            PayCommand = Gate.Command(Permissions.FinanceWrite, () => PayRequested?.Invoke(this, EventArgs.Empty));
         }
 
         public event EventHandler? NewCandidateRequested;
@@ -43,6 +43,9 @@ namespace AutoEcole.Desktop.ViewModels
         public event EventHandler? OpenLessonsRequested;
 
         public event EventHandler? OpenLedgerRequested;
+
+        /// <summary>The "pay" quick action: the Caisse with its payment dialog open.</summary>
+        public event EventHandler? PayRequested;
 
         /// <summary>A warning about something set in Paramètres (vehicles, backup); carries the section.</summary>
         public event EventHandler<string>? OpenSettingsRequested;

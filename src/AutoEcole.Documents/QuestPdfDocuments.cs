@@ -90,11 +90,7 @@ namespace AutoEcole.Documents
 
                             if (document.Rows.Count > 0)
                             {
-                                column.Item().PaddingTop(8).Text(string.Join("   ", Captions(document.ColumnKeys, text)));
-                                foreach (var row in document.Rows)
-                                {
-                                    column.Item().Text(string.Join("   ", row));
-                                }
+                                column.Item().PaddingTop(8).Element(container => RowsTable(container, document, text));
                             }
 
                             column.Item().PaddingTop(16).Text(text("doc.internal")).FontSize(10);
@@ -182,6 +178,37 @@ namespace AutoEcole.Documents
             }
 
             return files.Length > 0;
+        }
+
+        /// <summary>The rows as a ruled table: a dark header, one line per row, text a size down so wide sheets fit.</summary>
+        private static void RowsTable(IContainer container, PrintableDocument document, Func<string, string> text)
+        {
+            var count = Math.Max(document.ColumnKeys.Count, 1);
+            container.DefaultTextStyle(style => style.FontSize(9)).Table(table =>
+            {
+                table.ColumnsDefinition(columns =>
+                {
+                    for (var index = 0; index < count; index++)
+                    {
+                        columns.RelativeColumn();
+                    }
+                });
+                table.Header(header =>
+                {
+                    foreach (var caption in Captions(document.ColumnKeys, text))
+                    {
+                        header.Cell().Background("#111827").PaddingVertical(4).PaddingHorizontal(4).Text(caption).FontColor("#FFFFFF").Bold();
+                    }
+                });
+                foreach (var row in document.Rows)
+                {
+                    for (var index = 0; index < count; index++)
+                    {
+                        var value = index < row.Length ? row[index] ?? "" : "";
+                        table.Cell().BorderBottom(0.5f).BorderColor("#D1D5DB").PaddingVertical(3).PaddingHorizontal(4).Text(value);
+                    }
+                }
+            });
         }
 
         private static string[] Captions(System.Collections.Generic.List<string> keys, Func<string, string> text)

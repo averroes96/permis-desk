@@ -82,6 +82,55 @@ public class LedgerStoreTests
         Assert.Null(LedgerRules.ParseDinars("1,234"));
     }
 
+    [Fact]
+    public void The_journal_lists_every_line_of_the_period_with_its_candidate_and_the_cash_cancels_out_on_a_reversal()
+    {
+        var editor = Editor(out var userId, out var enrolmentId, out var database);
+        var methods = editor.Methods();
+        var cash = methods.Single(method => method.Code == "cash").Id;
+        var transfer = methods.Single(method => method.Code == "bank_transfer").Id;
+        Post(editor, enrolmentId, LedgerKinds.Charge, "training_package", 4500000, "", userId);
+        Post(editor, enrolmentId, LedgerKinds.Discount, "", 300000, "", userId);
+        var first = Post(editor, enrolmentId, LedgerKinds.Payment, "", 800000, cash, userId);
+        Post(editor, enrolmentId, LedgerKinds.Payment, "", 1000000, transfer, userId);
+        Post(editor, enrolmentId, LedgerKinds.Refund, "", 200000, cash, userId);
+        Assert.Empty(editor.Reverse(first.Id, "03/12/2026", "erreur de montant", userId, "2026-12-03T13:00:00").Errors);
+        var older = editor.Post(new LedgerDraft { EnrolmentId = enrolmentId, Kind = LedgerKinds.Payment, AmountMinor = 50000, OccurredOn = "01/12/2026", PaymentMethodId = cash }, userId, "2026-12-01T10:00:00");
+        Assert.Empty(older.Errors);
+
+        var day = editor.Journal(new DateTime(2026, 12, 3), new DateTime(2026, 12, 3));
+        Assert.Equal(6, day.Count);
+        Assert.Equal(LedgerKinds.Reversal, day[0].Kind);
+        Assert.All(day, row => Assert.Equal("Benali", row.FamilyName));
+        Assert.All(day, row => Assert.StartsWith("EN-", row.EnrolmentCode));
+        Assert.All(day, row => Assert.Equal("B", row.CategoryCode));
+        Assert.Equal(LedgerKinds.Payment, day[0].ReversesKind);
+        Assert.Equal("Espèces", day[0].ReversesMethodLabelFr);
+        Assert.Equal("erreur de montant", day[0].Notes);
+
+        var summary = LedgerRules.Summarize(day, false);
+        Assert.Equal(1000000 - 200000, summary.TakenMinor);
+        Assert.Equal(1, summary.Payments);
+        Assert.Equal(1, summary.Refunds);
+        Assert.Equal(1, summary.Reversed);
+        Assert.Equal(-200000, summary.ByMethod.Single(pair => pair.Key == "Espèces").Value);
+        Assert.Equal(1000000, summary.ByMethod.Single(pair => pair.Key == "Virement").Value);
+
+        var week = editor.Journal(new DateTime(2026, 11, 30), new DateTime(2026, 12, 6));
+        Assert.Equal(7, week.Count);
+        Assert.Equal("2026-12-01", week[week.Count - 1].OccurredOn);
+
+        var totals = LedgerRules.Totals(editor.Entries(enrolmentId));
+        Assert.Equal(4500000 - 300000, totals.DueMinor);
+        Assert.Equal(1000000 - 200000 + 50000, totals.PaidMinor);
+        Assert.Equal(editor.Statement(enrolmentId).BalanceMinor, totals.BalanceMinor);
+
+        var balance = Assert.Single(editor.OpenBalances());
+        Assert.Equal(totals.BalanceMinor, balance.BalanceMinor);
+        Assert.Equal("2026-12-03", balance.OwedSince);
+        Assert.StartsWith("EN-", balance.EnrolmentCode);
+    }
+
     private static LedgerEditor Editor(out Guid userId, out string enrolmentId, out string database)
     {
         var paths = DataPaths.FromRoot(Path.Combine(Path.GetTempPath(), "autoecole-m9-" + Guid.NewGuid().ToString("N")));

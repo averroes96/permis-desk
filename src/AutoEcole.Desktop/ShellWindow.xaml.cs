@@ -42,6 +42,8 @@ namespace AutoEcole.Desktop
         private readonly ViewModels.TodayViewModel _today;
         private readonly ViewModels.SettingsViewModel _settings;
         private readonly ViewModels.PlanningViewModel _planning;
+        private readonly ViewModels.CaisseViewModel _caisse;
+        private readonly ViewModels.DocumentsViewModel _documents;
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
         private string? _logoSource;
@@ -121,6 +123,21 @@ namespace AutoEcole.Desktop
                 ShowCandidates();
                 ShowCandidate(candidateId);
             };
+            _caisse = new ViewModels.CaisseViewModel(_localizer, _ledger, () => _session?.UserId);
+            _caisse.ReceiptRequested += (sender, transactionId) =>
+            {
+                PrintReceipt(transactionId);
+                _caisse.Refresh();
+            };
+            _caisse.JournalPrintRequested += (sender, request) => PrintCashJournal(request);
+            _caisse.OpenCandidateRequested += (sender, candidateId) =>
+            {
+                ShowCandidates();
+                ShowCandidate(candidateId, ViewModels.CandidateFileViewModel.PaymentsTab);
+            };
+            _documents = new ViewModels.DocumentsViewModel(_localizer, _ledger, _office, () => _session?.UserId, () => _session?.DisplayName ?? "");
+            _documents.DocumentReady += (sender, request) => HandleDocument(request);
+            _documents.OpenExamsRequested += (sender, args) => ShowExamSessions();
             var newCandidate = new ViewModels.CandidateNewViewModel(_localizer, _candidateEditor, () => _session?.UserId, () => _programmes.CurrentProgrammes(), PickPhoto,
                 relative => ViewModels.PhotoLoader.Load(Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar))));
             newCandidate.Notify += (sender, text) => ShowToastText(text);
@@ -158,6 +175,14 @@ namespace AutoEcole.Desktop
                 _planning.PlanFor("");
             };
             _today.OpenLedgerRequested += (sender, args) => ShowLedger();
+            _today.PayRequested += (sender, args) =>
+            {
+                ShowLedger();
+                if (LedgerPanel.Visibility == Visibility.Visible)
+                {
+                    _caisse.PayCommand.Execute(null);
+                }
+            };
             _today.OpenSettingsRequested += (sender, section) => ShowSettings(section);
             var school = new ViewModels.SchoolSettingsViewModel(_localizer, new SchoolSettingsEditor(_store), () => _session?.UserId, PickLogo,
                 relative => ViewModels.PhotoLoader.Load(Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar))));
@@ -218,6 +243,8 @@ namespace AutoEcole.Desktop
             TodayBoard.DataContext = _today;
             SettingsBoard.DataContext = _settings;
             PlanningBoard.DataContext = _planning;
+            CaisseBoard.DataContext = _caisse;
+            DocumentsBoard.DataContext = _documents;
             ApplyFont();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
@@ -399,6 +426,8 @@ namespace AutoEcole.Desktop
             _today.Relabel();
             _settings.Relabel();
             _planning.Relabel();
+            _caisse.Relabel();
+            _documents.Relabel();
             UpdateSettingsBadge();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
@@ -461,26 +490,7 @@ namespace AutoEcole.Desktop
             OpenLessonsButton.Content = _catalog.Get("lesson.open");
             OpenExamsButton.Content = _catalog.Get("exam.open");
             OpenLedgerButton.Content = _catalog.Get("ledger.open");
-            LedgerTitle.Text = _catalog.Get("ledger.open");
-            LedgerBackButton.Content = _catalog.Get("wizard.back");
-            LedgerEnrolmentLabel.Text = _catalog.Get("lesson.enrolment");
-            LedgerKindLabel.Text = _catalog.Get("ledger.kindLabel");
-            LedgerChargeLabel.Text = _catalog.Get("ledger.chargeLabel");
-            LedgerMethodLabel.Text = _catalog.Get("ledger.method");
-            LedgerAmountLabel.Text = _catalog.Get("ledger.amount");
-            LedgerDateLabel.Text = _catalog.Get("ledger.dateLabel");
-            LedgerReferenceLabel.Text = _catalog.Get("ledger.reference");
-            LedgerNotesLabel.Text = _catalog.Get("candidate.notes");
-            LedgerSaveButton.Content = _catalog.Get("candidate.save");
             OpenDocumentsButton.Content = _catalog.Get("doc.open");
-            DocumentTitle.Text = _catalog.Get("doc.open");
-            DocumentBackButton.Content = _catalog.Get("wizard.back");
-            DocumentTypeLabel.Text = _catalog.Get("doc.type");
-            DocumentEnrolmentLabel.Text = _catalog.Get("lesson.enrolment");
-            DocumentDateLabel.Text = _catalog.Get("doc.date");
-            DocumentPaymentLabel.Text = _catalog.Get("doc.receipt");
-            DocumentPreviewButton.Content = _catalog.Get("doc.preview");
-            DocumentPdfButton.Content = _catalog.Get("doc.pdf");
             ProgrammeTitle.Text = _programmeMode == ProgrammeMode.Revise ? _catalog.Get("programme.open") : _catalog.Get("wizard.step.programme");
             ProgrammeProposal.Text = _catalog.Get("programme.proposal");
             TheoryHoursLabel.Text = _catalog.Get("programme.theoryHours");

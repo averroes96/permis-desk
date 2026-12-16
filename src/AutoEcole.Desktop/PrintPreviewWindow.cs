@@ -82,15 +82,49 @@ namespace AutoEcole.Desktop
 
             if (document.Rows.Count > 0)
             {
-                flow.Blocks.Add(Block(string.Join("    ", Headings(document, text)), 14));
-                foreach (var row in document.Rows)
-                {
-                    flow.Blocks.Add(Block(string.Join("    ", row), 14));
-                }
+                flow.Blocks.Add(RowsTable(document, text));
             }
 
             flow.Blocks.Add(Block(text("doc.internal"), 12));
             return flow;
+        }
+
+        /// <summary>The rows as a table: a dark header row, then one row per line.</summary>
+        private static Table RowsTable(PrintableDocument document, Func<string, string> text)
+        {
+            var table = new Table { CellSpacing = 0, FontSize = 12, Margin = new Thickness(0, 4, 0, 12) };
+            foreach (var _ in document.ColumnKeys)
+            {
+                table.Columns.Add(new TableColumn());
+            }
+
+            var group = new TableRowGroup();
+            var header = new TableRow { Background = new SolidColorBrush(Color.FromRgb(0x11, 0x18, 0x27)), Foreground = Brushes.White };
+            foreach (var caption in Headings(document, text))
+            {
+                header.Cells.Add(new TableCell(new Paragraph(new Run(caption)) { FontWeight = FontWeights.Bold, Margin = new Thickness(0) }) { Padding = new Thickness(6, 4, 6, 4) });
+            }
+
+            group.Rows.Add(header);
+            foreach (var row in document.Rows)
+            {
+                var line = new TableRow();
+                for (var index = 0; index < document.ColumnKeys.Count; index++)
+                {
+                    var value = index < row.Length ? row[index] ?? "" : "";
+                    line.Cells.Add(new TableCell(new Paragraph(new Run(value)) { Margin = new Thickness(0) })
+                    {
+                        Padding = new Thickness(6, 3, 6, 3),
+                        BorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB)),
+                        BorderThickness = new Thickness(0, 0, 0, 1)
+                    });
+                }
+
+                group.Rows.Add(line);
+            }
+
+            table.RowGroups.Add(group);
+            return table;
         }
 
         private static string[] Headings(PrintableDocument document, Func<string, string> text)
