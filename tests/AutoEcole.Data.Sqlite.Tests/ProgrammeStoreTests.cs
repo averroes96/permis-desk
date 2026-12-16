@@ -138,6 +138,36 @@ INSERT INTO training_programmes (
         return programmes[0];
     }
 
+    [Fact]
+    public void Prices_are_kept_per_version_and_the_current_ones_are_suggested_for_an_enrolment()
+    {
+        var editor = Editor(out var paths, out var userId);
+        var original = OnlyCurrent(paths);
+        Assert.Equal(0, original.TheoryPriceMinor);
+        var priced = Copy(original);
+        priced.TheoryPriceMinor = 2500000;
+        priced.PracticalPriceMinor = 3500000;
+        Assert.Empty(editor.Save(original.CategoryId, priced, userId, "2026-12-02T01:00:00"));
+        InsertEnrolment(paths, original.ProgrammeId);
+        var ledger = new LedgerEditor(new SqliteLedgerStore(paths.DatabaseFile));
+        const string enrolmentId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1";
+        Assert.Equal(2500000, ledger.Prices(enrolmentId).TheoryMinor);
+        Assert.Equal(6000000, ledger.Prices(enrolmentId).For("training_package"));
+        Assert.Equal(0, ledger.Prices(enrolmentId).For("extra_lesson"));
+
+        var raised = Copy(OnlyCurrent(paths));
+        raised.PracticalPriceMinor = 4000000;
+        Assert.Empty(editor.Save(original.CategoryId, raised, userId, "2026-12-03T01:00:00"));
+        Assert.NotEqual(original.ProgrammeId, OnlyCurrent(paths).ProgrammeId);
+        Assert.Equal(4000000, OnlyCurrent(paths).PracticalPriceMinor);
+        Assert.Equal(2500000, OnlyCurrent(paths).TheoryPriceMinor);
+        Assert.Equal(4000000, ledger.Prices(enrolmentId).For(ChargeCodes.PracticalTraining));
+
+        var negative = Copy(OnlyCurrent(paths));
+        negative.TheoryPriceMinor = -1;
+        Assert.Contains("programme.priceInvalid", editor.Save(original.CategoryId, negative, userId, "2026-12-04T01:00:00"));
+    }
+
     private static ProgrammeSave Copy(ProgrammeView view)
     {
         return new ProgrammeSave
@@ -145,6 +175,8 @@ INSERT INTO training_programmes (
             TheoryMinutes = view.TheoryMinutes,
             PracticalMinutes = view.PracticalMinutes,
             LessonMinutes = view.LessonMinutes,
+            TheoryPriceMinor = view.TheoryPriceMinor,
+            PracticalPriceMinor = view.PracticalPriceMinor,
             Documents = view.Documents.Select(document => new DocumentLine
             {
                 TypeId = document.TypeId,

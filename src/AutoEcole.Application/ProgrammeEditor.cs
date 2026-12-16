@@ -37,6 +37,12 @@ namespace AutoEcole.Application
 
         public int LessonMinutes { get; set; }
 
+        /// <summary>Price of the theory part, in centimes (0: no price set). Suggested, never charged by itself.</summary>
+        public long TheoryPriceMinor { get; set; }
+
+        /// <summary>Price of the practical part, in centimes (0: no price set).</summary>
+        public long PracticalPriceMinor { get; set; }
+
         public List<DocumentLine> Documents { get; set; } = new List<DocumentLine>();
 
         public bool IsProposed => DefaultsSource == "proposed";
@@ -49,6 +55,12 @@ namespace AutoEcole.Application
         public int PracticalMinutes { get; set; }
 
         public int LessonMinutes { get; set; }
+
+        /// <summary>Price of the theory part, in centimes (0: no price set). Suggested, never charged by itself.</summary>
+        public long TheoryPriceMinor { get; set; }
+
+        /// <summary>Price of the practical part, in centimes (0: no price set).</summary>
+        public long PracticalPriceMinor { get; set; }
 
         public List<DocumentLine> Documents { get; set; } = new List<DocumentLine>();
     }
@@ -83,6 +95,11 @@ namespace AutoEcole.Application
             if (save.TheoryMinutes < 1 || save.PracticalMinutes < 1 || save.LessonMinutes < 1)
             {
                 errors.Add("programme.hoursRequired");
+            }
+
+            if (save.TheoryPriceMinor < 0 || save.PracticalPriceMinor < 0)
+            {
+                errors.Add("programme.priceInvalid");
             }
 
             if (save.Documents.Any(document => string.IsNullOrWhiteSpace(document.LabelFr) || string.IsNullOrWhiteSpace(document.LabelAr)))

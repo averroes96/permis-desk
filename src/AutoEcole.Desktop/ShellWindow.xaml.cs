@@ -1032,8 +1032,12 @@ namespace AutoEcole.Desktop
 
         private ProgrammeSave ReadProgramme()
         {
+            // This screen has no prices: a save keeps the ones set in Paramètres.
+            var current = _programmes.CurrentProgrammes().FirstOrDefault(programme => programme.CategoryId == _editingCategoryId);
             return new ProgrammeSave
             {
+                TheoryPriceMinor = current?.TheoryPriceMinor ?? 0,
+                PracticalPriceMinor = current?.PracticalPriceMinor ?? 0,
                 TheoryMinutes = HoursToMinutes(TheoryHoursBox.Text),
                 PracticalMinutes = HoursToMinutes(PracticalHoursBox.Text),
                 LessonMinutes = WholeNumber(LessonMinutesBox.Text),

@@ -170,6 +170,8 @@ A category has many versions. An enrolment points at one version and keeps that 
 | theory_minutes_required | INTEGER. Proposed default for category B: 1800 (30 hours). The setup screen shows this figure and saves whatever the administrator confirms. |
 | practical_minutes_required | INTEGER. Proposed default for category B: 1800 (30 hours), same confirmation step. |
 | default_lesson_minutes | INTEGER. Proposed default: 60. The 2024 programme states hourly volume, not the length of one booking. |
+| theory_price_minor | INTEGER, centimes, default 0 (no price). The price of the theory part (migration 9). Never charged by itself: the Caisse and the candidate's file suggest it for a `theory_training` charge, taken from the category's current version. |
+| practical_price_minor | INTEGER, centimes, default 0. The price of the practical part, suggested for a `practical_training` charge; a `training_package` charge is suggested at both together. |
 | is_current | At most one current row per category |
 | defaults_source | `proposed` until the administrator saves the setup screen, then `school`. Later edits stay `school`. |
 | notes | |
@@ -475,7 +477,7 @@ Student finance is a ledger. The first release writes only student-related kinds
 | public_code | Unique |
 | enrolment_id | Nullable FK. Required for every kind the first release can write |
 | kind | `charge`, `discount`, `payment`, `refund`, `reversal`. Reserved for later, and rejected by the application until that phase: `instructor_payment`, `salary`, `expense` |
-| charge_code | Nullable. Student codes in v1: `registration_fee`, `training_package`, `extra_lesson`, `other` |
+| charge_code | Nullable. Student codes: `theory_training`, `practical_training` (the programme's two parts, added with migration 9's prices), `extra_lesson`, `registration_fee`, `training_package`, `other` |
 | amount_minor | INTEGER, strictly greater than 0. Centimes. 1 DZD = 100 centimes |
 | effect | `increase_balance` or `decrease_balance` |
 | currency_code | `DZD` |
@@ -515,7 +517,7 @@ Receipts and audit rows are separate inserts, so the ledger row never needs a la
 | id | PK |
 | transaction_id | FK, unique. Only `payment` and `refund` rows get receipts |
 | public_number | Unique, from `number_sequences` |
-| language | `fr` or `ar`, the language used when the PDF was generated |
+| language | `fr` or `ar`, the language of the first print. A reprint keeps the number but uses the language asked for; a print in the other language is written beside the first file (`REC-12-ar.pdf`) |
 | pdf_relative_path | |
 | issued_at | |
 | issued_by_user_id | FK |
@@ -618,10 +620,11 @@ Migrations are FluentMigrator classes in `src/AutoEcole.Data.Sqlite/Migrations`:
 | 6 | `ReopenFutureSessions` | Data only: sessions marked `completed` whose exam day is still ahead go back to `draft` or `deposited` |
 | 7 | `ParentalAuthorizationUnder18` | Creates the `candidate_document_requirements` view |
 | 8 | `RolesEnforced` | Adds `users.must_change_password` and `users.instructor_id`; adds the `exams.manage` and `phase.override` permissions; gives the Comptable `candidates.read` |
+| 9 | `ProgrammePrices` | Adds `training_programmes.theory_price_minor` and `practical_price_minor` |
 
-- Migrations 3 to 8 also set `app.schema_version`.
+- Migrations 3 to 9 also set `app.schema_version`.
 - Each migration has a `Down` that reverses it.
-- Migrations 4 to 8 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
+- Migrations 4 to 9 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
 - The `wilayas` table stays empty. No seed is planned while the official forms take wilaya names from code.
 - A migration that has been applied in any shared build is immutable.
 - Upgrade runs migrations after the pre-upgrade backup.

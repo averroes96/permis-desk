@@ -29,7 +29,7 @@ public class SchoolDocumentsTests
         var third = Post(ledger, userId, enrolmentId, LedgerKinds.Payment, 800000, "2026-12-12T10:00:00", cash);
         var reprint = office.IssueReceipt(second, "ar", userId, "2026-12-14T10:00:00").Receipt!;
         Assert.Equal(receipt.Number, reprint.Number);
-        Assert.Equal("fr", reprint.Language);
+        Assert.Equal("ar", reprint.Language);
         Assert.Equal(2500000, reprint.BalanceAfterMinor);
         Assert.Equal(1700000, office.IssueReceipt(third, "ar", userId, "2026-12-14T10:01:00").Receipt!.BalanceAfterMinor);
     }

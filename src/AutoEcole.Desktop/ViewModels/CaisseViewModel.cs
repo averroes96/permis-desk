@@ -46,7 +46,8 @@ namespace AutoEcole.Desktop.ViewModels
         private string _date = "";
         private string _methodId = "";
         private string _reference = "";
-        private string _chargeCode = "extra_lesson";
+        private string _chargeCode = ChargeCodes.TheoryTraining;
+        private ProgrammePrices _prices = new ProgrammePrices();
         private string _notes = "";
         private bool _printReceipt = true;
         private string _error = "";
@@ -426,9 +427,9 @@ namespace AutoEcole.Desktop.ViewModels
             get => _chargeCode;
             set
             {
-                if (value != null)
+                if (value != null && SetProperty(ref _chargeCode, value))
                 {
-                    SetProperty(ref _chargeCode, value);
+                    SuggestPrice();
                 }
             }
         }
@@ -446,6 +447,28 @@ namespace AutoEcole.Desktop.ViewModels
         }
 
         public bool NeedsMethod => _kind == LedgerKinds.Payment || _kind == LedgerKinds.Refund;
+
+        /// <summary>"Programme : théorie 25 000 DA, pratique 35 000 DA", once the school has set its prices.</summary>
+        public string ProgrammePriceText => _prices.TheoryMinor + _prices.PracticalMinor > 0
+            ? L.Format("ledger.programmePrices", Money(_prices.TheoryMinor), Money(_prices.PracticalMinor))
+            : "";
+
+        public bool HasProgrammePrice => NeedsCharge && ProgrammePriceText.Length > 0;
+
+        /// <summary>A charge for a part of the programme starts at the programme's price for it.</summary>
+        private void SuggestPrice()
+        {
+            if (_kind != LedgerKinds.Charge)
+            {
+                return;
+            }
+
+            var price = _prices.For(_chargeCode);
+            if (price > 0)
+            {
+                Amount = Plain(price);
+            }
+        }
 
         public bool NeedsCharge => _kind == LedgerKinds.Charge;
 
@@ -499,14 +522,14 @@ namespace AutoEcole.Desktop.ViewModels
             }
 
             ChargeChoices.Clear();
-            foreach (var code in new[] { "extra_lesson", "training_package", "registration_fee", "other" })
+            foreach (var code in ChargeCodes.All)
             {
                 ChargeChoices.Add(new OptionViewModel(code, L["ledger.charge." + code]));
             }
 
             _enrolmentId = enrolmentId;
             _methodId = _methods.FirstOrDefault(method => method.Code == "cash")?.Id ?? _methods.FirstOrDefault()?.Id ?? "";
-            _chargeCode = "extra_lesson";
+            _chargeCode = ChargeCodes.TheoryTraining;
             _date = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             _reference = "";
             _notes = "";
@@ -525,12 +548,17 @@ namespace AutoEcole.Desktop.ViewModels
         private void LoadTotals()
         {
             _totals = _enrolmentId.Length == 0 ? new AccountTotals() : LedgerRules.Totals(_ledger.Entries(_enrolmentId));
+            _prices = _ledger.Prices(_enrolmentId);
             if (_kind == LedgerKinds.Payment)
             {
                 _amount = _totals.BalanceMinor > 0 ? Plain(_totals.BalanceMinor) : "";
             }
+            else
+            {
+                SuggestPrice();
+            }
 
-            foreach (var name in new[] { nameof(HasEnrolment), nameof(DueText), nameof(PaidText), nameof(BalanceText), nameof(Amount), nameof(AfterText), nameof(HasAfter) })
+            foreach (var name in new[] { nameof(HasEnrolment), nameof(DueText), nameof(PaidText), nameof(BalanceText), nameof(Amount), nameof(AfterText), nameof(HasAfter), nameof(ProgrammePriceText), nameof(HasProgrammePrice) })
             {
                 OnPropertyChanged(name);
             }
@@ -540,6 +568,11 @@ namespace AutoEcole.Desktop.ViewModels
         {
             _kind = kind;
             _amount = kind == LedgerKinds.Payment && _totals.BalanceMinor > 0 ? Plain(_totals.BalanceMinor) : "";
+            if (kind == LedgerKinds.Charge && _prices.For(_chargeCode) > 0)
+            {
+                _amount = Plain(_prices.For(_chargeCode));
+            }
+
             Kinds.Clear();
             foreach (var key in new[] { LedgerKinds.Payment, LedgerKinds.Charge, LedgerKinds.Discount, LedgerKinds.Refund })
             {
@@ -548,7 +581,7 @@ namespace AutoEcole.Desktop.ViewModels
             }
 
             BuildMethods();
-            foreach (var name in new[] { nameof(DialogTitle), nameof(NeedsMethod), nameof(NeedsCharge), nameof(NeedsReference), nameof(Amount), nameof(AfterText), nameof(HasAfter) })
+            foreach (var name in new[] { nameof(DialogTitle), nameof(NeedsMethod), nameof(NeedsCharge), nameof(NeedsReference), nameof(Amount), nameof(AfterText), nameof(HasAfter), nameof(HasProgrammePrice) })
             {
                 OnPropertyChanged(name);
             }

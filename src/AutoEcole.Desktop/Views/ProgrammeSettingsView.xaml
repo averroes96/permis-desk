@@ -113,6 +113,32 @@
                 </StackPanel>
             </Grid>
 
+            <!-- Prices: suggested when a charge is added, never charged by themselves -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Text="{Binding L[settings.programme.theoryPrice]}" />
+                    <TextBox Style="{StaticResource Field}" TextAlignment="Right" Text="{Binding TheoryPrice, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource Label}" Text="{Binding L[settings.programme.practicalPrice]}" />
+                    <TextBox Style="{StaticResource Field}" TextAlignment="Right" Text="{Binding PracticalPrice, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Grid.Column="4">
+                    <TextBlock Style="{StaticResource Label}" Text="{Binding L[settings.programme.totalPrice]}" />
+                    <Border Background="{StaticResource Brush.Canvas}" CornerRadius="8" MinHeight="44" Padding="12,0" Margin="0,0,0,14">
+                        <TextBlock Text="{Binding TotalPrice}" FontSize="16" FontWeight="ExtraBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <TextBlock Style="{StaticResource Note}" Text="{Binding L[settings.programme.priceNote]}" Margin="0,0,0,14" />
+
             <!-- Documents of the file -->
             <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
                 <StackPanel>
