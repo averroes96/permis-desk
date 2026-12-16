@@ -11,9 +11,11 @@ using CommunityToolkit.Mvvm.Input;
 namespace AutoEcole.Desktop.ViewModels
 {
     /// <summary>
-    /// Exam sessions, as on the "Session d'examen" mockup: the lists the school deposits (official Model 01),
-    /// four steps from list to results, and the results of the day entered row by row and validated together.
-    /// Validating a pass moves the candidate to the next phase.
+    /// Exam sessions, as on the "Sessions d'examen · version 2" mockup: the sessions in a column (upcoming, then past;
+    /// the next one marked), the one open with a slim header, a one-line progress and its list (Model 01), and the
+    /// results of the day entered row by row and validated together. A pass moves the candidate to the next phase.
+    /// Creating a session or changing its centre, dates and inspector happens in a small dialog. The tally by exam is
+    /// no longer on screen: it is printed on Model 01.
     /// </summary>
     public sealed class ExamSessionsViewModel : ObservableObject
     {
@@ -23,9 +25,8 @@ namespace AutoEcole.Desktop.ViewModels
         private IReadOnlyList<ExamSessionSummary> _summaries = Array.Empty<ExamSessionSummary>();
         private ExamSessionRecord? _record;
         private string _selectedId = "";
-        private string _returnId = "";
         private bool _isNew;
-        private bool _editing;
+        private bool _dialogOpen;
         private bool _resultsMode;
         private string _centre = "";
         private string _examDate = "";
@@ -48,7 +49,7 @@ namespace AutoEcole.Desktop.ViewModels
             };
             NewSessionCommand = new RelayCommand(StartNew);
             SaveCommand = new RelayCommand(Save);
-            EditCommand = new RelayCommand(() => Editing = true);
+            EditCommand = new RelayCommand(StartEditing);
             CancelCommand = new RelayCommand(Cancel);
             ShowListCommand = new RelayCommand(() => ResultsMode = false);
             ShowResultsCommand = new RelayCommand(() =>
@@ -81,13 +82,19 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The licence category new sessions are created for; set by the shell.</summary>
         public Func<string> CategoryForNewSessions { get; set; } = () => "";
 
-        public ObservableCollection<SessionItemViewModel> Sessions { get; } = new ObservableCollection<SessionItemViewModel>();
+        /// <summary>Sessions from today on, soonest first.</summary>
+        public ObservableCollection<SessionItemViewModel> Upcoming { get; } = new ObservableCollection<SessionItemViewModel>();
+
+        /// <summary>Sessions of the last two months, latest first.</summary>
+        public ObservableCollection<SessionItemViewModel> Past { get; } = new ObservableCollection<SessionItemViewModel>();
+
+        public bool HasUpcoming => Upcoming.Count > 0;
+
+        public bool HasPast => Past.Count > 0;
 
         public ObservableCollection<SessionStepViewModel> Steps { get; } = new ObservableCollection<SessionStepViewModel>();
 
         public ObservableCollection<SessionListViewModel> Lists { get; } = new ObservableCollection<SessionListViewModel>();
-
-        public ObservableCollection<TallyRowViewModel> Tally { get; } = new ObservableCollection<TallyRowViewModel>();
 
         public RelayCommand NewSessionCommand { get; }
 
@@ -107,36 +114,30 @@ namespace AutoEcole.Desktop.ViewModels
 
         public RelayCommand PrintListCommand { get; }
 
-        public bool HasSessions => Sessions.Count > 0;
+        public bool HasSessions => Upcoming.Count + Past.Count > 0;
 
-        /// <summary>No session at all and none being created: the empty screen.</summary>
-        public bool IsEmpty => !HasSessions && !_isNew;
+        /// <summary>No session yet: the empty screen.</summary>
+        public bool IsEmpty => !HasSessions;
+
+        public bool IsExisting => _record != null;
+
+        /// <summary>The small dialog to create a session or change its centre, dates and inspector.</summary>
+        public bool IsDialogOpen
+        {
+            get => _dialogOpen;
+            private set => SetProperty(ref _dialogOpen, value);
+        }
 
         public bool IsNew => _isNew;
 
-        public bool IsExisting => _record != null && !_isNew;
-
-        /// <summary>The centre and dates are being changed (always, for a new session).</summary>
-        public bool Editing
-        {
-            get => _editing || _isNew;
-            private set
-            {
-                if (SetProperty(ref _editing, value))
-                {
-                    OnPropertyChanged(nameof(Reading));
-                }
-            }
-        }
-
-        public bool Reading => !Editing;
+        public string DialogTitle => _isNew ? L["sessions.newHeading"] : L["sessions.editTitle"];
 
         /// <summary>"CENTRE DE CHLEF · CATÉGORIE B", over the heading.</summary>
         public string Caption
         {
             get
             {
-                if (_record == null || _isNew)
+                if (_record == null)
                 {
                     return "";
                 }
@@ -148,23 +149,47 @@ namespace AutoEcole.Desktop.ViewModels
             }
         }
 
-        public string Heading => _isNew || _record == null
-            ? Upper(L["sessions.newHeading"])
-            : Upper(L.Format("sessions.headingDay", DayName(_record.ExamOn), Display(_record.ExamOn)));
+        /// <summary>"MERCREDI 16 DÉCEMBRE 2026".</summary>
+        public string Heading => _record == null ? "" : Upper(LongDay(_record.ExamOn));
+
+        public int CandidateCount => Entries().Count();
+
+        /// <summary>"Déposée le 13/12/2026 · inspecteur : non renseigné".</summary>
+        public string InfoLine
+        {
+            get
+            {
+                if (_record == null)
+                {
+                    return "";
+                }
+
+                var deposit = _record.DepositOn.Length == 0 ? L["sessions.info.notDeposited"]
+                    : string.CompareOrdinal(_record.DepositOn, Today()) <= 0 ? L.Format("sessions.info.deposited", Display(_record.DepositOn))
+                    : L.Format("sessions.info.depositDue", Display(_record.DepositOn));
+                var inspector = _record.InspectorName.Length > 0 ? _record.InspectorName : L["sessions.info.noInspector"];
+                return deposit + " · " + L.Format("sessions.info.inspector", inspector);
+            }
+        }
 
         /// <summary>Candidates can still be put on the session (until its day).</summary>
-        public bool CanAddCandidates => _record != null && !_isNew
-            && string.CompareOrdinal(_record.ExamOn, Today()) >= 0;
+        public bool CanAddCandidates => _record != null && string.CompareOrdinal(_record.ExamOn, Today()) >= 0;
 
         public bool HasNoCandidates => IsExisting && Lists.Count == 0;
 
         public bool HasCandidates => IsExisting && Lists.Count > 0;
 
-        public string CentreText => _record == null ? "" : Dash(_record.CentreName);
+        /// <summary>More than one list (Model 01 "vehicle"): each gets a caption row.</summary>
+        public bool HasManyLists => Lists.Count > 1;
 
-        public string DepositText => _record == null ? "" : Dash(Display(_record.DepositOn));
+        public string ListTabText => Upper(L.Format("sessions.tab.list", CandidateCount));
 
-        public string ExamText => _record == null ? "" : Dash(Display(_record.ExamOn));
+        public string ResultsTabText => Upper(L["sessions.tab.results"]);
+
+        /// <summary>"9 / 15 places sur la liste 1", or the lists when there are several.</summary>
+        public string PlacesText => _record == null || Lists.Count == 0 ? ""
+            : Lists.Count == 1 ? L.Format("sessions.places", CandidateCount, _record.MaxPerList)
+            : L.Format("sessions.placesMany", CandidateCount, Lists.Count);
 
         /// <summary>The session's day has come: results can be recorded.</summary>
         public bool ResultsAllowed => _record != null && string.CompareOrdinal(_record.ExamOn, Today()) <= 0;
@@ -181,6 +206,8 @@ namespace AutoEcole.Desktop.ViewModels
         public int ChosenCount => Entries().Count(entry => entry.IsPending && entry.Choice.Length > 0);
 
         public string ChosenText => L.Format("sessions.results.chosen", ChosenCount, PendingCount);
+
+        public bool CanValidate => ChosenCount > 0;
 
         public bool ResultsMode
         {
@@ -202,11 +229,11 @@ namespace AutoEcole.Desktop.ViewModels
 
         public bool ListMode => !_resultsMode;
 
-        public string PassLabel => Upper(L["sessions.result.passed"]);
+        public string PassLabel => L["sessions.result.passed"];
 
-        public string FailLabel => Upper(L["sessions.result.failed"]);
+        public string FailLabel => L["sessions.result.failed"];
 
-        public string AbsentLabel => Upper(L["sessions.result.absentShort"]);
+        public string AbsentLabel => L["sessions.result.absent"];
 
         public string Centre
         {
@@ -285,7 +312,7 @@ namespace AutoEcole.Desktop.ViewModels
                 _selectedId = "";
             }
 
-            if (_selectedId.Length == 0 && !_isNew)
+            if (_selectedId.Length == 0)
             {
                 var today = Today();
                 var next = _summaries.OrderBy(session => session.ExamOn).FirstOrDefault(session => string.CompareOrdinal(session.ExamOn, today) >= 0)
@@ -293,15 +320,7 @@ namespace AutoEcole.Desktop.ViewModels
                 _selectedId = next == null ? "" : next.Id;
             }
 
-            _record = _isNew || _selectedId.Length == 0 ? null : _sessions.Load(_selectedId);
-            if (_record != null)
-            {
-                Centre = _record.CentreName;
-                ExamDate = Display(_record.ExamOn);
-                DepositDate = Display(_record.DepositOn);
-                Inspector = _record.InspectorName;
-            }
-
+            _record = _selectedId.Length == 0 ? null : _sessions.Load(_selectedId);
             Rebuild();
         }
 
@@ -309,8 +328,7 @@ namespace AutoEcole.Desktop.ViewModels
         public void Show(string sessionId)
         {
             _selectedId = sessionId ?? "";
-            _isNew = false;
-            Editing = false;
+            IsDialogOpen = false;
             ResultsMode = false;
             ValidatedText = "";
             Error = "";
@@ -324,24 +342,28 @@ namespace AutoEcole.Desktop.ViewModels
 
         private void Rebuild()
         {
-            Sessions.Clear();
-            foreach (var summary in _summaries.OrderBy(session => session.ExamOn))
+            var today = Today();
+            var upcoming = _summaries.Where(session => string.CompareOrdinal(session.ExamOn, today) >= 0).OrderBy(session => session.ExamOn).ToList();
+            var nextId = upcoming.Select(session => session.Id).FirstOrDefault() ?? "";
+            Upcoming.Clear();
+            foreach (var summary in upcoming)
             {
-                var id = summary.Id;
-                Sessions.Add(new SessionItemViewModel(
-                    Display(summary.ExamOn),
-                    L.Format("sessions.itemSub", summary.CandidateCount, L["sessions.status." + summary.Status]),
-                    id == _selectedId && !_isNew,
-                    new RelayCommand(() => Select(id))));
+                Upcoming.Add(Item(summary, summary.Id == nextId));
+            }
+
+            Past.Clear();
+            foreach (var summary in _summaries.Where(session => string.CompareOrdinal(session.ExamOn, today) < 0).OrderByDescending(session => session.ExamOn))
+            {
+                Past.Add(Item(summary, false));
             }
 
             BuildDetail();
             foreach (var name in new[]
             {
-                nameof(HasSessions), nameof(IsEmpty), nameof(IsNew), nameof(IsExisting), nameof(Editing), nameof(Reading),
-                nameof(Caption), nameof(Heading), nameof(CanAddCandidates), nameof(HasNoCandidates), nameof(HasCandidates),
-                nameof(CentreText), nameof(DepositText), nameof(ExamText), nameof(ResultsAllowed), nameof(ResultsLocked),
-                nameof(ResultsHint), nameof(PassLabel), nameof(FailLabel), nameof(AbsentLabel)
+                nameof(HasSessions), nameof(HasUpcoming), nameof(HasPast), nameof(IsEmpty), nameof(IsExisting), nameof(IsNew), nameof(DialogTitle),
+                nameof(Caption), nameof(Heading), nameof(CandidateCount), nameof(InfoLine), nameof(CanAddCandidates), nameof(HasNoCandidates),
+                nameof(HasCandidates), nameof(HasManyLists), nameof(ListTabText), nameof(ResultsTabText), nameof(PlacesText),
+                nameof(ResultsAllowed), nameof(ResultsLocked), nameof(ResultsHint), nameof(PassLabel), nameof(FailLabel), nameof(AbsentLabel)
             })
             {
                 OnPropertyChanged(name);
@@ -350,51 +372,75 @@ namespace AutoEcole.Desktop.ViewModels
             Recount();
         }
 
+        private SessionItemViewModel Item(ExamSessionSummary summary, bool isNext)
+        {
+            var id = summary.Id;
+            var detail = string.Join(" · ", new[]
+            {
+                summary.CentreName,
+                L.Format("sessions.item.count", summary.CandidateCount),
+                L["sessions.status." + summary.Status].ToLower(Culture())
+            }.Where(part => part.Length > 0));
+            return new SessionItemViewModel(ShortDay(summary.ExamOn), detail, id == _selectedId, isNext, L["sessions.next"], new RelayCommand(() => Select(id)));
+        }
+
         private void Select(string id)
         {
             _selectedId = id;
-            _isNew = false;
-            Editing = false;
+            IsDialogOpen = false;
             ResultsMode = false;
             ValidatedText = "";
             Error = "";
             Refresh();
         }
 
+        /// <summary>The dialog, empty but for the centre (Paramètres › Examens, else the one of the session shown).</summary>
         private void StartNew()
         {
-            _returnId = _selectedId;
-            // The centre set in Paramètres › Examens, else the one of the session shown.
             var defaultCentre = _sessions.Settings().DefaultCentre;
             Centre = defaultCentre.Length > 0 ? defaultCentre : _record != null ? _record.CentreName : "";
-            _isNew = true;
-            _record = null;
             ExamDate = "";
             DepositDate = "";
             Inspector = "";
-            ResultsMode = false;
-            ValidatedText = "";
+            _isNew = true;
             Error = "";
-            Refresh();
+            OpenDialog();
+        }
+
+        /// <summary>The dialog, on the centre, dates and inspector of the session shown.</summary>
+        private void StartEditing()
+        {
+            if (_record == null)
+            {
+                return;
+            }
+
+            Centre = _record.CentreName;
+            ExamDate = Display(_record.ExamOn);
+            DepositDate = Display(_record.DepositOn);
+            Inspector = _record.InspectorName;
+            _isNew = false;
+            Error = "";
+            OpenDialog();
+        }
+
+        private void OpenDialog()
+        {
+            OnPropertyChanged(nameof(IsNew));
+            OnPropertyChanged(nameof(DialogTitle));
+            IsDialogOpen = true;
         }
 
         private void Cancel()
         {
             Error = "";
-            if (_isNew)
-            {
-                _isNew = false;
-                _selectedId = _returnId;
-            }
-
-            Editing = false;
-            Refresh();
+            _isNew = false;
+            IsDialogOpen = false;
         }
 
         private void BuildDetail()
         {
             Lists.Clear();
-            Tally.Clear();
             Steps.Clear();
             if (_record == null)
             {
@@ -413,14 +459,6 @@ namespace AutoEcole.Desktop.ViewModels
                 }
 
                 Lists.Add(item);
-            }
-
-            foreach (var row in ExamSessionRules.Tally(_record))
-            {
-                Tally.Add(new TallyRowViewModel(
-                    row.ExamType == "total" ? L["sessions.tally.total"] : L["exam.type." + row.ExamType],
-                    row.ExamType == "total",
-                    row.ExaminedMen, row.ExaminedWomen, row.PassedMen, row.PassedWomen));
             }
 
             BuildSteps();
@@ -448,7 +486,7 @@ namespace AutoEcole.Desktop.ViewModels
                 record.DepositOn.Length == 0
                     ? L["sessions.step.depositNone"]
                     : L.Format(deposited ? "sessions.step.depositedOn" : "sessions.step.depositDue", Display(record.DepositOn)),
-                DayName(record.ExamOn) + " " + Display(record.ExamOn),
+                record.ExamOn == today ? L["sessions.step.examToday"] : L.Format("sessions.step.examOn", Display(record.ExamOn)),
                 recorded == 0 && !ResultsAllowed
                     ? L["sessions.step.resultsLater"]
                     : L.Format("sessions.step.resultsProgress", recorded, count)
@@ -458,9 +496,11 @@ namespace AutoEcole.Desktop.ViewModels
             {
                 var state = done[index] ? SessionStepViewModel.Done : index == current ? SessionStepViewModel.Current : SessionStepViewModel.ToCome;
                 Steps.Add(new SessionStepViewModel(
-                    (index + 1).ToString(CultureInfo.InvariantCulture) + " · " + Upper(L[labels[index]]),
+                    (index + 1).ToString(CultureInfo.InvariantCulture),
+                    (index + 1).ToString(CultureInfo.InvariantCulture) + " · " + L[labels[index]],
                     details[index],
-                    state));
+                    state,
+                    index == 3));
             }
         }
 
@@ -470,9 +510,23 @@ namespace AutoEcole.Desktop.ViewModels
             var examinationId = entry.ExaminationId;
             var candidateId = entry.CandidateId;
             var pending = entry.Result == ExamResults.Pending;
+            var born = Display(entry.BirthDate);
+            var sub = new List<string>();
+            if (born.Length > 0)
+            {
+                sub.Add(L.Format(entry.Sex == Sexes.Female ? "sessions.bornF" : "sessions.bornM", born));
+            }
+
+            if (entry.Sex.Length > 0)
+            {
+                sub.Add(L["board.sex." + entry.Sex]);
+            }
+
+            sub.Add(entry.DelegationFileNumber.Length > 0 ? L.Format("sessions.fileNumber", entry.DelegationFileNumber) : L["sessions.fileNone"]);
             var row = new SessionEntryViewModel
             {
                 ExaminationId = examinationId,
+                Sub = string.Join(" · ", sub),
                 Number = number.ToString("00", CultureInfo.InvariantCulture),
                 FileNumber = entry.DelegationFileNumber.Length > 0 ? entry.DelegationFileNumber : "—",
                 Name = name,
@@ -506,6 +560,7 @@ namespace AutoEcole.Desktop.ViewModels
             OnPropertyChanged(nameof(PendingCount));
             OnPropertyChanged(nameof(ChosenCount));
             OnPropertyChanged(nameof(ChosenText));
+            OnPropertyChanged(nameof(CanValidate));
             OnPropertyChanged(nameof(ShowValidateBand));
         }
 
@@ -569,9 +624,9 @@ namespace AutoEcole.Desktop.ViewModels
                 return;
             }
 
-            var saved = _sessions.Save(_isNew ? "" : _selectedId, new ExamSessionDraft
+            var saved = _sessions.Save(_isNew || _record == null ? "" : _selectedId, new ExamSessionDraft
             {
-                CategoryId = _record != null ? _record.CategoryId : CategoryForNewSessions(),
+                CategoryId = !_isNew && _record != null ? _record.CategoryId : CategoryForNewSessions(),
                 CentreName = Centre,
                 ExamDate = ExamDate,
                 DepositDate = DepositDate,
@@ -585,7 +640,7 @@ namespace AutoEcole.Desktop.ViewModels
 
             Error = "";
             _isNew = false;
-            Editing = false;
+            IsDialogOpen = false;
             _selectedId = saved.Id;
             ShowToast(L["sessions.toast.saved"]);
             Refresh();
@@ -603,22 +658,25 @@ namespace AutoEcole.Desktop.ViewModels
             return text.ToUpper(Culture());
         }
 
-        /// <summary>"mercredi" or "الأربعاء", for an ISO date.</summary>
-        private string DayName(string iso)
+        /// <summary>"mercredi 16 décembre 2026", for an ISO date.</summary>
+        private string LongDay(string iso)
         {
             return DateTime.TryParseExact(iso, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
-                ? Culture().DateTimeFormat.GetDayName(day.DayOfWeek)
-                : "";
+                ? day.ToString("dddd d MMMM yyyy", Culture())
+                : iso;
+        }
+
+        /// <summary>"mer. 16/12/2026", for the list of sessions.</summary>
+        private string ShortDay(string iso)
+        {
+            return DateTime.TryParseExact(iso, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+                ? Culture().DateTimeFormat.GetAbbreviatedDayName(day.DayOfWeek) + " " + Display(iso)
+                : iso;
         }
 
         private CultureInfo Culture()
         {
             return CultureInfo.GetCultureInfo(L.Language == "ar" ? "ar-DZ" : "fr-FR");
-        }
-
-        private static string Dash(string text)
-        {
-            return text.Length > 0 ? text : "—";
         }
 
         private static string Today()
@@ -637,13 +695,16 @@ namespace AutoEcole.Desktop.ViewModels
         }
     }
 
+    /// <summary>A session in the column: its day, centre, count and status; the next one is marked.</summary>
     public sealed class SessionItemViewModel
     {
-        public SessionItemViewModel(string title, string detail, bool isSelected, RelayCommand command)
+        public SessionItemViewModel(string title, string detail, bool isSelected, bool isNext, string nextLabel, RelayCommand command)
         {
             Title = title;
             Detail = detail;
             IsSelected = isSelected;
+            IsNext = isNext;
+            NextLabel = nextLabel;
             Command = command;
         }
 
@@ -652,6 +713,11 @@ namespace AutoEcole.Desktop.ViewModels
         public string Detail { get; }
 
         public bool IsSelected { get; }
+
+        /// <summary>The soonest session from today on.</summary>
+        public bool IsNext { get; }
+
+        public string NextLabel { get; }
 
         public RelayCommand Command { get; }
     }
@@ -663,12 +729,21 @@ namespace AutoEcole.Desktop.ViewModels
         public const string Current = "current";
         public const string ToCome = "todo";
 
-        public SessionStepViewModel(string label, string detail, string state)
+        public SessionStepViewModel(string number, string label, string detail, string state, bool isLast)
         {
+            Number = number;
             Label = label;
             Detail = detail;
             State = state;
+            IsLast = isLast;
         }
+
+        public string Number { get; }
+
+        /// <summary>The last step has no line after it.</summary>
+        public bool IsLast { get; }
+
+        public bool HasLine => !IsLast;
 
         public string Label { get; }
 
@@ -728,6 +803,9 @@ namespace AutoEcole.Desktop.ViewModels
         public bool HasArabicWarning => ArabicWarning.Length > 0;
 
         public string BirthDate { get; set; } = "";
+
+        /// <summary>"née le 11/03/2005 · F · n° 15412/26", under the name.</summary>
+        public string Sub { get; set; } = "";
 
         public string Sex { get; set; } = "";
 
@@ -813,30 +891,5 @@ namespace AutoEcole.Desktop.ViewModels
         {
             Choice = _choice == result ? "" : result;
         }
-    }
-
-    public sealed class TallyRowViewModel
-    {
-        public TallyRowViewModel(string label, bool isTotal, int examinedMen, int examinedWomen, int passedMen, int passedWomen)
-        {
-            Label = label;
-            IsTotal = isTotal;
-            ExaminedMen = examinedMen.ToString("00", CultureInfo.InvariantCulture);
-            ExaminedWomen = examinedWomen.ToString("00", CultureInfo.InvariantCulture);
-            PassedMen = passedMen.ToString("00", CultureInfo.InvariantCulture);
-            PassedWomen = passedWomen.ToString("00", CultureInfo.InvariantCulture);
-        }
-
-        public string Label { get; }
-
-        public bool IsTotal { get; }
-
-        public string ExaminedMen { get; }
-
-        public string ExaminedWomen { get; }
-
-        public string PassedMen { get; }
-
-        public string PassedWomen { get; }
     }
 }

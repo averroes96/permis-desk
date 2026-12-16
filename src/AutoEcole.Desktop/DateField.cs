@@ -21,8 +21,22 @@ namespace AutoEcole.Desktop
         private readonly TextBlock _title = new TextBlock();
         private readonly UniformGrid _weekdays = new UniformGrid { Columns = 7 };
         private readonly UniformGrid _days = new UniformGrid { Columns = 7 };
+        private readonly UniformGrid _picker = new UniformGrid { Columns = 4 };
+        private readonly Button _titleButton = new Button();
         private readonly Button _todayButton = new Button();
         private DateTime _month = DateTime.Today;
+        private View _view = View.Days;
+
+        /// <summary>
+        /// What the calendar shows. Clicking the title goes up (days, then the months of the year, then a decade), so an
+        /// old date such as a birth date is a few clicks away; picking a year or a month comes back down.
+        /// </summary>
+        private enum View
+        {
+            Days,
+            Months,
+            Years
+        }
 
         /// <summary>The typed text (dd/MM/yyyy), bindable two-way for view models; same value as <see cref="Text"/>.</summary>
         public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
@@ -133,6 +147,7 @@ namespace AutoEcole.Desktop
 
             var anchor = Parse() ?? DateTime.Today;
             _month = new DateTime(anchor.Year, anchor.Month, 1);
+            _view = View.Days;
             Rebuild();
             _popup.IsOpen = true;
         }
@@ -159,7 +174,15 @@ namespace AutoEcole.Desktop
             };
             button.Click += (sender, args) =>
             {
-                _month = _month.AddMonths(delta);
+                // A month, a year or ten years, depending on what is shown.
+                _month = _view == View.Days ? _month.AddMonths(delta)
+                    : _view == View.Months ? _month.AddYears(delta)
+                    : _month.AddYears(10 * delta);
+                if (_month.Year < 1900)
+                {
+                    _month = new DateTime(1900, _month.Month, 1);
+                }
+
                 Rebuild();
             };
             return button;
@@ -177,9 +200,22 @@ namespace AutoEcole.Desktop
             _title.FontWeight = FontWeights.SemiBold;
             _title.HorizontalAlignment = HorizontalAlignment.Center;
             _title.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(_title, 1);
+            _titleButton.Style = Resource("DayButton") as Style;
+            _titleButton.Width = double.NaN;
+            _titleButton.Padding = new Thickness(10, 0, 10, 0);
+            _titleButton.HorizontalAlignment = HorizontalAlignment.Center;
+            _titleButton.Content = _title;
+            _titleButton.Click += (sender, args) =>
+            {
+                if (_view != View.Years)
+                {
+                    _view = _view == View.Days ? View.Months : View.Years;
+                    Rebuild();
+                }
+            };
+            Grid.SetColumn(_titleButton, 1);
             header.Children.Add(previous);
-            header.Children.Add(_title);
+            header.Children.Add(_titleButton);
             header.Children.Add(next);
 
             _todayButton.Margin = new Thickness(0, 8, 0, 0);
@@ -192,6 +228,7 @@ namespace AutoEcole.Desktop
             body.Children.Add(header);
             body.Children.Add(_weekdays);
             body.Children.Add(_days);
+            body.Children.Add(_picker);
             body.Children.Add(_todayButton);
 
             return new Border
@@ -209,8 +246,23 @@ namespace AutoEcole.Desktop
         private void Rebuild()
         {
             var culture = Culture();
-            _title.Text = culture.TextInfo.ToTitleCase(_month.ToString("MMMM yyyy", culture));
             _todayButton.Content = TodayLabel;
+            _weekdays.Visibility = _view == View.Days ? Visibility.Visible : Visibility.Collapsed;
+            _days.Visibility = _view == View.Days ? Visibility.Visible : Visibility.Collapsed;
+            _picker.Visibility = _view == View.Days ? Visibility.Collapsed : Visibility.Visible;
+            if (_view == View.Months)
+            {
+                BuildMonths(culture);
+                return;
+            }
+
+            if (_view == View.Years)
+            {
+                BuildYears();
+                return;
+            }
+
+            _title.Text = culture.TextInfo.ToTitleCase(_month.ToString("MMMM yyyy", culture));
 
             _weekdays.Children.Clear();
             for (var index = 0; index < 7; index++)
@@ -258,6 +310,81 @@ namespace AutoEcole.Desktop
                 button.Click += (sender, args) => Pick(date);
                 _days.Children.Add(button);
             }
+        }
+
+        /// <summary>The twelve months of the year shown; a month opens its days.</summary>
+        private void BuildMonths(CultureInfo culture)
+        {
+            _title.Text = _month.Year.ToString(CultureInfo.InvariantCulture);
+            _picker.Children.Clear();
+            var selected = Parse();
+            for (var month = 1; month <= 12; month++)
+            {
+                var first = new DateTime(_month.Year, month, 1);
+                var button = Cell(culture.TextInfo.ToTitleCase(culture.DateTimeFormat.GetAbbreviatedMonthName(month)),
+                    selected.HasValue && selected.Value.Year == first.Year && selected.Value.Month == month,
+                    DateTime.Today.Year == first.Year && DateTime.Today.Month == month,
+                    false);
+                button.Click += (sender, args) =>
+                {
+                    _month = first;
+                    _view = View.Days;
+                    Rebuild();
+                };
+                _picker.Children.Add(button);
+            }
+        }
+
+        /// <summary>A decade, with the year before and after greyed; a year opens its months.</summary>
+        private void BuildYears()
+        {
+            var start = _month.Year - _month.Year % 10;
+            _title.Text = start.ToString(CultureInfo.InvariantCulture) + " – " + (start + 9).ToString(CultureInfo.InvariantCulture);
+            _picker.Children.Clear();
+            var selected = Parse();
+            for (var year = start - 1; year <= start + 10; year++)
+            {
+                var chosen = year;
+                var button = Cell(year.ToString(CultureInfo.InvariantCulture),
+                    selected.HasValue && selected.Value.Year == year,
+                    DateTime.Today.Year == year,
+                    year < start || year > start + 9);
+                button.Click += (sender, args) =>
+                {
+                    _month = new DateTime(Math.Max(1900, chosen), _month.Month, 1);
+                    _view = View.Months;
+                    Rebuild();
+                };
+                _picker.Children.Add(button);
+            }
+        }
+
+        private static Button Cell(string text, bool isSelected, bool isCurrent, bool isOutside)
+        {
+            var button = new Button
+            {
+                Style = Resource("DayButton") as Style,
+                Content = text,
+                Width = double.NaN,
+                Height = 44,
+                Margin = new Thickness(2)
+            };
+            if (isSelected)
+            {
+                button.Background = Paint("Brush.Primary");
+                button.Foreground = Brushes.White;
+            }
+            else if (isOutside)
+            {
+                button.Foreground = Paint("Brush.SidebarMuted");
+            }
+
+            if (isCurrent && !isSelected)
+            {
+                button.BorderBrush = Paint("Brush.Primary");
+            }
+
+            return button;
         }
     }
 }

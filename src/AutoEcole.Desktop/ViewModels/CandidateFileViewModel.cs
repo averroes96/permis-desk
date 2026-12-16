@@ -87,7 +87,7 @@ namespace AutoEcole.Desktop.ViewModels
             PrintCardCommand = new RelayCommand(() => Raise(PrintCardRequested));
             PrintProgressCommand = new RelayCommand(() => Raise(ProgressRequested));
             StatementCommand = new RelayCommand(() => Raise(StatementRequested));
-            PlanLessonCommand = new RelayCommand(() => PlanLessonRequested?.Invoke(this, EventArgs.Empty));
+            PlanLessonCommand = new RelayCommand(() => PlanLessonRequested?.Invoke(this, _enrolmentId));
             SavePayCommand = new RelayCommand(SavePay);
             CancelPayCommand = new RelayCommand(() => IsPayOpen = false);
         }
@@ -111,7 +111,8 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>Receipt for a payment or refund; carries the transaction id.</summary>
         public event EventHandler<string>? ReceiptRequested;
 
-        public event EventHandler? PlanLessonRequested;
+        /// <summary>Opens Planning with the booking dialog for this enrolment; carries its id.</summary>
+        public event EventHandler<string>? PlanLessonRequested;
 
         /// <summary>The payment dialog opened; the shell shows it as a modal window.</summary>
         public event EventHandler? PayDialogRequested;

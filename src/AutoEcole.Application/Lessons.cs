@@ -148,6 +148,31 @@ namespace AutoEcole.Application
         }
     }
 
+    /// <summary>A candidate in a practical phase with no practical lesson booked ahead (Planning › À planifier).</summary>
+    public sealed class PracticeDue
+    {
+        public string EnrolmentId { get; set; } = "";
+
+        public string CandidateId { get; set; } = "";
+
+        public string FamilyName { get; set; } = "";
+
+        public string GivenName { get; set; } = "";
+
+        public string CategoryCode { get; set; } = "";
+
+        public int PracticalMinutes { get; set; }
+
+        /// <summary>From the programme; 0 when the programme sets no total.</summary>
+        public int PracticalRequired { get; set; }
+
+        /// <summary>yyyy-MM-dd of the last practical lesson given, or empty.</summary>
+        public string LastPracticalOn { get; set; } = "";
+
+        /// <summary>Practice still to do, in minutes; null when the programme sets no total.</summary>
+        public int? RemainingMinutes => PracticalRequired > 0 ? Math.Max(0, PracticalRequired - PracticalMinutes) : (int?)null;
+    }
+
     public sealed class LessonSaveResult
     {
         public string Id { get; set; } = "";
@@ -173,6 +198,15 @@ namespace AutoEcole.Application
         TrainingProgress Progress(string enrolmentId);
 
         string Save(string id, LessonDraft draft, string startsAt, string endsAt, int durationMinutes, string updatedAt);
+
+        /// <summary>
+        /// Candidates in the manoeuvres or circulation phase, practice not complete, with no practical lesson booked from
+        /// <paramref name="now"/> on: the longest without a lesson first.
+        /// </summary>
+        IReadOnlyList<PracticeDue> PracticeDue(string now, int limit);
+
+        /// <summary>Exams waiting for a result between two days (yyyy-MM-dd, end excluded).</summary>
+        IReadOnlyList<UpcomingExam> Exams(string fromDay, string toDayExclusive);
     }
 
     public static class LessonRules
@@ -276,6 +310,18 @@ namespace AutoEcole.Application
         public TrainingProgress Progress(string enrolmentId)
         {
             return _store.Progress(enrolmentId);
+        }
+
+        public IReadOnlyList<PracticeDue> PracticeDue(DateTime now, int limit = 6)
+        {
+            return _store.PracticeDue(now.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture), limit);
+        }
+
+        /// <summary>The exams of the week that holds <paramref name="day"/> (Monday to Sunday).</summary>
+        public IReadOnlyList<UpcomingExam> ExamsOfWeek(DateTime day)
+        {
+            var start = day.Date.AddDays(-LessonRules.Weekday(day));
+            return _store.Exams(start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), start.AddDays(7).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         }
 
         public LessonSaveResult Save(string id, LessonDraft draft, string updatedAt)
