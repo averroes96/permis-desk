@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Windows;
+using AutoEcole.Application;
 using AutoEcole.Desktop.ViewModels;
 using Microsoft.Win32;
 
@@ -23,6 +24,11 @@ namespace AutoEcole.Desktop
 
         private void ShowCandidates()
         {
+            if (Refused(Screens.Candidates))
+            {
+                return;
+            }
+
             WizardPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Collapsed;
             HomePanel.Visibility = Visibility.Collapsed;
@@ -47,6 +53,11 @@ namespace AutoEcole.Desktop
         /// <summary>Opens a candidate file. <paramref name="tab"/> picks the tab; otherwise the one already open stays.</summary>
         private void ShowCandidate(string candidateId, string? tab = null)
         {
+            if (Refused(Screens.Candidates))
+            {
+                return;
+            }
+
             var now = DateTime.Now;
             var file = _candidateEditor.Open(candidateId, now.ToString("yyyy-MM-dd"), now.ToString("yyyy-MM-ddTHH:mm:ss"));
             _openCandidateId = file.Id;

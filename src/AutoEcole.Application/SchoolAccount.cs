@@ -7,13 +7,15 @@ namespace AutoEcole.Application
 {
     public sealed class UserSession
     {
-        public UserSession(Guid userId, string username, string displayName, string roleCode, IReadOnlyCollection<string> permissions)
+        public UserSession(Guid userId, string username, string displayName, string roleCode, IReadOnlyCollection<string> permissions, bool mustChangePassword = false, Guid? instructorId = null)
         {
             UserId = userId;
             Username = username;
             DisplayName = displayName;
             RoleCode = roleCode;
             Permissions = permissions;
+            MustChangePassword = mustChangePassword;
+            InstructorId = instructorId;
         }
 
         public Guid UserId { get; }
@@ -26,9 +28,25 @@ namespace AutoEcole.Application
 
         public IReadOnlyCollection<string> Permissions { get; }
 
+        /// <summary>The manager created or reset this account: the person chooses their own password before anything else.</summary>
+        public bool MustChangePassword { get; private set; }
+
+        /// <summary>The instructor record a Moniteur account is linked to; its planning then shows only that instructor.</summary>
+        public Guid? InstructorId { get; }
+
         public bool Has(string permission)
         {
             return Permissions.Contains(permission);
+        }
+
+        public bool HasAny(params string[] permissions)
+        {
+            return permissions.Any(Has);
+        }
+
+        public void PasswordChosen()
+        {
+            MustChangePassword = false;
         }
     }
 
@@ -49,6 +67,10 @@ namespace AutoEcole.Application
         public string RoleCode { get; set; } = "";
 
         public bool IsActive { get; set; }
+
+        public bool MustChangePassword { get; set; }
+
+        public Guid? InstructorId { get; set; }
     }
 
     public sealed class FirstRunRequest

@@ -345,12 +345,12 @@
                                                 </TextBlock.Style>
                                             </TextBlock>
                                             <WrapPanel Grid.Column="4" Margin="10,0,8,0" VerticalAlignment="Top">
-                                                <Button Style="{StaticResource SmallPrimary}" Command="{Binding ReviewCommand}" Content="{Binding DataContext.L[dossier.review], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReview, Converter={StaticResource Visible}}" />
-                                                <Button Style="{StaticResource SmallButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Command="{Binding AttachCommand}" Content="{Binding DataContext.L[dossier.attach], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanAttach, Converter={StaticResource Visible}}" />
-                                                <Button Style="{StaticResource SmallButton}" Command="{Binding PaperCommand}" Content="{Binding DataContext.L[dossier.paper], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanAttach, Converter={StaticResource Visible}}" />
-                                                <Button Style="{StaticResource LinkButton}" Command="{Binding CopyCommand}" Content="{Binding CopyLabel}" Visibility="{Binding CanCopy, Converter={StaticResource Visible}}" />
+                                                <Button local:Gate.Requires="documents.write" Style="{StaticResource SmallPrimary}" Command="{Binding ReviewCommand}" Content="{Binding DataContext.L[dossier.review], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReview, Converter={StaticResource Visible}}" />
+                                                <Button local:Gate.Requires="documents.write" Style="{StaticResource SmallButton}" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Command="{Binding AttachCommand}" Content="{Binding DataContext.L[dossier.attach], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanAttach, Converter={StaticResource Visible}}" />
+                                                <Button local:Gate.Requires="documents.write" Style="{StaticResource SmallButton}" Command="{Binding PaperCommand}" Content="{Binding DataContext.L[dossier.paper], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanAttach, Converter={StaticResource Visible}}" />
+                                                <Button local:Gate.Requires="documents.write" Style="{StaticResource LinkButton}" Command="{Binding CopyCommand}" Content="{Binding CopyLabel}" Visibility="{Binding CanCopy, Converter={StaticResource Visible}}" />
                                                 <Button Style="{StaticResource SmallButton}" Command="{Binding ViewCommand}" Content="{Binding DataContext.L[dossier.view], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanView, Converter={StaticResource Visible}}" />
-                                                <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" Command="{Binding ReplaceCommand}" Content="{Binding DataContext.L[dossier.replace], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReplace, Converter={StaticResource Visible}}" />
+                                                <Button local:Gate.Requires="documents.write" Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" Command="{Binding ReplaceCommand}" Content="{Binding DataContext.L[dossier.replace], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReplace, Converter={StaticResource Visible}}" />
                                             </WrapPanel>
                                         </Grid>
                                     </Border>
@@ -381,10 +381,10 @@
                         </StackPanel>
                         <TextBlock Text="{Binding ReviewError}" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding HasReviewError, Converter={StaticResource Visible}}" />
                         <WrapPanel>
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding ValidateCommand}" Content="{Binding L[dossier.validate]}" Margin="0,0,14,6" />
+                            <Button local:Gate.Requires="documents.write" Style="{StaticResource PrimaryButton}" Command="{Binding ValidateCommand}" Content="{Binding L[dossier.validate]}" Margin="0,0,14,6" />
                             <TextBlock Style="{StaticResource Field}" Text="{Binding L[dossier.reason]}" VerticalAlignment="Center" Margin="0,0,6,6" />
                             <ComboBox Width="190" Margin="0,0,8,6" ItemsSource="{Binding ReviewReasons}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding ReviewReason}" />
-                            <Button BorderBrush="{StaticResource Brush.Danger}" Foreground="{StaticResource Brush.Danger}" Command="{Binding RejectCommand}" Content="{Binding L[dossier.reject]}" Margin="0,0,8,6" />
+                            <Button local:Gate.Requires="documents.write" BorderBrush="{StaticResource Brush.Danger}" Foreground="{StaticResource Brush.Danger}" Command="{Binding RejectCommand}" Content="{Binding L[dossier.reject]}" Margin="0,0,8,6" />
                             <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Muted}" Command="{Binding CloseReviewCommand}" Content="{Binding L[dossier.later]}" />
                         </WrapPanel>
                     </StackPanel>
@@ -397,7 +397,7 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,12">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding EditCommand}" Content="{Binding L[dossier.edit]}" />
+                            <Button local:Gate.Requires="candidates.write" DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding EditCommand}" Content="{Binding L[dossier.edit]}" />
                             <TextBlock Style="{StaticResource CardTitle}" Text="{Binding L[dossier.identity]}" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,14">
@@ -409,7 +409,7 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding L[dossier.photoHint]}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
-                                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Command="{Binding ChangePhotoCommand}" Content="{Binding L[dossier.changePhoto]}" />
+                                <Button local:Gate.Requires="candidates.write" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Command="{Binding ChangePhotoCommand}" Content="{Binding L[dossier.changePhoto]}" />
                             </StackPanel>
                         </DockPanel>
 
@@ -479,7 +479,7 @@
                                     </StackPanel>
                                 </Grid>
                                 <DockPanel Margin="0,8,0,0">
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding SaveDelegationCommand}" Content="{Binding L[candidate.save]}" />
+                                    <Button local:Gate.Requires="candidates.write" DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding SaveDelegationCommand}" Content="{Binding L[candidate.save]}" />
                                     <TextBlock Text="{Binding L[dossier.delegationHint]}" FontSize="12" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" TextWrapping="Wrap" />
                                 </DockPanel>
                             </StackPanel>
@@ -502,7 +502,7 @@
                                 </ItemsControl>
                                 <TextBlock Style="{StaticResource Field}" Text="{Binding L[dossier.newEnrolment]}" />
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Command="{Binding OpenEnrolmentCommand}" Content="{Binding L[dossier.openEnrolment]}" />
+                                    <Button local:Gate.Requires="candidates.write" DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Command="{Binding OpenEnrolmentCommand}" Content="{Binding L[dossier.openEnrolment]}" />
                                     <ComboBox ItemsSource="{Binding Categories}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding NewCategoryId}" />
                                 </DockPanel>
                             </StackPanel>
@@ -515,7 +515,7 @@
                     <StackPanel>
                         <TextBlock Text="{Binding L[dossier.archiveTitle]}" FontWeight="ExtraBold" />
                         <TextBlock Text="{Binding L[dossier.archiveHint]}" FontSize="13" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                        <Button Style="{StaticResource DangerButton}" HorizontalAlignment="Left" Command="{Binding ArchiveCommand}" Content="{Binding L[dossier.archive]}" />
+                        <Button local:Gate.Requires="candidates.write" Style="{StaticResource DangerButton}" HorizontalAlignment="Left" Command="{Binding ArchiveCommand}" Content="{Binding L[dossier.archive]}" />
                     </StackPanel>
                 </Border>
             </StackPanel>

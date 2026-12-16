@@ -47,9 +47,9 @@ namespace AutoEcole.Desktop.ViewModels
                 _toastTimer.Stop();
                 Toast = "";
             };
-            NewSessionCommand = new RelayCommand(StartNew);
-            SaveCommand = new RelayCommand(Save);
-            EditCommand = new RelayCommand(StartEditing);
+            NewSessionCommand = Gate.Command(Permissions.ExamsManage, StartNew);
+            SaveCommand = Gate.Command(Permissions.ExamsManage, Save);
+            EditCommand = Gate.Command(Permissions.ExamsManage, StartEditing);
             CancelCommand = new RelayCommand(Cancel);
             ShowListCommand = new RelayCommand(() => ResultsMode = false);
             ShowResultsCommand = new RelayCommand(() =>
@@ -57,8 +57,8 @@ namespace AutoEcole.Desktop.ViewModels
                 ValidatedText = "";
                 ResultsMode = true;
             });
-            ValidateResultsCommand = new RelayCommand(ValidateResults);
-            AddCandidatesCommand = new RelayCommand(() => AddCandidatesRequested?.Invoke(this, EventArgs.Empty));
+            ValidateResultsCommand = Gate.Command(Permissions.ExamsManage, ValidateResults);
+            AddCandidatesCommand = Gate.Command(Permissions.ExamsManage, () => AddCandidatesRequested?.Invoke(this, EventArgs.Empty));
             PrintListCommand = new RelayCommand(() =>
             {
                 if (IsExisting)
@@ -544,7 +544,7 @@ namespace AutoEcole.Desktop.ViewModels
                 ResultsAllowed = ResultsAllowed,
                 ResultsMode = _resultsMode,
                 OpenCommand = new RelayCommand(() => OpenCandidateRequested?.Invoke(this, candidateId)),
-                WithdrawCommand = new RelayCommand(() => Withdraw(examinationId, name))
+                WithdrawCommand = Gate.Command(Permissions.ExamsManage, () => Withdraw(examinationId, name))
             };
             row.ChoiceChanged = Recount;
             return row;

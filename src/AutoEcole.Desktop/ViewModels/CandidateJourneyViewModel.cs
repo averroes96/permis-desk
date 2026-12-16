@@ -203,22 +203,22 @@ namespace AutoEcole.Desktop.ViewModels
             if (pending != null)
             {
                 var examinationId = pending.Id;
-                card.PassCommand = new RelayCommand(() => Record(examinationId, ExamResults.Passed, next));
-                card.FailCommand = new RelayCommand(() => Record(examinationId, ExamResults.Failed, next));
-                card.AbsentCommand = new RelayCommand(() => Record(examinationId, ExamResults.Absent, next));
-                card.WithdrawCommand = new RelayCommand(() => Withdraw(examinationId));
+                card.PassCommand = Gate.Command(Permissions.ExamsManage, () => Record(examinationId, ExamResults.Passed, next));
+                card.FailCommand = Gate.Command(Permissions.ExamsManage, () => Record(examinationId, ExamResults.Failed, next));
+                card.AbsentCommand = Gate.Command(Permissions.ExamsManage, () => Record(examinationId, ExamResults.Absent, next));
+                card.WithdrawCommand = Gate.Command(Permissions.ExamsManage, () => Withdraw(examinationId));
             }
 
             if (session != null)
             {
                 var sessionId = session.Id;
                 var examOn = session.ExamOn;
-                card.EnrolCommand = new RelayCommand(() => Enrol(sessionId, examOn, enrolmentId));
+                card.EnrolCommand = Gate.Command(Permissions.ExamsManage, () => Enrol(sessionId, examOn, enrolmentId));
             }
 
-            card.SkipCommand = new RelayCommand(() => Skip(enrolmentId, next));
-            card.SaveDelegationCommand = new RelayCommand(() => SaveDelegation(card));
-            card.PayCommand = new RelayCommand(() => PayRequested?.Invoke(this, enrolmentId));
+            card.SkipCommand = Gate.Command(Permissions.PhaseOverride, () => Skip(enrolmentId, next));
+            card.SaveDelegationCommand = Gate.Command(Permissions.CandidatesWrite, () => SaveDelegation(card));
+            card.PayCommand = Gate.Command(Permissions.FinanceWrite, () => PayRequested?.Invoke(this, enrolmentId));
             return card;
         }
 

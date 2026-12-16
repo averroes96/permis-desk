@@ -14,8 +14,8 @@ namespace AutoEcole.Desktop
     /// </summary>
     public partial class ShellWindow
     {
-        /// <summary>Paramètres is the manager's: the other roles do not see it.</summary>
-        private bool IsManager => _session != null && _session.RoleCode == Roles.Owner;
+        /// <summary>Paramètres is for the roles with settings.manage (the manager): the other roles do not see it.</summary>
+        private bool IsManager => Gate.Allows(Permissions.SettingsManage);
 
         private void NavSettings_Click(object sender, RoutedEventArgs e)
         {

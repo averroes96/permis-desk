@@ -1,4 +1,5 @@
 using System.Windows;
+using AutoEcole.Application;
 
 namespace AutoEcole.Desktop
 {
@@ -12,6 +13,11 @@ namespace AutoEcole.Desktop
 
         private void ShowLessons()
         {
+            if (Refused(Screens.Planning))
+            {
+                return;
+            }
+
             HideWorkPanels();
             SetDesk(true, "lessons");
             _timer.Start();

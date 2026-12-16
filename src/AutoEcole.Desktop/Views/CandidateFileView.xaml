@@ -1,6 +1,7 @@
 <UserControl x:Class="AutoEcole.Desktop.Views.CandidateFileView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AutoEcole.Desktop"
              xmlns:views="clr-namespace:AutoEcole.Desktop.Views">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
@@ -214,7 +215,7 @@
                             </ContextMenu>
                         </Button.ContextMenu>
                     </Button>
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding PayCommand}" Content="{Binding PayLabel}" />
+                    <Button local:Gate.Requires="finance.write" Style="{StaticResource PrimaryButton}" Command="{Binding PayCommand}" Content="{Binding PayLabel}" />
                 </StackPanel>
                 <TextBlock DockPanel.Dock="Left" Text="{Binding L[file.enrolmentCaption]}" FontSize="13" FontWeight="ExtraBold" Foreground="#475569" VerticalAlignment="Center" Margin="0,0,10,0" />
                 <ComboBox DockPanel.Dock="Left" Width="260" Margin="0,0,12,0" VerticalAlignment="Center" ItemsSource="{Binding EnrolmentChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedEnrolmentId}" Visibility="{Binding HasManyEnrolments, Converter={StaticResource Visible}}" />
@@ -413,9 +414,9 @@
                 </Grid>
 
                 <StackPanel Orientation="Horizontal" Margin="0,16,0,12">
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding PayCommand}" Content="{Binding L[file.pay]}" Margin="0,0,8,0" />
-                    <Button Command="{Binding ChargeCommand}" Content="{Binding L[file.addCharge]}" Margin="0,0,8,0" />
-                    <Button Command="{Binding StatementCommand}" Content="{Binding L[file.printStatement]}" />
+                    <Button local:Gate.Requires="finance.write" Style="{StaticResource PrimaryButton}" Command="{Binding PayCommand}" Content="{Binding L[file.pay]}" Margin="0,0,8,0" />
+                    <Button local:Gate.Requires="finance.write" Command="{Binding ChargeCommand}" Content="{Binding L[file.addCharge]}" Margin="0,0,8,0" />
+                    <Button local:Gate.Requires="finance.read" Command="{Binding StatementCommand}" Content="{Binding L[file.printStatement]}" />
                 </StackPanel>
 
                 <TextBlock Style="{StaticResource MutedText}" Text="{Binding L[ledger.empty]}" Visibility="{Binding HasNoEntries, Converter={StaticResource Visible}}" />
@@ -474,8 +475,8 @@
                                                 <Border Style="{StaticResource Plate}" BorderBrush="{StaticResource Brush.Neutral}" Margin="6,0,0,0" Visibility="{Binding IsReversed, Converter={StaticResource Visible}}">
                                                     <TextBlock Text="{Binding DataContext.L[ledger.reversed], RelativeSource={RelativeSource AncestorType=UserControl}}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Brush.Neutral}" />
                                                 </Border>
-                                                <Button Style="{StaticResource SmallButton}" Command="{Binding ReceiptCommand}" Content="{Binding DataContext.L[doc.receipt], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReceipt, Converter={StaticResource Visible}}" />
-                                                <Button Style="{StaticResource SmallButton}" BorderBrush="{StaticResource Brush.Danger}" Foreground="{StaticResource Brush.Danger}" Command="{Binding ReverseCommand}" Content="{Binding DataContext.L[ledger.reverse], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReverse, Converter={StaticResource Visible}}" />
+                                                <Button local:Gate.Requires="finance.read" Style="{StaticResource SmallButton}" Command="{Binding ReceiptCommand}" Content="{Binding DataContext.L[doc.receipt], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReceipt, Converter={StaticResource Visible}}" />
+                                                <Button local:Gate.Requires="finance.reverse" Style="{StaticResource SmallButton}" BorderBrush="{StaticResource Brush.Danger}" Foreground="{StaticResource Brush.Danger}" Command="{Binding ReverseCommand}" Content="{Binding DataContext.L[ledger.reverse], RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanReverse, Converter={StaticResource Visible}}" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -489,7 +490,7 @@
             <!-- Leçons -->
             <StackPanel Visibility="{Binding IsLessons, Converter={StaticResource Visible}}">
                 <DockPanel Margin="0,0,0,12">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding PlanLessonCommand}" Content="{Binding L[file.planLesson]}" />
+                    <Button local:Gate.Requires="schedule.write" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding PlanLessonCommand}" Content="{Binding L[file.planLesson]}" />
                     <TextBlock Text="{Binding L[lesson.open]}" FontSize="14" FontWeight="ExtraBold" VerticalAlignment="Center" />
                 </DockPanel>
                 <TextBlock Style="{StaticResource MutedText}" Text="{Binding L[file.noLessons]}" Visibility="{Binding HasNoLessons, Converter={StaticResource Visible}}" />

@@ -167,13 +167,26 @@
         </StackPanel>
 
         <StackPanel x:Name="LoginPanel" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Width="420">
-            <TextBlock x:Name="LoginTitle" Style="{StaticResource PageTitle}" />
-            <TextBlock Style="{StaticResource FieldLabel}" x:Name="LoginUsernameLabel" Margin="0,16,0,4" />
-            <TextBox x:Name="LoginUsernameBox" />
-            <TextBlock Style="{StaticResource FieldLabel}" x:Name="LoginPasswordLabel" Margin="0,12,0,4" />
-            <PasswordBox x:Name="LoginPasswordBox" />
-            <TextBlock x:Name="LoginError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-            <Button x:Name="LoginButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="LoginButton_Click" />
+            <StackPanel x:Name="LoginForm">
+                <TextBlock x:Name="LoginTitle" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource FieldLabel}" x:Name="LoginUsernameLabel" Margin="0,16,0,4" />
+                <TextBox x:Name="LoginUsernameBox" />
+                <TextBlock Style="{StaticResource FieldLabel}" x:Name="LoginPasswordLabel" Margin="0,12,0,4" />
+                <PasswordBox x:Name="LoginPasswordBox" />
+                <TextBlock x:Name="LoginError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                <Button x:Name="LoginButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="LoginButton_Click" />
+            </StackPanel>
+            <!-- First sign-in after the manager created or reset the account: the person chooses their own password. -->
+            <StackPanel x:Name="ChoosePasswordForm" Visibility="Collapsed">
+                <TextBlock x:Name="ChoosePasswordTitle" Style="{StaticResource PageTitle}" />
+                <TextBlock x:Name="ChoosePasswordHint" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock Style="{StaticResource FieldLabel}" x:Name="ChoosePasswordLabel" Margin="0,16,0,4" />
+                <PasswordBox x:Name="ChoosePasswordBox" />
+                <TextBlock Style="{StaticResource FieldLabel}" x:Name="ChooseConfirmLabel" Margin="0,12,0,4" />
+                <PasswordBox x:Name="ChooseConfirmBox" />
+                <TextBlock x:Name="ChoosePasswordError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                <Button x:Name="ChoosePasswordButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="ChoosePasswordButton_Click" />
+            </StackPanel>
         </StackPanel>
 
         <Grid x:Name="HomePanel" Visibility="Collapsed">
@@ -284,7 +297,7 @@
                     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
                 <TextBlock x:Name="LedgerBalance" FontSize="22" Margin="0,0,0,12" TextWrapping="Wrap" />
                 <StackPanel x:Name="LedgerRows" />
-                <Grid x:Name="LedgerForm" Margin="0,16,0,0" MaxWidth="720" HorizontalAlignment="Left">
+                <Grid x:Name="LedgerForm" local:Gate.Requires="finance.write" Margin="0,16,0,0" MaxWidth="720" HorizontalAlignment="Left">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="20" />
@@ -316,7 +329,7 @@
                     <TextBox Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="LedgerNotesBox" />
                 </Grid>
                 <TextBlock x:Name="LedgerError" Margin="0,8,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-                <Button x:Name="LedgerSaveButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LedgerSaveButton_Click" />
+                <Button x:Name="LedgerSaveButton" local:Gate.Requires="finance.write" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,8" Click="LedgerSaveButton_Click" />
                     </StackPanel></ScrollViewer>
                 </Grid>
         </Grid>

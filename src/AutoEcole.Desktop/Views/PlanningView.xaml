@@ -175,7 +175,7 @@
 
         <!-- Week, moving, booking -->
         <DockPanel Margin="0,0,0,14">
-            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding NewLessonCommand}" Content="{Binding L[planning.newLesson]}" />
+            <Button local:Gate.Requires="schedule.write" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding NewLessonCommand}" Content="{Binding L[planning.newLesson]}" />
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                 <Button Style="{StaticResource IconButton}" Tag="{StaticResource Icon.ChevronLeft}" Command="{Binding PreviousWeekCommand}" ToolTip="{Binding L[planning.previousWeek]}" AutomationProperties.Name="{Binding L[planning.previousWeek]}" />
                 <Button Margin="8,0" Command="{Binding TodayCommand}" Content="{Binding L[planning.today]}" />
@@ -193,7 +193,7 @@
 
         <!-- Days, and by instructor or by vehicle -->
         <DockPanel Grid.Row="1" Margin="0,0,0,14">
-            <Border DockPanel.Dock="Right" BorderBrush="{StaticResource Brush.Ink}" BorderThickness="2" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Center">
+            <Border DockPanel.Dock="Right" BorderBrush="{StaticResource Brush.Ink}" BorderThickness="2" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Center" Visibility="{Binding CanSwitchView, Converter={StaticResource Visible}}">
                 <StackPanel Orientation="Horizontal">
                     <Button Command="{Binding ByInstructorCommand}" Content="{Binding L[planning.byInstructor]}">
                         <Button.Style>
@@ -313,7 +313,7 @@
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
-                                                                <Button Style="{StaticResource Slot}" Command="{Binding Command}" ToolTip="{Binding Label}" AutomationProperties.Name="{Binding Label}" />
+                                                                <Button Style="{StaticResource Slot}" IsHitTestVisible="{Binding DataContext.CanSchedule, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding Command}" ToolTip="{Binding Label}" AutomationProperties.Name="{Binding Label}" />
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
@@ -385,7 +385,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="0,0,0,10">
-                                        <Button DockPanel.Dock="Right" VerticalAlignment="Center" Padding="10,3" MinHeight="32" FontSize="12" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Margin="8,0,0,0" Command="{Binding ProposeCommand}" Content="{Binding DataContext.L[planning.propose], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        <Button local:Gate.Requires="schedule.write" DockPanel.Dock="Right" VerticalAlignment="Center" Padding="10,3" MinHeight="32" FontSize="12" BorderBrush="{StaticResource Brush.Primary}" Foreground="{StaticResource Brush.Primary}" Margin="8,0,0,0" Command="{Binding ProposeCommand}" Content="{Binding DataContext.L[planning.propose], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                         <StackPanel>
                                             <Button Style="{StaticResource LinkButton}" Foreground="{StaticResource Brush.Ink}" HorizontalAlignment="Left" Command="{Binding OpenCommand}" Content="{Binding Name}" />
                                             <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
@@ -425,13 +425,13 @@
                     </Border>
                     <StackPanel Margin="20">
                         <TextBlock Style="{StaticResource DialogLabel}" Text="{Binding L[planning.dialog.candidate]}" />
-                        <ComboBox IsEditable="True" IsTextSearchEnabled="True" MinHeight="42" FontSize="15" ItemsSource="{Binding EnrolmentChoices}" DisplayMemberPath="Label" TextSearch.TextPath="Label" SelectedValuePath="Id" SelectedValue="{Binding EnrolmentId}" />
+                        <ComboBox IsEnabled="{Binding CanSchedule}" IsTextSearchEnabled="True" MinHeight="42" FontSize="15" ItemsSource="{Binding EnrolmentChoices}" DisplayMemberPath="Label" TextSearch.TextPath="Label" SelectedValuePath="Id" SelectedValue="{Binding EnrolmentId}" />
                         <DockPanel Margin="0,4,0,14" Visibility="{Binding HasEnrolment, Converter={StaticResource Visible}}">
                             <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" FontSize="12" Command="{Binding OpenCandidateCommand}" Content="{Binding L[planning.dialog.openFile]}" />
                             <TextBlock Text="{Binding ProgressText}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </DockPanel>
 
-                        <UniformGrid Columns="2" Margin="0,0,0,14">
+                        <UniformGrid Columns="2" Margin="0,0,0,14" IsEnabled="{Binding CanSchedule}">
                             <Button Command="{Binding PracticalCommand}" Content="{Binding L[planning.legend.practical]}" Margin="0,0,4,0">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -460,7 +460,7 @@
                             </Button>
                         </UniformGrid>
 
-                        <Grid Margin="0,0,0,14">
+                        <Grid Margin="0,0,0,14" IsEnabled="{Binding CanSchedule}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="12" />
@@ -494,11 +494,11 @@
 
                         <StackPanel Margin="0,0,0,14" Visibility="{Binding IsExisting, Converter={StaticResource Visible}}">
                             <TextBlock Style="{StaticResource DialogLabel}" Text="{Binding L[planning.dialog.status]}" />
-                            <ComboBox ItemsSource="{Binding StatusChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Status}" />
+                            <ComboBox IsEnabled="{Binding CanRecord}" ItemsSource="{Binding StatusChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Status}" />
                         </StackPanel>
 
                         <TextBlock Style="{StaticResource DialogLabel}" Text="{Binding L[planning.dialog.comments]}" />
-                        <TextBox Text="{Binding Comments, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14" />
+                        <TextBox IsEnabled="{Binding CanSave}" Text="{Binding Comments, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14" />
 
                         <!-- Who is free -->
                         <Border CornerRadius="8" Padding="12,10" Margin="0,0,0,14" Visibility="{Binding HasCheck, Converter={StaticResource Visible}}">
@@ -526,7 +526,7 @@
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Command="{Binding CancelCommand}" Content="{Binding L[file.cancel]}" Margin="0,0,10,0" />
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Content="{Binding L[settings.saveButton]}" />
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Content="{Binding L[settings.saveButton]}" Visibility="{Binding CanSave, Converter={StaticResource Visible}}" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>

@@ -128,6 +128,10 @@ namespace AutoEcole.Application
         public string RoleCode { get; set; } = "";
 
         public bool IsActive { get; set; }
+
+        public bool MustChangePassword { get; set; }
+
+        public Guid? InstructorId { get; set; }
     }
 
     public sealed class NewUserDraft
@@ -157,6 +161,9 @@ namespace AutoEcole.Application
         void SetActive(Guid userId, bool active, Guid byUserId, string savedAt);
 
         void SetRole(Guid userId, string roleCode, Guid byUserId, string savedAt);
+
+        /// <summary>Links a Moniteur account to its instructor record (null unlinks). Writes a user.instructor audit event.</summary>
+        void SetInstructor(Guid userId, Guid? instructorId, Guid byUserId, string savedAt);
     }
 
     public static class UserRules
@@ -284,6 +291,15 @@ namespace AutoEcole.Application
             }
 
             return errors;
+        }
+
+        public void SetInstructor(Guid userId, Guid? instructorId, Guid byUserId, string savedAt)
+        {
+            var user = _store.Users().FirstOrDefault(item => item.Id == userId);
+            if (user != null && user.InstructorId != instructorId)
+            {
+                _store.SetInstructor(userId, instructorId, byUserId, savedAt);
+            }
         }
 
         public IReadOnlyList<string> SetRole(Guid userId, string roleCode, Guid byUserId, string savedAt)

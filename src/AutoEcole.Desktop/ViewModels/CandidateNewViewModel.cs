@@ -42,8 +42,8 @@ namespace AutoEcole.Desktop.ViewModels
             _loadPhoto = loadPhoto;
             Form = new CandidateFormViewModel(localizer);
             Form.Changed += (sender, args) => Refresh();
-            SaveCommand = new RelayCommand(() => Save(false));
-            SaveAndNextCommand = new RelayCommand(() => Save(true));
+            SaveCommand = Gate.Command(Permissions.CandidatesWrite, () => Save(false));
+            SaveAndNextCommand = Gate.Command(Permissions.CandidatesWrite, () => Save(true));
             CancelCommand = new RelayCommand(() => Cancelled?.Invoke(this, EventArgs.Empty));
             ChangePhotoCommand = new RelayCommand(ChangePhoto);
             DismissDuplicatesCommand = new RelayCommand(() =>

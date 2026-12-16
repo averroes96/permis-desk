@@ -82,13 +82,13 @@ namespace AutoEcole.Desktop.ViewModels
             _fullPath = fullPath;
             Journey.PayRequested += (sender, enrolmentId) => OpenPay(LedgerKinds.Payment);
             BackCommand = new RelayCommand(() => BackRequested?.Invoke(this, EventArgs.Empty));
-            PayCommand = new RelayCommand(() => OpenPay(LedgerKinds.Payment));
-            ChargeCommand = new RelayCommand(() => OpenPay(LedgerKinds.Charge));
+            PayCommand = Gate.Command(Permissions.FinanceWrite, () => OpenPay(LedgerKinds.Payment));
+            ChargeCommand = Gate.Command(Permissions.FinanceWrite, () => OpenPay(LedgerKinds.Charge));
             PrintCardCommand = new RelayCommand(() => Raise(PrintCardRequested));
             PrintProgressCommand = new RelayCommand(() => Raise(ProgressRequested));
-            StatementCommand = new RelayCommand(() => Raise(StatementRequested));
-            PlanLessonCommand = new RelayCommand(() => PlanLessonRequested?.Invoke(this, _enrolmentId));
-            SavePayCommand = new RelayCommand(SavePay);
+            StatementCommand = Gate.Command(Permissions.FinanceRead, () => Raise(StatementRequested));
+            PlanLessonCommand = Gate.Command(Permissions.ScheduleWrite, () => PlanLessonRequested?.Invoke(this, _enrolmentId));
+            SavePayCommand = Gate.Command(Permissions.FinanceWrite, SavePay);
             CancelPayCommand = new RelayCommand(() => IsPayOpen = false);
         }
 
@@ -400,6 +400,11 @@ namespace AutoEcole.Desktop.ViewModels
                 _tab = tab;
             }
 
+            if (!ShownTabs().Contains(_tab))
+            {
+                _tab = Overview;
+            }
+
             Error = "";
             Photo = LoadPhoto(file.PhotoRelativePath);
             LoadEnrolment();
@@ -548,11 +553,17 @@ namespace AutoEcole.Desktop.ViewModels
                 { PaymentsTab, "" },
                 { LessonsTab, _lessonRows.Count > 0 ? _lessonRows.Count.ToString(CultureInfo.InvariantCulture) : "" }
             };
-            foreach (var key in TabKeys)
+            foreach (var key in ShownTabs())
             {
                 var tab = key;
                 Tabs.Add(new FileTabViewModel(Upper(L["file.tab." + key]), counts[key], key == _tab, new RelayCommand(() => SelectTab(tab))));
             }
+        }
+
+        /// <summary>Payments is for the roles that see the cash (finance.read).</summary>
+        private static string[] ShownTabs()
+        {
+            return TabKeys.Where(key => key != PaymentsTab || Gate.Allows(Permissions.FinanceRead)).ToArray();
         }
 
         private void SelectTab(string tab)
@@ -568,7 +579,7 @@ namespace AutoEcole.Desktop.ViewModels
                 item.IsSelected = false;
             }
 
-            var index = Array.IndexOf(TabKeys, tab);
+            var index = Array.IndexOf(ShownTabs(), tab);
             if (index >= 0 && index < Tabs.Count)
             {
                 Tabs[index].IsSelected = true;
@@ -656,8 +667,8 @@ namespace AutoEcole.Desktop.ViewModels
                     IsReversed = row.Reversed,
                     CanReceipt = receipt,
                     CanReverse = !row.Reversed && row.Kind != LedgerKinds.Reversal,
-                    ReceiptCommand = new RelayCommand(() => ReceiptRequested?.Invoke(this, id)),
-                    ReverseCommand = new RelayCommand(() => Reverse(id))
+                    ReceiptCommand = Gate.Command(Permissions.FinanceRead, () => ReceiptRequested?.Invoke(this, id)),
+                    ReverseCommand = Gate.Command(Permissions.FinanceReverse, () => Reverse(id))
                 });
             }
 

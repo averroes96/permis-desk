@@ -67,6 +67,53 @@ public class SettingsStoreTests
     }
 
     [Fact]
+    public void A_new_account_chooses_its_own_password_and_a_moniteur_is_linked_to_its_instructor()
+    {
+        var database = TestSchool.Create(out var ownerId);
+        var store = new SqliteSchoolStore(database);
+        var users = new UserAdminEditor(store);
+        var signIn = new SignInService(store);
+        Assert.False(signIn.SignIn("amina", "route-1842")!.MustChangePassword);
+
+        Assert.Empty(users.Add(new NewUserDraft { Username = "karim", DisplayName = "Karim B.", RoleCode = Roles.Instructor, Password = "moniteur-26", ConfirmPassword = "moniteur-26" }, ownerId, "2026-12-16T09:00:00", out var karim));
+        var session = signIn.SignIn("karim", "moniteur-26")!;
+        Assert.True(session.MustChangePassword);
+        Assert.True(session.Has(Permissions.LessonsRecord));
+        Assert.False(session.Has(Permissions.ExamsManage));
+        Assert.False(Screens.CanOpen(session.Has, Screens.Exams));
+        Assert.True(Screens.CanOpen(session.Has, Screens.Planning));
+
+        Assert.Equal(new[] { "password.same" }, signIn.ChooseOwnPassword(session, "moniteur-26", "moniteur-26", "moniteur-26", "2026-12-16T09:01:00"));
+        Assert.Equal(new[] { "validation.passwordShort" }, signIn.ChooseOwnPassword(session, "moniteur-26", "court", "court", "2026-12-16T09:01:00"));
+        Assert.Empty(signIn.ChooseOwnPassword(session, "moniteur-26", "le-mien-2026", "le-mien-2026", "2026-12-16T09:02:00"));
+        Assert.False(session.MustChangePassword);
+        Assert.False(signIn.SignIn("karim", "le-mien-2026")!.MustChangePassword);
+
+        Assert.Empty(users.ResetPassword(karim, "remis-2026", "remis-2026", ownerId, "2026-12-16T09:05:00"));
+        Assert.True(signIn.SignIn("karim", "remis-2026")!.MustChangePassword);
+
+        var instructor = Guid.NewGuid();
+        using (var connection = SqliteSession.Open(database))
+        {
+            connection.Execute("INSERT INTO instructors (id, family_name, given_name, phone, address_line, qualifications, employment_status) VALUES ($id, 'Benali', 'Karim', '0550', 'Blida', 'B', 'active');", new { id = instructor.ToString() });
+        }
+
+        users.SetInstructor(karim, instructor, ownerId, "2026-12-16T09:10:00");
+        Assert.Equal(instructor, signIn.SignIn("karim", "remis-2026")!.InstructorId);
+        Assert.Empty(users.SetRole(karim, Roles.Receptionist, ownerId, "2026-12-16T09:15:00"));
+        Assert.Null(users.Users().Single(user => user.Id == karim).InstructorId);
+
+        var owner = signIn.SignIn("amina", "route-1842")!;
+        Assert.True(owner.Has(Permissions.PhaseOverride));
+        Assert.Contains(Permissions.CandidatesRead, store.PermissionsForRoleCode(Roles.Accountant));
+        Assert.Contains(Permissions.ExamsManage, store.PermissionsForRoleCode(Roles.Receptionist));
+        Assert.DoesNotContain(Permissions.PhaseOverride, store.PermissionsForRoleCode(Roles.Receptionist));
+
+        var operations = Rows(database, "SELECT operation FROM audit_events WHERE entity_type = 'user' ORDER BY occurred_at, rowid;");
+        Assert.Equal(new[] { "user.create", "user.password", "user.password", "user.instructor", "user.role" }, operations);
+    }
+
+    [Fact]
     public void A_failed_backup_is_kept_until_one_works()
     {
         var database = TestSchool.Create(out _);

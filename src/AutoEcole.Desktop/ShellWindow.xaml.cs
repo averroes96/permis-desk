@@ -169,7 +169,7 @@ namespace AutoEcole.Desktop
             _settings = new ViewModels.SettingsViewModel(_localizer, new ViewModels.SettingsSection[]
             {
                 school,
-                new ViewModels.UsersSettingsViewModel(_localizer, new UserAdminEditor(_store), () => _session?.UserId),
+                new ViewModels.UsersSettingsViewModel(_localizer, new UserAdminEditor(_store), () => _session?.UserId, () => _fleet.Instructors()),
                 new ViewModels.ProgrammeSettingsViewModel(_localizer, _programmeEditor, () => _programmes.CurrentProgrammes(), () => _session?.UserId),
                 new ViewModels.InstructorsSettingsViewModel(_localizer, _fleet, () => _programmes.CurrentProgrammes()),
                 new ViewModels.VehiclesSettingsViewModel(_localizer, _fleet, () => _programmes.CurrentProgrammes(), _store),
@@ -265,6 +265,11 @@ namespace AutoEcole.Desktop
 
         private void ShowCandidateBoard()
         {
+            if (Refused(Screens.Candidates))
+            {
+                return;
+            }
+
             HideWorkPanels();
             SetDesk(true, "board");
             _timer.Start();
@@ -274,6 +279,11 @@ namespace AutoEcole.Desktop
 
         private void ShowExamSessions()
         {
+            if (Refused(Screens.Exams))
+            {
+                return;
+            }
+
             HideWorkPanels();
             SetDesk(true, "sessions");
             _timer.Start();
@@ -334,6 +344,8 @@ namespace AutoEcole.Desktop
             LedgerPanel.Visibility = Visibility.Collapsed;
             DocumentPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
+            LoginForm.Visibility = Visibility.Visible;
+            ChoosePasswordForm.Visibility = Visibility.Collapsed;
             LoginError.Text = "";
             SetDesk(false, "");
             Apply();
@@ -416,6 +428,11 @@ namespace AutoEcole.Desktop
             LoginUsernameLabel.Text = _catalog.Get("login.username");
             LoginPasswordLabel.Text = _catalog.Get("login.password");
             LoginButton.Content = _catalog.Get("login.submit");
+            ChoosePasswordTitle.Text = _catalog.Get("password.choose.title");
+            ChoosePasswordHint.Text = _catalog.Get("password.choose.hint");
+            ChoosePasswordLabel.Text = _catalog.Get("password.choose.new");
+            ChooseConfirmLabel.Text = _catalog.Get("password.choose.confirm");
+            ChoosePasswordButton.Content = _catalog.Get("password.choose.submit");
             LanguageLabel.Text = _catalog.Get("shell.switchLanguage");
             UseFrenchButton.Content = _catalog.Get("language.fr");
             UseArabicButton.Content = _catalog.Get("language.ar");
@@ -627,7 +644,15 @@ namespace AutoEcole.Desktop
             }
 
             _session = session;
+            Gate.Grant(session);
+            ApplyRole();
             _idle.Unlock();
+            if (session.MustChangePassword)
+            {
+                ShowChoosePassword();
+                return;
+            }
+
             EnterApplication();
         }
 
@@ -814,7 +839,7 @@ namespace AutoEcole.Desktop
 
         private void ShowAfterLicence()
         {
-            if (_programmes.HasProposed())
+            if (_programmes.HasProposed() && Gate.Allows(Permissions.ProgrammesManage))
             {
                 ShowProgramme(ProgrammeMode.Confirm);
                 return;
