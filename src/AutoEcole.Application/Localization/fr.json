@@ -1299,5 +1299,6 @@
   "licence.next.fingerprint": "Redémarrez l'ordinateur ; si le problème reste, contactez le fournisseur.",
   "licence.activated": "Licence activée",
   "licence.activatedText": "{0} · licence pour cet ordinateur.",
-  "lock.explain": "Après {0} minutes sans activité, l'écran se cache. Votre travail est resté où il était."
+  "lock.explain": "Après {0} minutes sans activité, l'écran se cache. Votre travail est resté où il était.",
+  "licence.developmentBuild": "Version de développement : elle accepte aussi les licences de test."
 }

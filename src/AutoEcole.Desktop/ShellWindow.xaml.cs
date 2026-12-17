@@ -55,7 +55,7 @@ namespace AutoEcole.Desktop
             _paths = paths;
             _store = new SqliteSchoolStore(paths.DatabaseFile);
             _signIn = new SignInService(_store);
-            _verifier = new RsaLicenceVerifier(DevelopmentLicenceKey.Load());
+            _verifier = new RsaLicenceVerifier(LicenceKey.Load());
             _activation = new LicenceActivationService(_verifier, new SqliteLicenceStore(paths.DatabaseFile));
             _programmes = new SqliteProgrammeStore(paths.DatabaseFile);
             _programmeEditor = new ProgrammeEditor(_programmes);

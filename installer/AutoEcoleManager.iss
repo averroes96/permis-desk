@@ -1,5 +1,6 @@
 ; AutoEcoleManager installer.
-; Compile on Windows with Inno Setup 6, after the Release builds:
+; Compile on Windows with Inno Setup 6, after the Release builds (which need
+; the product licence key: docs\licence-keys.md):
 ;   ISCC.exe /DArch=x86 installer\AutoEcoleManager.iss
 ;   ISCC.exe /DArch=x64 installer\AutoEcoleManager.iss
 ; Optional redistributables, placed in installer\redist before compiling,

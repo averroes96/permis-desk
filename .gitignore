@@ -6,3 +6,6 @@ TestResults/
 *.suo
 artifacts/
 spikes/m0-windows7/out/
+# Licence signing keys: a private key never enters the repository. Only the development key of the tests does.
+*private*.json
+!tests/keys/dev-licence-private.json

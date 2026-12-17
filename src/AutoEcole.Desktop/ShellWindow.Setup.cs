@@ -136,7 +136,7 @@ namespace AutoEcole.Desktop
             LicenceImportHint.Text = _catalog.Get("licence.step2Hint");
             LicenceImportButton.Content = _catalog.Get("licence.choose");
             LicenceContinueButton.Content = Caps("licence.continue");
-            LicenceFooter.Text = _catalog.Get("licence.footer");
+            LicenceFooter.Text = _catalog.Get("licence.footer") + (LicenceKey.IsDevelopment ? " " + _catalog.Get("licence.developmentBuild") : "");
 
             // Lock
             LockTitle.Text = _catalog.Get("lock.title");

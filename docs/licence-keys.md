@@ -1,0 +1,59 @@
+# Licence signing keys
+
+A licence is a `.aem` file signed with the vendor's **private key**. The application checks it with the matching
+**public key**, embedded in the build, and against the fingerprint of the computer it was issued for. Anyone holding the
+private key can issue licences, so it stays with the vendor, outside the repository and off school computers.
+
+## Two keys
+
+| Key | Where | Accepted by |
+| --- | --- | --- |
+| Development | `tests/keys/dev-licence-*.json`, committed | Debug builds only. Its private half is public: never sign a real licence with it. |
+| Product | Private half: kept by the vendor, outside any repository. Public half: `src/AutoEcole.Desktop/Licensing/licence-public.json` | Release builds, which are what the installer ships |
+
+A Release build stops with an error while `Licensing/licence-public.json` is missing, so the development key cannot be
+shipped by mistake. A Debug build says on its licence screen that it also accepts test licences.
+
+## Creating the product key (once)
+
+1. On the vendor's computer, choose a folder **outside** the repository, ideally on an encrypted USB key. The tool
+   refuses a folder inside a working copy, and refuses to overwrite an existing pair.
+
+   ```
+   dotnet run --project src/AutoEcole.LicenceIssuer -- --generate-keypair E:\autoecole-keys
+   ```
+
+2. Copy `licence-public.json` from that folder to `src/AutoEcole.Desktop/Licensing/licence-public.json` and commit it.
+   The public half is not a secret.
+3. Keep `licence-private.json` secret, and keep at least one backup in a second place (a second USB key in a safe, for
+   example). `.gitignore` ignores `*private*.json` files, except the development one.
+4. Build Release for both targets, then the installer:
+
+   ```
+   dotnet build src/AutoEcole.Desktop/AutoEcole.Desktop.csproj -c Release -r win-x64
+   dotnet build src/AutoEcole.Desktop/AutoEcole.Desktop.csproj -c Release -r win-x86
+   ```
+
+## Issuing a licence
+
+1. The school opens the licence screen and sends the identifier of its computer: **Copier**, or
+   **Enregistrer dans un fichier…**. It looks like `3f2a9c1e-7b4d-4e0a-9c61-2d8f5a7b1e44:5A1C9E3F`.
+2. Sign a licence for that identifier:
+
+   ```
+   dotnet run --project src/AutoEcole.LicenceIssuer -- --private-key E:\autoecole-keys\licence-private.json --fingerprint "3f2a9c1e-7b4d-4e0a-9c61-2d8f5a7b1e44:5A1C9E3F" --licensee "Auto-école El Amel" --output el-amel.aem
+   ```
+
+   `--licensee` is the name the school sees on its sign-in screen. `--licence-id` and `--issued-at` are optional.
+3. Send the `.aem` file. The school imports it with **Choisir le fichier de licence…**.
+
+A file signed with the development key is accepted by a Debug build only; the tool warns when it signs with it.
+
+## If the private key is lost or leaked
+
+- **Lost:** no new licence can be issued for the current builds. Existing licences keep working.
+- **Leaked:** anyone can issue licences for the current builds.
+
+In both cases, create a new pair, replace `Licensing/licence-public.json`, and ship a new release. Licences signed with
+the old key are refused by builds that carry the new one, so every school on the new release needs a new licence file.
+Plan that as an upgrade, and keep the private key backed up so it never has to happen for a loss.

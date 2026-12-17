@@ -138,7 +138,7 @@ The desktop shell locks after a configurable idle period. The default in setting
 
 The school imports a signed licence file, typically from a USB drive. The desktop application verifies the signature with an embedded public key on every start. It does not contact a server.
 
-The vendor signing tool holds the private key. That key is not committed and is not installed on school computers.
+The vendor signing tool holds the private key. That key is not committed and is not installed on school computers. A Release build embeds the product public key from `src/AutoEcole.Desktop/Licensing/licence-public.json` and refuses to build without it; a Debug build embeds the development key of `tests/keys`, whose private half is committed for the tests. How to create the product key and issue licences: [licence-keys.md](licence-keys.md).
 
 The approved technical policy is one perpetual licence bound to one computer. The payload carries a fingerprint of the Windows machine GUID and the system volume serial number. Replacing the computer is a vendor-issued replacement file. Commercial fine print that is still open (transfer fee, upgrade entitlement, support duration, trial edition) is listed in [assumptions-and-open-questions.md](assumptions-and-open-questions.md). The file format stays versioned so those policies can be expressed without a new activation protocol.
 

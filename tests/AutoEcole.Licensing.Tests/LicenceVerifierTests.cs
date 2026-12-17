@@ -39,6 +39,17 @@ public class LicenceVerifierTests
     }
 
     [Fact]
+    public void A_licence_signed_with_the_development_key_is_refused_by_a_build_with_another_key()
+    {
+        var text = LicencePayload.Issue(PrivateKey(), "lic-1", "École El Amel", "2026-11-30T23:00:00Z", Fingerprint);
+        using var product = RSA.Create(2048);
+        var decision = new RsaLicenceVerifier(product.ExportParameters(false)).Inspect(text, Fingerprint);
+
+        Assert.False(decision.IsValid);
+        Assert.Equal(LicenceFailure.BadSignature, decision.Failure);
+    }
+
+    [Fact]
     public void A_file_for_another_machine_is_rejected()
     {
         var text = LicencePayload.Issue(PrivateKey(), "lic-1", "École El Amel", "2026-11-30T23:00:00Z", Fingerprint);
