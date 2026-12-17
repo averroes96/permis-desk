@@ -45,8 +45,8 @@ namespace AutoEcole.Desktop.ViewModels
         private string _error = "";
         private bool _isPayOpen;
         private string _payKind = LedgerKinds.Payment;
-        private string _payChargeCode = AutoEcole.Application.ChargeCodes.TheoryTraining;
-        private ProgrammePrices _prices = new ProgrammePrices();
+        private string _payChargeCode = "extra_lesson";
+        private LedgerStatement _statement = new LedgerStatement();
         private string _payMethodId = "";
         private string _payAmount = "";
         private string _payDate = "";
@@ -314,7 +314,6 @@ namespace AutoEcole.Desktop.ViewModels
                 {
                     OnPropertyChanged(nameof(ShowsMethod));
                     OnPropertyChanged(nameof(ShowsChargeCode));
-                    SuggestPrice();
                 }
             }
         }
@@ -328,32 +327,10 @@ namespace AutoEcole.Desktop.ViewModels
             get => _payChargeCode;
             set
             {
-                if (value != null && SetProperty(ref _payChargeCode, value))
+                if (value != null)
                 {
-                    SuggestPrice();
+                    SetProperty(ref _payChargeCode, value);
                 }
-            }
-        }
-
-        /// <summary>"Programme B : théorie 25 000 DA, pratique 35 000 DA", when the school has set its prices.</summary>
-        public string ProgrammePriceText => _prices.TheoryMinor + _prices.PracticalMinor > 0
-            ? L.Format("ledger.programmePrices", Money(_prices.TheoryMinor), Money(_prices.PracticalMinor))
-            : "";
-
-        public bool HasProgrammePrice => ProgrammePriceText.Length > 0;
-
-        /// <summary>A charge for a part of the programme starts at the programme's price for it.</summary>
-        private void SuggestPrice()
-        {
-            if (_payKind != LedgerKinds.Charge)
-            {
-                return;
-            }
-
-            var price = _prices.For(_payChargeCode);
-            if (price > 0)
-            {
-                PayAmount = LedgerRules.FormatDinars(price);
             }
         }
 
@@ -475,6 +452,7 @@ namespace AutoEcole.Desktop.ViewModels
                 _entries = Array.Empty<LedgerRow>();
                 _lessonRows = Array.Empty<LessonRecord>();
                 _balanceMinor = 0;
+                _statement = new LedgerStatement();
                 Journey.Clear();
                 if (_file != null)
                 {
@@ -486,7 +464,8 @@ namespace AutoEcole.Desktop.ViewModels
 
             _attempts = _exams.Attempts(_enrolmentId);
             _entries = _ledger.Entries(_enrolmentId);
-            _balanceMinor = _ledger.Statement(_enrolmentId).BalanceMinor;
+            _statement = _ledger.Statement(_enrolmentId);
+            _balanceMinor = _statement.BalanceMinor;
             _lessonRows = _lessons.LessonsFor(_enrolmentId);
             Journey.Load(_file, _enrolmentId);
             Dossier.Load(_file, _enrolmentId);
@@ -664,11 +643,10 @@ namespace AutoEcole.Desktop.ViewModels
         private void BuildPayments()
         {
             Entries.Clear();
-            var live = _entries.Where(row => !row.Reversed && row.Kind != LedgerKinds.Reversal).ToList();
-            long Sum(string kind) => live.Where(row => row.Kind == kind).Sum(row => row.AmountMinor);
-            ChargedText = Money(Sum(LedgerKinds.Charge));
-            DiscountText = Money(Sum(LedgerKinds.Discount));
-            PaidText = Money(Sum(LedgerKinds.Payment) - Sum(LedgerKinds.Refund));
+            // The programme's price is owed from the enrolment; charges for its parts are not added on top.
+            ChargedText = Money(_statement.ProgrammeMinor + _statement.ExtraMinor);
+            DiscountText = Money(_statement.DiscountMinor);
+            PaidText = Money(_statement.PaidMinor);
             BalanceText = _balanceMinor > 0 ? Money(_balanceMinor) : _balanceMinor < 0 ? L.Format("file.credit", Money(-_balanceMinor)) : L["board.paid"];
             foreach (var row in _entries.OrderByDescending(row => row.OccurredOn).ThenByDescending(row => row.PublicCode))
             {
@@ -710,7 +688,7 @@ namespace AutoEcole.Desktop.ViewModels
             }
 
             ChargeCodes.Clear();
-            foreach (var code in AutoEcole.Application.ChargeCodes.All)
+            foreach (var code in AutoEcole.Application.ChargeCodes.Offered)
             {
                 ChargeCodes.Add(new OptionViewModel(code, L["ledger.charge." + code]));
             }
@@ -750,10 +728,7 @@ namespace AutoEcole.Desktop.ViewModels
                 Methods.Add(new OptionViewModel(method.Id, L.Language == "ar" ? method.LabelAr : method.LabelFr));
             }
 
-            _prices = _ledger.Prices(_enrolmentId);
-            OnPropertyChanged(nameof(ProgrammePriceText));
-            OnPropertyChanged(nameof(HasProgrammePrice));
-            _payChargeCode = AutoEcole.Application.ChargeCodes.TheoryTraining;
+            _payChargeCode = "extra_lesson";
             OnPropertyChanged(nameof(PayChargeCode));
             PayMethodId = Methods.Count > 0 ? Methods[0].Id : "";
             PayAmount = kind == LedgerKinds.Payment && _balanceMinor > 0 ? LedgerRules.FormatDinars(_balanceMinor) : "";

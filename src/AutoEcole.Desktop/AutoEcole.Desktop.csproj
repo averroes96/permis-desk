@@ -10,6 +10,8 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
+      <!-- The road sign mark: the program's icon in Explorer, the taskbar and the shortcuts (tools\make-icon.py draws it). -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
@@ -48,6 +50,9 @@
   <Target Name="RequireProductLicenceKey" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release' And !Exists('$(LicencePublicKey)')">
     <Error Text="Release build without the product licence key: $(MSBuildProjectDirectory)\$(LicencePublicKey) is missing. Generate the key pair outside the repository and copy its public half there (docs\licence-keys.md). The development key is never shipped." />
   </Target>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AutoEcole.Application\AutoEcole.Application.csproj" />
     <ProjectReference Include="..\AutoEcole.Documents\AutoEcole.Documents.csproj" />

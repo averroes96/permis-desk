@@ -64,6 +64,9 @@ CloseApplications=yes
 CloseApplicationsFilter={#AppExe}
 AppMutex=AutoEcoleManager
 UninstallDisplayName={#AppName}
+; The road sign mark: on the setup program, and in Windows' list of installed programs.
+SetupIconFile=..\src\AutoEcole.Desktop\Assets\app.ico
+UninstallDisplayIcon={app}\{#AppExe}
 ExtraDiskSpaceRequired=314572800
 DisableDirPage=no
 AllowNoIcons=no

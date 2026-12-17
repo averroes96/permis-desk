@@ -175,9 +175,7 @@ VALUES ($id, $savedAt, $userId, 'enrolment.phase', 'enrolment', $enrolmentId, $s
         /// <summary>What the enrolment still owes, in centimes.</summary>
         internal static long Balance(System.Data.IDbConnection connection, System.Data.IDbTransaction? transaction, string enrolmentId)
         {
-            return connection.ExecuteScalar<long>(@"
-SELECT COALESCE(SUM(CASE WHEN effect = 'increase_balance' THEN amount_minor ELSE -amount_minor END), 0)
-FROM financial_transactions WHERE enrolment_id = $enrolmentId;", new { enrolmentId }, transaction);
+            return EnrolmentBalances.Read(connection, transaction, enrolmentId).BalanceMinor;
         }
 
         /// <summary>A pass of the current phase's exam moves the enrolment on; any other pass changes nothing.</summary>

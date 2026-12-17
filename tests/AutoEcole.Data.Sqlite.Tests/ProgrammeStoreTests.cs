@@ -139,7 +139,7 @@ INSERT INTO training_programmes (
     }
 
     [Fact]
-    public void Prices_are_kept_per_version_and_the_current_ones_are_suggested_for_an_enrolment()
+    public void Prices_are_kept_per_version_and_an_enrolment_owes_the_price_it_enrolled_at()
     {
         var editor = Editor(out var paths, out var userId);
         var original = OnlyCurrent(paths);
@@ -152,9 +152,8 @@ INSERT INTO training_programmes (
         InsertEnrolment(paths, original.ProgrammeId);
         var ledger = new LedgerEditor(new SqliteLedgerStore(paths.DatabaseFile));
         const string enrolmentId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1";
-        Assert.Equal(2500000, ledger.Prices(enrolmentId).TheoryMinor);
-        Assert.Equal(6000000, ledger.Prices(enrolmentId).For("training_package"));
-        Assert.Equal(0, ledger.Prices(enrolmentId).For("extra_lesson"));
+        Assert.Equal(6000000, ledger.Statement(enrolmentId).ProgrammeMinor);
+        Assert.Equal(6000000, ledger.Statement(enrolmentId).BalanceMinor);
 
         var raised = Copy(OnlyCurrent(paths));
         raised.PracticalPriceMinor = 4000000;
@@ -162,7 +161,8 @@ INSERT INTO training_programmes (
         Assert.NotEqual(original.ProgrammeId, OnlyCurrent(paths).ProgrammeId);
         Assert.Equal(4000000, OnlyCurrent(paths).PracticalPriceMinor);
         Assert.Equal(2500000, OnlyCurrent(paths).TheoryPriceMinor);
-        Assert.Equal(4000000, ledger.Prices(enrolmentId).For(ChargeCodes.PracticalTraining));
+        // A price raised later applies to new enrolments; this one keeps the price it enrolled at.
+        Assert.Equal(6000000, ledger.Statement(enrolmentId).ProgrammeMinor);
 
         var negative = Copy(OnlyCurrent(paths));
         negative.TheoryPriceMinor = -1;

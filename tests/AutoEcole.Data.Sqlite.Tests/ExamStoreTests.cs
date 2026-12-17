@@ -88,6 +88,9 @@ WHERE exam_type = 'code' AND programme_id = (SELECT programme_id FROM enrolments
         Assert.Empty(Result(editor, manoeuvres.Id, enrolmentId, ExamTypes.Manoeuvres, ExamResults.Passed, userId).Errors);
         Assert.Equal(Phases.Circulation, Phase(database, enrolmentId));
 
+        // The licence exam needs the programme paid in full.
+        Assert.Contains("exam.balanceLicence", Pending(editor, enrolmentId, ExamTypes.Circulation, userId).Errors);
+        TestSchool.PayInFull(database, enrolmentId, userId);
         var circulation = Pending(editor, enrolmentId, ExamTypes.Circulation, userId);
         Assert.Empty(circulation.Errors);
         Assert.Empty(Result(editor, circulation.Id, enrolmentId, ExamTypes.Circulation, ExamResults.Passed, userId).Errors);
@@ -225,5 +228,19 @@ internal static class TestSchool
         accounts.SaveFirstRun(request, PasswordHasher.Hash(request.Password));
         userId = new SignInService(accounts).SignIn(request.Username, request.Password)!.UserId;
         return paths.DatabaseFile;
+    }
+
+    /// <summary>Pays what the enrolment owes (its programme price first of all), as the licence exam requires.</summary>
+    public static void PayInFull(string database, string enrolmentId, Guid userId)
+    {
+        var ledger = new LedgerEditor(new SqliteLedgerStore(database));
+        var balance = ledger.Statement(enrolmentId).BalanceMinor;
+        if (balance <= 0)
+        {
+            return;
+        }
+
+        var cash = ledger.Methods().Single(method => method.Code == "cash").Id;
+        Assert.Empty(ledger.Post(new LedgerDraft { EnrolmentId = enrolmentId, Kind = LedgerKinds.Payment, AmountMinor = balance, OccurredOn = "01/12/2026", PaymentMethodId = cash }, userId, "2026-12-01T09:00:00").Errors);
     }
 }

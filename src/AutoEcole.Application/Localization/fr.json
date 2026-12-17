@@ -1200,12 +1200,11 @@
   "pdf.sheet.empty": "Rien à imprimer.",
   "ledger.charge.theory_training": "Formation théorique",
   "ledger.charge.practical_training": "Formation pratique",
-  "ledger.programmePrices": "Prix du programme : théorie {0}, pratique {1}.",
   "programme.priceInvalid": "Un prix est un nombre de dinars, avec au plus deux décimales.",
   "settings.programme.theoryPrice": "Prix de la partie théorique (DA)",
   "settings.programme.practicalPrice": "Prix de la partie pratique (DA)",
   "settings.programme.totalPrice": "Prix total de la formation",
-  "settings.programme.priceNote": "Ces prix ne sont jamais facturés tout seuls : ils sont proposés quand vous ajoutez des frais « Formation théorique » ou « Formation pratique » à un candidat. Un changement vaut pour la suite ; les frais déjà enregistrés ne bougent pas.",
+  "settings.programme.priceNote": "Le reste à payer de chaque candidat part du prix de son programme (théorie + pratique), moins ce qu'il a payé et ses remises, plus les autres frais. Un changement de prix vaut pour les nouvelles inscriptions ; un candidat déjà inscrit garde le prix de son inscription.",
   "setup.brandSub": "Première mise en service",
   "setup.confirmSub": "Programme à confirmer",
   "setup.asideNote": "Tout ce que vous saisissez ici reste modifiable plus tard, dans Paramètres.",
@@ -1261,7 +1260,7 @@
   "setup.programme.theoryHours": "Théorie (heures)",
   "setup.programme.practicalHours": "Pratique (heures)",
   "setup.programme.lessonMinutes": "Durée d'une leçon (min)",
-  "setup.programme.priceNote": "Les prix sont proposés quand vous ajoutez des frais à un candidat ; ils ne sont jamais facturés tout seuls.",
+  "setup.programme.priceNote": "Le reste à payer de chaque candidat part de ce prix, moins ce qu'il a payé.",
   "setup.programme.documents": "Dossier du candidat",
   "setup.programme.document": "Document",
   "setup.programme.proposal": "Proposition à confirmer",
@@ -1300,5 +1299,6 @@
   "licence.activated": "Licence activée",
   "licence.activatedText": "{0} · licence pour cet ordinateur.",
   "lock.explain": "Après {0} minutes sans activité, l'écran se cache. Votre travail est resté où il était.",
-  "licence.developmentBuild": "Version de développement : elle accepte aussi les licences de test."
+  "licence.developmentBuild": "Version de développement : elle accepte aussi les licences de test.",
+  "pdf.statement.programme": "Prix de la formation (théorie et pratique)"
 }

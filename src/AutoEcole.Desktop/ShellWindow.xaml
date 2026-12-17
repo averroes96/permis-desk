@@ -13,6 +13,8 @@
         FontSize="14"
         UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Icon="Assets/app.ico"
         PreviewMouseDown="Window_PreviewMouseDown"
         PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
@@ -157,10 +159,13 @@
                 <StackPanel Margin="0,22,0,0">
                     <!-- School plate: white frame on sign blue, as on the Signalisation mockup. -->
                     <Border BorderBrush="White" BorderThickness="3" CornerRadius="8" Padding="12,9" Margin="14,0,14,18">
-                        <StackPanel>
-                            <TextBlock x:Name="NavBrand" Foreground="White" FontSize="16" FontWeight="ExtraBold" TextWrapping="Wrap" />
-                            <TextBlock x:Name="NavSchool" Foreground="{StaticResource Brush.SidebarMuted}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <DockPanel>
+                            <Image DockPanel.Dock="Left" Source="{StaticResource Logo.Mark}" Width="34" Height="34" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="NavBrand" Foreground="White" FontSize="16" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                                <TextBlock x:Name="NavSchool" Foreground="{StaticResource Brush.SidebarMuted}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
                     </Border>
                     <Button x:Name="NavDay" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.Home}" Click="NavDay_Click" />
                     <Button x:Name="NavCandidates" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.Users}" Click="OpenCandidateBoard_Click" />
@@ -174,13 +179,7 @@
         <DockPanel Grid.Column="1">
             <Border x:Name="TopBar" DockPanel.Dock="Top" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1" Padding="28,14">
                 <StackPanel Orientation="Horizontal">
-                    <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource Brush.Primary}" VerticalAlignment="Center">
-                        <Viewbox Width="18" Height="18">
-                            <Canvas Width="24" Height="24">
-                                <Path Data="{StaticResource Icon.Car}" Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                            </Canvas>
-                        </Viewbox>
-                    </Border>
+                    <Image Source="{StaticResource Logo.Mark}" Width="30" Height="30" VerticalAlignment="Center" />
                     <TextBlock Text="AutoEcoleManager" FontSize="16" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
             </Border>
@@ -251,10 +250,13 @@
                         </UniformGrid>
                     </StackPanel>
                     <Border DockPanel.Dock="Top" BorderBrush="White" BorderThickness="3" CornerRadius="10" Padding="16,12" Margin="0,0,0,28">
-                        <StackPanel>
-                            <TextBlock Text="AUTO-ÉCOLE MANAGER" Foreground="White" FontSize="19" FontWeight="Black" />
-                            <TextBlock x:Name="SetupBrandSub" Foreground="#DCE7F5" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <DockPanel>
+                            <Image DockPanel.Dock="Left" Source="{StaticResource Logo.Mark}" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="AUTO-ÉCOLE MANAGER" Foreground="White" FontSize="17" FontWeight="Black" TextWrapping="Wrap" />
+                                <TextBlock x:Name="SetupBrandSub" Foreground="#DCE7F5" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
                     </Border>
                     <StackPanel x:Name="SetupSteps" />
                 </DockPanel>
@@ -550,7 +552,10 @@
             </Grid.ColumnDefinitions>
             <Border Background="{StaticResource Brush.Primary}" Padding="40">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="AUTO-ÉCOLE MANAGER" Foreground="#DCE7F5" FontSize="13" FontWeight="ExtraBold" />
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                        <Image Source="{StaticResource Logo.Mark}" Width="32" Height="32" Margin="0,0,10,0" />
+                        <TextBlock Text="AUTO-ÉCOLE MANAGER" Foreground="#DCE7F5" FontSize="13" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                    </StackPanel>
                     <TextBlock x:Name="LoginLicensee" DockPanel.Dock="Bottom" Foreground="#B9CDEA" FontSize="12" TextWrapping="Wrap" />
                     <StackPanel VerticalAlignment="Center" MaxWidth="440" HorizontalAlignment="Left">
                         <Border Background="White" CornerRadius="14" Padding="5">
@@ -646,6 +651,7 @@
                         <Button x:Name="LicenceFrenchButton" Style="{StaticResource SetupLanguage}" Margin="0,0,6,0" Click="UseFrenchButton_Click" />
                         <Button x:Name="LicenceArabicButton" Style="{StaticResource SetupLanguage}" Click="UseArabicButton_Click" />
                     </StackPanel>
+                    <Image DockPanel.Dock="Left" Source="{StaticResource Logo.Mark}" Width="36" Height="36" Margin="0,0,10,0" />
                     <Border DockPanel.Dock="Left" BorderBrush="White" BorderThickness="3" CornerRadius="8" Padding="12,6" Margin="0,0,14,0">
                         <TextBlock Text="AUTO-ÉCOLE MANAGER" Foreground="White" FontSize="15" FontWeight="Black" />
                     </Border>

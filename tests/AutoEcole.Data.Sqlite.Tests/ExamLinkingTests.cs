@@ -102,6 +102,7 @@ public class FormerCandidatesTests
         var licensed = ExamStoreTests.Enrol(candidates, userId, "Benali");
         var archived = ExamStoreTests.Enrol(candidates, userId, "Hamidi", "F");
         ExamStoreTests.Enrol(candidates, userId, "Rahmani");
+        TestSchool.PayInFull(database, licensed, userId);
         Assert.Empty(exams.SetPhase(licensed, Phases.Licensed, userId, "2026-12-10T09:00:00"));
         var archivedCandidate = board.Rows().Single(row => row.EnrolmentId == archived).CandidateId;
         editor.Archive(archivedCandidate, userId, "2026-12-10T09:00:00");

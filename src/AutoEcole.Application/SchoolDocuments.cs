@@ -127,10 +127,27 @@ namespace AutoEcole.Application
     public static class StatementRules
     {
         /// <summary>Lines in date order with their running balance, and the standing totals.</summary>
-        public static void Fill(StatementForm form, IEnumerable<LedgerRow> rows, string language)
+        /// <summary>The kind of the statement's first line: the programme's price, owed from the enrolment.</summary>
+        public const string ProgrammeLine = "programme";
+
+        /// <param name="programmeMinor">The programme's price (theory and practical), owed from <paramref name="registeredOn"/>.</param>
+        public static void Fill(StatementForm form, IEnumerable<LedgerRow> rows, string language, long programmeMinor = 0, string registeredOn = "")
         {
             long balance = 0;
-            var ordered = rows.ToList();
+            if (programmeMinor > 0)
+            {
+                balance = programmeMinor;
+                form.Lines.Add(new StatementLine
+                {
+                    Date = FleetRules.ToDisplayDate(registeredOn),
+                    Kind = ProgrammeLine,
+                    DebitMinor = programmeMinor,
+                    BalanceMinor = balance
+                });
+            }
+
+            // Charges for the programme's own parts (and their reversals) are already in its price.
+            var ordered = rows.Where(row => !ChargeCodes.IsProgrammePart(row.Kind == LedgerKinds.Reversal ? row.ReversesChargeCode : row.ChargeCode)).ToList();
             foreach (var row in ordered)
             {
                 var debit = row.Effect == "increase_balance";
@@ -154,7 +171,7 @@ namespace AutoEcole.Application
             }
 
             var standing = ordered.Where(row => !row.Reversed && row.Kind != LedgerKinds.Reversal).ToList();
-            form.ChargedMinor = standing.Where(row => row.Kind == LedgerKinds.Charge).Sum(row => row.AmountMinor);
+            form.ChargedMinor = programmeMinor + standing.Where(row => row.Kind == LedgerKinds.Charge).Sum(row => row.AmountMinor);
             form.DiscountMinor = standing.Where(row => row.Kind == LedgerKinds.Discount).Sum(row => row.AmountMinor);
             form.PaidMinor = standing.Where(row => row.Kind == LedgerKinds.Payment).Sum(row => row.AmountMinor)
                 - standing.Where(row => row.Kind == LedgerKinds.Refund).Sum(row => row.AmountMinor);

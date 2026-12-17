@@ -16,9 +16,10 @@ public class SchoolDocumentsTests
         var second = Post(ledger, userId, enrolmentId, LedgerKinds.Payment, 1000000, "2026-11-20T10:00:00", cash);
 
         var receipt = office.IssueReceipt(second, "fr", userId, "2026-11-20T10:05:00").Receipt!;
-        Assert.Equal(4000000, receipt.DueMinor);
+        // Due: the programme's 3 400 000 (the training package charge is in it), less the 500 000 discount.
+        Assert.Equal(2900000, receipt.DueMinor);
         Assert.Equal(500000, receipt.PaidBeforeMinor);
-        Assert.Equal(2500000, receipt.BalanceAfterMinor);
+        Assert.Equal(1400000, receipt.BalanceAfterMinor);
         Assert.Equal("dix mille dinars algériens", receipt.AmountWords);
         Assert.Equal("Amina Bensalem", receipt.IssuedBy);
         Assert.Equal("B", receipt.CategoryCode);
@@ -30,8 +31,8 @@ public class SchoolDocumentsTests
         var reprint = office.IssueReceipt(second, "ar", userId, "2026-12-14T10:00:00").Receipt!;
         Assert.Equal(receipt.Number, reprint.Number);
         Assert.Equal("ar", reprint.Language);
-        Assert.Equal(2500000, reprint.BalanceAfterMinor);
-        Assert.Equal(1700000, office.IssueReceipt(third, "ar", userId, "2026-12-14T10:01:00").Receipt!.BalanceAfterMinor);
+        Assert.Equal(1400000, reprint.BalanceAfterMinor);
+        Assert.Equal(600000, office.IssueReceipt(third, "ar", userId, "2026-12-14T10:01:00").Receipt!.BalanceAfterMinor);
     }
 
     [Fact]
@@ -46,17 +47,19 @@ public class SchoolDocumentsTests
 
         var form = office.Statement(enrolmentId, "fr", "Amina Bensalem", "14/12/2026 10:32").Statement!;
 
+        // The programme's price first; the training package charge is in it and is not listed.
         Assert.Equal(4, form.Lines.Count);
-        Assert.Equal(new long[] { 500000, 5000000, 4500000, 4000000 }, form.Lines.Select(line => line.BalanceMinor));
-        Assert.True(form.Lines[0].IsReversed);
-        Assert.Equal(form.Lines[3].Code, form.Lines[0].ReversedByCode);
-        Assert.Equal(form.Lines[0].Code, form.Lines[3].ReversesCode);
+        Assert.Equal(StatementRules.ProgrammeLine, form.Lines[0].Kind);
+        Assert.Equal(new long[] { 3400000, 3900000, 3400000, 2900000 }, form.Lines.Select(line => line.BalanceMinor));
+        Assert.True(form.Lines[1].IsReversed);
+        Assert.Equal(form.Lines[3].Code, form.Lines[1].ReversedByCode);
+        Assert.Equal(form.Lines[1].Code, form.Lines[3].ReversesCode);
         Assert.Equal("saisie en double", form.Lines[3].Notes);
         Assert.StartsWith("REC", form.Lines[2].ReceiptNumber);
-        Assert.Equal(4500000, form.ChargedMinor);
+        Assert.Equal(3400000, form.ChargedMinor);
         Assert.Equal(500000, form.PaidMinor);
-        Assert.Equal(4000000, form.BalanceMinor);
-        Assert.Equal(5000000, form.DebitTotalMinor);
+        Assert.Equal(2900000, form.BalanceMinor);
+        Assert.Equal(3900000, form.DebitTotalMinor);
         Assert.Equal(1000000, form.CreditTotalMinor);
         Assert.Equal("Amina Bensalem", form.EditedBy);
     }
