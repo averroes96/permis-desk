@@ -45,7 +45,9 @@ namespace AutoEcole.Desktop
             ChoosePasswordForm.Visibility = Visibility.Visible;
             ChoosePasswordBox.Password = "";
             ChooseConfirmBox.Password = "";
-            ChoosePasswordError.Text = "";
+            SetChooseError("");
+            FillChooseIdentity();
+            UpdateChooseRules();
             ChoosePasswordBox.Focus();
         }
 
@@ -57,14 +59,15 @@ namespace AutoEcole.Desktop
                 return;
             }
 
-            var errors = _signIn.ChooseOwnPassword(_session, LoginPasswordBox.Password, ChoosePasswordBox.Password, ChooseConfirmBox.Password,
+            var errors = _signIn.ChooseOwnPassword(_session, LoginPassword, ChoosePasswordBox.Password, ChooseConfirmBox.Password,
                 DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
             if (errors.Count > 0)
             {
-                ChoosePasswordError.Text = string.Join(" ", errors.Distinct().Select(key => _catalog.Get(key)));
+                SetChooseError(string.Join(" ", errors.Distinct().Select(key => _catalog.Get(key))));
                 return;
             }
 
+            SetPasswordShown(false);
             LoginPasswordBox.Password = "";
             ChoosePasswordBox.Password = "";
             ChooseConfirmBox.Password = "";

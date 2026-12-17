@@ -31,9 +31,15 @@ namespace AutoEcole.Application
 
     public static class ChargeCodes
     {
+        public const string TheoryTraining = "theory_training";
+        public const string PracticalTraining = "practical_training";
+
+        /// <summary>In the order a charge's type is offered: the programme's two parts first.</summary>
+        public static readonly string[] All = { TheoryTraining, PracticalTraining, "extra_lesson", "registration_fee", "training_package", "other" };
+
         public static bool Known(string code)
         {
-            return code == "registration_fee" || code == "training_package" || code == "extra_lesson" || code == "other";
+            return All.Contains(code);
         }
     }
 
@@ -193,6 +199,26 @@ namespace AutoEcole.Application
 
         /// <summary>Open enrolments that still owe money, with how long.</summary>
         IReadOnlyList<OpenBalance> OpenBalances();
+
+        /// <summary>The prices of the current programme of the enrolment's category.</summary>
+        ProgrammePrices Prices(string enrolmentId);
+    }
+
+    /// <summary>What the school charges for a programme's two parts, in centimes (0: no price set).</summary>
+    public sealed class ProgrammePrices
+    {
+        public long TheoryMinor { get; set; }
+
+        public long PracticalMinor { get; set; }
+
+        /// <summary>The price to suggest for a charge of this type; 0 when there is none.</summary>
+        public long For(string chargeCode)
+        {
+            return chargeCode == ChargeCodes.TheoryTraining ? TheoryMinor
+                : chargeCode == ChargeCodes.PracticalTraining ? PracticalMinor
+                : chargeCode == "training_package" ? TheoryMinor + PracticalMinor
+                : 0;
+        }
     }
 
     public static class LedgerRules
@@ -415,6 +441,11 @@ namespace AutoEcole.Application
         public IReadOnlyList<OpenBalance> OpenBalances()
         {
             return _store.OpenBalances();
+        }
+
+        public ProgrammePrices Prices(string enrolmentId)
+        {
+            return string.IsNullOrEmpty(enrolmentId) ? new ProgrammePrices() : _store.Prices(enrolmentId);
         }
 
         public LedgerSaveResult Post(LedgerDraft draft, Guid userId, string savedAt)

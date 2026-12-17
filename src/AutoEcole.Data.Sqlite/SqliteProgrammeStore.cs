@@ -31,7 +31,8 @@ namespace AutoEcole.Data.Sqlite
 SELECT p.id AS ProgrammeId, p.category_id AS CategoryId, c.code AS CategoryCode,
        c.name_fr AS CategoryNameFr, c.name_ar AS CategoryNameAr, p.defaults_source AS DefaultsSource,
        p.theory_minutes_required AS TheoryMinutes, p.practical_minutes_required AS PracticalMinutes,
-       p.default_lesson_minutes AS LessonMinutes
+       p.default_lesson_minutes AS LessonMinutes,
+       p.theory_price_minor AS TheoryPriceMinor, p.practical_price_minor AS PracticalPriceMinor
 FROM training_programmes p
 JOIN licence_categories c ON c.id = p.category_id
 WHERE p.is_current = 1
@@ -83,13 +84,16 @@ WHERE category_id = $categoryId AND is_current = 1;", new { categoryId }, transa
                     connection.Execute(@"
 UPDATE training_programmes
 SET theory_minutes_required = $theory, practical_minutes_required = $practical,
-    default_lesson_minutes = $lesson, defaults_source = 'school'
+    default_lesson_minutes = $lesson, defaults_source = 'school',
+    theory_price_minor = $theoryPrice, practical_price_minor = $practicalPrice
 WHERE id = $id;", new
                     {
                         id = programmeId,
                         theory = save.TheoryMinutes,
                         practical = save.PracticalMinutes,
-                        lesson = save.LessonMinutes
+                        lesson = save.LessonMinutes,
+                        theoryPrice = save.TheoryPriceMinor,
+                        practicalPrice = save.PracticalPriceMinor
                     }, transaction);
                     EnsureExams(connection, transaction, programmeId);
                 }
@@ -105,9 +109,9 @@ WHERE id = $id;", new { id = current.Id, day }, transaction);
 INSERT INTO training_programmes (
     id, category_id, version_label, effective_from, effective_to,
     theory_minutes_required, practical_minutes_required, default_lesson_minutes,
-    is_current, defaults_source, notes
+    is_current, defaults_source, notes, theory_price_minor, practical_price_minor
 ) VALUES (
-    $id, $categoryId, $version, $day, NULL, $theory, $practical, $lesson, 1, 'school', NULL
+    $id, $categoryId, $version, $day, NULL, $theory, $practical, $lesson, 1, 'school', NULL, $theoryPrice, $practicalPrice
 );", new
                     {
                         id = programmeId,
@@ -116,7 +120,9 @@ INSERT INTO training_programmes (
                         day,
                         theory = save.TheoryMinutes,
                         practical = save.PracticalMinutes,
-                        lesson = save.LessonMinutes
+                        lesson = save.LessonMinutes,
+                        theoryPrice = save.TheoryPriceMinor,
+                        practicalPrice = save.PracticalPriceMinor
                     }, transaction);
                     connection.Execute(@"
 INSERT INTO programme_exam_requirements (programme_id, exam_type, is_mandatory, theory_minutes_required, practical_minutes_required)
@@ -155,9 +161,9 @@ VALUES ($id, $code, $nameFr, $nameAr, 1, $sort);", new
 INSERT INTO training_programmes (
     id, category_id, version_label, effective_from, effective_to,
     theory_minutes_required, practical_minutes_required, default_lesson_minutes,
-    is_current, defaults_source, notes
+    is_current, defaults_source, notes, theory_price_minor, practical_price_minor
 ) VALUES (
-    $id, $categoryId, $version, $day, NULL, $theory, $practical, $lesson, 1, 'school', NULL
+    $id, $categoryId, $version, $day, NULL, $theory, $practical, $lesson, 1, 'school', NULL, $theoryPrice, $practicalPrice
 );", new
                 {
                     id = programmeId,
@@ -166,7 +172,9 @@ INSERT INTO training_programmes (
                     day,
                     theory = save.TheoryMinutes,
                     practical = save.PracticalMinutes,
-                    lesson = save.LessonMinutes
+                    lesson = save.LessonMinutes,
+                    theoryPrice = save.TheoryPriceMinor,
+                    practicalPrice = save.PracticalPriceMinor
                 }, transaction);
                 var documents = MaterializeDocuments(connection, transaction, save.Documents);
                 ReplaceDocuments(connection, transaction, programmeId, documents);
@@ -265,7 +273,9 @@ VALUES ($id, $savedAt, $userId, 'programme.publish', 'training_programme', $prog
                 userId = userId.HasValue ? userId.Value.ToString() : null,
                 programmeId,
                 summary = "{\"theoryMinutes\":" + save.TheoryMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                    + ",\"practicalMinutes\":" + save.PracticalMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"
+                    + ",\"practicalMinutes\":" + save.PracticalMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    + ",\"theoryPriceMinor\":" + save.TheoryPriceMinor.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    + ",\"practicalPriceMinor\":" + save.PracticalPriceMinor.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"
             }, transaction);
         }
 

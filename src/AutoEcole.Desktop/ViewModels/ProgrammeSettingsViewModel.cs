@@ -53,6 +53,45 @@ namespace AutoEcole.Desktop.ViewModels
 
         public string LessonMinutes { get; set; } = "";
 
+        private string _theoryPrice = "";
+        private string _practicalPrice = "";
+
+        /// <summary>In dinars, as typed ("25000" or "25 000,50"); empty means no price.</summary>
+        public string TheoryPrice
+        {
+            get => _theoryPrice;
+            set
+            {
+                if (SetProperty(ref _theoryPrice, value ?? ""))
+                {
+                    OnPropertyChanged(nameof(TotalPrice));
+                }
+            }
+        }
+
+        public string PracticalPrice
+        {
+            get => _practicalPrice;
+            set
+            {
+                if (SetProperty(ref _practicalPrice, value ?? ""))
+                {
+                    OnPropertyChanged(nameof(TotalPrice));
+                }
+            }
+        }
+
+        /// <summary>Theory plus practical, or a dash while one of them cannot be read.</summary>
+        public string TotalPrice
+        {
+            get
+            {
+                var theory = Price(_theoryPrice);
+                var practical = Price(_practicalPrice);
+                return theory == null || practical == null ? "—" : LedgerRules.FormatDinars(theory.Value + practical.Value) + " " + L["ledger.currency"];
+            }
+        }
+
         /// <summary>The proposed defaults have not been confirmed yet.</summary>
         public bool IsProposed { get; private set; }
 
@@ -114,6 +153,8 @@ namespace AutoEcole.Desktop.ViewModels
             TheoryHours = chosen == null ? "" : (chosen.TheoryMinutes / 60).ToString(CultureInfo.InvariantCulture);
             PracticalHours = chosen == null ? "" : (chosen.PracticalMinutes / 60).ToString(CultureInfo.InvariantCulture);
             LessonMinutes = chosen == null ? "" : chosen.LessonMinutes.ToString(CultureInfo.InvariantCulture);
+            _theoryPrice = chosen == null ? "" : Typed(chosen.TheoryPriceMinor);
+            _practicalPrice = chosen == null ? "" : Typed(chosen.PracticalPriceMinor);
             IsProposed = chosen?.IsProposed ?? false;
             Documents.Clear();
             if (chosen != null)
@@ -128,7 +169,7 @@ namespace AutoEcole.Desktop.ViewModels
             DocumentsTitle = (_addingCategory ? L["settings.programme.documentsNew"] : L.Format("settings.programme.documents", chosen?.CategoryCode ?? "")).ToUpperInvariant();
             foreach (var name in new[]
             {
-                nameof(TheoryHours), nameof(PracticalHours), nameof(LessonMinutes), nameof(IsProposed), nameof(IsAddingCategory),
+                nameof(TheoryHours), nameof(PracticalHours), nameof(LessonMinutes), nameof(TheoryPrice), nameof(PracticalPrice), nameof(TotalPrice), nameof(IsProposed), nameof(IsAddingCategory),
                 nameof(IsEditingCategory), nameof(DocumentsTitle), nameof(SaveText), nameof(NewCode), nameof(NewNameFr), nameof(NewNameAr)
             })
             {
@@ -177,6 +218,8 @@ namespace AutoEcole.Desktop.ViewModels
                 TheoryMinutes = Hours(TheoryHours),
                 PracticalMinutes = Hours(PracticalHours),
                 LessonMinutes = Whole(LessonMinutes),
+                TheoryPriceMinor = Price(_theoryPrice) ?? -1,
+                PracticalPriceMinor = Price(_practicalPrice) ?? -1,
                 Documents = Documents.Select(row => new DocumentLine
                 {
                     TypeId = row.Line.TypeId,
@@ -219,6 +262,31 @@ namespace AutoEcole.Desktop.ViewModels
         private static int Whole(string text)
         {
             return int.TryParse((text ?? "").Trim(), out var value) && value > 0 ? value : 0;
+        }
+
+        /// <summary>A typed price in centimes: empty or 0 is no price; null when it cannot be read.</summary>
+        private static long? Price(string text)
+        {
+            var trimmed = (text ?? "").Trim().Replace(" ", "").Replace("\u00A0", "");
+            if (trimmed.Length == 0 || trimmed.Trim('0', ',', '.').Length == 0)
+            {
+                return 0;
+            }
+
+            return LedgerRules.ParseDinars(trimmed);
+        }
+
+        /// <summary>A price as it is typed back into its box: "25000", "25000,50", or empty for none.</summary>
+        private static string Typed(long minor)
+        {
+            if (minor <= 0)
+            {
+                return "";
+            }
+
+            return minor % 100 == 0
+                ? (minor / 100).ToString(CultureInfo.InvariantCulture)
+                : (minor / 100).ToString(CultureInfo.InvariantCulture) + "," + (minor % 100).ToString("00", CultureInfo.InvariantCulture);
         }
     }
 

@@ -107,6 +107,64 @@ public class SchoolDocumentsPdfTests
     [Theory]
     [InlineData("fr")]
     [InlineData("ar")]
+    public void An_attendance_sheet_leaves_a_tall_box_to_sign_on_each_line(string language)
+    {
+        var text = TextCatalog.Load(language);
+        var document = new PrintableDocument
+        {
+            Kind = DocumentKinds.Attendance,
+            TitleKey = "doc.attendance",
+            Language = language,
+            RightToLeft = language == "ar",
+            School = School,
+            PrintedAt = "17/12/2026 07:45"
+        };
+        document.Fields.Add(new PrintField { CaptionKey = "doc.date", Value = "17/12/2026" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.lessons", Value = "3" });
+        document.ColumnKeys.AddRange(new[] { "doc.time", "doc.candidate", "doc.instructor", "doc.vehicle", "doc.type", "doc.signature" });
+        document.Rows.Add(new[] { "08:00–09:00", language == "ar" ? "بن علي أمين" : "Benali Amine", "Saidi Nadir", "12345-120-16", text.Get("lesson.type.practical"), "" });
+        document.Rows.Add(new[] { "09:00–10:00", "Hamidi Lina", "Saidi Nadir", "12345-120-16", text.Get("lesson.type.practical"), "" });
+        document.Rows.Add(new[] { "14:00–15:00", "Bouzid Karim", "Kaci Imane", "—", text.Get("lesson.type.theory"), "" });
+
+        var path = Output("presence-" + language);
+        QuestPdfDocuments.Write(document, Fonts(), path);
+        Assert.Equal(1, Pages(path));
+    }
+
+    [Theory]
+    [InlineData("fr")]
+    [InlineData("ar")]
+    public void A_registration_sheet_prints_its_facts_and_two_signature_boxes_on_one_page(string language)
+    {
+        var arabic = language == "ar";
+        var document = new PrintableDocument
+        {
+            Kind = DocumentKinds.Registration,
+            TitleKey = "doc.registration",
+            Language = language,
+            RightToLeft = arabic,
+            School = School,
+            PrintedAt = "16/12/2026 10:30"
+        };
+        document.Fields.Add(new PrintField { CaptionKey = "doc.candidate", Value = arabic ? "بن علي أمين" : "Benali Amine" });
+        document.Fields.Add(new PrintField { CaptionKey = arabic ? "doc.latinName" : "doc.arabicName", Value = arabic ? "Benali Amine" : "بن علي أمين" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.enrolment", Value = "AE-0091 – EN-0098" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.category", Value = "B" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.birth", Value = "02/01/2000 – Chlef" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.phone", Value = "0555 00 00 00" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.address", Value = "12, rue de l'Indépendance, Chlef" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.registered", Value = "14/12/2026" });
+        document.SignatureKeys.Add("doc.signCandidate");
+        document.SignatureKeys.Add("pdf.signSchool");
+
+        var path = Output("inscription-" + language);
+        QuestPdfDocuments.Write(document, Fonts(), path);
+        Assert.Equal(1, Pages(path));
+    }
+
+    [Theory]
+    [InlineData("fr")]
+    [InlineData("ar")]
     public void A_sheet_of_rows_prints_as_a_table_in_its_own_language(string language)
     {
         var text = TextCatalog.Load(language);
@@ -118,15 +176,18 @@ public class SchoolDocumentsPdfTests
             RightToLeft = language == "ar",
             School = School
         };
+        document.PrintedAt = "16/12/2026 18:05";
         document.Fields.Add(new PrintField { CaptionKey = "doc.period", Value = "16/12/2026" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.taken", Value = "43 000,00 DA" });
+        document.Fields.Add(new PrintField { CaptionKey = "doc.method", Caption = language == "ar" ? "نقدا" : "Espèces", Value = "33 000,00 DA" });
         document.ColumnKeys.AddRange(new[] { "doc.reference", "doc.date", "doc.candidate", "doc.kind", "doc.method", "doc.amount" });
         for (var index = 0; index < 60; index++)
         {
-            document.Rows.Add(new[] { "TR-" + (400 + index), "16/12/2026", "Benali Amine · EN-0098", text.Get("ledger.kind.payment"), "Espèces", "+8 000,00" });
+            document.Rows.Add(new[] { "TR-" + (400 + index), "16/12/2026", (language == "ar" ? "بن علي أمين" : "Benali Amine") + " – EN-0098", text.Get("ledger.kind.payment"), language == "ar" ? "نقدا" : "Espèces", index % 7 == 3 ? "-5 000,00" : "+8 000,00" });
         }
 
         var path = Output("journal-" + language);
-        QuestPdfDocuments.Write(document, text.Get, Fonts(), path);
+        QuestPdfDocuments.Write(document, Fonts(), path);
         Assert.True(Pages(path) >= 2);
     }
 

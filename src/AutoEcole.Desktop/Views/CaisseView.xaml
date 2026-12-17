@@ -554,6 +554,7 @@
                         <StackPanel Margin="0,0,0,14" Visibility="{Binding NeedsCharge, Converter={StaticResource Visible}}">
                             <TextBlock Style="{StaticResource DialogLabel}" Text="{Binding L[ledger.chargeLabel]}" />
                             <ComboBox ItemsSource="{Binding ChargeChoices}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding ChargeCode}" />
+                            <TextBlock Text="{Binding ProgrammePriceText}" FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding HasProgrammePrice, Converter={StaticResource Visible}}" />
                         </StackPanel>
 
                         <TextBlock Style="{StaticResource DialogLabel}" Text="{Binding L[caisse.field.notes]}" />

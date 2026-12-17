@@ -47,7 +47,9 @@ public class OfficeStoreTests
         Assert.Equal("REC-1", first.Number);
         Assert.Equal("ar", first.Language);
         Assert.Equal(first.Number, second.Number);
-        Assert.Equal("ar", second.Language);
+        Assert.Equal("fr", second.Language);
+        Assert.Equal("Documents/Receipts/REC-1.pdf", first.RelativePath);
+        Assert.Equal("Documents/Receipts/REC-1-fr.pdf", second.RelativePath);
         Assert.Equal("DZD", new SqliteOfficeStore(database).Receipt(paymentId).CurrencyCode);
     }
 
@@ -72,7 +74,7 @@ public class OfficeStoreTests
         var issued = office.IssueReceipt(paymentId, "fr", userId, "2026-12-03T15:00:00");
         Assert.Equal("REC-1", issued.Number);
         Assert.Equal("REC-1", office.PreviewReceipt(paymentId, "ar").Number);
-        Assert.Equal("fr", office.PreviewReceipt(paymentId, "ar").Language);
+        Assert.Equal("ar", office.PreviewReceipt(paymentId, "ar").Language);
 
         var ledger = new LedgerEditor(new SqliteLedgerStore(database));
         var rows = ledger.Journal(new DateTime(2026, 1, 1), new DateTime(2026, 12, 31));

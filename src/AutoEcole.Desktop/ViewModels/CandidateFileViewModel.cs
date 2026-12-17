@@ -45,7 +45,8 @@ namespace AutoEcole.Desktop.ViewModels
         private string _error = "";
         private bool _isPayOpen;
         private string _payKind = LedgerKinds.Payment;
-        private string _payChargeCode = "registration_fee";
+        private string _payChargeCode = AutoEcole.Application.ChargeCodes.TheoryTraining;
+        private ProgrammePrices _prices = new ProgrammePrices();
         private string _payMethodId = "";
         private string _payAmount = "";
         private string _payDate = "";
@@ -308,10 +309,12 @@ namespace AutoEcole.Desktop.ViewModels
             get => _payKind;
             set
             {
-                if (SetProperty(ref _payKind, value ?? LedgerKinds.Payment))
+                // A ComboBox writes null while its list is rebuilt: that is not a choice, so it is ignored.
+                if (value != null && SetProperty(ref _payKind, value))
                 {
                     OnPropertyChanged(nameof(ShowsMethod));
                     OnPropertyChanged(nameof(ShowsChargeCode));
+                    SuggestPrice();
                 }
             }
         }
@@ -323,7 +326,35 @@ namespace AutoEcole.Desktop.ViewModels
         public string PayChargeCode
         {
             get => _payChargeCode;
-            set => SetProperty(ref _payChargeCode, value ?? "");
+            set
+            {
+                if (value != null && SetProperty(ref _payChargeCode, value))
+                {
+                    SuggestPrice();
+                }
+            }
+        }
+
+        /// <summary>"Programme B : théorie 25 000 DA, pratique 35 000 DA", when the school has set its prices.</summary>
+        public string ProgrammePriceText => _prices.TheoryMinor + _prices.PracticalMinor > 0
+            ? L.Format("ledger.programmePrices", Money(_prices.TheoryMinor), Money(_prices.PracticalMinor))
+            : "";
+
+        public bool HasProgrammePrice => ProgrammePriceText.Length > 0;
+
+        /// <summary>A charge for a part of the programme starts at the programme's price for it.</summary>
+        private void SuggestPrice()
+        {
+            if (_payKind != LedgerKinds.Charge)
+            {
+                return;
+            }
+
+            var price = _prices.For(_payChargeCode);
+            if (price > 0)
+            {
+                PayAmount = LedgerRules.FormatDinars(price);
+            }
         }
 
         public string PayMethodId
@@ -679,7 +710,7 @@ namespace AutoEcole.Desktop.ViewModels
             }
 
             ChargeCodes.Clear();
-            foreach (var code in new[] { "registration_fee", "training_package", "extra_lesson", "other" })
+            foreach (var code in AutoEcole.Application.ChargeCodes.All)
             {
                 ChargeCodes.Add(new OptionViewModel(code, L["ledger.charge." + code]));
             }
@@ -719,10 +750,15 @@ namespace AutoEcole.Desktop.ViewModels
                 Methods.Add(new OptionViewModel(method.Id, L.Language == "ar" ? method.LabelAr : method.LabelFr));
             }
 
-            PayKind = kind;
-            PayChargeCode = "registration_fee";
+            _prices = _ledger.Prices(_enrolmentId);
+            OnPropertyChanged(nameof(ProgrammePriceText));
+            OnPropertyChanged(nameof(HasProgrammePrice));
+            _payChargeCode = AutoEcole.Application.ChargeCodes.TheoryTraining;
+            OnPropertyChanged(nameof(PayChargeCode));
             PayMethodId = Methods.Count > 0 ? Methods[0].Id : "";
             PayAmount = kind == LedgerKinds.Payment && _balanceMinor > 0 ? LedgerRules.FormatDinars(_balanceMinor) : "";
+            _payKind = "";
+            PayKind = kind;
             PayDate = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             PayReference = "";
             PayNotes = "";

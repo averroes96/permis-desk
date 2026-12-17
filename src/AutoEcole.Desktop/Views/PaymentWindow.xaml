@@ -16,7 +16,8 @@
 
             <StackPanel Visibility="{Binding ShowsChargeCode, Converter={StaticResource Visible}}">
                 <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[ledger.chargeLabel]}" Margin="0,0,0,6" />
-                <ComboBox ItemsSource="{Binding ChargeCodes}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding PayChargeCode}" Margin="0,0,0,14" />
+                <ComboBox ItemsSource="{Binding ChargeCodes}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding PayChargeCode}" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding ProgrammePriceText}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding HasProgrammePrice, Converter={StaticResource Visible}}" />
             </StackPanel>
 
             <Grid Margin="0,0,0,14">

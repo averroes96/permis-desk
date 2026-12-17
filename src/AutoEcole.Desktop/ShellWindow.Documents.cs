@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -13,8 +12,6 @@ namespace AutoEcole.Desktop
     /// <summary>Documents. The screen is <see cref="ViewModels.DocumentsViewModel"/>; the shell writes, prints and previews.</summary>
     public partial class ShellWindow
     {
-        private readonly Dictionary<string, TextCatalog> _documentCatalogs = new Dictionary<string, TextCatalog>();
-
         private void OpenDocumentsButton_Click(object sender, RoutedEventArgs e)
         {
             ShowDocuments();
@@ -40,7 +37,7 @@ namespace AutoEcole.Desktop
             switch (request.Action)
             {
                 case ViewModels.DocumentAction.Preview:
-                    new PrintPreviewWindow(request.Document, TextFor(request.Document)) { Owner = this }.Show();
+                    PreviewSchoolDocument(request.Document);
                     break;
                 case ViewModels.DocumentAction.Pdf:
                     OpenSchoolDocument(request.Document);
@@ -75,17 +72,15 @@ namespace AutoEcole.Desktop
             }
         }
 
-        /// <summary>The captions of a document in its own language, which may not be the interface's.</summary>
-        private Func<string, string> TextFor(PrintableDocument document)
+        /// <summary>
+        /// The preview is the real PDF, written to a temporary folder and opened: nothing is kept under the school's
+        /// documents, and a receipt previewed before its first print shows no number.
+        /// </summary>
+        private void PreviewSchoolDocument(PrintableDocument document)
         {
-            var language = document.Language == "ar" ? "ar" : "fr";
-            if (!_documentCatalogs.TryGetValue(language, out var catalog))
-            {
-                catalog = TextCatalog.Load(language);
-                _documentCatalogs[language] = catalog;
-            }
-
-            return catalog.Get;
+            var folder = Path.Combine(Path.GetTempPath(), "AutoEcoleManager", "Apercus");
+            document.RelativePath = Path.Combine(folder, document.Kind + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".pdf");
+            OpenSchoolDocument(document);
         }
 
         /// <summary>Writes the PDF under the data folder and returns its full path.</summary>
@@ -106,7 +101,7 @@ namespace AutoEcole.Desktop
                 ? Path.Combine("Documents", "Generated", document.Kind + "-" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ".pdf")
                 : document.RelativePath;
             var full = Path.IsPathRooted(relative) ? relative : Path.Combine(_paths.Root, relative.Replace('/', Path.DirectorySeparatorChar));
-            QuestPdfDocuments.Write(document, TextFor(document), Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf"), full);
+            QuestPdfDocuments.Write(document, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "NotoNaskhArabic-Regular.ttf"), full);
             return full;
         }
 

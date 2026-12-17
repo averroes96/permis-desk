@@ -90,6 +90,19 @@ ORDER BY OwedSince, c.family_name;").ToList();
             }
         }
 
+        public ProgrammePrices Prices(string enrolmentId)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                // The prices in force today: the current version of the enrolment's category, not the version it enrolled on.
+                return connection.QuerySingleOrDefault<ProgrammePrices>(@"
+SELECT p.theory_price_minor AS TheoryMinor, p.practical_price_minor AS PracticalMinor
+FROM enrolments e
+JOIN training_programmes p ON p.category_id = e.category_id AND p.is_current = 1
+WHERE e.id = $enrolmentId;", new { enrolmentId }) ?? new ProgrammePrices();
+            }
+        }
+
         public LedgerStatement Statement(string enrolmentId)
         {
             using (var connection = SqliteSession.Open(_databaseFile))

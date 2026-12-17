@@ -27,6 +27,29 @@ public class AccountStoreTests
     }
 
     [Fact]
+    public void Each_setup_step_is_checked_on_its_own_and_the_approval_number_is_kept()
+    {
+        var store = NewStore();
+        var empty = new FirstRunRequest { Language = "fr" };
+        Assert.Equal(new[] { "wizard.school.name", "wizard.school.address", "wizard.school.wilaya", "wizard.school.commune", "wizard.school.phone" },
+            FirstRunValidator.StepErrors(empty, FirstRunValidator.SchoolStep, false));
+        var account = new FirstRunRequest { DisplayName = "", Username = "a b", Password = "court", ConfirmPassword = "autre" };
+        Assert.Equal(new[] { "wizard.error.displayName", "wizard.error.username", "validation.passwordShort", "validation.passwordMismatch" },
+            FirstRunValidator.StepErrors(account, FirstRunValidator.AccountStep, false));
+        Assert.Equal(new[] { "validation.usernameTaken" },
+            FirstRunValidator.StepErrors(Sample(), FirstRunValidator.AccountStep, true));
+        Assert.Equal(new[] { "validation.backupFolder" },
+            FirstRunValidator.StepErrors(new FirstRunRequest { BackupFolder = "relatif" }, FirstRunValidator.BackupStep, false));
+        Assert.Empty(FirstRunValidator.StepErrors(Sample(), FirstRunValidator.SchoolStep, false));
+        Assert.Empty(FirstRunValidator.StepErrors(Sample(), FirstRunValidator.BackupStep, false));
+
+        var request = Sample();
+        request.ApprovalNumber = " 02/2019/145 ";
+        store.SaveFirstRun(request, PasswordHasher.Hash(request.Password));
+        Assert.Equal("02/2019/145", store.Get("school.approval_number"));
+    }
+
+    [Fact]
     public void Receptionist_cannot_reverse_payments_or_manage_users()
     {
         var store = NewStore();

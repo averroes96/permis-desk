@@ -77,6 +77,9 @@ namespace AutoEcole.Application
     {
         public string CaptionKey { get; set; } = "";
 
+        /// <summary>A caption that is data, not a text key (a payment method's name); used instead of the key when set.</summary>
+        public string Caption { get; set; } = "";
+
         public string Value { get; set; } = "";
     }
 
@@ -101,6 +104,12 @@ namespace AutoEcole.Application
         public List<string> ColumnKeys { get; set; } = new List<string>();
 
         public List<string[]> Rows { get; set; } = new List<string[]>();
+
+        /// <summary>Signature boxes printed under the content, by caption key (the school's, the candidate's…).</summary>
+        public List<string> SignatureKeys { get; set; } = new List<string>();
+
+        /// <summary>dd/MM/yyyy HH:mm, shown in the header and the footer.</summary>
+        public string PrintedAt { get; set; } = "";
 
         public long? AmountMinor { get; set; }
 
@@ -256,14 +265,20 @@ namespace AutoEcole.Application
                 throw new InvalidOperationException("doc.notReceipt");
             }
 
+            // The number is given once; each print is in the language asked for. The first print's file keeps the plain
+            // name, a print in the other language sits beside it ("REC-12-ar.pdf").
             var number = facts.ExistingNumber;
-            var usedLanguage = string.IsNullOrEmpty(facts.ExistingLanguage) ? (language == "ar" ? "ar" : "fr") : facts.ExistingLanguage;
+            var usedLanguage = language == "ar" ? "ar" : "fr";
             var path = facts.ExistingPath;
             if (string.IsNullOrEmpty(number))
             {
                 number = _print.AllocateReceipt(transactionId, usedLanguage, userId, issuedAt);
                 path = "Documents/Receipts/" + number + ".pdf";
                 facts = _print.Receipt(transactionId);
+            }
+            else if (!string.IsNullOrEmpty(facts.ExistingLanguage) && facts.ExistingLanguage != usedLanguage)
+            {
+                path = "Documents/Receipts/" + number + "-" + usedLanguage + ".pdf";
             }
 
             var document = ComposeReceipt(facts, usedLanguage);
@@ -289,8 +304,7 @@ namespace AutoEcole.Application
                 throw new InvalidOperationException("doc.notReceipt");
             }
 
-            var usedLanguage = string.IsNullOrEmpty(facts.ExistingLanguage) ? (language == "ar" ? "ar" : "fr") : facts.ExistingLanguage;
-            var document = ComposeReceipt(facts, usedLanguage);
+            var document = ComposeReceipt(facts, language == "ar" ? "ar" : "fr");
             document.Number = facts.ExistingNumber;
             if (document.Receipt != null)
             {
@@ -317,7 +331,7 @@ namespace AutoEcole.Application
             document.Fields.Add(new PrintField { CaptionKey = "doc.taken", Value = LedgerRules.FormatDinars(summary.TakenMinor) + " DA" });
             foreach (var method in summary.ByMethod)
             {
-                document.Fields.Add(new PrintField { CaptionKey = "doc.method", Value = method.Key + " : " + LedgerRules.FormatDinars(method.Value) + " DA" });
+                document.Fields.Add(new PrintField { CaptionKey = "doc.method", Caption = method.Key, Value = LedgerRules.FormatDinars(method.Value) + " DA" });
             }
 
             document.ColumnKeys.AddRange(new[] { "doc.reference", "doc.date", "doc.candidate", "doc.kind", "doc.method", "doc.amount" });
@@ -329,16 +343,16 @@ namespace AutoEcole.Application
                 var kind = text.Get("ledger.kind." + row.Kind);
                 if (row.Kind == LedgerKinds.Charge && ChargeCodes.Known(row.ChargeCode))
                 {
-                    kind += " · " + text.Get("ledger.charge." + row.ChargeCode);
+                    kind += " – " + text.Get("ledger.charge." + row.ChargeCode);
                 }
                 else if (row.Kind == LedgerKinds.Reversal && row.ReversesCode.Length > 0)
                 {
-                    kind += " · " + row.ReversesCode;
+                    kind += " – " + row.ReversesCode;
                 }
 
                 if (row.Reversed)
                 {
-                    kind += " · " + text.Get("ledger.reversed");
+                    kind += " – " + text.Get("ledger.reversed");
                 }
 
                 var cash = LedgerRules.CashIn(row);
@@ -349,7 +363,7 @@ namespace AutoEcole.Application
                 {
                     row.PublicCode,
                     FleetRules.ToDisplayDate(row.OccurredOn),
-                    (name + " · " + row.EnrolmentCode).Trim(' ', '·'),
+                    (name + " – " + row.EnrolmentCode).Trim(' ', '–'),
                     kind,
                     cash.HasValue ? LedgerRules.MethodOf(row, arabic) : "",
                     amount
@@ -440,7 +454,7 @@ namespace AutoEcole.Application
 
         public PrintableDocument InstructorSchedule(string day, string language)
         {
-            return LessonSheet(day, language, DocumentKinds.InstructorSchedule, "doc.instructorSchedule", true);
+            return LessonSheet(day, language, DocumentKinds.InstructorSchedule, "doc.instructorSchedule", false);
         }
 
         public PrintableDocument VehicleSchedule(string day, string language)
@@ -451,13 +465,22 @@ namespace AutoEcole.Application
         public PrintableDocument ExamPreparation(string today, string language)
         {
             var document = Shell(DocumentKinds.ExamPreparation, "doc.examPreparation", language);
+            var text = TextCatalog.Load(document.Language);
+            var arabic = document.Language == "ar";
+            var exams = _print.UpcomingExams(today);
+            document.Fields.Add(new PrintField { CaptionKey = "doc.asOf", Value = FleetRules.ToDisplayDate(today) });
+            document.Fields.Add(new PrintField { CaptionKey = "doc.candidates", Value = exams.Count.ToString(CultureInfo.InvariantCulture) });
             document.ColumnKeys.AddRange(new[] { "doc.date", "doc.candidate", "doc.exam", "doc.centre", "doc.attempt" });
-            foreach (var exam in _print.UpcomingExams(today))
+            foreach (var exam in exams)
             {
-                var name = language == "ar" && !string.IsNullOrWhiteSpace(exam.ArabicFamilyName)
-                    ? exam.ArabicGivenName + " " + exam.ArabicFamilyName
-                    : exam.GivenName + " " + exam.FamilyName;
-                document.Rows.Add(new[] { FleetRules.ToDisplayDate(exam.ExamOn), name, exam.ExamType, exam.CentreName, exam.AttemptNumber.ToString(CultureInfo.InvariantCulture) });
+                document.Rows.Add(new[]
+                {
+                    FleetRules.ToDisplayDate(exam.ExamOn),
+                    PersonName(exam.FamilyName, exam.GivenName, exam.ArabicFamilyName, exam.ArabicGivenName, arabic),
+                    Translate(text, "exam.type." + exam.ExamType, exam.ExamType),
+                    exam.CentreName,
+                    exam.AttemptNumber.ToString(CultureInfo.InvariantCulture)
+                });
             }
 
             return document;
@@ -502,55 +525,96 @@ namespace AutoEcole.Application
             var file = _print.CandidateByEnrolment(enrolmentId);
             var enrolment = Find(file, enrolmentId);
             var document = Shell(kind, titleKey, language);
-            document.Fields.Add(Person(file, enrolment.PublicCode));
-            document.Fields.Add(new PrintField { CaptionKey = "doc.birth", Value = FleetRules.ToDisplayDate(file.BirthDate) });
+            var text = TextCatalog.Load(document.Language);
+            var arabic = document.Language == "ar";
+            var latin = (file.FamilyName + " " + file.GivenName).Trim();
+            var arabicName = (file.ArabicFamilyName + " " + file.ArabicGivenName).Trim();
+            document.Fields.Add(new PrintField { CaptionKey = "doc.candidate", Value = arabic && arabicName.Length > 0 ? arabicName : latin });
+            document.Fields.Add(new PrintField { CaptionKey = arabic ? "doc.latinName" : "doc.arabicName", Value = arabic ? latin : arabicName });
+            document.Fields.Add(new PrintField { CaptionKey = "doc.enrolment", Value = file.PublicCode + " – " + enrolment.PublicCode });
+            document.Fields.Add(new PrintField { CaptionKey = "doc.category", Value = enrolment.CategoryCode });
+            document.Fields.Add(new PrintField { CaptionKey = "doc.birth", Value = string.Join(" – ", new[] { FleetRules.ToDisplayDate(file.BirthDate), file.BirthPlace }.Where(part => !string.IsNullOrWhiteSpace(part))) });
             document.Fields.Add(new PrintField { CaptionKey = "doc.phone", Value = file.Phone });
-            document.Fields.Add(new PrintField { CaptionKey = "doc.address", Value = file.AddressLine });
-            document.Fields.Add(new PrintField { CaptionKey = "doc.commune", Value = file.Commune });
+            document.Fields.Add(new PrintField { CaptionKey = "doc.address", Value = string.Join(", ", new[] { file.AddressLine, file.Commune }.Where(part => !string.IsNullOrWhiteSpace(part))) });
+            document.Fields.Add(new PrintField { CaptionKey = "doc.registered", Value = FleetRules.ToDisplayDate(enrolment.RegisteredOn) });
             if (includeDocuments)
             {
                 document.ColumnKeys.AddRange(new[] { "doc.document", "doc.status" });
                 foreach (var item in enrolment.Documents)
                 {
-                    var label = language == "ar" ? item.LabelAr : item.LabelFr;
-                    document.Rows.Add(new[] { label, item.Status });
+                    var label = arabic ? item.LabelAr : item.LabelFr;
+                    document.Rows.Add(new[] { label + (item.Mandatory ? " *" : ""), Translate(text, "dossier.status." + item.Status, item.Status) });
                 }
+            }
+            else
+            {
+                document.SignatureKeys.Add("doc.signCandidate");
+                document.SignatureKeys.Add("pdf.signSchool");
             }
 
             return document;
         }
 
-        private PrintableDocument LessonSheet(string day, string language, string kind, string titleKey, bool includeInstructor)
+        private PrintableDocument LessonSheet(string day, string language, string kind, string titleKey, bool attendance)
         {
             var document = Shell(kind, titleKey, language);
+            var text = TextCatalog.Load(document.Language);
+            var arabic = document.Language == "ar";
             document.Fields.Add(new PrintField { CaptionKey = "doc.date", Value = FleetRules.ToDisplayDate(day) });
-            document.ColumnKeys.Add("doc.time");
-            document.ColumnKeys.Add("doc.candidate");
-            if (includeInstructor)
+            var lessons = _print.LessonsOn(day).Where(lesson => lesson.Status != LessonStatuses.Cancelled).ToList();
+            document.Fields.Add(new PrintField { CaptionKey = "doc.lessons", Value = lessons.Count.ToString(CultureInfo.InvariantCulture) });
+            document.ColumnKeys.AddRange(new[] { "doc.time", "doc.candidate", "doc.instructor", "doc.vehicle", "doc.type" });
+            if (attendance)
             {
-                document.ColumnKeys.Add("doc.instructor");
+                document.ColumnKeys.Add("doc.signature");
             }
 
-            document.ColumnKeys.Add("doc.vehicle");
-            document.ColumnKeys.Add("doc.type");
-            foreach (var lesson in _print.LessonsOn(day))
+            // Grouped by instructor or by vehicle for the schedules; by hour for the attendance sheet.
+            var ordered = kind == DocumentKinds.InstructorSchedule
+                ? lessons.OrderBy(lesson => lesson.InstructorFamilyName).ThenBy(lesson => lesson.StartsAt, StringComparer.Ordinal)
+                : kind == DocumentKinds.VehicleSchedule
+                    ? lessons.OrderBy(lesson => lesson.RegistrationNumber).ThenBy(lesson => lesson.StartsAt, StringComparer.Ordinal)
+                    : lessons.OrderBy(lesson => lesson.StartsAt, StringComparer.Ordinal);
+            foreach (var lesson in ordered)
             {
                 var values = new List<string>
                 {
                     LessonRules.Clock(lesson.StartsAt) + "–" + LessonRules.Clock(lesson.EndsAt),
-                    lesson.GivenName + " " + lesson.FamilyName
+                    PersonName(lesson.FamilyName, lesson.GivenName, lesson.ArabicFamilyName, lesson.ArabicGivenName, arabic),
+                    (lesson.InstructorFamilyName + " " + lesson.InstructorGivenName).Trim(),
+                    lesson.RegistrationNumber.Length > 0 ? lesson.RegistrationNumber : "—",
+                    Translate(text, "lesson.type." + lesson.LessonType, lesson.LessonType)
                 };
-                if (includeInstructor)
+                if (attendance)
                 {
-                    values.Add(lesson.InstructorGivenName + " " + lesson.InstructorFamilyName);
+                    values.Add("");
                 }
 
-                values.Add(lesson.RegistrationNumber);
-                values.Add(lesson.LessonType);
                 document.Rows.Add(values.ToArray());
             }
 
             return document;
+        }
+
+        /// <summary>The Arabic name on an Arabic document when the candidate has one, else the Latin one.</summary>
+        private static string PersonName(string family, string given, string arabicFamily, string arabicGiven, bool arabic)
+        {
+            return arabic && !string.IsNullOrWhiteSpace(arabicFamily)
+                ? (arabicFamily + " " + arabicGiven).Trim()
+                : (family + " " + given).Trim();
+        }
+
+        /// <summary>A code (a status, a type) in the document's language; the code itself when there is no text for it.</summary>
+        private static string Translate(TextCatalog text, string key, string fallback)
+        {
+            try
+            {
+                return text.Get(key);
+            }
+            catch (InvalidOperationException)
+            {
+                return fallback;
+            }
         }
 
         private PrintField CandidateHeading(string enrolmentId)
@@ -561,7 +625,7 @@ namespace AutoEcole.Application
 
         private static PrintField Person(CandidateFile file, string enrolmentCode)
         {
-            return new PrintField { CaptionKey = "doc.candidate", Value = file.GivenName + " " + file.FamilyName + "  ·  " + enrolmentCode };
+            return new PrintField { CaptionKey = "doc.candidate", Value = file.GivenName + " " + file.FamilyName + " – " + enrolmentCode };
         }
 
         private static EnrolmentRecord Find(CandidateFile file, string enrolmentId)
@@ -586,7 +650,8 @@ namespace AutoEcole.Application
                 TitleKey = titleKey,
                 Language = used,
                 RightToLeft = used == "ar",
-                School = _print.School()
+                School = _print.School(),
+                PrintedAt = DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)
             };
         }
     }

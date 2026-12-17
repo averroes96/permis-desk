@@ -79,6 +79,9 @@ namespace AutoEcole.Application
 
         public string SchoolName { get; set; } = "";
 
+        /// <summary>The ministry's approval number, printed under the school's name. Optional.</summary>
+        public string ApprovalNumber { get; set; } = "";
+
         public string AddressLine { get; set; } = "";
 
         public string Wilaya { get; set; } = "";
@@ -104,6 +107,64 @@ namespace AutoEcole.Application
 
     public static class FirstRunValidator
     {
+        public const int SchoolStep = 1;
+        public const int AccountStep = 2;
+        public const int BackupStep = 3;
+
+        /// <summary>
+        /// What blocks one step of the setup wizard. For the school step, the label keys of the fields left empty (the
+        /// screen lists them); for the others, message keys.
+        /// </summary>
+        public static IReadOnlyList<string> StepErrors(FirstRunRequest request, int step, bool usernameTaken)
+        {
+            var errors = new List<string>();
+            switch (step)
+            {
+                case SchoolStep:
+                    Missing(errors, request.SchoolName, "wizard.school.name");
+                    Missing(errors, request.AddressLine, "wizard.school.address");
+                    Missing(errors, request.Wilaya, "wizard.school.wilaya");
+                    Missing(errors, request.Commune, "wizard.school.commune");
+                    Missing(errors, request.Phone, "wizard.school.phone");
+                    break;
+                case AccountStep:
+                    if (string.IsNullOrWhiteSpace(request.DisplayName))
+                    {
+                        errors.Add("wizard.error.displayName");
+                    }
+
+                    var username = (request.Username ?? "").Trim();
+                    if (username.Length < 3 || username.Any(char.IsWhiteSpace))
+                    {
+                        errors.Add("wizard.error.username");
+                    }
+                    else if (usernameTaken)
+                    {
+                        errors.Add("validation.usernameTaken");
+                    }
+
+                    errors.AddRange(UserRules.PasswordErrors(request.Password, request.ConfirmPassword));
+                    break;
+                case BackupStep:
+                    if (string.IsNullOrWhiteSpace(request.BackupFolder) || !CanUseFolder(request.BackupFolder))
+                    {
+                        errors.Add("validation.backupFolder");
+                    }
+
+                    break;
+            }
+
+            return errors;
+        }
+
+        private static void Missing(List<string> errors, string value, string labelKey)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                errors.Add(labelKey);
+            }
+        }
+
         public static IReadOnlyList<string> Validate(FirstRunRequest request, bool usernameTaken)
         {
             var errors = new List<string>();

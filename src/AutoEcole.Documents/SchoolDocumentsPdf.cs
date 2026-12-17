@@ -12,7 +12,7 @@ namespace AutoEcole.Documents
     /// <summary>
     /// The school's own documents in the Signalisation style: the payment receipt (two copies to cut apart)
     /// and the account statement (running balance). Internal documents, not tax or administrative ones.
-    /// Labels come from the document's language, which may differ from the interface (a receipt keeps its first language).
+    /// Labels come from the document's language, which may differ from the interface.
     /// </summary>
     public static class SchoolDocumentsPdf
     {
@@ -184,6 +184,212 @@ namespace AutoEcole.Documents
                     });
                 });
             }).GeneratePdf(pdfPath);
+        }
+
+        /// <summary>
+        /// The other school documents (registration and candidate sheets, attendance, schedules, exam preparation, cash
+        /// journal) in the same style: the school and the title, the facts in boxes, the rows as a ruled table,
+        /// signature boxes when the document has some, and the page number in the footer.
+        /// </summary>
+        public static void WriteSheet(PrintableDocument document, string fontPath, string pdfPath)
+        {
+            QuestPdfDocuments.Prepare(fontPath);
+            EnsureFolder(pdfPath);
+            var text = TextCatalog.Load(document.Language == "ar" ? "ar" : "fr");
+            var arabic = text.Language == "ar";
+            var fields = document.Fields.Where(field => !string.IsNullOrWhiteSpace(field.Value)).ToList();
+            Document.Create(container =>
+            {
+                container.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.MarginVertical(14, Unit.Millimetre);
+                    page.MarginHorizontal(14, Unit.Millimetre);
+                    page.DefaultTextStyle(style => Body(style, arabic).FontSize(9.5f).FontColor(Ink));
+                    var header = arabic ? page.Header().ContentFromRightToLeft() : page.Header();
+                    header.PaddingBottom(4, Unit.Millimetre).Column(top =>
+                    {
+                        top.Item().Row(row =>
+                        {
+                            row.RelativeItem().Element(cell => SchoolBlock(cell, document.School, text, arabic));
+                            row.AutoItem().AlignRight().Column(title =>
+                            {
+                                title.Item().AlignRight().Text(text.Get(document.TitleKey)).FontFamily(QuestPdfDocuments.HeadingFaces(arabic)).FontSize(17).Bold();
+                                if (document.Number.Length > 0)
+                                {
+                                    title.Item().AlignRight().Element(cell => LabelValue(cell, text.Get("doc.number"), document.Number, arabic, 8.5f));
+                                }
+
+                                if (document.PrintedAt.Length > 0)
+                                {
+                                    title.Item().AlignRight().Element(cell => LabelValue(cell, text.Get("pdf.statement.printed"), document.PrintedAt, arabic, 8.5f));
+                                }
+                            });
+                        });
+                        top.Item().PaddingTop(3, Unit.Millimetre).LineHorizontal(2).LineColor(Blue);
+                    });
+
+                    var content = arabic ? page.Content().ContentFromRightToLeft() : page.Content();
+                    content.Column(column =>
+                    {
+                        column.Spacing(4, Unit.Millimetre);
+                        for (var start = 0; start < fields.Count; start += 3)
+                        {
+                            var chunk = fields.Skip(start).Take(3).ToList();
+                            column.Item().Row(row =>
+                            {
+                                row.Spacing(3, Unit.Millimetre);
+                                foreach (var field in chunk)
+                                {
+                                    row.RelativeItem().Element(cell => InfoBox(cell, field.Caption.Length > 0 ? field.Caption : text.Get(field.CaptionKey), field.Value, "", arabic));
+                                }
+
+                                for (var missing = chunk.Count; missing < 3; missing++)
+                                {
+                                    row.RelativeItem();
+                                }
+                            });
+                        }
+
+                        if (document.ColumnKeys.Count > 0)
+                        {
+                            column.Item().Element(cell => SheetTable(cell, document, text, arabic));
+                        }
+
+                        if (document.AmountMinor.HasValue || document.BalanceMinor.HasValue)
+                        {
+                            column.Item().Row(row =>
+                            {
+                                row.Spacing(3, Unit.Millimetre);
+                                if (document.AmountMinor.HasValue)
+                                {
+                                    row.RelativeItem().Element(cell => Figure(cell, text.Get("doc.amount"), LedgerRules.FormatDinars(document.AmountMinor.Value) + " " + text.Get("pdf.currency"), Ink, Ink));
+                                }
+
+                                if (document.BalanceMinor.HasValue)
+                                {
+                                    var owed = document.BalanceMinor.Value > 0;
+                                    row.RelativeItem().Element(cell => Figure(cell, text.Get("doc.balance"), LedgerRules.FormatDinars(document.BalanceMinor.Value) + " " + text.Get("pdf.currency"), owed ? Red : Ink, owed ? Red : Ink));
+                                }
+                            });
+                        }
+
+                        if (document.SignatureKeys.Count > 0)
+                        {
+                            column.Item().PaddingTop(4, Unit.Millimetre).Row(row =>
+                            {
+                                row.Spacing(8, Unit.Millimetre);
+                                foreach (var key in document.SignatureKeys)
+                                {
+                                    row.RelativeItem().Element(cell => Signature(cell, text.Get(key), "", "", arabic, 18));
+                                }
+                            });
+                        }
+                    });
+
+                    var footer = arabic ? page.Footer().ContentFromRightToLeft() : page.Footer();
+                    footer.PaddingTop(3, Unit.Millimetre).Row(row =>
+                    {
+                        row.RelativeItem().Text(text.Get("pdf.statement.internal")).FontSize(7.5f).FontColor(Muted);
+                        row.AutoItem().Text(span =>
+                        {
+                            span.DefaultTextStyle(style => style.FontSize(7.5f).FontColor(Muted));
+                            span.Span("AutoEcoleManager" + (document.PrintedAt.Length > 0 ? Sep + document.PrintedAt : "") + Sep + text.Get("pdf.page") + " ");
+                            span.CurrentPageNumber();
+                            span.Span("/");
+                            span.TotalPages();
+                        });
+                    });
+                });
+            }).GeneratePdf(pdfPath);
+        }
+
+        /// <summary>The rows under a dark header; amounts to the right, a tall empty cell where a signature goes.</summary>
+        private static void SheetTable(IContainer container, PrintableDocument document, TextCatalog text, bool arabic)
+        {
+            var keys = document.ColumnKeys;
+            var signature = keys.IndexOf("doc.signature");
+            container.Table(table =>
+            {
+                table.ColumnsDefinition(columns =>
+                {
+                    foreach (var key in keys)
+                    {
+                        columns.RelativeColumn(ColumnWeight(key));
+                    }
+                });
+                table.Header(head =>
+                {
+                    for (var index = 0; index < keys.Count; index++)
+                    {
+                        var cell = head.Cell().Background(Ink).PaddingVertical(5).PaddingHorizontal(5);
+                        (IsAmount(keys[index]) ? (arabic ? cell.AlignLeft() : cell.AlignRight()) : cell).Text(text.Get(keys[index])).FontSize(8.5f).Bold().FontColor(Colors.White);
+                    }
+                });
+                foreach (var row in document.Rows)
+                {
+                    for (var index = 0; index < keys.Count; index++)
+                    {
+                        var value = index < row.Length ? row[index] ?? "" : "";
+                        var cell = Body(table);
+                        if (index == signature)
+                        {
+                            cell.MinHeight(9, Unit.Millimetre);
+                            continue;
+                        }
+
+                        if (IsAmount(keys[index]))
+                        {
+                            // Figures stay left to right; on an Arabic page the column's outer edge is the left one.
+                            (arabic ? cell.ContentFromLeftToRight().AlignLeft() : cell.AlignRight()).Text(value).Bold().FontColor(value.StartsWith("-", StringComparison.Ordinal) ? Red : value.StartsWith("+", StringComparison.Ordinal) ? Green : Muted);
+                        }
+                        else
+                        {
+                            Latin(cell, value, arabic).Text(value);
+                        }
+                    }
+                }
+
+                if (document.Rows.Count == 0)
+                {
+                    table.Cell().ColumnSpan((uint)keys.Count).PaddingVertical(8).PaddingHorizontal(5).Text(text.Get("pdf.sheet.empty")).FontColor(Muted);
+                }
+            });
+        }
+
+        private static float ColumnWeight(string key)
+        {
+            switch (key)
+            {
+                case "doc.candidate":
+                case "doc.document":
+                case "doc.kind":
+                    return 2.4f;
+                case "doc.signature":
+                    return 1.8f;
+                case "doc.amount":
+                case "doc.instructor":
+                case "doc.centre":
+                case "doc.vehicle":
+                    return 1.5f;
+                case "doc.attempt":
+                    return 0.7f;
+                case "doc.date":
+                    return 1.35f;
+                case "doc.time":
+                case "doc.reference":
+                case "doc.method":
+                case "doc.type":
+                case "doc.status":
+                    return 1.2f;
+                default:
+                    return 1f;
+            }
+        }
+
+        private static bool IsAmount(string key)
+        {
+            return key == "doc.amount";
         }
 
         public static void WriteProgress(ProgressForm form, string fontPath, string pdfPath)

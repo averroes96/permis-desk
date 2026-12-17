@@ -33,7 +33,7 @@ public class ArabicReceiptPdfTests
         var path = Path.Combine(Path.GetTempPath(), "autoecole-receipt-" + Guid.NewGuid().ToString("N") + ".pdf");
         var font = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "spikes", "m0-windows7", "fonts", "NotoNaskhArabic-Regular.ttf"));
 
-        QuestPdfDocuments.Write(document, catalog.Get, font, path);
+        QuestPdfDocuments.Write(document, font, path);
 
         var bytes = File.ReadAllBytes(path);
         Assert.True(bytes.Length > 5);
