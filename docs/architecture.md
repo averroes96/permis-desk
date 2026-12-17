@@ -107,9 +107,18 @@ P0 documents:
 - Vehicle schedule
 - Examination preparation report
 
-Each template exists in French and Arabic. Arabic templates set right-to-left flow. Mixed names keep their own direction inside a run. Every template states that it is an internal school document and not a government form.
+- Cash journal (Caisse, a day or a week)
 
-Preview and printing use WPF on A4. PDF export goes through `IDocumentRenderer`. The first implementation of that interface is QuestPDF if milestone M0 passes on Windows 7 SP1. A failed spike replaces the adapter. Templates' data contracts stay in the application layer.
+Each school document exists in French and Arabic, whatever the language of the screens: the Documents screen chooses it per document. Arabic documents set right-to-left flow, print the candidate's Arabic name when there is one, and keep figures and codes left to right. Mixed names keep their own direction inside a run. Every school document states in its footer that it is an internal school document, with no tax or administrative value.
+
+Official forms are the exception. The application also fills two forms of the administration, laid out like the originals so the school can hand them in:
+
+- Model 01 (النموذج رقم 01), the list of candidates of an exam session, printed from the session in Examens.
+- Annex 04 (ملحق رقم 04), the candidate's training card, printed from the candidate's file.
+
+They are in Arabic, as the originals, and carry no "internal document" footer. They are written under `Documents\Officiels`.
+
+Every document is a PDF made with QuestPDF (`AutoEcole.Documents`), on A4. The preview is that same PDF, written to a temporary folder and opened in the computer's PDF viewer; printing writes it under `Documents` and sends it to the viewer's print command, or opens it when the viewer has none. A receipt gets its number the first time it is printed or saved as PDF, never on a preview. Templates' data contracts stay in the application layer.
 
 Receipt and other document numbers come from `number_sequences`, not from the database row id.
 

@@ -268,7 +268,6 @@
   "backup.kind.pre_upgrade": "Avant mise à jour",
   "desk.heading": "Aujourd'hui",
   "shell.saved": "Enregistré",
-  "ledger.reverseConfirm": "Annuler cette écriture ? Une écriture inverse sera ajoutée et l'écriture d'origine restera visible.",
   "exam.type.code": "Code",
   "exam.type.manoeuvres": "Manœuvres",
   "exam.type.circulation": "Circulation",

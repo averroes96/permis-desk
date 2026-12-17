@@ -91,6 +91,8 @@ namespace AutoEcole.Desktop.ViewModels
             PlanLessonCommand = Gate.Command(Permissions.ScheduleWrite, () => PlanLessonRequested?.Invoke(this, _enrolmentId));
             SavePayCommand = Gate.Command(Permissions.FinanceWrite, SavePay);
             CancelPayCommand = new RelayCommand(() => IsPayOpen = false);
+            ConfirmReverseCommand = Gate.Command(Permissions.FinanceReverse, ConfirmReverse);
+            CancelReverseCommand = new RelayCommand(() => IsReverseOpen = false);
         }
 
         /// <summary>The file changed (payment, reversal…): the shell reloads the candidate, which calls <see cref="Load"/>.</summary>
@@ -118,6 +120,63 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The payment dialog opened; the shell shows it as a modal window.</summary>
         public event EventHandler? PayDialogRequested;
 
+        /// <summary>The confirmation of a cancellation, with its reason, should open.</summary>
+        public event EventHandler? ReverseDialogRequested;
+
+        public RelayCommand ConfirmReverseCommand { get; }
+
+        public RelayCommand CancelReverseCommand { get; }
+
+        private LedgerRow? _reversing;
+        private bool _reverseOpen;
+        private string _reverseReason = "";
+        private string _reverseError = "";
+
+        public bool IsReverseOpen
+        {
+            get => _reverseOpen;
+            set => SetProperty(ref _reverseOpen, value);
+        }
+
+        /// <summary>"Annuler l'écriture TR-0416 ?"</summary>
+        public string ReverseTitle => _reversing == null ? "" : L.Format("caisse.reverseTitle", _reversing.PublicCode);
+
+        /// <summary>"Paiement de 5 000 DA pour MERABET Yacine, le 16/12/2026. Reçu REC-415."</summary>
+        public string ReverseText
+        {
+            get
+            {
+                if (_reversing == null || _file == null)
+                {
+                    return "";
+                }
+
+                var text = L.Format("caisse.reverseText", L["ledger.kind." + _reversing.Kind], Money(_reversing.AmountMinor),
+                    _file.FamilyName.ToUpperInvariant() + " " + _file.GivenName, FleetRules.ToDisplayDate(_reversing.OccurredOn));
+                return _reversing.ReceiptNumber.Length > 0 ? text + " " + L.Format("caisse.reverseReceipt", _reversing.ReceiptNumber) : text;
+            }
+        }
+
+        public string ReverseReason
+        {
+            get => _reverseReason;
+            set => SetProperty(ref _reverseReason, value ?? "");
+        }
+
+        public string ReverseError
+        {
+            get => _reverseError;
+            private set
+            {
+                if (SetProperty(ref _reverseError, value ?? ""))
+                {
+                    OnPropertyChanged(nameof(HasReverseError));
+                }
+            }
+        }
+
+        public bool HasReverseError => _reverseError.Length > 0;
+
         public Localizer L { get; }
 
         public CandidateJourneyViewModel Journey { get; }
@@ -136,8 +195,6 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>A file (or nothing yet) is shown, not the new-candidate page.</summary>
         public bool ShowsFile => !_creating;
 
-        /// <summary>Asks the person to confirm; set by the shell (a message box).</summary>
-        public Func<string, bool> Confirm { get; set; } = message => true;
 
         public RelayCommand BackCommand { get; }
 
@@ -779,22 +836,42 @@ namespace AutoEcole.Desktop.ViewModels
             Done(L.Format("file.posted", L["ledger.kind." + PayKind], Money(amount.Value)));
         }
 
+        /// <summary>Opens the confirmation, as in the Caisse: what is cancelled, that nothing is erased, and why.</summary>
         private void Reverse(string transactionId)
         {
-            var user = _currentUser();
-            if (user == null || !Confirm(L["ledger.reverseConfirm"]))
+            _reversing = _entries.FirstOrDefault(row => row.Id == transactionId);
+            if (_reversing == null || _currentUser() == null)
             {
                 return;
             }
 
-            var saved = _ledger.Reverse(transactionId, DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture), "", user.Value, Now());
+            ReverseReason = "";
+            ReverseError = "";
+            OnPropertyChanged(nameof(ReverseTitle));
+            OnPropertyChanged(nameof(ReverseText));
+            IsReverseOpen = true;
+            ReverseDialogRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void ConfirmReverse()
+        {
+            var user = _currentUser();
+            if (user == null || _reversing == null)
+            {
+                return;
+            }
+
+            var code = _reversing.PublicCode;
+            var saved = _ledger.Reverse(_reversing.Id, DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture), _reverseReason.Trim(), user.Value, Now());
             if (saved.Errors.Count > 0)
             {
-                Error = string.Join(" ", saved.Errors.Select(key => L[key]));
+                ReverseError = string.Join(" ", saved.Errors.Distinct().Select(key => L[key]));
                 return;
             }
 
-            Done(L["shell.saved"]);
+            IsReverseOpen = false;
+            _reversing = null;
+            Done(L.Format("caisse.reversed", code));
         }
 
         private void Done(string message)
