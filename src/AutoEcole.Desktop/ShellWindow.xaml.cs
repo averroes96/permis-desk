@@ -44,15 +44,9 @@ namespace AutoEcole.Desktop
         private readonly ViewModels.PlanningViewModel _planning;
         private readonly ViewModels.CaisseViewModel _caisse;
         private readonly ViewModels.DocumentsViewModel _documents;
-        private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private UserSession? _session;
-        private string? _logoSource;
         private string _fingerprint = "";
         private string _licenseeName = "";
-        private int _step;
-        private ProgrammeMode _programmeMode;
-        private string _editingCategoryId = "";
-        private bool _loadingProgramme;
         private string _openCandidateId = "";
         private string _section = "";
 
@@ -373,7 +367,9 @@ namespace AutoEcole.Desktop
             LoginPanel.Visibility = Visibility.Visible;
             LoginForm.Visibility = Visibility.Visible;
             ChoosePasswordForm.Visibility = Visibility.Collapsed;
-            LoginError.Text = "";
+            SetPasswordShown(false);
+            LoginPasswordBox.Password = "";
+            SetLoginError("");
             SetDesk(false, "");
             Apply();
         }
@@ -409,7 +405,7 @@ namespace AutoEcole.Desktop
             DocumentPanel.Visibility = Visibility.Collapsed;
             LicencePanel.Visibility = Visibility.Visible;
             SetDesk(false, "");
-            LicenceError.Text = string.IsNullOrEmpty(errorKey) ? "" : _catalog.Get(errorKey);
+            ShowLicenceStatus(errorKey);
             _timer.Start();
             Apply();
         }
@@ -436,32 +432,6 @@ namespace AutoEcole.Desktop
             NavFrenchButton.Foreground = french ? Brushes.White : Themed("Brush.SidebarText");
             NavArabicButton.Background = Themed(french ? "Brush.SidebarHover" : "Brush.Primary");
             NavArabicButton.Foreground = french ? Themed("Brush.SidebarText") : Brushes.White;
-            FrenchButton.Content = _catalog.Get("language.fr");
-            ArabicButton.Content = _catalog.Get("language.ar");
-            SchoolNameLabel.Text = _catalog.Get("wizard.school.name");
-            AddressLabel.Text = _catalog.Get("wizard.school.address");
-            WilayaLabel.Text = _catalog.Get("wizard.school.wilaya");
-            CommuneLabel.Text = _catalog.Get("wizard.school.commune");
-            PhoneLabel.Text = _catalog.Get("wizard.school.phone");
-            EmailLabel.Text = _catalog.Get("wizard.school.email");
-            LogoLabel.Text = _catalog.Get("wizard.school.logo");
-            LogoBrowseButton.Content = _catalog.Get("wizard.browse");
-            UsernameLabel.Text = _catalog.Get("wizard.admin.username");
-            DisplayNameLabel.Text = _catalog.Get("wizard.admin.displayName");
-            PasswordLabel.Text = _catalog.Get("wizard.admin.password");
-            ConfirmLabel.Text = _catalog.Get("wizard.admin.confirm");
-            BackupLabel.Text = _catalog.Get("wizard.backup.folder");
-            BackupBrowseButton.Content = _catalog.Get("wizard.browse");
-            BackButton.Content = _catalog.Get("wizard.back");
-            LoginTitle.Text = _catalog.Get("login.title");
-            LoginUsernameLabel.Text = _catalog.Get("login.username");
-            LoginPasswordLabel.Text = _catalog.Get("login.password");
-            LoginButton.Content = _catalog.Get("login.submit");
-            ChoosePasswordTitle.Text = _catalog.Get("password.choose.title");
-            ChoosePasswordHint.Text = _catalog.Get("password.choose.hint");
-            ChoosePasswordLabel.Text = _catalog.Get("password.choose.new");
-            ChooseConfirmLabel.Text = _catalog.Get("password.choose.confirm");
-            ChoosePasswordButton.Content = _catalog.Get("password.choose.submit");
             LanguageLabel.Text = _catalog.Get("shell.switchLanguage");
             UseFrenchButton.Content = _catalog.Get("language.fr");
             UseArabicButton.Content = _catalog.Get("language.ar");
@@ -477,181 +447,25 @@ namespace AutoEcole.Desktop
             NavExams.Content = _catalog.Get("exam.open");
             NavLedger.Content = _catalog.Get("ledger.open");
             NavDocuments.Content = _catalog.Get("doc.open");
-            LicenceTitle.Text = _catalog.Get("licence.title");
-            LicenceExplain.Text = _catalog.Get("licence.explain");
-            FingerprintLabel.Text = _catalog.Get("licence.fingerprint");
-            FingerprintBox.Text = _fingerprint;
-            LicenceImportButton.Content = _catalog.Get("licence.import");
-            LicenceLanguageLabel.Text = _catalog.Get("shell.switchLanguage");
-            LicenceFrenchButton.Content = _catalog.Get("language.fr");
-            LicenceArabicButton.Content = _catalog.Get("language.ar");
             OpenProgrammeButton.Content = _catalog.Get("programme.open");
             OpenCandidatesButton.Content = _catalog.Get("candidate.open");
             OpenLessonsButton.Content = _catalog.Get("lesson.open");
             OpenExamsButton.Content = _catalog.Get("exam.open");
             OpenLedgerButton.Content = _catalog.Get("ledger.open");
             OpenDocumentsButton.Content = _catalog.Get("doc.open");
-            ProgrammeTitle.Text = _programmeMode == ProgrammeMode.Revise ? _catalog.Get("programme.open") : _catalog.Get("wizard.step.programme");
-            ProgrammeProposal.Text = _catalog.Get("programme.proposal");
-            TheoryHoursLabel.Text = _catalog.Get("programme.theoryHours");
-            PracticalHoursLabel.Text = _catalog.Get("programme.practicalHours");
-            LessonMinutesLabel.Text = _catalog.Get("programme.lessonMinutes");
-            DocumentsLabel.Text = _catalog.Get("programme.documents");
-            MandatoryHeader.Text = _catalog.Get("programme.mandatory");
-            LabelFrHeader.Text = _catalog.Get("programme.labelFr");
-            LabelArHeader.Text = _catalog.Get("programme.labelAr");
-            AddDocumentButton.Content = _catalog.Get("programme.addDocument");
-            NewCategoryTitle.Text = _catalog.Get("programme.newCategory");
-            CategoryCodeLabel.Text = _catalog.Get("programme.categoryCode");
-            CategoryNameFrLabel.Text = _catalog.Get("programme.categoryNameFr");
-            CategoryNameArLabel.Text = _catalog.Get("programme.categoryNameAr");
-            ProgrammeBackButton.Content = _catalog.Get("wizard.back");
-            ProgrammeSaveButton.Content = _programmeMode == ProgrammeMode.Wizard ? _catalog.Get("wizard.finish") : _catalog.Get("programme.save");
-            LockTitle.Text = _catalog.Get("lock.title");
-            LockPasswordLabel.Text = _catalog.Get("lock.password");
-            UnlockButton.Content = _catalog.Get("lock.unlock");
-            if (WizardPanel.Visibility == Visibility.Visible)
-            {
-                ShowStep();
-            }
-        }
-
-        private void ShowStep()
-        {
-            LanguageStep.Visibility = _step == 0 ? Visibility.Visible : Visibility.Collapsed;
-            SchoolStep.Visibility = _step == 1 ? Visibility.Visible : Visibility.Collapsed;
-            AdminStep.Visibility = _step == 2 ? Visibility.Visible : Visibility.Collapsed;
-            BackupStep.Visibility = _step == 3 ? Visibility.Visible : Visibility.Collapsed;
-            BackButton.Visibility = _step == 0 ? Visibility.Collapsed : Visibility.Visible;
-            var titleKey = _step == 0 ? "wizard.step.language" : _step == 1 ? "wizard.step.school" : _step == 2 ? "wizard.step.admin" : "wizard.step.backup";
-            WizardTitle.Text = _catalog.Get(titleKey);
-            NextButton.Content = _catalog.Get("wizard.next");
-        }
-
-        private void FrenchButton_Click(object sender, RoutedEventArgs e)
-        {
-            ChooseLanguage("fr");
-        }
-
-        private void ArabicButton_Click(object sender, RoutedEventArgs e)
-        {
-            ChooseLanguage("ar");
-        }
-
-        private void ChooseLanguage(string language)
-        {
-            _catalog.Use(language);
-            WizardError.Text = "";
-            _step = 1;
-            Apply();
-        }
-
-        private void BackButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (_step > 0)
-            {
-                _step--;
-                WizardError.Text = "";
-                ShowStep();
-            }
-        }
-
-        private void NextButton_Click(object sender, RoutedEventArgs e)
-        {
-            WizardError.Text = "";
-            if (_step < 3)
-            {
-                _step++;
-                ShowStep();
-                return;
-            }
-
-            if (!AccountIsValid())
-            {
-                return;
-            }
-
-            ShowProgramme(ProgrammeMode.Wizard);
-        }
-
-        private bool AccountIsValid()
-        {
-            var request = BuildRequest();
-            var errors = FirstRunValidator.Validate(request, _store.UsernameExists(request.Username.Trim()));
-            if (errors.Count > 0)
-            {
-                WizardError.Text = _catalog.Get(errors[0]);
-                return false;
-            }
-
-            return true;
-        }
-
-        private FirstRunRequest BuildRequest()
-        {
-            return new FirstRunRequest
-            {
-                Language = _catalog.Language,
-                SchoolName = SchoolNameBox.Text,
-                AddressLine = AddressBox.Text,
-                Wilaya = WilayaBox.Text,
-                Commune = CommuneBox.Text,
-                Phone = PhoneBox.Text,
-                Email = EmailBox.Text,
-                Username = UsernameBox.Text,
-                DisplayName = DisplayNameBox.Text,
-                Password = PasswordBox.Password,
-                ConfirmPassword = ConfirmBox.Password,
-                BackupFolder = BackupBox.Text
-            };
-        }
-
-        private string CopyLogo()
-        {
-            if (string.IsNullOrWhiteSpace(_logoSource) || !File.Exists(_logoSource))
-            {
-                return "";
-            }
-
-            var directory = Path.Combine(_paths.Root, "Documents", "School");
-            Directory.CreateDirectory(directory);
-            var target = Path.Combine(directory, "logo" + Path.GetExtension(_logoSource));
-            File.Copy(_logoSource, target, true);
-            return Path.Combine("Documents", "School", Path.GetFileName(target));
-        }
-
-        private void LogoBrowseButton_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new OpenFileDialog
-            {
-                Filter = "PNG, JPEG|*.png;*.jpg;*.jpeg"
-            };
-            if (dialog.ShowDialog(this) == true)
-            {
-                _logoSource = dialog.FileName;
-                LogoBox.Text = dialog.FileName;
-            }
-        }
-
-        private void BackupBrowseButton_Click(object sender, RoutedEventArgs e)
-        {
-            using (var dialog = new System.Windows.Forms.FolderBrowserDialog())
-            {
-                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                {
-                    BackupBox.Text = dialog.SelectedPath;
-                }
-            }
+            ApplySetupTexts();
         }
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            var session = _signIn.SignIn(LoginUsernameBox.Text, LoginPasswordBox.Password);
+            var session = _signIn.SignIn(LoginUsernameBox.Text, LoginPassword);
             if (session == null)
             {
-                LoginError.Text = _catalog.Get("login.failed");
+                SetLoginError(_catalog.Get("login.failed"));
                 return;
             }
+
+            SetLoginError("");
 
             _session = session;
             Gate.Grant(session);
@@ -717,7 +531,7 @@ namespace AutoEcole.Desktop
         {
             if (_session == null || string.IsNullOrEmpty(_fingerprint))
             {
-                LicenceError.Text = _catalog.Get("licence.fingerprintUnavailable");
+                ShowLicenceStatus("licence.fingerprintUnavailable");
                 return;
             }
 
@@ -734,7 +548,7 @@ namespace AutoEcole.Desktop
             var decision = _activation.Import(text, _fingerprint, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
             if (!decision.IsValid)
             {
-                LicenceError.Text = _catalog.Get(FailureKey(decision.Failure));
+                ShowLicenceStatus(FailureKey(decision.Failure));
                 return;
             }
 
@@ -746,7 +560,7 @@ namespace AutoEcole.Desktop
 
             File.WriteAllText(_paths.LicenceFile, text);
             _licenseeName = decision.LicenseeName;
-            ShowAfterLicence();
+            ShowLicenceActivated(decision);
         }
 
         private static string FailureKey(LicenceFailure failure)
@@ -822,14 +636,20 @@ namespace AutoEcole.Desktop
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             _idle.RecordActivity();
+            if (e.Key == Key.Enter && HandleEnter())
+            {
+                e.Handled = true;
+            }
         }
 
         private void Timer_Tick(object sender, EventArgs e)
         {
             _idle.Tick(_store.IdleMinutes());
-            if (_idle.IsLocked)
+            if (_idle.IsLocked && LockPanel.Visibility != Visibility.Visible)
             {
+                FillLockIdentity();
                 LockPanel.Visibility = Visibility.Visible;
+                LockPasswordBox.Focus();
             }
         }
 
@@ -858,232 +678,5 @@ namespace AutoEcole.Desktop
             ShowHome();
         }
 
-        private void ShowProgramme(ProgrammeMode mode)
-        {
-            _programmeMode = mode;
-            WizardPanel.Visibility = Visibility.Collapsed;
-            LoginPanel.Visibility = Visibility.Collapsed;
-            HomePanel.Visibility = Visibility.Collapsed;
-            LicencePanel.Visibility = Visibility.Collapsed;
-            ProgrammePanel.Visibility = Visibility.Visible;
-            SetDesk(true, "programme");
-            CandidatePanel.Visibility = Visibility.Collapsed;
-            LedgerPanel.Visibility = Visibility.Collapsed;
-            DocumentPanel.Visibility = Visibility.Collapsed;
-            ProgrammeError.Text = "";
-            var programmes = _programmes.CurrentProgrammes();
-            var selected = mode == ProgrammeMode.Wizard
-                ? programmes.First(programme => programme.IsProposed)
-                : programmes.First();
-            _loadingProgramme = true;
-            CategoryList.Items.Clear();
-            foreach (var programme in programmes)
-            {
-                CategoryList.Items.Add(new ComboBoxItem
-                {
-                    Content = _catalog.Language == "ar" ? programme.CategoryNameAr : programme.CategoryNameFr,
-                    Tag = programme
-                });
-            }
-
-            CategoryList.SelectedIndex = programmes.ToList().FindIndex(programme => programme.CategoryId == selected.CategoryId);
-            _loadingProgramme = false;
-            CategoryList.Visibility = mode == ProgrammeMode.Revise && programmes.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-            NewCategoryPanel.Visibility = mode == ProgrammeMode.Revise ? Visibility.Visible : Visibility.Collapsed;
-            ProgrammeBackButton.Visibility = mode == ProgrammeMode.Confirm ? Visibility.Collapsed : Visibility.Visible;
-            NewCategoryCodeBox.Text = "";
-            NewCategoryNameFrBox.Text = "";
-            NewCategoryNameArBox.Text = "";
-            FillProgramme(selected);
-            _timer.Start();
-            Apply();
-        }
-
-        private void CategoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (_loadingProgramme || CategoryList.SelectedItem is not ComboBoxItem item || item.Tag is not ProgrammeView programme)
-            {
-                return;
-            }
-
-            FillProgramme(programme);
-        }
-
-        private void FillProgramme(ProgrammeView programme)
-        {
-            _editingCategoryId = programme.CategoryId;
-            TheoryHoursBox.Text = (programme.TheoryMinutes / 60).ToString();
-            PracticalHoursBox.Text = (programme.PracticalMinutes / 60).ToString();
-            LessonMinutesBox.Text = programme.LessonMinutes.ToString();
-            ProgrammeProposal.Visibility = programme.IsProposed ? Visibility.Visible : Visibility.Collapsed;
-            DocumentList.Children.Clear();
-            _documentRows.Clear();
-            foreach (var document in programme.Documents)
-            {
-                AddDocumentRow(document);
-            }
-        }
-
-        private void AddDocumentButton_Click(object sender, RoutedEventArgs e)
-        {
-            AddDocumentRow(new DocumentLine { Mandatory = true });
-        }
-
-        private void AddDocumentRow(DocumentLine document)
-        {
-            var row = new Grid { Margin = new Thickness(8, 4, 8, 8) };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var mandatory = new CheckBox { IsChecked = document.Mandatory, VerticalAlignment = VerticalAlignment.Center };
-            var french = new TextBox { Text = document.LabelFr, Margin = new Thickness(8, 0, 8, 0) };
-            var arabic = new TextBox { Text = document.LabelAr };
-            Grid.SetColumn(french, 1);
-            Grid.SetColumn(arabic, 2);
-            row.Children.Add(mandatory);
-            row.Children.Add(french);
-            row.Children.Add(arabic);
-            DocumentList.Children.Add(row);
-            _documentRows.Add(new DocumentRow { Line = document, Mandatory = mandatory, LabelFr = french, LabelAr = arabic });
-        }
-
-        private void ProgrammeBackButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (_programmeMode == ProgrammeMode.Wizard)
-            {
-                _step = 3;
-                ProgrammePanel.Visibility = Visibility.Collapsed;
-            CandidatePanel.Visibility = Visibility.Collapsed;
-            LedgerPanel.Visibility = Visibility.Collapsed;
-            DocumentPanel.Visibility = Visibility.Collapsed;
-                WizardPanel.Visibility = Visibility.Visible;
-                ShowStep();
-                return;
-            }
-
-            ShowHome();
-        }
-
-        private void ProgrammeSaveButton_Click(object sender, RoutedEventArgs e)
-        {
-            ProgrammeError.Text = "";
-            var save = ReadProgramme();
-            var savedAt = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
-            var addingCategory = _programmeMode == ProgrammeMode.Revise && !string.IsNullOrWhiteSpace(NewCategoryCodeBox.Text);
-            if (!addingCategory)
-            {
-                var preview = ProgrammeRules.Validate(save);
-                if (preview.Count > 0)
-                {
-                    ProgrammeError.Text = _catalog.Get(preview[0]);
-                    return;
-                }
-            }
-
-            IReadOnlyList<string> errors;
-            if (_programmeMode == ProgrammeMode.Revise && !string.IsNullOrWhiteSpace(NewCategoryCodeBox.Text))
-            {
-                errors = _programmeEditor.AddCategory(new NewCategory
-                {
-                    Code = NewCategoryCodeBox.Text,
-                    NameFr = NewCategoryNameFrBox.Text,
-                    NameAr = NewCategoryNameArBox.Text
-                }, save, _session == null ? (Guid?)null : _session.UserId, savedAt);
-            }
-            else
-            {
-                Guid? userId = _session == null ? (Guid?)null : _session.UserId;
-                if (_programmeMode == ProgrammeMode.Wizard)
-                {
-                    if (!AccountIsValid())
-                    {
-                        ProgrammeError.Text = WizardError.Text;
-                        return;
-                    }
-
-                    if (!_store.Any())
-                    {
-                        var request = BuildRequest();
-                        request.LogoRelativePath = CopyLogo();
-                        _store.SaveFirstRun(request, PasswordHasher.Hash(request.Password));
-                        _store.Set("ui.language", _catalog.Language);
-                    }
-
-                    userId = _signIn.SignIn(UsernameBox.Text, PasswordBox.Password)?.UserId;
-                }
-
-                errors = _programmeEditor.Save(_editingCategoryId, save, userId, savedAt);
-            }
-
-            if (errors.Count > 0)
-            {
-                ProgrammeError.Text = _catalog.Get(errors[0]);
-                return;
-            }
-
-            if (_programmeMode == ProgrammeMode.Wizard)
-            {
-                ShowLogin();
-                return;
-            }
-
-            ShowHome();
-        }
-
-        private ProgrammeSave ReadProgramme()
-        {
-            // This screen has no prices: a save keeps the ones set in Paramètres.
-            var current = _programmes.CurrentProgrammes().FirstOrDefault(programme => programme.CategoryId == _editingCategoryId);
-            return new ProgrammeSave
-            {
-                TheoryPriceMinor = current?.TheoryPriceMinor ?? 0,
-                PracticalPriceMinor = current?.PracticalPriceMinor ?? 0,
-                TheoryMinutes = HoursToMinutes(TheoryHoursBox.Text),
-                PracticalMinutes = HoursToMinutes(PracticalHoursBox.Text),
-                LessonMinutes = WholeNumber(LessonMinutesBox.Text),
-                Documents = _documentRows.Select(row => new DocumentLine
-                {
-                    TypeId = row.Line.TypeId,
-                    Code = row.Line.Code,
-                    LabelFr = row.LabelFr.Text,
-                    LabelAr = row.LabelAr.Text,
-                    Mandatory = row.Mandatory.IsChecked == true
-                }).ToList()
-            };
-        }
-
-        private static int HoursToMinutes(string text)
-        {
-            var hours = WholeNumber(text);
-            if (hours < 1)
-            {
-                return 0;
-            }
-
-            return hours * 60;
-        }
-
-        private static int WholeNumber(string text)
-        {
-            return int.TryParse((text ?? "").Trim(), out var value) && value > 0 ? value : 0;
-        }
-
-        private enum ProgrammeMode
-        {
-            Wizard,
-            Confirm,
-            Revise
-        }
-
-        private sealed class DocumentRow
-        {
-            public DocumentLine Line { get; set; } = new DocumentLine();
-
-            public CheckBox Mandatory { get; set; } = null!;
-
-            public TextBox LabelFr { get; set; } = null!;
-
-            public TextBox LabelAr { get; set; } = null!;
-        }
     }
 }

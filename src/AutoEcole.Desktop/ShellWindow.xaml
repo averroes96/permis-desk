@@ -17,6 +17,117 @@
         PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="ShellVisible" />
+
+        <!-- The first screens (setup, sign-in, licence, lock): the Signalisation plates of the mockups. -->
+        <Style x:Key="SetupCaps" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="Foreground" Value="#374151" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="SetupHint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#4B5563" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="SetupBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="SetupPassword" TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="SetupPrimary" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="24,10" />
+        </Style>
+        <Style x:Key="SetupOutline" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
+        <Style x:Key="SetupCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="24" />
+        </Style>
+        <Style x:Key="SetupFact" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+        <!-- A language tile of the first step: framed in blue when it is the one in use. -->
+        <Style x:Key="SetupTile" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Ink}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="3" CornerRadius="12" Padding="22">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The language switch on the blue panels: filled when chosen. -->
+        <Style x:Key="SetupLanguage" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="White" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" CornerRadius="8" Padding="12,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- A rule of a password, ticked green once it is met. -->
+        <Style x:Key="RuleDot" TargetType="Border">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Background" Value="#D1D5DB" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="SetupError" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
+            <Setter Property="BorderThickness" Value="3" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{StaticResource Brush.Card}" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+        <Geometry x:Key="WarningTriangle">M13,2.5 L24.5,23 L1.5,23 Z</Geometry>
+        <Geometry x:Key="WarningMark">M13,10 L13,16 M13,19.2 L13,19.3</Geometry>
     </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -75,120 +186,6 @@
             </Border>
             <Border x:Name="ContentFrame" Style="{StaticResource ContentCenter}">
                 <Grid>
-        <StackPanel x:Name="WizardPanel" Width="640">
-            <TextBlock x:Name="WizardTitle" Style="{StaticResource PageTitle}" TextWrapping="Wrap" />
-            <TextBlock x:Name="WizardError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-
-            <StackPanel x:Name="LanguageStep" Margin="0,24,0,0" MaxWidth="420">
-                <Button x:Name="FrenchButton" Style="{StaticResource ChoiceButton}" Click="FrenchButton_Click" />
-                <Button x:Name="ArabicButton" Style="{StaticResource ChoiceButton}" Click="ArabicButton_Click" />
-            </StackPanel>
-
-            <Grid x:Name="SchoolStep" Margin="0,16,0,0" Visibility="Collapsed">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="20" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="SchoolNameLabel" />
-                <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="SchoolNameBox" />
-                <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="AddressLabel" />
-                <TextBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16" x:Name="AddressBox" />
-                <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="WilayaLabel" />
-                <TextBox Grid.Row="5" Grid.Column="0" Margin="0,0,0,16" x:Name="WilayaBox" />
-                <TextBlock Grid.Row="4" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CommuneLabel" />
-                <TextBox Grid.Row="5" Grid.Column="2" Margin="0,0,0,16" x:Name="CommuneBox" />
-                <TextBlock Grid.Row="6" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="PhoneLabel" />
-                <TextBox Grid.Row="7" Grid.Column="0" Margin="0,0,0,16" x:Name="PhoneBox" />
-                <TextBlock Grid.Row="6" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="EmailLabel" />
-                <TextBox Grid.Row="7" Grid.Column="2" Margin="0,0,0,16" x:Name="EmailBox" />
-                <TextBlock Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LogoLabel" />
-                <DockPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
-                    <Button x:Name="LogoBrowseButton" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,4" Click="LogoBrowseButton_Click" />
-                    <TextBox x:Name="LogoBox" IsReadOnly="True" />
-                </DockPanel>
-            </Grid>
-
-            <Grid x:Name="AdminStep" Margin="0,16,0,0" Visibility="Collapsed">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="20" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="UsernameLabel" />
-                <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="UsernameBox" />
-                <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="DisplayNameLabel" />
-                <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="DisplayNameBox" />
-                <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="PasswordLabel" />
-                <PasswordBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="PasswordBox" />
-                <TextBlock Grid.Row="2" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="ConfirmLabel" />
-                <PasswordBox Grid.Row="3" Grid.Column="2" Margin="0,0,0,16" x:Name="ConfirmBox" />
-            </Grid>
-
-            <Grid x:Name="BackupStep" Margin="0,16,0,0" Visibility="Collapsed">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="20" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="BackupLabel" />
-                <DockPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
-                    <Button x:Name="BackupBrowseButton" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,4" Click="BackupBrowseButton_Click" />
-                    <TextBox x:Name="BackupBox" />
-                </DockPanel>
-            </Grid>
-
-            <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
-                <Button x:Name="BackButton" Margin="0,0,8,0" Click="BackButton_Click" />
-                <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" Click="NextButton_Click" />
-            </StackPanel>
-        </StackPanel>
-
-        <StackPanel x:Name="LoginPanel" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Width="420">
-            <StackPanel x:Name="LoginForm">
-                <TextBlock x:Name="LoginTitle" Style="{StaticResource PageTitle}" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="LoginUsernameLabel" Margin="0,16,0,4" />
-                <TextBox x:Name="LoginUsernameBox" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="LoginPasswordLabel" Margin="0,12,0,4" />
-                <PasswordBox x:Name="LoginPasswordBox" />
-                <TextBlock x:Name="LoginError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-                <Button x:Name="LoginButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="LoginButton_Click" />
-            </StackPanel>
-            <!-- First sign-in after the manager created or reset the account: the person chooses their own password. -->
-            <StackPanel x:Name="ChoosePasswordForm" Visibility="Collapsed">
-                <TextBlock x:Name="ChoosePasswordTitle" Style="{StaticResource PageTitle}" />
-                <TextBlock x:Name="ChoosePasswordHint" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="ChoosePasswordLabel" Margin="0,16,0,4" />
-                <PasswordBox x:Name="ChoosePasswordBox" />
-                <TextBlock Style="{StaticResource FieldLabel}" x:Name="ChooseConfirmLabel" Margin="0,12,0,4" />
-                <PasswordBox x:Name="ChooseConfirmBox" />
-                <TextBlock x:Name="ChoosePasswordError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-                <Button x:Name="ChoosePasswordButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="ChoosePasswordButton_Click" />
-            </StackPanel>
-        </StackPanel>
-
         <Grid x:Name="HomePanel" Visibility="Collapsed">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <views:TodayView x:Name="TodayBoard" Margin="0,0,6,0" />
@@ -206,20 +203,6 @@
             <Button x:Name="UseArabicButton" Visibility="Collapsed" />
             </StackPanel>
         </Grid>
-
-        <StackPanel x:Name="LicencePanel" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Width="520">
-            <TextBlock x:Name="LicenceTitle" Style="{StaticResource PageTitle}" TextWrapping="Wrap" />
-            <TextBlock x:Name="LicenceExplain" Margin="0,12,0,0" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
-            <TextBlock Style="{StaticResource FieldLabel}" x:Name="FingerprintLabel" Margin="0,16,0,4" />
-            <TextBox x:Name="FingerprintBox" IsReadOnly="True" />
-            <TextBlock x:Name="LicenceError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-            <Button x:Name="LicenceImportButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="LicenceImportButton_Click" />
-            <TextBlock Style="{StaticResource FieldLabel}" x:Name="LicenceLanguageLabel" Margin="0,20,0,8" />
-            <StackPanel Orientation="Horizontal">
-                <Button x:Name="LicenceFrenchButton" Padding="12" Margin="0,0,8,0" Click="UseFrenchButton_Click" />
-                <Button x:Name="LicenceArabicButton" Padding="12" Click="UseArabicButton_Click" />
-            </StackPanel>
-        </StackPanel>
 
         <views:CandidatesBoardView x:Name="CandidateBoard" Visibility="Collapsed" />
 
@@ -248,79 +231,504 @@
 
         <views:PlanningView x:Name="PlanningBoard" Visibility="Collapsed" />
 
-        <ScrollViewer x:Name="ProgrammePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel Width="760" HorizontalAlignment="Left">
-                <TextBlock x:Name="ProgrammeTitle" Style="{StaticResource PageTitle}" TextWrapping="Wrap" />
-                <TextBlock x:Name="ProgrammeProposal" Margin="0,12,0,0" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
-                <ComboBox x:Name="CategoryList" Margin="0,12,0,0" SelectionChanged="CategoryList_SelectionChanged" />
-                <Grid Margin="0,12,0,0" MaxWidth="640" HorizontalAlignment="Left">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="20" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="TheoryHoursLabel" />
-                    <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="TheoryHoursBox" />
-                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="PracticalHoursLabel" />
-                    <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="PracticalHoursBox" />
-                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="LessonMinutesLabel" />
-                    <TextBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="LessonMinutesBox" />
-                </Grid>
-                <TextBlock x:Name="DocumentsLabel" Margin="0,20,0,8" FontSize="18" />
-                <Border Background="{StaticResource Brush.Canvas}" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1" CornerRadius="8" Padding="8,8,8,0">
-                <StackPanel>
-                <Grid Margin="8,4,8,8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="140" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="MandatoryHeader" />
-                    <TextBlock x:Name="LabelFrHeader" Grid.Column="1" />
-                    <TextBlock x:Name="LabelArHeader" Grid.Column="2" />
-                </Grid>
-                <StackPanel x:Name="DocumentList" />
-                </StackPanel>
-                </Border>
-                <Button x:Name="AddDocumentButton" Margin="0,12,0,0" HorizontalAlignment="Left" Click="AddDocumentButton_Click" />
-                <StackPanel x:Name="NewCategoryPanel" Margin="0,20,0,0">
-                    <TextBlock x:Name="NewCategoryTitle" FontSize="18" />
-                    <Grid Margin="0,8,0,0" MaxWidth="640" HorizontalAlignment="Left">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="20" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CategoryCodeLabel" />
-                        <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,0,16" x:Name="NewCategoryCodeBox" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CategoryNameFrLabel" />
-                        <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,0,16" x:Name="NewCategoryNameFrBox" />
-                        <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,0,6" Style="{StaticResource FieldLabel}" x:Name="CategoryNameArLabel" />
-                        <TextBox Grid.Row="3" Grid.Column="0" Margin="0,0,0,16" x:Name="NewCategoryNameArBox" />
-                    </Grid>
-                </StackPanel>
-                <TextBlock x:Name="ProgrammeError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Margin="0,20,0,8">
-                    <Button x:Name="ProgrammeBackButton" Margin="0,0,8,0" Click="ProgrammeBackButton_Click" />
-                    <Button x:Name="ProgrammeSaveButton" Style="{StaticResource PrimaryButton}" Click="ProgrammeSaveButton_Click" />
-                </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
 
         </Grid>
             </Border>
+        </DockPanel>
+        <!-- Setup: the wizard's four steps and the programme as its fifth, beside the blue column of steps. -->
+        <Grid x:Name="SetupFrame" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{StaticResource Brush.Canvas}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Background="{StaticResource Brush.Primary}" Padding="28,32">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <TextBlock x:Name="SetupAsideNote" Foreground="#DCE7F5" FontSize="13" TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,14" />
+                        <UniformGrid Columns="2">
+                            <Button x:Name="SetupFrenchButton" Style="{StaticResource SetupLanguage}" Margin="0,0,3,0" Click="UseFrenchButton_Click" />
+                            <Button x:Name="SetupArabicButton" Style="{StaticResource SetupLanguage}" Margin="3,0,0,0" Click="UseArabicButton_Click" />
+                        </UniformGrid>
+                    </StackPanel>
+                    <Border DockPanel.Dock="Top" BorderBrush="White" BorderThickness="3" CornerRadius="10" Padding="16,12" Margin="0,0,0,28">
+                        <StackPanel>
+                            <TextBlock Text="AUTO-ÉCOLE MANAGER" Foreground="White" FontSize="19" FontWeight="Black" />
+                            <TextBlock x:Name="SetupBrandSub" Foreground="#DCE7F5" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel x:Name="SetupSteps" />
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="760" Margin="44,36,44,36">
+                    <TextBlock x:Name="SetupCounter" FontSize="12" FontWeight="ExtraBold" Foreground="#4B5563" />
+                    <TextBlock x:Name="WizardTitle" FontSize="28" FontWeight="Black" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <TextBlock x:Name="SetupIntro" FontSize="15" Foreground="#374151" TextWrapping="Wrap" Margin="0,6,0,22" />
+
+                    <StackPanel x:Name="WizardPanel">
+                        <Border Style="{StaticResource SetupCard}">
+                            <Grid>
+                                <!-- 1 · Language -->
+                                <StackPanel x:Name="LanguageStep">
+                                    <UniformGrid Columns="2">
+                                        <Button x:Name="FrenchButton" Style="{StaticResource SetupTile}" Margin="0,0,8,0" Click="FrenchButton_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="Français" FontSize="28" FontWeight="Black" />
+                                                <TextBlock Text="Les écrans et les documents en français." FontSize="14" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button x:Name="ArabicButton" Style="{StaticResource SetupTile}" Margin="8,0,0,0" FlowDirection="RightToLeft" Click="ArabicButton_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="العربية" FontSize="28" FontWeight="Bold" />
+                                                <TextBlock Text="الشاشات والوثائق باللغة العربية." FontSize="14" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+                                    <TextBlock x:Name="LanguageNote" FontSize="13" Foreground="#4B5563" TextWrapping="Wrap" Margin="0,16,0,0" />
+                                </StackPanel>
+
+                                <!-- 2 · The school -->
+                                <StackPanel x:Name="SchoolStep" Visibility="Collapsed">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                            <TextBlock x:Name="SchoolNameLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="SchoolNameBox" Style="{StaticResource SetupBox}" TextChanged="SchoolBox_TextChanged" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Margin="0,0,0,14">
+                                            <TextBlock x:Name="ApprovalLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="ApprovalBox" Style="{StaticResource SetupBox}" TextChanged="SchoolBox_TextChanged" />
+                                            <TextBlock x:Name="ApprovalHint" Style="{StaticResource SetupHint}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">
+                                            <TextBlock x:Name="PhoneLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="PhoneBox" Style="{StaticResource SetupBox}" TextChanged="SchoolBox_TextChanged" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                            <TextBlock x:Name="AddressLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="AddressBox" Style="{StaticResource SetupBox}" TextChanged="SchoolBox_TextChanged" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="3" Margin="0,0,0,14">
+                                            <TextBlock x:Name="WilayaLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="WilayaBox" Style="{StaticResource SetupBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,14">
+                                            <TextBlock x:Name="CommuneLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="CommuneBox" Style="{StaticResource SetupBox}" TextChanged="SchoolBox_TextChanged" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="4" Margin="0,0,0,14">
+                                            <TextBlock x:Name="EmailLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="EmailBox" Style="{StaticResource SetupBox}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="4" Grid.Column="2" Margin="0,0,0,14">
+                                            <TextBlock x:Name="LogoLabel" Style="{StaticResource SetupCaps}" />
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="8" Background="{StaticResource Brush.PrimarySoft}" Margin="0,0,10,0" ClipToBounds="True">
+                                                    <Image x:Name="LogoPreview" Stretch="Uniform" Margin="4" />
+                                                </Border>
+                                                <Button x:Name="LogoBrowseButton" Style="{StaticResource SetupOutline}" HorizontalAlignment="Left" Click="LogoBrowseButton_Click" />
+                                            </DockPanel>
+                                            <TextBlock x:Name="LogoBox" Style="{StaticResource SetupHint}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border BorderBrush="#E5E7EB" BorderThickness="0,1,0,0" Padding="0,16,0,0">
+                                        <StackPanel>
+                                            <TextBlock x:Name="SchoolPreviewCaption" FontSize="11" FontWeight="ExtraBold" Foreground="#4B5563" Margin="0,0,0,8" />
+                                            <Border BorderBrush="#E5E7EB" BorderThickness="1,1,1,3" CornerRadius="8" Padding="14,12">
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="6" Background="{StaticResource Brush.Primary}" Margin="0,0,12,0" ClipToBounds="True">
+                                                        <Image x:Name="SchoolPreviewLogo" Stretch="Uniform" />
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock x:Name="SchoolPreviewName" FontSize="16" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Primary}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock x:Name="SchoolPreviewLine" FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- 3 · The manager's account -->
+                                <StackPanel x:Name="AdminStep" Visibility="Collapsed">
+                                    <Border Background="{StaticResource Brush.PrimarySoft}" CornerRadius="8" Padding="14,12" Margin="0,0,0,18">
+                                        <TextBlock x:Name="AdminNote" FontSize="14" TextWrapping="Wrap" LineHeight="21" />
+                                    </Border>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Margin="0,0,0,14">
+                                            <TextBlock x:Name="DisplayNameLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="DisplayNameBox" Style="{StaticResource SetupBox}" />
+                                            <TextBlock x:Name="DisplayNameHint" Style="{StaticResource SetupHint}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="0,0,0,14">
+                                            <TextBlock x:Name="UsernameLabel" Style="{StaticResource SetupCaps}" />
+                                            <TextBox x:Name="UsernameBox" Style="{StaticResource SetupBox}" />
+                                            <TextBlock x:Name="UsernameHint" Style="{StaticResource SetupHint}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Margin="0,0,0,14">
+                                            <TextBlock x:Name="PasswordLabel" Style="{StaticResource SetupCaps}" />
+                                            <PasswordBox x:Name="PasswordBox" Style="{StaticResource SetupPassword}" PasswordChanged="AdminPassword_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">
+                                            <TextBlock x:Name="ConfirmLabel" Style="{StaticResource SetupCaps}" />
+                                            <PasswordBox x:Name="ConfirmBox" Style="{StaticResource SetupPassword}" PasswordChanged="AdminPassword_Changed" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <WrapPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,20,4">
+                                            <Border x:Name="AdminRuleLength" Style="{StaticResource RuleDot}" />
+                                            <TextBlock x:Name="AdminRuleLengthText" FontSize="13" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,20,4">
+                                            <Border x:Name="AdminRuleMatch" Style="{StaticResource RuleDot}" />
+                                            <TextBlock x:Name="AdminRuleMatchText" FontSize="13" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <!-- 4 · The backup folder -->
+                                <StackPanel x:Name="BackupStep" Visibility="Collapsed">
+                                    <TextBlock x:Name="BackupLabel" Style="{StaticResource SetupCaps}" />
+                                    <DockPanel>
+                                        <Button x:Name="BackupBrowseButton" DockPanel.Dock="Right" Style="{StaticResource SetupOutline}" Margin="8,0,0,0" Click="BackupBrowseButton_Click" />
+                                        <TextBox x:Name="BackupBox" Style="{StaticResource SetupBox}" TextChanged="BackupBox_TextChanged" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,12,0,16">
+                                        <Border x:Name="BackupStatusDot" Style="{StaticResource RuleDot}" Width="20" Height="20" CornerRadius="10" />
+                                        <TextBlock x:Name="BackupStatus" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <UniformGrid Columns="3" Margin="0,0,0,16">
+                                        <Border Style="{StaticResource SetupFact}" Margin="0,0,6,0">
+                                            <StackPanel>
+                                                <TextBlock x:Name="BackupWhenCaption" FontSize="11" FontWeight="ExtraBold" Foreground="#4B5563" />
+                                                <TextBlock x:Name="BackupWhen" FontSize="15" FontWeight="ExtraBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource SetupFact}" Margin="6,0">
+                                            <StackPanel>
+                                                <TextBlock x:Name="BackupKeptCaption" FontSize="11" FontWeight="ExtraBold" Foreground="#4B5563" />
+                                                <TextBlock x:Name="BackupKept" FontSize="15" FontWeight="ExtraBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource SetupFact}" Margin="6,0,0,0">
+                                            <StackPanel>
+                                                <TextBlock x:Name="BackupFailCaption" FontSize="11" FontWeight="ExtraBold" Foreground="#4B5563" />
+                                                <TextBlock x:Name="BackupFail" FontSize="15" FontWeight="ExtraBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                    <Border BorderBrush="{StaticResource Brush.Warning}" BorderThickness="3" CornerRadius="8" Padding="12,10">
+                                        <DockPanel>
+                                            <Viewbox DockPanel.Dock="Left" Width="24" Height="24" Margin="0,0,12,0" VerticalAlignment="Top">
+                                                <Canvas Width="26" Height="26">
+                                                    <Path Data="{StaticResource WarningTriangle}" Fill="White" Stroke="{StaticResource Brush.Warning}" StrokeThickness="3" StrokeLineJoin="Round" />
+                                                    <Path Data="{StaticResource WarningMark}" Stroke="{StaticResource Brush.Ink}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock x:Name="BackupAdvice" FontSize="14" TextWrapping="Wrap" LineHeight="21" />
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Border x:Name="WizardErrorBox" Style="{StaticResource SetupError}" Margin="0,16,0,0" Visibility="Collapsed">
+                            <TextBlock x:Name="WizardError" FontSize="14" TextWrapping="Wrap" />
+                        </Border>
+                        <DockPanel Margin="0,22,0,0">
+                            <Button x:Name="BackButton" DockPanel.Dock="Left" Style="{StaticResource SetupOutline}" Click="BackButton_Click" />
+                            <Button x:Name="NextButton" Style="{StaticResource SetupPrimary}" HorizontalAlignment="Right" Click="NextButton_Click" />
+                        </DockPanel>
+                    </StackPanel>
+
+                    <!-- 5 · The programme (also shown alone when a programme is still to confirm) -->
+                    <StackPanel x:Name="ProgrammePanel" Visibility="Collapsed">
+                        <Border Style="{StaticResource SetupCard}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,16">
+                                    <Border DockPanel.Dock="Left" Background="{StaticResource Brush.Primary}" CornerRadius="6" Padding="10,3" Margin="0,0,10,0">
+                                        <TextBlock x:Name="ProgrammeCategoryCode" Foreground="White" FontSize="16" FontWeight="Black" />
+                                    </Border>
+                                    <Border x:Name="ProgrammeProposal" DockPanel.Dock="Right" BorderBrush="{StaticResource Brush.Warning}" BorderThickness="2" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="ProgrammeProposalText" Foreground="{StaticResource Brush.Warning}" FontSize="12" FontWeight="ExtraBold" />
+                                    </Border>
+                                    <TextBlock x:Name="ProgrammeCategoryName" FontSize="15" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="14" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="14" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Margin="0,0,0,14">
+                                        <TextBlock x:Name="TheoryHoursLabel" Style="{StaticResource SetupCaps}" />
+                                        <TextBox x:Name="TheoryHoursBox" Style="{StaticResource SetupBox}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="0,0,0,14">
+                                        <TextBlock x:Name="PracticalHoursLabel" Style="{StaticResource SetupCaps}" />
+                                        <TextBox x:Name="PracticalHoursBox" Style="{StaticResource SetupBox}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4" Margin="0,0,0,14">
+                                        <TextBlock x:Name="LessonMinutesLabel" Style="{StaticResource SetupCaps}" />
+                                        <TextBox x:Name="LessonMinutesBox" Style="{StaticResource SetupBox}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Margin="0,0,0,8">
+                                        <TextBlock x:Name="TheoryPriceLabel" Style="{StaticResource SetupCaps}" />
+                                        <TextBox x:Name="TheoryPriceBox" Style="{StaticResource SetupBox}" TextAlignment="Right" TextChanged="PriceBox_TextChanged" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,8">
+                                        <TextBlock x:Name="PracticalPriceLabel" Style="{StaticResource SetupCaps}" />
+                                        <TextBox x:Name="PracticalPriceBox" Style="{StaticResource SetupBox}" TextAlignment="Right" TextChanged="PriceBox_TextChanged" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,8">
+                                        <TextBlock x:Name="TotalPriceLabel" Style="{StaticResource SetupCaps}" />
+                                        <Border Background="{StaticResource Brush.Canvas}" CornerRadius="8" MinHeight="44" Padding="12,0">
+                                            <TextBlock x:Name="TotalPriceText" FontSize="17" FontWeight="Black" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock x:Name="PriceNote" FontSize="13" Foreground="#4B5563" TextWrapping="Wrap" Margin="0,0,0,18" />
+                                <TextBlock x:Name="DocumentsLabel" FontSize="11" FontWeight="ExtraBold" Foreground="#4B5563" Margin="0,0,0,8" />
+                                <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+                                    <StackPanel>
+                                        <Grid Background="{StaticResource Brush.Ink}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="140" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="DocumentHeader" Foreground="White" FontSize="11" FontWeight="ExtraBold" Margin="12,9" />
+                                            <TextBlock x:Name="MandatoryHeader" Grid.Column="1" Foreground="White" FontSize="11" FontWeight="ExtraBold" Margin="12,9" />
+                                        </Grid>
+                                        <StackPanel x:Name="DocumentList" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="ProgrammeErrorBox" Style="{StaticResource SetupError}" Margin="0,16,0,0" Visibility="Collapsed">
+                            <TextBlock x:Name="ProgrammeError" FontSize="14" TextWrapping="Wrap" />
+                        </Border>
+                        <DockPanel Margin="0,22,0,0">
+                            <Button x:Name="ProgrammeBackButton" DockPanel.Dock="Left" Style="{StaticResource SetupOutline}" Click="ProgrammeBackButton_Click" />
+                            <Button x:Name="ProgrammeSaveButton" Style="{StaticResource SetupPrimary}" HorizontalAlignment="Right" Click="ProgrammeSaveButton_Click" />
+                        </DockPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Sign-in: the school as a plate on the blue side, the form on the other. -->
+        <Grid x:Name="LoginPanel" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{StaticResource Brush.Canvas}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Background="{StaticResource Brush.Primary}" Padding="40">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="AUTO-ÉCOLE MANAGER" Foreground="#DCE7F5" FontSize="13" FontWeight="ExtraBold" />
+                    <TextBlock x:Name="LoginLicensee" DockPanel.Dock="Bottom" Foreground="#B9CDEA" FontSize="12" TextWrapping="Wrap" />
+                    <StackPanel VerticalAlignment="Center" MaxWidth="440" HorizontalAlignment="Left">
+                        <Border Background="White" CornerRadius="14" Padding="5">
+                            <Border BorderBrush="{StaticResource Brush.Primary}" BorderThickness="4" CornerRadius="10" Padding="24,20">
+                                <StackPanel>
+                                    <TextBlock x:Name="LoginSchoolKind" Foreground="{StaticResource Brush.Primary}" FontSize="13" FontWeight="ExtraBold" />
+                                    <TextBlock x:Name="LoginSchoolName" Foreground="{StaticResource Brush.Primary}" FontSize="36" FontWeight="Black" TextWrapping="Wrap" LineHeight="40" Margin="0,4,0,0" />
+                                    <TextBlock x:Name="LoginSchoolLine" Foreground="{StaticResource Brush.Ink}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Border>
+                        <TextBlock x:Name="LoginTagline" Foreground="#DCE7F5" FontSize="15" TextWrapping="Wrap" LineHeight="24" Margin="0,18,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <DockPanel Grid.Column="1" Margin="40,28,40,24">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="LoginFrenchButton" Style="{StaticResource SetupLanguage}" Margin="0,0,6,0" Click="UseFrenchButton_Click" />
+                    <Button x:Name="LoginArabicButton" Style="{StaticResource SetupLanguage}" Click="UseArabicButton_Click" />
+                </StackPanel>
+                <TextBlock x:Name="LoginFooter" DockPanel.Dock="Bottom" FontSize="12" Foreground="#4B5563" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Width="420" MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,16">
+                        <StackPanel x:Name="LoginForm">
+                            <TextBlock x:Name="LoginTitle" FontSize="30" FontWeight="Black" />
+                            <TextBlock x:Name="LoginIntro" FontSize="15" Foreground="#374151" TextWrapping="Wrap" Margin="0,6,0,20" />
+                            <TextBlock x:Name="LoginUsernameLabel" Style="{StaticResource SetupCaps}" />
+                            <TextBox x:Name="LoginUsernameBox" Style="{StaticResource SetupBox}" MinHeight="48" Margin="0,0,0,16" />
+                            <TextBlock x:Name="LoginPasswordLabel" Style="{StaticResource SetupCaps}" />
+                            <DockPanel Margin="0,0,0,16">
+                                <Button x:Name="ShowPasswordButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="48" Height="48" Margin="8,0,0,0" Tag="{StaticResource Icon.Eye}" Click="ShowPasswordButton_Click" />
+                                <Grid>
+                                    <PasswordBox x:Name="LoginPasswordBox" Style="{StaticResource SetupPassword}" MinHeight="48" />
+                                    <TextBox x:Name="LoginPasswordShown" Style="{StaticResource SetupBox}" MinHeight="48" Visibility="Collapsed" />
+                                </Grid>
+                            </DockPanel>
+                            <Border x:Name="LoginErrorBox" Style="{StaticResource SetupError}" Margin="0,0,0,16" Visibility="Collapsed">
+                                <TextBlock x:Name="LoginError" FontSize="14" TextWrapping="Wrap" />
+                            </Border>
+                            <Button x:Name="LoginButton" Style="{StaticResource SetupPrimary}" MinHeight="52" HorizontalAlignment="Stretch" Click="LoginButton_Click" />
+                            <TextBlock x:Name="LoginForgot" FontSize="13" Foreground="#4B5563" TextWrapping="Wrap" LineHeight="20" Margin="0,16,0,0" />
+                        </StackPanel>
+
+                        <!-- First sign-in after the manager created or reset the account: the person chooses their own password. -->
+                        <StackPanel x:Name="ChoosePasswordForm" Visibility="Collapsed">
+                            <Border Background="{StaticResource Brush.PrimarySoft}" CornerRadius="10" Padding="14,12" Margin="0,0,0,18">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20" Background="{StaticResource Brush.Primary}" Margin="0,0,12,0">
+                                        <TextBlock x:Name="ChooseInitials" Foreground="White" FontSize="15" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="ChooseWelcome" FontSize="15" FontWeight="ExtraBold" />
+                                        <TextBlock x:Name="ChooseRole" FontSize="13" Foreground="#374151" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <TextBlock x:Name="ChoosePasswordTitle" FontSize="28" FontWeight="Black" TextWrapping="Wrap" />
+                            <TextBlock x:Name="ChoosePasswordHint" FontSize="15" Foreground="#374151" TextWrapping="Wrap" LineHeight="22" Margin="0,6,0,20" />
+                            <TextBlock x:Name="ChoosePasswordLabel" Style="{StaticResource SetupCaps}" />
+                            <PasswordBox x:Name="ChoosePasswordBox" Style="{StaticResource SetupPassword}" MinHeight="48" Margin="0,0,0,16" PasswordChanged="ChoosePassword_Changed" />
+                            <TextBlock x:Name="ChooseConfirmLabel" Style="{StaticResource SetupCaps}" />
+                            <PasswordBox x:Name="ChooseConfirmBox" Style="{StaticResource SetupPassword}" MinHeight="48" Margin="0,0,0,14" PasswordChanged="ChoosePassword_Changed" />
+                            <StackPanel Margin="0,0,0,16">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border x:Name="ChooseRuleLength" Style="{StaticResource RuleDot}" />
+                                    <TextBlock x:Name="ChooseRuleLengthText" FontSize="14" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border x:Name="ChooseRuleDifferent" Style="{StaticResource RuleDot}" />
+                                    <TextBlock x:Name="ChooseRuleDifferentText" FontSize="14" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="ChooseRuleMatch" Style="{StaticResource RuleDot}" />
+                                    <TextBlock x:Name="ChooseRuleMatchText" FontSize="14" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border x:Name="ChoosePasswordErrorBox" Style="{StaticResource SetupError}" Margin="0,0,0,16" Visibility="Collapsed">
+                                <TextBlock x:Name="ChoosePasswordError" FontSize="14" TextWrapping="Wrap" />
+                            </Border>
+                            <Button x:Name="ChoosePasswordButton" Style="{StaticResource SetupPrimary}" MinHeight="52" HorizontalAlignment="Stretch" Click="ChoosePasswordButton_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+
+        <!-- Licence: the computer's identifier to send, then the file to import. -->
+        <DockPanel x:Name="LicencePanel" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{StaticResource Brush.Canvas}">
+            <Border DockPanel.Dock="Top" Background="{StaticResource Brush.Primary}" Padding="40,14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="LicenceFrenchButton" Style="{StaticResource SetupLanguage}" Margin="0,0,6,0" Click="UseFrenchButton_Click" />
+                        <Button x:Name="LicenceArabicButton" Style="{StaticResource SetupLanguage}" Click="UseArabicButton_Click" />
+                    </StackPanel>
+                    <Border DockPanel.Dock="Left" BorderBrush="White" BorderThickness="3" CornerRadius="8" Padding="12,6" Margin="0,0,14,0">
+                        <TextBlock Text="AUTO-ÉCOLE MANAGER" Foreground="White" FontSize="15" FontWeight="Black" />
+                    </Border>
+                    <TextBlock x:Name="LicenceHeaderLine" Foreground="#DCE7F5" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="760" Margin="40,36">
+                    <TextBlock x:Name="LicenceTitle" FontSize="28" FontWeight="Black" TextWrapping="Wrap" />
+                    <TextBlock x:Name="LicenceExplain" FontSize="15" Foreground="#374151" TextWrapping="Wrap" Margin="0,6,0,20" />
+
+                    <Border x:Name="LicenceStatusBox" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Warning}" BorderThickness="3" CornerRadius="10" Padding="16,14" Margin="0,0,0,20">
+                        <DockPanel>
+                            <Viewbox DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,14,0" VerticalAlignment="Center">
+                                <Canvas Width="26" Height="26">
+                                    <Path x:Name="LicenceStatusTriangle" Data="{StaticResource WarningTriangle}" Fill="White" Stroke="{StaticResource Brush.Warning}" StrokeThickness="3" StrokeLineJoin="Round" />
+                                    <Path x:Name="LicenceStatusMark" Data="{StaticResource WarningMark}" Stroke="{StaticResource Brush.Ink}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <Ellipse x:Name="LicenceStatusCircle" Width="24" Height="24" Canvas.Left="1" Canvas.Top="1" Fill="{StaticResource Brush.Success}" Visibility="Collapsed" />
+                                    <Path x:Name="LicenceStatusCheck" Data="M7.5,13.5 L11,17 L18.5,9" Stroke="White" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" />
+                                </Canvas>
+                            </Viewbox>
+                            <Button x:Name="LicenceContinueButton" DockPanel.Dock="Right" Style="{StaticResource SetupPrimary}" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" Click="LicenceContinueButton_Click" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="LicenceStatusTitle" FontSize="16" FontWeight="Black" TextWrapping="Wrap" />
+                                <TextBlock x:Name="LicenceError" FontSize="14" Foreground="#374151" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <StackPanel x:Name="LicenceSteps">
+                        <Border Style="{StaticResource SetupCard}" Padding="22" Margin="0,0,0,16">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20" Background="{StaticResource Brush.Primary}" Margin="0,0,16,0" VerticalAlignment="Top">
+                                    <TextBlock Text="1" Foreground="White" FontSize="18" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock x:Name="FingerprintLabel" FontSize="18" FontWeight="Black" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="FingerprintHint" FontSize="14" Foreground="#374151" TextWrapping="Wrap" Margin="0,4,0,12" />
+                                    <WrapPanel>
+                                        <TextBox x:Name="FingerprintBox" IsReadOnly="True" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" MinHeight="46" MinWidth="380" VerticalContentAlignment="Center"
+                                                 Background="{StaticResource Brush.Canvas}" BorderBrush="#9CA3AF" BorderThickness="2" Margin="0,0,8,8" FlowDirection="LeftToRight" />
+                                        <Button x:Name="CopyFingerprintButton" Style="{StaticResource SetupOutline}" MinHeight="46" Margin="0,0,8,8" Click="CopyFingerprintButton_Click" />
+                                        <Button x:Name="SaveFingerprintButton" Style="{StaticResource SetupOutline}" MinHeight="46" Margin="0,0,0,8" Click="SaveFingerprintButton_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource SetupCard}" Padding="22" Margin="0,0,0,16">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20" Background="{StaticResource Brush.Primary}" Margin="0,0,16,0" VerticalAlignment="Top">
+                                    <TextBlock Text="2" Foreground="White" FontSize="18" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock x:Name="LicenceImportTitle" FontSize="18" FontWeight="Black" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="LicenceImportHint" FontSize="14" Foreground="#374151" TextWrapping="Wrap" Margin="0,4,0,12" />
+                                    <Button x:Name="LicenceImportButton" Height="92" Cursor="Hand" Click="LicenceImportButton_Click">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Root" Background="{StaticResource Brush.PrimarySoft}" BorderBrush="{StaticResource Brush.Primary}" BorderThickness="3" CornerRadius="10">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Viewbox Width="24" Height="24" Margin="0,0,12,0">
+                                                            <Canvas Width="24" Height="24">
+                                                                <Path Data="{StaticResource Icon.File}" Stroke="{StaticResource Brush.Primary}" StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                            </Canvas>
+                                                        </Viewbox>
+                                                        <ContentPresenter TextElement.Foreground="{StaticResource Brush.Primary}" TextElement.FontSize="16" TextElement.FontWeight="ExtraBold" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Root" Property="Background" Value="#D6E4F5" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="LicenceFooter" FontSize="13" Foreground="#4B5563" TextWrapping="Wrap" />
+                </StackPanel>
+            </ScrollViewer>
         </DockPanel>
         <Border x:Name="Toast" Grid.Column="1" Visibility="Collapsed" Background="{StaticResource Brush.Ink}" CornerRadius="10" Padding="18,11" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,34" IsHitTestVisible="False">
             <StackPanel Orientation="Horizontal">
@@ -332,15 +740,28 @@
                 <TextBlock x:Name="ToastText" Foreground="White" FontWeight="SemiBold" Margin="10,0,0,0" />
             </StackPanel>
         </Border>
-        <Border x:Name="LockPanel" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{StaticResource Brush.Overlay}">
-            <Border Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1" CornerRadius="12" Padding="28" Width="420" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <StackPanel>
-                    <TextBlock x:Name="LockTitle" Style="{StaticResource PageTitle}" />
-                    <TextBlock Style="{StaticResource FieldLabel}" x:Name="LockPasswordLabel" Margin="0,16,0,4" />
-                    <PasswordBox x:Name="LockPasswordBox" />
-                    <TextBlock x:Name="LockError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" />
-                    <Button x:Name="UnlockButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="UnlockButton_Click" />
-                </StackPanel>
+        <!-- Idle lock: who is signed in, and only the password to come back. -->
+        <Border x:Name="LockPanel" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{StaticResource Brush.Primary}">
+            <Border Background="White" CornerRadius="14" Padding="4" Width="440" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border BorderBrush="{StaticResource Brush.Primary}" BorderThickness="3" CornerRadius="11" Padding="28">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,18">
+                            <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="26" Background="{StaticResource Brush.Primary}" Margin="0,0,14,0">
+                                <TextBlock x:Name="LockInitials" Foreground="White" FontSize="20" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="LockName" FontSize="18" FontWeight="Black" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="LockRole" FontSize="13" Foreground="#4B5563" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock x:Name="LockTitle" FontSize="22" FontWeight="Black" />
+                        <TextBlock x:Name="LockExplain" FontSize="14" Foreground="#374151" TextWrapping="Wrap" LineHeight="21" Margin="0,6,0,18" />
+                        <TextBlock x:Name="LockPasswordLabel" Style="{StaticResource SetupCaps}" />
+                        <PasswordBox x:Name="LockPasswordBox" Style="{StaticResource SetupPassword}" MinHeight="48" />
+                        <TextBlock x:Name="LockError" Margin="0,12,0,0" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" TextWrapping="Wrap" />
+                        <Button x:Name="UnlockButton" Style="{StaticResource SetupPrimary}" MinHeight="50" HorizontalAlignment="Stretch" Margin="0,14,0,0" Click="UnlockButton_Click" />
+                    </StackPanel>
+                </Border>
             </Border>
         </Border>
     </Grid>

@@ -367,6 +367,7 @@ VALUES ($id, $savedAt, $userId, $operation, $entityType, $entityId, $summary);",
         private static IEnumerable<object> SettingsOf(FirstRunRequest request)
         {
             yield return Pair("school.name", request.SchoolName.Trim());
+            yield return Pair("school.approval_number", (request.ApprovalNumber ?? "").Trim());
             yield return Pair("school.address_line", request.AddressLine.Trim());
             yield return Pair("school.wilaya", request.Wilaya.Trim());
             yield return Pair("school.commune", request.Commune.Trim());
