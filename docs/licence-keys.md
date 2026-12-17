@@ -49,6 +49,19 @@ shipped by mistake. A Debug build says on its licence screen that it also accept
 
 A file signed with the development key is accepted by a Debug build only; the tool warns when it signs with it.
 
+## The tool without .NET installed
+
+The commands above need the .NET SDK. A standalone build of the tool carries .NET inside one file (about 70 MB) and
+runs on any computer of its kind:
+
+```
+dotnet publish src/AutoEcole.LicenceIssuer/AutoEcole.LicenceIssuer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o artifacts/licence-issuer/win-x64
+```
+
+Use `-r osx-arm64` for a Mac with Apple silicon, `-r osx-x64` for an Intel Mac. Then run the file with the same options,
+for example `AutoEcole.LicenceIssuer.exe --private-key E:\autoecole-keys\licence-private.json --fingerprint "…" --licensee "…" --output school.aem`.
+`artifacts/` is not committed.
+
 ## If the private key is lost or leaked
 
 - **Lost:** no new licence can be issued for the current builds. Existing licences keep working.
