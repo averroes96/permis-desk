@@ -1286,8 +1286,8 @@
   "licence.copied": "تم النسخ",
   "licence.saveFile": "حفظ في ملف…",
   "licence.saved": "تم حفظ المعرف.",
-  "licence.step2": "استورد الملف المستلم",
-  "licence.step2Hint": "ملف ‎.aem، غالبا على مفتاح USB. يتم التحقق منه فورا.",
+  "licence.step2": "فعّل الرخصة المستلمة",
+  "licence.step2Hint": "ملف ‎.aem، غالبا على مفتاح USB، أو نصه الملصق أدناه. يتم التحقق منها فورا.",
   "licence.choose": "اختيار ملف الرخصة…",
   "licence.continue": "متابعة",
   "licence.footer": "لا يرسل أي شيء عبر الإنترنت. تغيير الحاسوب يتطلب ملفا جديدا من المزود.",
@@ -1299,5 +1299,16 @@
   "licence.activatedText": "{0} · رخصة لهذا الحاسوب.",
   "lock.explain": "بعد {0} دقيقة دون نشاط تختفي الشاشة. عملك باق في مكانه.",
   "licence.developmentBuild": "نسخة تطوير: تقبل أيضا رخص الاختبار.",
-  "pdf.statement.programme": "سعر التكوين (النظري والتطبيقي)"
+  "pdf.statement.programme": "سعر التكوين (النظري والتطبيقي)",
+  "licence.or": "أو",
+  "licence.pasteTitle": "الصق نص الرخصة",
+  "licence.pasteHint": "يبدأ بـ AEM-LICENCE-1 ويتكون من ثلاثة أسطر. انسخه كاملا من الرسالة أو من الملف المستلم.",
+  "licence.paste": "لصق",
+  "licence.activate": "تفعيل الرخصة",
+  "licence.pasteEmpty": "الصق نص الرخصة أولا",
+  "licence.next.pasteEmpty": "انسخ النص المستلم، ثم انقر «لصق» أو اضغط Ctrl+V في خانة النص.",
+  "licence.pasteUnreadable": "هذا النص ليس رخصة مقروءة",
+  "licence.next.pasteUnreadable": "الصق النص كاملا، من سطر AEM-LICENCE-1 إلى آخر سطر.",
+  "licence.pasteInvalid": "هذه الرخصة مرفوضة",
+  "licence.next.pasteInvalid": "تم تعديلها أو أنها ليست من المزود. اطلب منه رخصة جديدة."
 }

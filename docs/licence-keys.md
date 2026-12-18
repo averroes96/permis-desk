@@ -45,7 +45,12 @@ shipped by mistake. A Debug build says on its licence screen that it also accept
    ```
 
    `--licensee` is the name the school sees on its sign-in screen. `--licence-id` and `--issued-at` are optional.
-3. Send the `.aem` file. The school imports it with **Choisir le fichier de licence…**.
+3. Send the licence, in either form:
+   - the `.aem` file, which the school imports with **Choisir le fichier de licence…**;
+   - or its text, which needs no file: leave out `--output` and the tool prints the licence (three lines, from
+     `AEM-LICENCE-1`). On a Mac, add `| pbcopy` to put it on the clipboard; on Windows, `| clip`. Paste it into a
+     message. The school pastes it into the box of the licence screen and clicks **Activer la licence**. The text still
+     works if a messenger or an e-mail joins its lines or cuts them, but it must be copied whole.
 
 A file signed with the development key is accepted by a Debug build only; the tool warns when it signs with it.
 

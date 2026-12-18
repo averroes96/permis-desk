@@ -543,11 +543,39 @@ namespace AutoEcole.Desktop
                 return;
             }
 
-            var text = File.ReadAllText(dialog.FileName);
+            string text;
+            try
+            {
+                text = File.ReadAllText(dialog.FileName);
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                ShowLicenceStatus("licence.invalid");
+                return;
+            }
+
+            ActivateLicence(text, false);
+        }
+
+        /// <summary>The licence, from a file or from text pasted in the box: checked the same way, and kept as issued.</summary>
+        private void ActivateLicence(string text, bool pasted)
+        {
+            if (_session == null || string.IsNullOrEmpty(_fingerprint))
+            {
+                ShowLicenceStatus("licence.fingerprintUnavailable");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                ShowLicenceStatus("licence.pasteEmpty");
+                return;
+            }
+
             var decision = _activation.Import(text, _fingerprint, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
             if (!decision.IsValid)
             {
-                ShowLicenceStatus(FailureKey(decision.Failure));
+                ShowLicenceStatus(FailureKey(decision.Failure, pasted));
                 return;
             }
 
@@ -557,12 +585,13 @@ namespace AutoEcole.Desktop
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllText(_paths.LicenceFile, text);
+            File.WriteAllText(_paths.LicenceFile, decision.CanonicalText.Length > 0 ? decision.CanonicalText : text);
             _licenseeName = decision.LicenseeName;
+            LicenceTextBox.Text = "";
             ShowLicenceActivated(decision);
         }
 
-        private static string FailureKey(LicenceFailure failure)
+        private static string FailureKey(LicenceFailure failure, bool pasted = false)
         {
             if (failure == LicenceFailure.WrongMachine)
             {
@@ -572,6 +601,12 @@ namespace AutoEcole.Desktop
             if (failure == LicenceFailure.UnsupportedFormat)
             {
                 return "licence.unsupported";
+            }
+
+            if (pasted)
+            {
+                // A text that is not even shaped like a licence is most often cut short; the others are refused as a file would be.
+                return failure == LicenceFailure.Unreadable || failure == LicenceFailure.Incomplete ? "licence.pasteUnreadable" : "licence.pasteInvalid";
             }
 
             return "licence.invalid";

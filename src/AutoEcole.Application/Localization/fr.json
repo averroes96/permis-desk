@@ -1286,8 +1286,8 @@
   "licence.copied": "Copié",
   "licence.saveFile": "Enregistrer dans un fichier…",
   "licence.saved": "Identifiant enregistré.",
-  "licence.step2": "Importez le fichier reçu",
-  "licence.step2Hint": "Un fichier .aem, souvent sur une clé USB. Il est vérifié tout de suite.",
+  "licence.step2": "Activez la licence reçue",
+  "licence.step2Hint": "Un fichier .aem, souvent sur une clé USB, ou son texte collé plus bas. Elle est vérifiée tout de suite.",
   "licence.choose": "Choisir le fichier de licence…",
   "licence.continue": "Continuer",
   "licence.footer": "Rien n'est envoyé sur Internet. Un changement d'ordinateur demande un nouveau fichier au fournisseur.",
@@ -1299,5 +1299,16 @@
   "licence.activatedText": "{0} · licence pour cet ordinateur.",
   "lock.explain": "Après {0} minutes sans activité, l'écran se cache. Votre travail est resté où il était.",
   "licence.developmentBuild": "Version de développement : elle accepte aussi les licences de test.",
-  "pdf.statement.programme": "Prix de la formation (théorie et pratique)"
+  "pdf.statement.programme": "Prix de la formation (théorie et pratique)",
+  "licence.or": "ou",
+  "licence.pasteTitle": "Collez le texte de la licence",
+  "licence.pasteHint": "Il commence par AEM-LICENCE-1 et compte trois lignes. Copiez-le en entier, depuis le message ou le fichier reçu.",
+  "licence.paste": "Coller",
+  "licence.activate": "Activer la licence",
+  "licence.pasteEmpty": "Collez d'abord le texte de la licence",
+  "licence.next.pasteEmpty": "Copiez le texte reçu, puis cliquez sur « Coller » ou appuyez sur Ctrl+V dans la zone de texte.",
+  "licence.pasteUnreadable": "Ce texte n'est pas une licence lisible",
+  "licence.next.pasteUnreadable": "Collez le texte en entier, de la ligne AEM-LICENCE-1 jusqu'à la dernière ligne.",
+  "licence.pasteInvalid": "Cette licence est refusée",
+  "licence.next.pasteInvalid": "Elle a été modifiée ou ne vient pas du fournisseur. Demandez-lui une nouvelle licence."
 }

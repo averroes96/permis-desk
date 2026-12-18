@@ -135,6 +135,11 @@ namespace AutoEcole.Desktop
             LicenceImportTitle.Text = _catalog.Get("licence.step2");
             LicenceImportHint.Text = _catalog.Get("licence.step2Hint");
             LicenceImportButton.Content = _catalog.Get("licence.choose");
+            LicenceOrText.Text = Caps("licence.or");
+            LicencePasteTitle.Text = _catalog.Get("licence.pasteTitle");
+            LicencePasteHint.Text = _catalog.Get("licence.pasteHint");
+            LicencePasteButton.Content = _catalog.Get("licence.paste");
+            LicenceActivateButton.Content = Caps("licence.activate");
             LicenceContinueButton.Content = Caps("licence.continue");
             LicenceFooter.Text = _catalog.Get("licence.footer") + (LicenceKey.IsDevelopment ? " " + _catalog.Get("licence.developmentBuild") : "");
 
@@ -906,7 +911,7 @@ namespace AutoEcole.Desktop
         private void ShowLicenceStatus(string errorKey)
         {
             var key = string.IsNullOrEmpty(errorKey) ? "licence.missing" : errorKey;
-            var missing = key == "licence.missing";
+            var missing = key == "licence.missing" || key == "licence.pasteEmpty";
             var colour = Themed(missing ? "Brush.Warning" : "Brush.Danger");
             LicenceStatusBox.BorderBrush = colour;
             LicenceStatusTriangle.Stroke = colour;
@@ -918,6 +923,9 @@ namespace AutoEcole.Desktop
             LicenceError.Text = _catalog.Get(key == "licence.missing" ? "licence.next.missing"
                 : key == "licence.wrongMachine" ? "licence.next.machine"
                 : key == "licence.fingerprintUnavailable" ? "licence.next.fingerprint"
+                : key == "licence.pasteEmpty" ? "licence.next.pasteEmpty"
+                : key == "licence.pasteUnreadable" ? "licence.next.pasteUnreadable"
+                : key == "licence.pasteInvalid" ? "licence.next.pasteInvalid"
                 : "licence.next.invalid");
             LicenceContinueButton.Visibility = Visibility.Collapsed;
             LicenceSteps.Visibility = Visibility.Visible;
@@ -936,6 +944,32 @@ namespace AutoEcole.Desktop
             LicenceError.Text = string.Format(CultureInfo.InvariantCulture, _catalog.Get("licence.activatedText"), decision.LicenseeName);
             LicenceContinueButton.Visibility = Visibility.Visible;
             LicenceSteps.Visibility = Visibility.Collapsed;
+        }
+
+        /// <summary>Puts what is on the clipboard in the box, ready to be activated.</summary>
+        private void LicencePasteButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (Clipboard.ContainsText())
+                {
+                    LicenceTextBox.Text = Clipboard.GetText();
+                    LicenceTextBox.CaretIndex = LicenceTextBox.Text.Length;
+                    LicenceTextBox.Focus();
+                    return;
+                }
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                // The clipboard is held by another program: Ctrl+V in the box still works.
+            }
+
+            ShowLicenceStatus("licence.pasteEmpty");
+        }
+
+        private void LicenceActivateButton_Click(object sender, RoutedEventArgs e)
+        {
+            ActivateLicence(LicenceTextBox.Text, true);
         }
 
         private void LicenceContinueButton_Click(object sender, RoutedEventArgs e)
