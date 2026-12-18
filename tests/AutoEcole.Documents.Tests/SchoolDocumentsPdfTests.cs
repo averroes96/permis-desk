@@ -90,7 +90,8 @@ public class SchoolDocumentsPdfTests
             new LedgerRow { PublicCode = "TR-302", Kind = LedgerKinds.Reversal, AmountMinor = 500000, Effect = "decrease_balance", OccurredOn = "2026-10-12", ReversesCode = "TR-298", Notes = "saisie en double" },
             new LedgerRow { PublicCode = "TR-377", Kind = LedgerKinds.Payment, AmountMinor = 1000000, Effect = "decrease_balance", OccurredOn = "2026-11-20", MethodLabelFr = "Virement", MethodLabelAr = "تحويل", ReceiptNumber = "REC-377", ExternalReference = "0017745" }
         };
-        StatementRules.Fill(form, rows, language);
+        // The programme price comes first; the hand-made "training_package" charge is already in it and is left out.
+        StatementRules.Fill(form, rows, language, 4500000, "2026-10-12");
         return form;
     }
 
@@ -197,7 +198,8 @@ public class SchoolDocumentsPdfTests
     public void A_statement_prints_with_its_running_balance(string language)
     {
         var form = Statement(language);
-        Assert.Equal(new long[] { 500000, 5000000, 4500000, 4000000, 3500000, 2500000 }, form.Lines.Select(line => line.BalanceMinor));
+        Assert.Equal(new long[] { 4500000, 5000000, 4500000, 4000000, 3500000, 2500000 }, form.Lines.Select(line => line.BalanceMinor));
+        Assert.Equal(StatementRules.ProgrammeLine, form.Lines[0].Kind);
         Assert.Equal(4500000, form.ChargedMinor);
         Assert.Equal(500000, form.DiscountMinor);
         Assert.Equal(1500000, form.PaidMinor);

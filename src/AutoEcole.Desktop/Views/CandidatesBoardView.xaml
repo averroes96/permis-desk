@@ -264,7 +264,7 @@
                                             <ColumnDefinition Width="130" />
                                             <ColumnDefinition Width="300" />
                                         </Grid.ColumnDefinitions>
-                                        <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CanSelect, Converter={StaticResource Visible}}" />
+                                        <CheckBox local:Gate.Requires="exams.manage" IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CanSelect, Converter={StaticResource Visible}}" />
                                         <Button Grid.Column="1" Style="{StaticResource NameLink}" Command="{Binding OpenCommand}" Margin="8,0" HorizontalAlignment="Left">
                                             <StackPanel Orientation="Horizontal">
                                                 <Border Width="36" Height="36" CornerRadius="6" Background="{StaticResource Brush.Primary}" VerticalAlignment="Center">

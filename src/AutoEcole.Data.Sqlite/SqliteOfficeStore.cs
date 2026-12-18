@@ -53,14 +53,12 @@ SELECT COALESCE((SELECT SUM(amount_minor) FROM financial_transactions WHERE kind
                  JOIN financial_transactions p ON p.id = r.reverses_transaction_id
                  WHERE r.kind = 'reversal' AND p.kind = 'payment' AND r.occurred_on >= $monthStart AND r.occurred_on < $nextMonth), 0);", new { monthStart, nextMonth }),
                     OutstandingMinor = connection.ExecuteScalar<long>(@"
-SELECT COALESCE(SUM(balance), 0) FROM (
-    SELECT CASE WHEN SUM(CASE WHEN effect = 'increase_balance' THEN amount_minor ELSE -amount_minor END) > 0
-                THEN SUM(CASE WHEN effect = 'increase_balance' THEN amount_minor ELSE -amount_minor END)
-                ELSE 0 END AS balance
-    FROM financial_transactions
-    WHERE enrolment_id IS NOT NULL
-    GROUP BY enrolment_id
-);"),
+SELECT COALESCE(SUM(b.balance_minor), 0)
+FROM enrolment_balances b
+JOIN enrolments e ON e.id = b.enrolment_id
+JOIN candidates c ON c.id = e.candidate_id
+WHERE b.balance_minor > 0 AND c.status = 'active'
+  AND e.status IN ('draft', 'active', 'training_complete', 'exam_ready', 'suspended');"),
                     VehicleReminders = (int)connection.ExecuteScalar<long>(@"
 SELECT COUNT(*) FROM vehicles
 WHERE (insurance_expires_on IS NOT NULL AND insurance_expires_on <= $limit)
@@ -117,7 +115,9 @@ WHERE t.id = $id;", new { id = transactionId });
                 // The account as it stood when this entry was recorded, so a reprint shows the same figures.
                 // Signs follow the effect, so reversals count against what they cancel.
                 var position = connection.QuerySingle<PositionRow>(@"
-SELECT COALESCE(SUM(CASE WHEN COALESCE(o.kind, t.kind) IN ('charge', 'discount')
+SELECT (SELECT p.theory_price_minor + p.practical_price_minor FROM enrolments e JOIN training_programmes p ON p.id = e.programme_id WHERE e.id = $enrolmentId)
+     + COALESCE(SUM(CASE WHEN COALESCE(o.kind, t.kind) IN ('charge', 'discount')
+                          AND COALESCE(o.charge_code, t.charge_code, '') NOT IN ('theory_training', 'practical_training', 'training_package')
                          THEN CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END ELSE 0 END), 0) AS Due,
        COALESCE(SUM(CASE WHEN COALESCE(o.kind, t.kind) IN ('payment', 'refund') AND t.id <> $id
                          THEN CASE WHEN t.effect = 'decrease_balance' THEN t.amount_minor ELSE -t.amount_minor END ELSE 0 END), 0) AS PaidBefore
@@ -127,9 +127,7 @@ WHERE t.enrolment_id = $enrolmentId
   AND (t.created_at < $createdAt OR (t.created_at = $createdAt AND t.public_code <= $code));",
                     new { id = transactionId, enrolmentId = row.EnrolmentId, createdAt = row.CreatedAt, code = row.PublicCode });
                 var signed = row.Kind == "refund" ? -row.AmountMinor : row.AmountMinor;
-                var balance = connection.ExecuteScalar<long>(@"
-SELECT COALESCE(SUM(CASE WHEN effect = 'increase_balance' THEN amount_minor ELSE -amount_minor END), 0)
-FROM financial_transactions WHERE enrolment_id = $enrolmentId;", new { enrolmentId = row.EnrolmentId });
+                var balance = EnrolmentBalances.Read(connection, null, row.EnrolmentId).BalanceMinor;
                 return new ReceiptFacts
                 {
                     TransactionId = row.TransactionId,

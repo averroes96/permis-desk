@@ -34,8 +34,19 @@ namespace AutoEcole.Application
         public const string TheoryTraining = "theory_training";
         public const string PracticalTraining = "practical_training";
 
-        /// <summary>In the order a charge's type is offered: the programme's two parts first.</summary>
+        /// <summary>Every code a ledger line may carry, older ones included.</summary>
         public static readonly string[] All = { TheoryTraining, PracticalTraining, "extra_lesson", "registration_fee", "training_package", "other" };
+
+        /// <summary>
+        /// What can still be charged by hand. The programme's parts are not: the programme price is owed by itself, so a
+        /// charge for a part would count it twice (and such charges are left out of the balance).
+        /// </summary>
+        public static readonly string[] Offered = { "extra_lesson", "registration_fee", "other" };
+
+        public static bool IsProgrammePart(string code)
+        {
+            return code == TheoryTraining || code == PracticalTraining || code == "training_package";
+        }
 
         public static bool Known(string code)
         {
@@ -132,6 +143,9 @@ namespace AutoEcole.Application
         /// <summary>For a reversal: the kind and payment method of the entry it cancels.</summary>
         public string ReversesKind { get; set; } = "";
 
+        /// <summary>For a reversal: the charge code of the line it cancels.</summary>
+        public string ReversesChargeCode { get; set; } = "";
+
         public string ReversesMethodLabelFr { get; set; } = "";
 
         public string ReversesMethodLabelAr { get; set; } = "";
@@ -158,19 +172,28 @@ namespace AutoEcole.Application
         public List<KeyValuePair<string, long>> ByMethod { get; set; } = new List<KeyValuePair<string, long>>();
     }
 
-    /// <summary>What an enrolment owes: charges less discounts, what was paid, and the difference.</summary>
-    public sealed class AccountTotals
-    {
-        public long DueMinor { get; set; }
 
+    /// <summary>
+    /// What an enrolment owes: the price of its programme (theory and practical, as published in the version it enrolled
+    /// on), plus the other charges, less discounts and what was paid. Charges for the programme's own parts are not added
+    /// again. The figures come from the database view enrolment_balances.
+    /// </summary>
+    public sealed class LedgerStatement
+    {
+        public long ProgrammeMinor { get; set; }
+
+        /// <summary>Charges other than the programme's parts: extra lessons, registration fee, other.</summary>
+        public long ExtraMinor { get; set; }
+
+        public long DiscountMinor { get; set; }
+
+        /// <summary>Payments less refunds.</summary>
         public long PaidMinor { get; set; }
 
         public long BalanceMinor { get; set; }
-    }
 
-    public sealed class LedgerStatement
-    {
-        public long BalanceMinor { get; set; }
+        /// <summary>Programme price and other charges, less discounts.</summary>
+        public long DueMinor => ProgrammeMinor + ExtraMinor - DiscountMinor;
     }
 
     public sealed class LedgerSaveResult
@@ -200,26 +223,8 @@ namespace AutoEcole.Application
         /// <summary>Open enrolments that still owe money, with how long.</summary>
         IReadOnlyList<OpenBalance> OpenBalances();
 
-        /// <summary>The prices of the current programme of the enrolment's category.</summary>
-        ProgrammePrices Prices(string enrolmentId);
     }
 
-    /// <summary>What the school charges for a programme's two parts, in centimes (0: no price set).</summary>
-    public sealed class ProgrammePrices
-    {
-        public long TheoryMinor { get; set; }
-
-        public long PracticalMinor { get; set; }
-
-        /// <summary>The price to suggest for a charge of this type; 0 when there is none.</summary>
-        public long For(string chargeCode)
-        {
-            return chargeCode == ChargeCodes.TheoryTraining ? TheoryMinor
-                : chargeCode == ChargeCodes.PracticalTraining ? PracticalMinor
-                : chargeCode == "training_package" ? TheoryMinor + PracticalMinor
-                : 0;
-        }
-    }
 
     public static class LedgerRules
     {
@@ -297,24 +302,6 @@ namespace AutoEcole.Application
             return summary;
         }
 
-        /// <summary>Due (charges less discounts), paid (payments less refunds) and balance of one enrolment's lines.</summary>
-        public static AccountTotals Totals(IEnumerable<LedgerRow> rows)
-        {
-            var totals = new AccountTotals();
-            foreach (var row in rows)
-            {
-                var signed = row.Effect == "increase_balance" ? row.AmountMinor : -row.AmountMinor;
-                totals.BalanceMinor += signed;
-                var cash = CashIn(row);
-                if (cash != null)
-                {
-                    totals.PaidMinor += cash.Value;
-                }
-            }
-
-            totals.DueMinor = totals.BalanceMinor + totals.PaidMinor;
-            return totals;
-        }
 
         public static IReadOnlyList<string> Validate(LedgerDraft draft)
         {
@@ -443,10 +430,6 @@ namespace AutoEcole.Application
             return _store.OpenBalances();
         }
 
-        public ProgrammePrices Prices(string enrolmentId)
-        {
-            return string.IsNullOrEmpty(enrolmentId) ? new ProgrammePrices() : _store.Prices(enrolmentId);
-        }
 
         public LedgerSaveResult Post(LedgerDraft draft, Guid userId, string savedAt)
         {

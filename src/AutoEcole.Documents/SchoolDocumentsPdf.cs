@@ -1114,6 +1114,8 @@ namespace AutoEcole.Documents
         {
             switch (line.Kind)
             {
+                case StatementRules.ProgrammeLine:
+                    return text.Get("pdf.statement.programme");
                 case LedgerKinds.Charge:
                     return text.Get("ledger.charge." + (ChargeCodes.Known(line.ChargeCode) ? line.ChargeCode : "other"));
                 case LedgerKinds.Reversal:

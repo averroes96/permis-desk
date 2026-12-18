@@ -59,14 +59,11 @@ ORDER BY COALESCE(d.submitted_on, ''), c.family_name, c.given_name;").ToList();
 
                 snapshot.Balances = connection.Query<OpenBalance>(@"
 SELECT c.id AS CandidateId, e.id AS EnrolmentId, c.family_name AS FamilyName, c.given_name AS GivenName,
-       SUM(CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END) AS BalanceMinor,
-       COALESCE(MIN(CASE WHEN t.kind = 'charge' THEN t.occurred_on END), MIN(t.occurred_on)) AS OwedSince
-FROM financial_transactions t
-JOIN enrolments e ON e.id = t.enrolment_id
+       b.balance_minor AS BalanceMinor, substr(e.registered_on, 1, 10) AS OwedSince
+FROM enrolment_balances b
+JOIN enrolments e ON e.id = b.enrolment_id
 JOIN candidates c ON c.id = e.candidate_id
-WHERE " + OpenEnrolment + @"
-GROUP BY e.id
-HAVING SUM(CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END) > 0;").ToList();
+WHERE " + OpenEnrolment + @" AND b.balance_minor > 0;").ToList();
 
                 snapshot.VehicleDeadlines = connection.Query<VehicleDeadline>(@"
 SELECT id AS VehicleId, brand AS Brand, model AS Model, registration_number AS RegistrationNumber, 'insurance' AS Kind, insurance_expires_on AS DueOn

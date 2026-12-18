@@ -55,7 +55,7 @@ namespace AutoEcole.Desktop
             _paths = paths;
             _store = new SqliteSchoolStore(paths.DatabaseFile);
             _signIn = new SignInService(_store);
-            _verifier = new RsaLicenceVerifier(DevelopmentLicenceKey.Load());
+            _verifier = new RsaLicenceVerifier(LicenceKey.Load());
             _activation = new LicenceActivationService(_verifier, new SqliteLicenceStore(paths.DatabaseFile));
             _programmes = new SqliteProgrammeStore(paths.DatabaseFile);
             _programmeEditor = new ProgrammeEditor(_programmes);
@@ -142,10 +142,7 @@ namespace AutoEcole.Desktop
             edit.Notify += (sender, text) => ShowToastText(text);
             edit.Saved += (sender, args) => ReloadCandidate();
             _candidateFile = new ViewModels.CandidateFileViewModel(_localizer, _journey, dossier, newCandidate, edit, _exams, _ledger, _lessons, () => _session?.UserId,
-                relative => Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar)))
-            {
-                Confirm = message => MessageBox.Show(this, message, _catalog.Get("ledger.open"), MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK
-            };
+                relative => Path.Combine(paths.Root, relative.Replace('/', Path.DirectorySeparatorChar)));
             _candidateFile.Notify += (sender, text) => ShowToastText(text);
             _candidateFile.Changed += (sender, args) => ReloadCandidate();
             _candidateFile.BackRequested += (sender, args) => ShowCandidateBoard();
@@ -160,6 +157,8 @@ namespace AutoEcole.Desktop
             };
             _candidateFile.PayDialogRequested += (sender, args) =>
                 new Views.PaymentWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
+            _candidateFile.ReverseDialogRequested += (sender, args) =>
+                new Views.ReverseWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
             _today = new ViewModels.TodayViewModel(_localizer, new TodayEditor(new SqliteTodayStore(paths.DatabaseFile)), _lessons,
                 new SqliteCandidateBoardStore(paths.DatabaseFile), () => _session?.DisplayName ?? "");
             _today.NewCandidateRequested += (sender, args) => StartNewCandidate();

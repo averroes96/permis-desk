@@ -10,6 +10,8 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
+      <!-- The road sign mark: the program's icon in Explorer, the taskbar and the shortcuts (tools\make-icon.py draws it). -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
@@ -29,10 +31,27 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+  <!--
+    The public key that licences are checked against. A Release build (what the installer ships) takes the school
+    product key from Licensing\licence-public.json and refuses to build without it; a Debug build takes the development
+    key of tests\keys, whose private half is in the repository and must never sign a real licence.
+    See docs\licence-keys.md.
+  -->
+  <PropertyGroup>
+    <LicencePublicKey Condition="'$(Configuration)' == 'Release'">Licensing\licence-public.json</LicencePublicKey>
+    <LicencePublicKey Condition="'$(Configuration)' != 'Release'">..\..\tests\keys\dev-licence-public.json</LicencePublicKey>
+    <DefineConstants Condition="'$(Configuration)' != 'Release'">$(DefineConstants);DEVELOPMENT_LICENCE_KEY</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="..\..\tests\keys\dev-licence-public.json">
-      <LogicalName>AutoEcole.Desktop.dev-licence-public.json</LogicalName>
+    <EmbeddedResource Include="$(LicencePublicKey)">
+      <LogicalName>AutoEcole.Desktop.licence-public.json</LogicalName>
     </EmbeddedResource>
+  </ItemGroup>
+  <Target Name="RequireProductLicenceKey" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release' And !Exists('$(LicencePublicKey)')">
+    <Error Text="Release build without the product licence key: $(MSBuildProjectDirectory)\$(LicencePublicKey) is missing. Generate the key pair outside the repository and copy its public half there (docs\licence-keys.md). The development key is never shipped." />
+  </Target>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AutoEcole.Application\AutoEcole.Application.csproj" />

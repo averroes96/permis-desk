@@ -51,7 +51,8 @@ public class CandidateBoardStoreTests
         Assert.Equal("F", failingRow.Sex);
         Assert.True(CandidateBoardRules.IsReady(failingRow));
         Assert.Equal(1, incompleteRow.MissingDocuments);
-        Assert.Equal(4500000, incompleteRow.BalanceMinor);
+        // The programme's price (10 000 + 24 000 DA); a charge for the training package is already in it.
+        Assert.Equal(3400000, incompleteRow.BalanceMinor);
         Assert.All(rows, row => Assert.Equal(Phases.Code, row.Phase));
 
         Assert.Equal(new[] { failing }, CandidateBoardRules.Visible(rows, Phases.Code, BoardFilters.Ready, "").Select(row => row.EnrolmentId));

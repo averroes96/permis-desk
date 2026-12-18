@@ -38,7 +38,7 @@ public class UpgradeStoreTests
         migrator.MigrateUp();
 
         using var after = SqliteSession.Open(paths.DatabaseFile);
-        Assert.Equal("9", after.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'app.schema_version';"));
+        Assert.Equal("10", after.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'app.schema_version';"));
         Assert.Equal("Benali", after.ExecuteScalar<string>("SELECT family_name FROM candidates WHERE id = $id;", new { id = candidateId }));
         Assert.Equal(1, after.ExecuteScalar<long>("SELECT COUNT(*) FROM enrolments WHERE id = $id;", new { id = enrolmentId }));
         Assert.Equal(50000, after.ExecuteScalar<long>("SELECT amount_minor FROM financial_transactions;"));

@@ -18,6 +18,12 @@ public class TodayStoreTests
 
         // Benali owes 45 000 DA since 1 November and paid 5 000 today; a second payment today was cancelled.
         var benali = ExamStoreTests.Enrol(candidates, userId, "Benali");
+        // Enrolled on 1 November: the programme's price is owed from then.
+        using (var connection = SqliteSession.Open(database))
+        {
+            connection.Execute("UPDATE enrolments SET registered_on = '2026-11-01' WHERE id = $id;", new { id = benali });
+        }
+
         Post(ledger, userId, benali, LedgerKinds.Charge, 4500000, "01/11/2026", chargeCode: "training_package");
         Post(ledger, userId, benali, LedgerKinds.Payment, 500000, "14/12/2026", cash);
         var cancelled = Post(ledger, userId, benali, LedgerKinds.Payment, 200000, "14/12/2026", cash);
@@ -53,7 +59,8 @@ VALUES ('v1', '67890-119-31', 'Peugeot', '208', 'car', 'manual', '2026-12-26', '
         Assert.Equal(2, snapshot.Balances.Count);
         var late = Assert.Single(TodayRules.Overdue(snapshot.Balances, Today));
         Assert.Equal("Benali", late.FamilyName);
-        Assert.Equal(4000000, late.BalanceMinor);
+        // 3 400 000 for the programme (the training package charge is in it), less the 500 000 paid.
+        Assert.Equal(2900000, late.BalanceMinor);
         Assert.Equal(43, TodayRules.DaysBetween(late.OwedSince, Today));
         var vehicle = Assert.Single(snapshot.VehicleDeadlines);
         Assert.Equal("insurance", vehicle.Kind);

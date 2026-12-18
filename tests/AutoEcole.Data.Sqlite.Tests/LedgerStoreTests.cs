@@ -19,7 +19,8 @@ public class LedgerStoreTests
         Post(editor, enrolmentId, LedgerKinds.Payment, "", 40000, cash, userId);
         Post(editor, enrolmentId, LedgerKinds.Refund, "", 5000, cash, userId);
 
-        Assert.Equal(45000, editor.Statement(enrolmentId).BalanceMinor);
+        // The programme price of 3 400 000 plus the registration fee, less the discount, payments and refund.
+        Assert.Equal(3400000 + 45000, editor.Statement(enrolmentId).BalanceMinor);
         Assert.Equal(5, editor.Entries(enrolmentId).Count);
         Assert.All(editor.Entries(enrolmentId), row => Assert.Equal("DZD", row.CurrencyCode));
         Assert.StartsWith("TR-", editor.Entries(enrolmentId)[0].PublicCode);
@@ -120,10 +121,13 @@ public class LedgerStoreTests
         Assert.Equal(7, week.Count);
         Assert.Equal("2026-12-01", week[week.Count - 1].OccurredOn);
 
-        var totals = LedgerRules.Totals(editor.Entries(enrolmentId));
-        Assert.Equal(4500000 - 300000, totals.DueMinor);
+        // The programme price (10 000 + 24 000 DA) is owed; the hand-made "training_package" charge is not counted again.
+        var totals = editor.Statement(enrolmentId);
+        Assert.Equal(3400000, totals.ProgrammeMinor);
+        Assert.Equal(0, totals.ExtraMinor);
+        Assert.Equal(3400000 - 300000, totals.DueMinor);
         Assert.Equal(1000000 - 200000 + 50000, totals.PaidMinor);
-        Assert.Equal(editor.Statement(enrolmentId).BalanceMinor, totals.BalanceMinor);
+        Assert.Equal(3400000 - 300000 - 850000, totals.BalanceMinor);
 
         var balance = Assert.Single(editor.OpenBalances());
         Assert.Equal(totals.BalanceMinor, balance.BalanceMinor);

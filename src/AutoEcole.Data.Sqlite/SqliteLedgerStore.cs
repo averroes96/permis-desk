@@ -77,29 +77,14 @@ ORDER BY code;").ToList();
                 return connection.Query<OpenBalance>(@"
 SELECT c.id AS CandidateId, e.id AS EnrolmentId, c.family_name AS FamilyName, c.given_name AS GivenName,
        e.public_code AS EnrolmentCode, cat.code AS CategoryCode,
-       SUM(CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END) AS BalanceMinor,
-       COALESCE(MIN(CASE WHEN t.kind = 'charge' THEN t.occurred_on END), MIN(t.occurred_on)) AS OwedSince
-FROM financial_transactions t
-JOIN enrolments e ON e.id = t.enrolment_id
+       b.balance_minor AS BalanceMinor, substr(e.registered_on, 1, 10) AS OwedSince
+FROM enrolment_balances b
+JOIN enrolments e ON e.id = b.enrolment_id
 JOIN candidates c ON c.id = e.candidate_id
 JOIN licence_categories cat ON cat.id = e.category_id
 WHERE e.status IN ('draft', 'active', 'training_complete', 'exam_ready', 'suspended') AND c.status = 'active'
-GROUP BY e.id
-HAVING SUM(CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END) > 0
-ORDER BY OwedSince, c.family_name;").ToList();
-            }
-        }
-
-        public ProgrammePrices Prices(string enrolmentId)
-        {
-            using (var connection = SqliteSession.Open(_databaseFile))
-            {
-                // The prices in force today: the current version of the enrolment's category, not the version it enrolled on.
-                return connection.QuerySingleOrDefault<ProgrammePrices>(@"
-SELECT p.theory_price_minor AS TheoryMinor, p.practical_price_minor AS PracticalMinor
-FROM enrolments e
-JOIN training_programmes p ON p.category_id = e.category_id AND p.is_current = 1
-WHERE e.id = $enrolmentId;", new { enrolmentId }) ?? new ProgrammePrices();
+  AND b.balance_minor > 0
+ORDER BY e.registered_on, c.family_name;").ToList();
             }
         }
 
@@ -107,11 +92,7 @@ WHERE e.id = $enrolmentId;", new { enrolmentId }) ?? new ProgrammePrices();
         {
             using (var connection = SqliteSession.Open(_databaseFile))
             {
-                var balance = connection.ExecuteScalar<long>(@"
-SELECT COALESCE(SUM(CASE WHEN effect = 'increase_balance' THEN amount_minor ELSE -amount_minor END), 0)
-FROM financial_transactions
-WHERE enrolment_id = $enrolmentId;", new { enrolmentId });
-                return new LedgerStatement { BalanceMinor = balance };
+                return EnrolmentBalances.Read(connection, null, enrolmentId);
             }
         }
 
@@ -251,7 +232,7 @@ SELECT t.id AS Id, t.public_code AS PublicCode, COALESCE(t.enrolment_id, '') AS 
        COALESCE(c.id, '') AS CandidateId, COALESCE(c.family_name, '') AS FamilyName, COALESCE(c.given_name, '') AS GivenName,
        COALESCE(c.arabic_family_name, '') AS ArabicFamilyName, COALESCE(c.arabic_given_name, '') AS ArabicGivenName,
        COALESCE(e.public_code, '') AS EnrolmentCode, COALESCE(cat.code, '') AS CategoryCode,
-       COALESCE(o.kind, '') AS ReversesKind,
+       COALESCE(o.kind, '') AS ReversesKind, COALESCE(o.charge_code, '') AS ReversesChargeCode,
        COALESCE(om.label_fr, '') AS ReversesMethodLabelFr, COALESCE(om.label_ar, '') AS ReversesMethodLabelAr,
        t.created_at AS CreatedAt
 FROM financial_transactions t
@@ -293,6 +274,7 @@ LEFT JOIN licence_categories cat ON cat.id = e.category_id";
                 EnrolmentCode = row.EnrolmentCode,
                 CategoryCode = row.CategoryCode,
                 ReversesKind = row.ReversesKind,
+                ReversesChargeCode = row.ReversesChargeCode,
                 ReversesMethodLabelFr = row.ReversesMethodLabelFr,
                 ReversesMethodLabelAr = row.ReversesMethodLabelAr,
                 CreatedAt = row.CreatedAt
@@ -370,6 +352,8 @@ LEFT JOIN licence_categories cat ON cat.id = e.category_id";
             public string CategoryCode { get; set; } = "";
 
             public string ReversesKind { get; set; } = "";
+
+            public string ReversesChargeCode { get; set; } = "";
 
             public string ReversesMethodLabelFr { get; set; } = "";
 

@@ -18,8 +18,7 @@ SELECT e.id AS EnrolmentId, c.id AS CandidateId, c.public_code AS PublicCode,
        (SELECT COUNT(*) FROM candidate_documents d
         JOIN candidate_document_requirements r ON r.document_id = d.id
         WHERE d.enrolment_id = e.id AND r.is_mandatory = 1 AND d.status <> 'validated') AS MissingDocuments,
-       COALESCE((SELECT SUM(CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END)
-                 FROM financial_transactions t WHERE t.enrolment_id = e.id), 0) AS BalanceMinor,
+       COALESCE((SELECT b.balance_minor FROM enrolment_balances b WHERE b.enrolment_id = e.id), 0) AS BalanceMinor,
        COALESCE(pending.id, '') AS PendingExaminationId, COALESCE(pending.exam_on, '') AS PendingExamOn,
        COALESCE((SELECT MIN(x.exam_on) FROM examinations x
                  WHERE x.enrolment_id = e.id AND x.exam_type = 'circulation' AND x.result = 'passed'), '') AS LicensedOn
