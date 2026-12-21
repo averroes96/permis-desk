@@ -114,7 +114,9 @@ Each school document exists in French and Arabic, whatever the language of the s
 Official forms are the exception. The application also fills two forms of the administration, laid out like the originals so the school can hand them in:
 
 - Model 01 (النموذج رقم 01), the list of candidates of an exam session, printed from the session in Examens.
-- Annex 04 (ملحق رقم 04), the candidate's training card, printed from the candidate's file.
+- Annex 04 (ملحق رقم 04), the candidate's training card, printed from the candidate's file. Two things in it are the school's to decide:
+  - The date "registered at the school" is typed on the enrolment card (Dossier and Parcours, beside the delegation file). Left empty, it is the day the candidate's file was created. It is not the enrolment's own `registered_on`, which balances, receipts and the board keep using.
+  - The history table (practical lessons, exams, examiner remarks) and the instructor's name are filled from the app, or left empty for handwriting when Paramètres › Examens says so (`forms.training_card_from_app`, on by default). The candidate's identity, the registration date and the delegation file stay filled either way.
 
 They are in Arabic, as the originals, and carry no "internal document" footer. They are written under `Documents\Officiels`.
 

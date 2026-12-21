@@ -478,6 +478,18 @@
                                         <local:DateField Value="{Binding DelegationDate, UpdateSourceTrigger=PropertyChanged}" />
                                     </StackPanel>
                                 </Grid>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Field}" Text="{Binding L[dossier.schoolRegisteredOn]}" />
+                                        <local:DateField Value="{Binding SchoolRegisteredDate, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding SchoolRegisteredHint}" FontSize="12" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Bottom" TextWrapping="Wrap" />
+                                </Grid>
                                 <DockPanel Margin="0,8,0,0">
                                     <Button local:Gate.Requires="candidates.write" DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Margin="0" Command="{Binding SaveDelegationCommand}" Content="{Binding L[candidate.save]}" />
                                     <TextBlock Text="{Binding L[dossier.delegationHint]}" FontSize="12" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" TextWrapping="Wrap" />

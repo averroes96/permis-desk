@@ -117,6 +117,7 @@ Keys in use:
 | `exam.default_centre` | The exam centre a new session starts with (Paramètres › Examens). Empty means the centre of the session shown |
 | `backup.failed_at`, `backup.failure` | When the last backup failed and why (`backup.failure.folder` or `backup.failure.other`). Both empty once a backup works again. The home screen and Paramètres › Sauvegarde show them |
 | `exam.require_paid` | `1` when every exam needs the account settled first. The circulation exam always does, whatever this says: no licence without full payment. Absent means `0` |
+| `forms.training_card_from_app` | `0` when the school writes the Annex 04 history by hand: the lessons, exams and instructor are then printed empty (Paramètres › Examens). Absent or `1` means the app fills them |
 | `app.schema_version` | The last migration applied, kept in step by each migration since migration 3 |
 
 ### number_sequences
@@ -273,6 +274,7 @@ Archiving hides the person from the default list. It does not delete enrolments 
 | phase | `code`, `manoeuvres`, `circulation` or `licensed`. Not null, default `code`. Added by migration 4 |
 | delegation_file_number | Nullable. The number the delegation gives the candidate's file (رقم التسجيل), printed on Model 01 and Annex 04 |
 | delegation_filed_on | Nullable date the file was deposited at the delegation |
+| school_registered_on | Nullable date (yyyy-MM-dd), added by migration 12. The "registered at the school" date printed on Annex 04, typed by the manager. Empty means the day the candidate's file was created (`candidates.created_at`). `registered_on` is unrelated and unchanged |
 | notes | |
 | created_at, updated_at | |
 
@@ -657,10 +659,11 @@ Migrations are FluentMigrator classes in `src/AutoEcole.Data.Sqlite/Migrations`:
 | 9 | `ProgrammePrices` | Adds `training_programmes.theory_price_minor` and `practical_price_minor` |
 | 10 | `ProgrammeBalances` | Creates the `enrolment_balances` view |
 | 11 | `CoursePrices` | Creates `enrolment_prices` (append-only) and replaces the `enrolment_balances` view with one that reads the agreed price |
+| 12 | `SchoolRegistrationDate` | Adds `enrolments.school_registered_on`, the Annex 04 registration date |
 
-- Migrations 3 to 11 also set `app.schema_version`.
+- Migrations 3 to 12 also set `app.schema_version`.
 - Each migration has a `Down` that reverses it.
-- Migrations 4 to 11 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
+- Migrations 4 to 12 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
 - The `wilayas` table stays empty. No seed is planned while the official forms take wilaya names from code.
 - A migration that has been applied in any shared build is immutable.
 - Upgrade runs migrations after the pre-upgrade backup.

@@ -20,7 +20,7 @@ public class FoundationDatabaseTests
         using var connection = SqliteSession.Open(report.DatabaseFile);
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT MAX(Version) FROM VersionInfo;";
-        Assert.Equal(11L, command.ExecuteScalar());
+        Assert.Equal(12L, command.ExecuteScalar());
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class FoundationDatabaseTests
         using var connection = SqliteSession.Open(paths.DatabaseFile);
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM VersionInfo;";
-        Assert.Equal(11L, command.ExecuteScalar());
+        Assert.Equal(12L, command.ExecuteScalar());
     }
 
     [Fact]

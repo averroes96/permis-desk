@@ -137,6 +137,12 @@ namespace AutoEcole.Application
         /// <summary>yyyy-MM-dd: the day the enrolment was opened.</summary>
         public string RegisteredOn { get; set; } = "";
 
+        /// <summary>
+        /// yyyy-MM-dd typed by the manager: the "registered at the school" date of Annex 04. Empty means
+        /// the day the candidate's file was created (<see cref="CandidateFile.CreatedOn"/>).
+        /// </summary>
+        public string SchoolRegisteredOn { get; set; } = "";
+
         public List<EnrolmentDocument> Documents { get; set; } = new List<EnrolmentDocument>();
     }
 
@@ -172,6 +178,9 @@ namespace AutoEcole.Application
         public string Sex { get; set; } = "";
 
         public string Status { get; set; } = "";
+
+        /// <summary>yyyy-MM-dd: the day the candidate's file was created.</summary>
+        public string CreatedOn { get; set; } = "";
 
         public List<EnrolmentRecord> Enrolments { get; set; } = new List<EnrolmentRecord>();
 
@@ -314,6 +323,9 @@ namespace AutoEcole.Application
         int ExpireDue(string today, string savedAt);
 
         void SetDelegationFile(string enrolmentId, string fileNumber, string filedOn, string savedAt);
+
+        /// <summary>The Annex 04 "registered at the school" date (yyyy-MM-dd); empty goes back to the file's creation day.</summary>
+        void SetSchoolRegistration(string enrolmentId, string registeredOn, string savedAt);
     }
 
     public static class CandidateRules
@@ -648,20 +660,81 @@ namespace AutoEcole.Application
         public IReadOnlyList<string> SetDelegationFile(string enrolmentId, string fileNumber, string filedOn, string savedAt)
         {
             var number = (fileNumber ?? "").Trim();
-            var day = (filedOn ?? "").Trim();
-            var iso = "";
-            if (day.Length > 0)
+            if (!TryIsoDay(filedOn, out var iso))
             {
-                if (!DateTime.TryParseExact(day, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                {
-                    return new[] { "candidate.delegationDate" };
-                }
-
-                iso = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return new[] { "candidate.delegationDate" };
             }
 
             _store.SetDelegationFile(enrolmentId, number, iso, savedAt);
             return new string[0];
+        }
+
+        /// <summary>
+        /// Sets the Annex 04 "registered at the school" date (dd/MM/yyyy, not in the future). Empty goes back
+        /// to the day the candidate's file was created.
+        /// </summary>
+        public IReadOnlyList<string> SetSchoolRegistration(string enrolmentId, string registeredOn, string savedAt)
+        {
+            if (!TryIsoDay(registeredOn, out var iso) || IsAfter(iso, savedAt))
+            {
+                return new[] { "candidate.schoolRegisteredDate" };
+            }
+
+            _store.SetSchoolRegistration(enrolmentId, iso, savedAt);
+            return new string[0];
+        }
+
+        /// <summary>
+        /// The delegation file and the school registration date of the enrolment card, saved together: nothing
+        /// is written unless both dates are valid.
+        /// </summary>
+        public IReadOnlyList<string> SetEnrolmentDates(string enrolmentId, string fileNumber, string filedOn, string schoolRegisteredOn, string savedAt)
+        {
+            var errors = new List<string>();
+            if (!TryIsoDay(filedOn, out var filedIso))
+            {
+                errors.Add("candidate.delegationDate");
+            }
+
+            if (!TryIsoDay(schoolRegisteredOn, out var schoolIso) || IsAfter(schoolIso, savedAt))
+            {
+                errors.Add("candidate.schoolRegisteredDate");
+            }
+
+            if (errors.Count > 0)
+            {
+                return errors;
+            }
+
+            _store.SetDelegationFile(enrolmentId, (fileNumber ?? "").Trim(), filedIso, savedAt);
+            _store.SetSchoolRegistration(enrolmentId, schoolIso, savedAt);
+            return errors;
+        }
+
+        /// <summary>dd/MM/yyyy → yyyy-MM-dd; empty stays empty; anything else is refused.</summary>
+        private static bool TryIsoDay(string typed, out string iso)
+        {
+            iso = "";
+            var day = (typed ?? "").Trim();
+            if (day.Length == 0)
+            {
+                return true;
+            }
+
+            if (!DateTime.TryParseExact(day, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            {
+                return false;
+            }
+
+            iso = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return true;
+        }
+
+        private static bool IsAfter(string isoDay, string savedAt)
+        {
+            var stamp = savedAt ?? "";
+            var today = stamp.Length >= 10 ? stamp.Substring(0, 10) : "";
+            return isoDay.Length > 0 && today.Length > 0 && string.CompareOrdinal(isoDay, today) > 0;
         }
     }
 }

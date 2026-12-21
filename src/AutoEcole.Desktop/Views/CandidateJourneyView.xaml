@@ -350,12 +350,17 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <TextBlock FontSize="12" Text="{Binding DataContext.L[journey.delegation.number], RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,0,4" />
                                         <TextBox Grid.Row="1" Text="{Binding DelegationNumber, UpdateSourceTrigger=PropertyChanged}" />
                                         <TextBlock Grid.Column="2" FontSize="12" Text="{Binding DataContext.L[journey.delegation.date], RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,0,4" />
                                         <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding DelegationDate, UpdateSourceTrigger=PropertyChanged}" />
-                                        <Button local:Gate.Requires="candidates.write" Grid.Row="2" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding SaveDelegationCommand}" Content="{Binding DataContext.L[candidate.save], RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" FontSize="12" Text="{Binding DataContext.L[dossier.schoolRegisteredOn], RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,10,0,4" />
+                                        <TextBox Grid.Row="3" Text="{Binding SchoolRegisteredDate, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding SchoolRegisteredHint}" FontSize="12" Foreground="{StaticResource Brush.Muted}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <Button local:Gate.Requires="candidates.write" Grid.Row="4" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding SaveDelegationCommand}" Content="{Binding DataContext.L[candidate.save], RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                     </Grid>
                                 </StackPanel>
                             </Border>

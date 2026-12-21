@@ -397,6 +397,7 @@ namespace AutoEcole.Desktop.ViewModels
     {
         private readonly ExamSessionEditor _sessions;
         private bool _requirePaid;
+        private bool _trainingCardFromApp = true;
         private string _error = "";
 
         public ExamRulesSettingsViewModel(Localizer localizer, ExamSessionEditor sessions)
@@ -422,6 +423,13 @@ namespace AutoEcole.Desktop.ViewModels
             }
         }
 
+        /// <summary>Annex 04 history filled from the lessons and exams; off, it is printed empty for handwriting.</summary>
+        public bool TrainingCardFromApp
+        {
+            get => _trainingCardFromApp;
+            set => SetProperty(ref _trainingCardFromApp, value);
+        }
+
         public string PaidNote => L["sessions.licenceRule"] + " " + (_requirePaid ? L["settings.exams.paidAll"] : L["settings.exams.paidLicence"]);
 
         public string DefaultCentre { get; set; } = "";
@@ -445,6 +453,7 @@ namespace AutoEcole.Desktop.ViewModels
             var settings = _sessions.Settings();
             MaxPerListText = settings.MaxPerList.ToString(CultureInfo.InvariantCulture);
             RequirePaid = settings.RequirePaid;
+            TrainingCardFromApp = settings.TrainingCardFromApp;
             DefaultCentre = settings.DefaultCentre;
             Summary = L.Format("settings.summary.exams", settings.MaxPerList, settings.RequirePaid ? L["settings.summary.paidAll"] : L["settings.summary.paidLicence"]);
             HasAlert = false;
@@ -457,7 +466,7 @@ namespace AutoEcole.Desktop.ViewModels
 
         private void Save()
         {
-            var errors = _sessions.SaveSettings(MaxPerListText, RequirePaid, DefaultCentre);
+            var errors = _sessions.SaveSettings(MaxPerListText, RequirePaid, DefaultCentre, TrainingCardFromApp);
             if (errors.Count > 0)
             {
                 Error = string.Join(" ", errors.Select(key => L[key]));

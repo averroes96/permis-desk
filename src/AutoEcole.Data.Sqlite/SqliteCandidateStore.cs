@@ -51,13 +51,13 @@ SELECT id AS Id, public_code AS PublicCode, family_name AS FamilyName, given_nam
        COALESCE(arabic_family_name, '') AS ArabicFamilyName, COALESCE(arabic_given_name, '') AS ArabicGivenName,
        date_of_birth AS BirthDate, phone AS Phone, address_line AS AddressLine, commune AS Commune,
        COALESCE(notes, '') AS Notes, COALESCE(photo_relative_path, '') AS PhotoRelativePath, status AS Status,
-       COALESCE(sex, '') AS Sex, COALESCE(birth_place, '') AS BirthPlace
+       COALESCE(sex, '') AS Sex, COALESCE(birth_place, '') AS BirthPlace, substr(created_at, 1, 10) AS CreatedOn
 FROM candidates WHERE id = $candidateId;", new { candidateId });
                 file.Enrolments = connection.Query<EnrolmentRecord>(@"
 SELECT e.id AS Id, e.public_code AS PublicCode, e.category_id AS CategoryId, c.code AS CategoryCode,
        e.programme_id AS ProgrammeId, e.status AS Status, e.phase AS Phase,
        COALESCE(e.delegation_file_number, '') AS DelegationFileNumber, COALESCE(e.delegation_filed_on, '') AS DelegationFiledOn,
-       substr(e.registered_on, 1, 10) AS RegisteredOn
+       substr(e.registered_on, 1, 10) AS RegisteredOn, COALESCE(e.school_registered_on, '') AS SchoolRegisteredOn
 FROM enrolments e
 JOIN licence_categories c ON c.id = e.category_id
 WHERE e.candidate_id = $candidateId
@@ -347,6 +347,17 @@ WHERE enrolment_id = $targetEnrolmentId AND document_type_id = $typeId;", new
 UPDATE enrolments
 SET delegation_file_number = $number, delegation_filed_on = $filedOn, updated_at = $savedAt
 WHERE id = $enrolmentId;", new { enrolmentId, number = BlankToNull(fileNumber), filedOn = BlankToNull(filedOn), savedAt });
+            }
+        }
+
+        public void SetSchoolRegistration(string enrolmentId, string registeredOn, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                connection.Execute(@"
+UPDATE enrolments
+SET school_registered_on = $registeredOn, updated_at = $savedAt
+WHERE id = $enrolmentId;", new { enrolmentId, registeredOn = BlankToNull(registeredOn), savedAt });
             }
         }
 

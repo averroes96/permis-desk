@@ -118,6 +118,7 @@ namespace AutoEcole.Desktop.ViewModels
                         // Keep what was typed in the delegation fields across a language switch.
                         card.DelegationNumber = previous.DelegationNumber;
                         card.DelegationDate = previous.DelegationDate;
+                        card.SchoolRegisteredDate = previous.SchoolRegisteredDate;
                     }
 
                     Enrolments.Add(card);
@@ -181,6 +182,8 @@ namespace AutoEcole.Desktop.ViewModels
                 AttemptsText = L.Format("journey.attempts", journey.AttemptCount),
                 DelegationNumber = enrolment.DelegationFileNumber,
                 DelegationDate = Display(enrolment.DelegationFiledOn),
+                SchoolRegisteredDate = Display(enrolment.SchoolRegisteredOn),
+                SchoolRegisteredHint = L.Format("dossier.schoolRegisteredHint", Display(_file?.CreatedOn ?? "")),
                 BalanceText = _balanceMinor > 0 ? Money(_balanceMinor) : L["board.paid"],
                 HasBalanceDue = _balanceMinor > 0
             };
@@ -334,7 +337,7 @@ namespace AutoEcole.Desktop.ViewModels
 
         private void SaveDelegation(EnrolmentJourneyViewModel card)
         {
-            if (Failed(_candidates.SetDelegationFile(card.EnrolmentId, card.DelegationNumber, card.DelegationDate, Now())))
+            if (Failed(_candidates.SetEnrolmentDates(card.EnrolmentId, card.DelegationNumber, card.DelegationDate, card.SchoolRegisteredDate, Now())))
             {
                 return;
             }
@@ -385,6 +388,7 @@ namespace AutoEcole.Desktop.ViewModels
         private static readonly RelayCommand Nothing = new RelayCommand(() => { });
         private string _delegationNumber = "";
         private string _delegationDate = "";
+        private string _schoolRegisteredDate = "";
 
         public string EnrolmentId { get; set; } = "";
 
@@ -454,6 +458,15 @@ namespace AutoEcole.Desktop.ViewModels
             get => _delegationDate;
             set => SetProperty(ref _delegationDate, value ?? "");
         }
+
+        /// <summary>dd/MM/yyyy as typed; empty means the file's creation day (Annex 04).</summary>
+        public string SchoolRegisteredDate
+        {
+            get => _schoolRegisteredDate;
+            set => SetProperty(ref _schoolRegisteredDate, value ?? "");
+        }
+
+        public string SchoolRegisteredHint { get; set; } = "";
 
         public ObservableCollection<ExamHistoryRowViewModel> History { get; } = new ObservableCollection<ExamHistoryRowViewModel>();
 
