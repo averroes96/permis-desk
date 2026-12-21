@@ -24,6 +24,8 @@ namespace AutoEcole.Desktop
         private const int StepCount = 5;
         private static readonly string[] StepKeys = { "language", "school", "account", "backup", "programme" };
 
+        private const string LicenceActivatedBanner = "activated";
+        private string _licenceBanner = "";
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private string? _logoSource;
         private int _step;
@@ -141,7 +143,20 @@ namespace AutoEcole.Desktop
             LicencePasteButton.Content = _catalog.Get("licence.paste");
             LicenceActivateButton.Content = Caps("licence.activate");
             LicenceContinueButton.Content = Caps("licence.continue");
+            LicenceTrialButton.Content = _catalog.Get("trial.keep");
             LicenceFooter.Text = _catalog.Get("licence.footer") + (LicenceKey.IsDevelopment ? " " + _catalog.Get("licence.developmentBuild") : "");
+            // The banner says what it said, in the language now chosen.
+            if (LicencePanel.Visibility == Visibility.Visible && _licenceBanner.Length > 0)
+            {
+                if (_licenceBanner == LicenceActivatedBanner)
+                {
+                    ShowLicenceActivated(_licenseeName);
+                }
+                else
+                {
+                    ShowLicenceStatus(_licenceBanner);
+                }
+            }
 
             // Lock
             LockTitle.Text = _catalog.Get("lock.title");
@@ -911,7 +926,9 @@ namespace AutoEcole.Desktop
         private void ShowLicenceStatus(string errorKey)
         {
             var key = string.IsNullOrEmpty(errorKey) ? "licence.missing" : errorKey;
-            var missing = key == "licence.missing" || key == "licence.pasteEmpty";
+            _licenceBanner = key;
+            // Amber for what is only waiting to be done (no licence yet, a trial still running); red for what was refused or has ended.
+            var missing = key == "licence.missing" || key == "licence.pasteEmpty" || key == "licence.trialActive";
             var colour = Themed(missing ? "Brush.Warning" : "Brush.Danger");
             LicenceStatusBox.BorderBrush = colour;
             LicenceStatusTriangle.Stroke = colour;
@@ -919,8 +936,14 @@ namespace AutoEcole.Desktop
             LicenceStatusMark.Visibility = Visibility.Visible;
             LicenceStatusCircle.Visibility = Visibility.Collapsed;
             LicenceStatusCheck.Visibility = Visibility.Collapsed;
-            LicenceStatusTitle.Text = _catalog.Get(key);
+            LicenceStatusTitle.Text = key == "licence.trialActive"
+                ? string.Format(CultureInfo.InvariantCulture, _catalog.Get("trial.title"), TrialDaysText())
+                : _catalog.Get(key);
+            // While the trial runs the way back into the application stays open, whatever happens on this screen.
+            LicenceTrialButton.Visibility = _trialStatus != null ? Visibility.Visible : Visibility.Collapsed;
             LicenceError.Text = _catalog.Get(key == "licence.missing" ? "licence.next.missing"
+                : key == "licence.trialEnded" ? "licence.next.trialEnded"
+                : key == "licence.trialActive" ? "licence.next.trialActive"
                 : key == "licence.wrongMachine" ? "licence.next.machine"
                 : key == "licence.fingerprintUnavailable" ? "licence.next.fingerprint"
                 : key == "licence.pasteEmpty" ? "licence.next.pasteEmpty"
@@ -934,6 +957,12 @@ namespace AutoEcole.Desktop
         /// <summary>The licence is in: green, who it is for, and the button to go on.</summary>
         private void ShowLicenceActivated(LicenceDecision decision)
         {
+            ShowLicenceActivated(decision.LicenseeName);
+        }
+
+        private void ShowLicenceActivated(string licensee)
+        {
+            _licenceBanner = LicenceActivatedBanner;
             var green = Themed("Brush.Success");
             LicenceStatusBox.BorderBrush = green;
             LicenceStatusTriangle.Visibility = Visibility.Collapsed;
@@ -941,8 +970,9 @@ namespace AutoEcole.Desktop
             LicenceStatusCircle.Visibility = Visibility.Visible;
             LicenceStatusCheck.Visibility = Visibility.Visible;
             LicenceStatusTitle.Text = _catalog.Get("licence.activated");
-            LicenceError.Text = string.Format(CultureInfo.InvariantCulture, _catalog.Get("licence.activatedText"), decision.LicenseeName);
+            LicenceError.Text = string.Format(CultureInfo.InvariantCulture, _catalog.Get("licence.activatedText"), licensee);
             LicenceContinueButton.Visibility = Visibility.Visible;
+            LicenceTrialButton.Visibility = Visibility.Collapsed;
             LicenceSteps.Visibility = Visibility.Collapsed;
         }
 

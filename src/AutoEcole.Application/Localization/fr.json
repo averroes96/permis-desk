@@ -1310,5 +1310,15 @@
   "licence.pasteUnreadable": "Ce texte n'est pas une licence lisible",
   "licence.next.pasteUnreadable": "Collez le texte en entier, de la ligne AEM-LICENCE-1 jusqu'à la dernière ligne.",
   "licence.pasteInvalid": "Cette licence est refusée",
-  "licence.next.pasteInvalid": "Elle a été modifiée ou ne vient pas du fournisseur. Demandez-lui une nouvelle licence."
+  "licence.next.pasteInvalid": "Elle a été modifiée ou ne vient pas du fournisseur. Demandez-lui une nouvelle licence.",
+  "trial.caption": "Essai gratuit",
+  "trial.remaining": "{0} jours restants",
+  "trial.remainingTwo": "2 jours restants",
+  "trial.lastDay": "Dernier jour",
+  "trial.activate": "Activer une licence",
+  "trial.keep": "Continuer l'essai",
+  "trial.title": "Essai gratuit : {0}",
+  "licence.trialEnded": "La période d'essai est terminée",
+  "licence.next.trialEnded": "Vos données sont intactes. Pour continuer à travailler, activez une licence : envoyez l'identifiant de cet ordinateur au fournisseur, puis importez ou collez la licence reçue.",
+  "licence.next.trialActive": "Tout fonctionne pendant l'essai. Activez la licence dès que vous l'avez reçue, pour ne pas être interrompu."
 }

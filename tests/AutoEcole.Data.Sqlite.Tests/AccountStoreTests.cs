@@ -50,6 +50,24 @@ public class AccountStoreTests
     }
 
     [Fact]
+    public void The_trial_start_is_kept_in_the_database_and_survives_a_restart()
+    {
+        var paths = MigratedPaths();
+        var store = new SqliteSchoolStore(paths.DatabaseFile);
+        var start = new DateTime(2026, 12, 21, 9, 0, 0, DateTimeKind.Utc);
+        Assert.Equal(7, new TrialService(store).Check(start).DaysLeft);
+        Assert.Equal("2026-12-21T09:00:00Z", store.Get(TrialService.StartedKey));
+
+        // The application restarted on the fifth day: same database, same start.
+        var restarted = new TrialService(new SqliteSchoolStore(paths.DatabaseFile));
+        Assert.Equal(2, restarted.Check(start.AddDays(5).AddHours(1)).DaysLeft);
+        Assert.Equal("2026-12-21T09:00:00Z", store.Get(TrialService.StartedKey));
+        Assert.True(restarted.Check(start.AddDays(8)).IsExpired);
+        // Putting the date back does not bring it back.
+        Assert.True(new TrialService(new SqliteSchoolStore(paths.DatabaseFile)).Check(start.AddDays(1)).IsExpired);
+    }
+
+    [Fact]
     public void Receptionist_cannot_reverse_payments_or_manage_users()
     {
         var store = NewStore();

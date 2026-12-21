@@ -139,6 +139,14 @@
         <Border x:Name="NavRail" Visibility="Collapsed" Background="{StaticResource Brush.Sidebar}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Bottom" Margin="12,12,12,18">
+                    <!-- The free trial: days left, and the way to the licence. Amber, then red for the last two days. -->
+                    <Border x:Name="NavTrial" Visibility="Collapsed" Background="White" BorderBrush="{StaticResource Brush.Warning}" BorderThickness="3" CornerRadius="8" Padding="12,9" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock x:Name="NavTrialCaption" FontSize="11" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Warning}" />
+                            <TextBlock x:Name="NavTrialDays" FontSize="16" FontWeight="Black" Foreground="{StaticResource Brush.Ink}" TextWrapping="Wrap" Margin="0,2,0,8" />
+                            <Button x:Name="NavTrialButton" Style="{StaticResource SetupOutline}" MinHeight="34" Padding="10,4" FontSize="13" HorizontalAlignment="Stretch" Click="NavTrialButton_Click" />
+                        </StackPanel>
+                    </Border>
                     <!-- Paramètres: the manager only, with the number of things to review. -->
                     <Border x:Name="NavSettingsGroup" BorderBrush="#4D7CC0" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="-12,0,-12,14">
                         <Button x:Name="NavSettings" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.Settings}" Click="NavSettings_Click">
@@ -674,6 +682,7 @@
                                 </Canvas>
                             </Viewbox>
                             <Button x:Name="LicenceContinueButton" DockPanel.Dock="Right" Style="{StaticResource SetupPrimary}" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" Click="LicenceContinueButton_Click" />
+                            <Button x:Name="LicenceTrialButton" DockPanel.Dock="Right" Style="{StaticResource SetupOutline}" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" Click="LicenceTrialButton_Click" />
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="LicenceStatusTitle" FontSize="16" FontWeight="Black" TextWrapping="Wrap" />
                                 <TextBlock x:Name="LicenceError" FontSize="14" Foreground="#374151" TextWrapping="Wrap" Margin="0,2,0,0" />

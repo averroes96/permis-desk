@@ -1310,5 +1310,15 @@
   "licence.pasteUnreadable": "هذا النص ليس رخصة مقروءة",
   "licence.next.pasteUnreadable": "الصق النص كاملا، من سطر AEM-LICENCE-1 إلى آخر سطر.",
   "licence.pasteInvalid": "هذه الرخصة مرفوضة",
-  "licence.next.pasteInvalid": "تم تعديلها أو أنها ليست من المزود. اطلب منه رخصة جديدة."
+  "licence.next.pasteInvalid": "تم تعديلها أو أنها ليست من المزود. اطلب منه رخصة جديدة.",
+  "trial.caption": "تجربة مجانية",
+  "trial.remaining": "{0} أيام متبقية",
+  "trial.remainingTwo": "يومان متبقيان",
+  "trial.lastDay": "اليوم الأخير",
+  "trial.activate": "تفعيل رخصة",
+  "trial.keep": "متابعة التجربة",
+  "trial.title": "تجربة مجانية: {0}",
+  "licence.trialEnded": "انتهت فترة التجربة",
+  "licence.next.trialEnded": "بياناتك سليمة. لمواصلة العمل فعّل رخصة: أرسل معرف هذا الحاسوب إلى المزود، ثم استورد أو الصق الرخصة المستلمة.",
+  "licence.next.trialActive": "كل شيء يعمل خلال التجربة. فعّل الرخصة فور استلامها حتى لا ينقطع عملك."
 }

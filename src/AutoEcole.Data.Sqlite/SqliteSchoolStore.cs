@@ -8,7 +8,7 @@ using Dapper;
 
 namespace AutoEcole.Data.Sqlite
 {
-    public sealed class SqliteSchoolStore : IUserAccountStore, ISchoolSettingsStore, ISchoolProfileStore, IUserAdminStore
+    public sealed class SqliteSchoolStore : IUserAccountStore, ISchoolSettingsStore, ISchoolProfileStore, IUserAdminStore, ITrialStore
     {
         private readonly string _databaseFile;
 

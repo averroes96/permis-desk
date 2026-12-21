@@ -67,6 +67,13 @@ Use `-r osx-arm64` for a Mac with Apple silicon, `-r osx-x64` for an Intel Mac. 
 for example `AutoEcole.LicenceIssuer.exe --private-key E:\autoecole-keys\licence-private.json --fingerprint "…" --licensee "…" --output school.aem`.
 `artifacts/` is not committed.
 
+## The free trial
+
+A school without a licence uses the whole application for 7 days from its first sign-in, then only the licence screen opens
+(architecture.md section 9). To see the end of the trial without waiting, run a development (Debug) build with the
+environment variable `AUTOECOLE_TRIAL_DAYS` set to `0` (trial already over) or a number from 1 to 7. Do not put the computer's
+date forward and back: the application remembers the latest date it saw, so the trial stays ended.
+
 ## If the private key is lost or leaked
 
 - **Lost:** no new licence can be issued for the current builds. Existing licences keep working.
