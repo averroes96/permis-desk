@@ -29,6 +29,93 @@ namespace AutoEcole.Application
         }
     }
 
+    /// <summary>One change of a course price: who, when, from what to what.</summary>
+    public sealed class PriceChange
+    {
+        public string At { get; set; } = "";
+
+        public string UserName { get; set; } = "";
+
+        public long FromMinor { get; set; }
+
+        public long ToMinor { get; set; }
+
+        /// <summary>False when the change put the programme's own price back.</summary>
+        public bool IsCustom { get; set; }
+
+        public string Note { get; set; } = "";
+    }
+
+    /// <summary>The price of one candidate's course, and what bounds it.</summary>
+    public sealed class EnrolmentPrice
+    {
+        /// <summary>The programme's own price (theory and practical).</summary>
+        public long ProgrammeMinor { get; set; }
+
+        /// <summary>What the enrolment owes for the course now.</summary>
+        public long CurrentMinor { get; set; }
+
+        public bool IsCustom { get; set; }
+
+        /// <summary>Payments less refunds.</summary>
+        public long PaidMinor { get; set; }
+
+        /// <summary>Charges other than the programme's parts.</summary>
+        public long ExtraMinor { get; set; }
+
+        public long DiscountMinor { get; set; }
+
+        /// <summary>What the enrolment owes now, in all.</summary>
+        public long BalanceMinor { get; set; }
+
+        /// <summary>The enrolment is open and its course is not finished, so its price can still change.</summary>
+        public bool CanChange { get; set; }
+
+        /// <summary>Latest last.</summary>
+        public List<PriceChange> Changes { get; set; } = new List<PriceChange>();
+
+        /// <summary>
+        /// The new price must be above this: what the candidate has already paid, less the extra charges and plus the discounts,
+        /// because what he owes is the price, plus those charges, less those discounts. Above it, he still owes something.
+        /// </summary>
+        public long FloorMinor => Math.Max(0, PaidMinor + DiscountMinor - ExtraMinor);
+
+        /// <summary>What the balance becomes if the price becomes <paramref name="priceMinor"/>.</summary>
+        public long BalanceAt(long priceMinor)
+        {
+            return BalanceMinor + priceMinor - CurrentMinor;
+        }
+    }
+
+    public static class PriceRules
+    {
+        /// <summary>The reasons a course price cannot become <paramref name="priceMinor"/> (message keys), none when it can.</summary>
+        public static IReadOnlyList<string> Validate(EnrolmentPrice current, long priceMinor)
+        {
+            var errors = new List<string>();
+            if (!current.CanChange)
+            {
+                errors.Add("price.closed");
+                return errors;
+            }
+
+            if (priceMinor <= 0)
+            {
+                errors.Add("price.invalid");
+            }
+            else if (priceMinor <= current.FloorMinor)
+            {
+                errors.Add("price.belowPaid");
+            }
+            else if (priceMinor == current.CurrentMinor)
+            {
+                errors.Add("price.same");
+            }
+
+            return errors;
+        }
+    }
+
     public static class ChargeCodes
     {
         public const string TheoryTraining = "theory_training";
@@ -180,7 +267,14 @@ namespace AutoEcole.Application
     /// </summary>
     public sealed class LedgerStatement
     {
+        /// <summary>The price of the course owed from the enrolment: the agreed price when there is one, else the programme's.</summary>
         public long ProgrammeMinor { get; set; }
+
+        /// <summary>The programme's own price (theory and practical), whatever was agreed with this candidate.</summary>
+        public long StandardMinor { get; set; }
+
+        /// <summary>A price agreed with this candidate is in force, instead of the programme's.</summary>
+        public bool IsCustom { get; set; }
 
         /// <summary>Charges other than the programme's parts: extra lessons, registration fee, other.</summary>
         public long ExtraMinor { get; set; }
@@ -222,6 +316,15 @@ namespace AutoEcole.Application
 
         /// <summary>Open enrolments that still owe money, with how long.</summary>
         IReadOnlyList<OpenBalance> OpenBalances();
+
+        /// <summary>The course price of an enrolment, what limits it, and the changes made to it.</summary>
+        EnrolmentPrice Price(string enrolmentId);
+
+        /// <summary>
+        /// Puts a new course price in force (a row that is never changed afterwards) and audits it. Throws
+        /// InvalidOperationException("price.…") when the enrolment can no longer change price or the price is not above what was paid.
+        /// </summary>
+        void SetPrice(string enrolmentId, long priceMinor, bool custom, string note, Guid userId, string savedAt);
 
     }
 
@@ -428,6 +531,37 @@ namespace AutoEcole.Application
         public IReadOnlyList<OpenBalance> OpenBalances()
         {
             return _store.OpenBalances();
+        }
+
+        public EnrolmentPrice PriceOf(string enrolmentId)
+        {
+            return string.IsNullOrEmpty(enrolmentId) ? new EnrolmentPrice() : _store.Price(enrolmentId);
+        }
+
+        /// <summary>
+        /// Agrees a price for this candidate's course. <paramref name="priceMinor"/> null puts the programme's own price back. The
+        /// price can change as often as needed until the course is finished, but never down to what the candidate has already paid.
+        /// </summary>
+        public IReadOnlyList<string> SetPrice(string enrolmentId, long? priceMinor, string note, Guid userId, string savedAt)
+        {
+            var current = PriceOf(enrolmentId);
+            var target = priceMinor ?? current.ProgrammeMinor;
+            var errors = PriceRules.Validate(current, target);
+            if (errors.Count > 0)
+            {
+                return errors;
+            }
+
+            try
+            {
+                _store.SetPrice(enrolmentId, target, priceMinor.HasValue && target != current.ProgrammeMinor, (note ?? "").Trim(), userId, savedAt);
+            }
+            catch (InvalidOperationException exception) when (exception.Message.StartsWith("price.", StringComparison.Ordinal))
+            {
+                return exception.Message.Split('|');
+            }
+
+            return new string[0];
         }
 
 

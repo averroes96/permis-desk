@@ -1,0 +1,93 @@
+<Window x:Class="AutoEcole.Desktop.Views.PriceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AutoEcole.Desktop"
+        Title="{Binding L[price.title]}" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource Brush.Card}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+        <Style x:Key="FactCaps" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="Foreground" Value="#4B5563" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </Window.Resources>
+    <!-- The price of this candidate's course: what it is, what he has paid, the new price and what he would then owe. -->
+    <Border BorderBrush="{StaticResource Brush.Primary}" BorderThickness="0,6,0,0" Padding="24,20,24,22">
+        <StackPanel>
+            <TextBlock Text="{Binding L[price.title]}" FontSize="20" FontWeight="ExtraBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding PriceCandidateText}" FontSize="14" Foreground="{StaticResource Brush.Muted}" Margin="0,2,0,16" TextWrapping="Wrap" />
+
+            <UniformGrid Columns="3" Margin="0,0,0,16">
+                <Border Background="{StaticResource Brush.Canvas}" CornerRadius="8" Padding="12,9" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FactCaps}" Text="{Binding L[price.programme]}" />
+                        <TextBlock Text="{Binding PriceProgrammeText}" FontSize="15" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource Brush.Canvas}" CornerRadius="8" Padding="12,9" Margin="3,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FactCaps}" Text="{Binding L[price.current]}" />
+                        <TextBlock Text="{Binding PriceText}" FontSize="15" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource Brush.Canvas}" CornerRadius="8" Padding="12,9" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FactCaps}" Text="{Binding L[price.paid]}" />
+                        <TextBlock Text="{Binding PricePaidText}" FontSize="15" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Success}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[price.new]}" Margin="0,0,0,6" />
+            <TextBox x:Name="PriceBox" Text="{Binding PriceInput, UpdateSourceTrigger=PropertyChanged}" FontSize="20" FontWeight="ExtraBold" TextAlignment="Right" MinHeight="48" VerticalContentAlignment="Center" />
+            <TextBlock Text="{Binding PriceHint}" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,14">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{StaticResource Brush.Muted}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PriceHintIsProblem}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding L[price.note]}" Margin="0,0,0,6" />
+            <TextBox Text="{Binding PriceNote, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14" />
+
+            <!-- Every change is kept: when, who, from what to what, and why. -->
+            <StackPanel Visibility="{Binding HasPriceHistory, Converter={StaticResource Visible}}" Margin="0,0,0,14">
+                <TextBlock Style="{StaticResource FactCaps}" Text="{Binding L[price.history]}" Margin="0,0,0,6" />
+                <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding PriceHistory}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,6">
+                                    <TextBlock FontSize="13" TextWrapping="Wrap">
+                                        <Run Text="{Binding Date, Mode=OneWay}" FontWeight="Bold" />
+                                        <Run Text="{Binding Change, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+
+            <TextBlock Text="{Binding PriceError}" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="{Binding HasPriceError, Converter={StaticResource Visible}}" />
+
+            <DockPanel>
+                <Button local:Gate.Requires="finance.write" DockPanel.Dock="Left" Content="{Binding L[price.revert]}" Command="{Binding RevertPriceCommand}" Visibility="{Binding CanRevertPrice, Converter={StaticResource Visible}}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{Binding L[file.cancel]}" Command="{Binding CancelPriceCommand}" IsCancel="True" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding L[price.save]}" Command="{Binding SavePriceCommand}" IsDefault="True" />
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</Window>

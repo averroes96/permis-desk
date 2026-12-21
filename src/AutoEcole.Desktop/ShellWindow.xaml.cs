@@ -162,6 +162,8 @@ namespace AutoEcole.Desktop
             };
             _candidateFile.PayDialogRequested += (sender, args) =>
                 new Views.PaymentWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
+            _candidateFile.PriceDialogRequested += (sender, args) =>
+                new Views.PriceWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
             _candidateFile.ReverseDialogRequested += (sender, args) =>
                 new Views.ReverseWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
             _today = new ViewModels.TodayViewModel(_localizer, new TodayEditor(new SqliteTodayStore(paths.DatabaseFile)), _lessons,

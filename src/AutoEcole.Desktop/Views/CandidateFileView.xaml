@@ -413,6 +413,25 @@
                     </Border>
                 </Grid>
 
+                <!-- The price of the course: the programme's, or the one agreed with this candidate. -->
+                <Border Background="{StaticResource Brush.PrimarySoft}" CornerRadius="8" Padding="16,12" Margin="0,14,0,0">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Visibility="{Binding CanChangePrice, Converter={StaticResource Visible}}" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Button local:Gate.Requires="finance.write" Command="{Binding ChangePriceCommand}" Content="{Binding L[price.change]}" />
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caps}" Text="{Binding L[price.caption]}" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding PriceText}" FontSize="20" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                                <Border Background="{StaticResource Brush.Primary}" CornerRadius="4" Padding="7,1" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsPriceCustom, Converter={StaticResource Visible}}">
+                                    <TextBlock Text="{Binding L[price.badge]}" Foreground="White" FontSize="11" FontWeight="ExtraBold" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding PriceNoteText}" FontSize="12" Foreground="{StaticResource Brush.Muted}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
                 <StackPanel Orientation="Horizontal" Margin="0,16,0,12">
                     <Button local:Gate.Requires="finance.write" Style="{StaticResource PrimaryButton}" Command="{Binding PayCommand}" Content="{Binding L[file.pay]}" Margin="0,0,8,0" />
                     <Button local:Gate.Requires="finance.write" Command="{Binding ChargeCommand}" Content="{Binding L[file.addCharge]}" Margin="0,0,8,0" />

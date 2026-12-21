@@ -317,6 +317,23 @@ Documents belong to the enrolment, because the requirement set belongs to the pr
 
 A daily check inside the application marks a validated document `expired` when `expiry_on` is before today. Eligibility treats `expired` as not satisfied.
 
+#### enrolment_prices
+
+The price of one candidate's course, when it differs from its programme's. Added by migration 11. Rows are never updated or deleted (triggers), like the ledger: the latest row is the price in force, and a receipt that is printed again looks for the price at the time it was issued.
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| enrolment_id | FK enrolments |
+| price_minor | The course price from this moment, in centimes, above zero |
+| previous_minor | The price before this change, to show "from → to" |
+| is_custom | 1 for a price agreed with the candidate, 0 when the programme's own price was put back |
+| note | Why, when the person said |
+| set_by_user_id | FK users |
+| created_at | `YYYY-MM-DDTHH:MM:SS`; ties are ordered by rowid |
+
+A price can change as often as needed while the enrolment is open (draft, active, training_complete, exam_ready or suspended, for an active candidate) and its phase is not `licensed`. A new price must be above what the candidate has already paid, once extra charges and discounts are counted: `paid_minor + discount_minor - extra_minor`. That keeps a balance above zero; the application refuses the change otherwise, and the store checks it again inside the transaction. Each change also writes an `enrolment.price` audit event (`entity_type = 'enrolment'`) with `{"from":3400000,"to":3000000,"custom":true,"note":"…"}`.
+
 #### enrolment_balances (view)
 
 What each enrolment owes, read by every balance in the application (the Caisse, the candidate file, the board, the home screen, receipts, statements, the exam rules). Added by migration 10.
@@ -324,7 +341,9 @@ What each enrolment owes, read by every balance in the application (the Caisse, 
 | Column | Notes |
 | --- | --- |
 | enrolment_id | |
-| programme_minor | Theory plus practical price of the programme version the enrolment points at: the price when it enrolled. A later price change applies to new enrolments |
+| programme_minor | The price of the course owed from the enrolment: the latest row of `enrolment_prices` when a price was agreed with the candidate (migration 11), else the theory plus practical price of the programme version the enrolment points at, which is the price when it enrolled. A later change of the programme's price applies to new enrolments |
+| standard_minor | The programme's own price, whatever was agreed with this candidate (migration 11) |
+| is_custom | 1 when the latest row of `enrolment_prices` is a price agreed with the candidate, 0 when the programme's price is in force (migration 11) |
 | extra_minor | Charges other than the programme's parts, net of their reversals |
 | discount_minor | Discounts, net of their reversals |
 | paid_minor | Payments less refunds, net of their reversals |
@@ -637,10 +656,11 @@ Migrations are FluentMigrator classes in `src/AutoEcole.Data.Sqlite/Migrations`:
 | 8 | `RolesEnforced` | Adds `users.must_change_password` and `users.instructor_id`; adds the `exams.manage` and `phase.override` permissions; gives the Comptable `candidates.read` |
 | 9 | `ProgrammePrices` | Adds `training_programmes.theory_price_minor` and `practical_price_minor` |
 | 10 | `ProgrammeBalances` | Creates the `enrolment_balances` view |
+| 11 | `CoursePrices` | Creates `enrolment_prices` (append-only) and replaces the `enrolment_balances` view with one that reads the agreed price |
 
-- Migrations 3 to 10 also set `app.schema_version`.
+- Migrations 3 to 11 also set `app.schema_version`.
 - Each migration has a `Down` that reverses it.
-- Migrations 4 to 10 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
+- Migrations 4 to 11 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
 - The `wilayas` table stays empty. No seed is planned while the official forms take wilaya names from code.
 - A migration that has been applied in any shared build is immutable.
 - Upgrade runs migrations after the pre-upgrade backup.

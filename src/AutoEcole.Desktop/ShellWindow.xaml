@@ -761,6 +761,27 @@
                             </DockPanel>
                         </Border>
                     </StackPanel>
+                    <!-- Without a licence the application stays closed, but the data is the school's: a full copy can always be made. -->
+                    <Border x:Name="LicenceBackupCard" Style="{StaticResource SetupCard}" Padding="22" Margin="0,0,0,16" Visibility="Collapsed">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20" Background="{StaticResource Brush.Ink}" Margin="0,0,16,0" VerticalAlignment="Top">
+                                <Viewbox Width="20" Height="20">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="{StaticResource Icon.HardDrive}" Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock x:Name="LicenceBackupTitle" FontSize="18" FontWeight="Black" TextWrapping="Wrap" />
+                                <TextBlock x:Name="LicenceBackupText" FontSize="14" Foreground="#374151" TextWrapping="Wrap" Margin="0,4,0,12" />
+                                <WrapPanel>
+                                    <Button x:Name="LicenceBackupButton" Style="{StaticResource SetupOutline}" Margin="0,0,8,8" Click="LicenceBackupButton_Click" />
+                                    <Button x:Name="LicenceBackupOpenButton" Style="{StaticResource SetupOutline}" Margin="0,0,8,8" Visibility="Collapsed" Click="LicenceBackupOpenButton_Click" />
+                                </WrapPanel>
+                                <TextBlock x:Name="LicenceBackupStatus" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
                     <TextBlock x:Name="LicenceFooter" FontSize="13" Foreground="#4B5563" TextWrapping="Wrap" />
                 </StackPanel>
             </ScrollViewer>

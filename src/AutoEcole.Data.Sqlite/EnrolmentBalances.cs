@@ -12,8 +12,8 @@ namespace AutoEcole.Data.Sqlite
         public static LedgerStatement Read(System.Data.IDbConnection connection, System.Data.IDbTransaction? transaction, string enrolmentId)
         {
             return connection.QuerySingleOrDefault<LedgerStatement>(@"
-SELECT programme_minor AS ProgrammeMinor, extra_minor AS ExtraMinor, discount_minor AS DiscountMinor,
-       paid_minor AS PaidMinor, balance_minor AS BalanceMinor
+SELECT programme_minor AS ProgrammeMinor, standard_minor AS StandardMinor, is_custom AS IsCustom,
+       extra_minor AS ExtraMinor, discount_minor AS DiscountMinor, paid_minor AS PaidMinor, balance_minor AS BalanceMinor
 FROM enrolment_balances
 WHERE enrolment_id = $enrolmentId;", new { enrolmentId }, transaction) ?? new LedgerStatement();
         }

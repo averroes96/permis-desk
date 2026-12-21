@@ -408,7 +408,8 @@ namespace AutoEcole.Application
                 PrintedAt = printedAt,
                 EditedBy = editedBy
             };
-            StatementRules.Fill(form, rows, document.Language, _print.Statement(enrolmentId).ProgrammeMinor, enrolment.RegisteredOn);
+            var standing = _print.Statement(enrolmentId);
+            StatementRules.Fill(form, rows, document.Language, standing.ProgrammeMinor, enrolment.RegisteredOn, standing.IsCustom ? standing.StandardMinor : 0);
             document.Statement = form;
             return document;
         }

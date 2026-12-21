@@ -88,6 +88,89 @@ ORDER BY e.registered_on, c.family_name;").ToList();
             }
         }
 
+        /// <summary>
+        /// A price can change while the enrolment is open (not withdrawn, passed or archived) and the licence has not been obtained:
+        /// once the candidate is licensed the course is over.
+        /// </summary>
+        private static EnrolmentPrice ReadPrice(System.Data.IDbConnection connection, System.Data.IDbTransaction? transaction, string enrolmentId)
+        {
+            var statement = EnrolmentBalances.Read(connection, transaction, enrolmentId);
+            var open = connection.ExecuteScalar<long>(@"
+SELECT COUNT(*) FROM enrolments e
+JOIN candidates c ON c.id = e.candidate_id
+WHERE e.id = $enrolmentId AND c.status = 'active'
+  AND e.status IN ('draft', 'active', 'training_complete', 'exam_ready', 'suspended')
+  AND e.phase <> 'licensed';", new { enrolmentId }, transaction);
+            var changes = connection.Query<PriceChange>(@"
+SELECT x.created_at AS At, COALESCE(u.display_name, '') AS UserName, x.previous_minor AS FromMinor, x.price_minor AS ToMinor,
+       x.is_custom AS IsCustom, COALESCE(x.note, '') AS Note
+FROM enrolment_prices x
+LEFT JOIN users u ON u.id = x.set_by_user_id
+WHERE x.enrolment_id = $enrolmentId
+ORDER BY x.created_at, x.rowid;", new { enrolmentId }, transaction).ToList();
+            return new EnrolmentPrice
+            {
+                ProgrammeMinor = statement.StandardMinor,
+                CurrentMinor = statement.ProgrammeMinor,
+                IsCustom = statement.IsCustom,
+                PaidMinor = statement.PaidMinor,
+                ExtraMinor = statement.ExtraMinor,
+                DiscountMinor = statement.DiscountMinor,
+                BalanceMinor = statement.BalanceMinor,
+                CanChange = open > 0,
+                Changes = changes
+            };
+        }
+
+        public EnrolmentPrice Price(string enrolmentId)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            {
+                return ReadPrice(connection, null, enrolmentId);
+            }
+        }
+
+        public void SetPrice(string enrolmentId, long priceMinor, bool custom, string note, Guid userId, string savedAt)
+        {
+            using (var connection = SqliteSession.Open(_databaseFile))
+            using (var transaction = connection.BeginTransaction())
+            {
+                // Checked again inside the transaction: a payment recorded a moment ago counts.
+                var price = ReadPrice(connection, transaction, enrolmentId);
+                var errors = PriceRules.Validate(price, priceMinor);
+                if (errors.Count > 0)
+                {
+                    throw new InvalidOperationException(string.Join("|", errors));
+                }
+
+                var id = Guid.NewGuid().ToString();
+                connection.Execute(@"
+INSERT INTO enrolment_prices (id, enrolment_id, price_minor, previous_minor, is_custom, note, set_by_user_id, created_at)
+VALUES ($id, $enrolmentId, $price, $previous, $custom, $note, $userId, $savedAt);", new
+                {
+                    id,
+                    enrolmentId,
+                    price = priceMinor,
+                    previous = price.CurrentMinor,
+                    custom = custom ? 1 : 0,
+                    note = Blank(note),
+                    userId = userId.ToString(),
+                    savedAt
+                }, transaction);
+                connection.Execute(@"
+INSERT INTO audit_events (id, occurred_at, user_id, operation, entity_type, entity_id, summary)
+VALUES ($id, $savedAt, $userId, 'enrolment.price', 'enrolment', $enrolmentId, $summary);", new
+                {
+                    id = Guid.NewGuid().ToString(),
+                    savedAt,
+                    userId = userId.ToString(),
+                    enrolmentId,
+                    summary = System.Text.Json.JsonSerializer.Serialize(new { from = price.CurrentMinor, to = priceMinor, custom, note = note ?? "" })
+                }, transaction);
+                transaction.Commit();
+            }
+        }
+
         public LedgerStatement Statement(string enrolmentId)
         {
             using (var connection = SqliteSession.Open(_databaseFile))

@@ -144,6 +144,10 @@ namespace AutoEcole.Desktop
             LicenceActivateButton.Content = Caps("licence.activate");
             LicenceContinueButton.Content = Caps("licence.continue");
             LicenceTrialButton.Content = _catalog.Get("trial.keep");
+            LicenceBackupTitle.Text = _catalog.Get("licence.backup.title");
+            LicenceBackupText.Text = _catalog.Get("licence.backup.text");
+            LicenceBackupButton.Content = _catalog.Get("licence.backup.button");
+            LicenceBackupOpenButton.Content = _catalog.Get("licence.backup.open");
             LicenceFooter.Text = _catalog.Get("licence.footer") + (LicenceKey.IsDevelopment ? " " + _catalog.Get("licence.developmentBuild") : "");
             // The banner says what it said, in the language now chosen.
             if (LicencePanel.Visibility == Visibility.Visible && _licenceBanner.Length > 0)
@@ -927,6 +931,7 @@ namespace AutoEcole.Desktop
         {
             var key = string.IsNullOrEmpty(errorKey) ? "licence.missing" : errorKey;
             _licenceBanner = key;
+            ShowLicenceBackup(true);
             // Amber for what is only waiting to be done (no licence yet, a trial still running); red for what was refused or has ended.
             var missing = key == "licence.missing" || key == "licence.pasteEmpty" || key == "licence.trialActive";
             var colour = Themed(missing ? "Brush.Warning" : "Brush.Danger");
@@ -963,6 +968,7 @@ namespace AutoEcole.Desktop
         private void ShowLicenceActivated(string licensee)
         {
             _licenceBanner = LicenceActivatedBanner;
+            ShowLicenceBackup(false);
             var green = Themed("Brush.Success");
             LicenceStatusBox.BorderBrush = green;
             LicenceStatusTriangle.Visibility = Visibility.Collapsed;

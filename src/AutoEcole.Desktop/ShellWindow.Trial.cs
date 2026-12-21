@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Windows;
+using AutoEcole.Application;
 
 namespace AutoEcole.Desktop
 {
@@ -56,6 +57,71 @@ namespace AutoEcole.Desktop
             if (_trialStatus != null)
             {
                 ShowAfterLicence();
+            }
+        }
+
+        private string _licenceBackupPath = "";
+
+        /// <summary>
+        /// The backup card shows when the application is closed for want of a licence (not while a trial runs, not once a licence is
+        /// in), for the people allowed to back up: a school never loses its data to a licence.
+        /// </summary>
+        private void ShowLicenceBackup(bool closed)
+        {
+            var show = closed && _trialStatus == null && _session != null && _session.Has(Permissions.BackupCreate);
+            LicenceBackupCard.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (!show)
+            {
+                LicenceBackupStatus.Text = "";
+                LicenceBackupOpenButton.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        /// <summary>A full copy of the data (database, documents, licence) in the backup folder, as in Paramètres › Sauvegarde.</summary>
+        private void LicenceBackupButton_Click(object sender, RoutedEventArgs e)
+        {
+            LicenceBackupOpenButton.Visibility = Visibility.Collapsed;
+            LicenceBackupStatus.Text = "";
+            BackupResult result;
+            var previous = Cursor;
+            try
+            {
+                Cursor = System.Windows.Input.Cursors.Wait;
+                result = _backups.CreateSafely(BackupKinds.Manual, "", DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
+            }
+            finally
+            {
+                Cursor = previous;
+            }
+
+            if (result.Errors.Count > 0)
+            {
+                LicenceBackupStatus.Foreground = Themed("Brush.Danger");
+                LicenceBackupStatus.Text = _catalog.Get(result.Errors[0]);
+                return;
+            }
+
+            _licenceBackupPath = result.Path;
+            LicenceBackupStatus.Foreground = Themed("Brush.Success");
+            LicenceBackupStatus.Text = string.Format(CultureInfo.InvariantCulture, _catalog.Get("licence.backup.done"), result.Path);
+            LicenceBackupOpenButton.Visibility = Visibility.Visible;
+        }
+
+        /// <summary>Shows the new archive in Windows' file explorer.</summary>
+        private void LicenceBackupOpenButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_licenceBackupPath.Length == 0)
+            {
+                return;
+            }
+
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "/select,\"" + _licenceBackupPath + "\"") { UseShellExecute = true });
+            }
+            catch (Exception exception) when (exception is System.ComponentModel.Win32Exception || exception is InvalidOperationException)
+            {
+                // No explorer to show it in: the path is written under the button.
             }
         }
 

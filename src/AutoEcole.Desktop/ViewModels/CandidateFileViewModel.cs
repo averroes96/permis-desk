@@ -17,7 +17,7 @@ namespace AutoEcole.Desktop.ViewModels
     /// Aperçu, Dossier, Examens, Paiements, Leçons for the enrolment picked in the header.
     /// The Dossier tab is <see cref="Dossier"/>; with no file open it is the new-candidate form, alone.
     /// </summary>
-    public sealed class CandidateFileViewModel : ObservableObject
+    public sealed partial class CandidateFileViewModel : ObservableObject
     {
         public const string Overview = "overview";
         public const string FileTab = "file";
@@ -510,6 +510,7 @@ namespace AutoEcole.Desktop.ViewModels
                 _lessonRows = Array.Empty<LessonRecord>();
                 _balanceMinor = 0;
                 _statement = new LedgerStatement();
+                _price = new EnrolmentPrice();
                 Journey.Clear();
                 if (_file != null)
                 {
@@ -522,6 +523,7 @@ namespace AutoEcole.Desktop.ViewModels
             _attempts = _exams.Attempts(_enrolmentId);
             _entries = _ledger.Entries(_enrolmentId);
             _statement = _ledger.Statement(_enrolmentId);
+            _price = _ledger.PriceOf(_enrolmentId);
             _balanceMinor = _statement.BalanceMinor;
             _lessonRows = _lessons.LessonsFor(_enrolmentId);
             Journey.Load(_file, _enrolmentId);
@@ -705,6 +707,7 @@ namespace AutoEcole.Desktop.ViewModels
             DiscountText = Money(_statement.DiscountMinor);
             PaidText = Money(_statement.PaidMinor);
             BalanceText = _balanceMinor > 0 ? Money(_balanceMinor) : _balanceMinor < 0 ? L.Format("file.credit", Money(-_balanceMinor)) : L["board.paid"];
+            RaisePrice();
             foreach (var row in _entries.OrderByDescending(row => row.OccurredOn).ThenByDescending(row => row.PublicCode))
             {
                 var id = row.Id;
