@@ -15,7 +15,7 @@ These were accepted for the first release:
 - The first release writes a minimal audit log for financial reversals, user and permission changes, programme publication, backup restore, and licence changes. A full audit browser waits.
 - The database file is not encrypted. The data directory gets a restricted ACL. A backup archive can be AES-encrypted with a school-chosen password.
 - Excel import is out of the first release.
-- There is no trial edition in the first release. Without a valid licence file, only setup and activation are available.
+- A school that has not imported a licence can use the whole application for a free trial of 7 days from its first use. After that, without a valid licence file, only the licence screen is available. The school's data is kept and comes back as soon as a licence is activated.
 - One perpetual licence is bound to one computer. The vendor issues a replacement file when the computer is replaced. The protocol supports that replacement. Price and how often a transfer is allowed are still commercial questions in section 2.
 - Category B is seed data, not a hard-coded rule. Setup proposes 30 hours of theory, 30 hours of practice, and a 60-minute lesson. The administrator confirms or edits those values. The same screen proposes a document checklist the school can edit. Settings can change both later.
 - Accountant is a real role in the first release.

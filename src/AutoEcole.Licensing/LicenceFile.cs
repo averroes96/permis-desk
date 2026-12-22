@@ -89,6 +89,44 @@ namespace AutoEcole.Licensing
         }
     }
 
+    /// <summary>
+    /// Reads a licence however it reached the computer. A file has its header and two lines, but text copied through a
+    /// messenger or an e-mail may arrive with the lines joined by spaces, cut into shorter lines, or wrapped in quotes.
+    /// Only the layout is repaired: what the text says is still checked by its signature.
+    /// </summary>
+    public static class LicenceText
+    {
+        public const string Header = "AEM-LICENCE-1";
+
+        /// <summary>The header, the payload and the signature (as base64 text), or null when the text cannot be one.</summary>
+        /// <param name="signatureLength">Characters of base64 in a signature made with the vendor's key.</param>
+        public static string[]? Parts(string text, int signatureLength)
+        {
+            var cleaned = (text ?? "").Trim().Trim('\uFEFF', '`', '"', '\'', '\u201C', '\u201D', '\u2018', '\u2019', '\u00AB', '\u00BB');
+            var words = cleaned.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length < 2 || !string.Equals(words[0], Header, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            // A licence as issued: the three words are the header, the payload and the signature.
+            if (words.Length == 3)
+            {
+                return new[] { Header, words[1], words[2] };
+            }
+
+            // Otherwise the payload and the signature have been run together, or cut: the signature is the last
+            // stretch of base64 of the length the vendor's key gives it, the payload is what comes before.
+            var joined = string.Join("", words, 1, words.Length - 1);
+            if (signatureLength <= 0 || joined.Length <= signatureLength)
+            {
+                return null;
+            }
+
+            return new[] { Header, joined.Substring(0, joined.Length - signatureLength), joined.Substring(joined.Length - signatureLength) };
+        }
+    }
+
     public static class LicenceCrypto
     {
         public static byte[] Sign(byte[] payload, RSAParameters privateKey)
@@ -119,6 +157,13 @@ namespace AutoEcole.Licensing
             _publicKey = publicKey;
         }
 
+        /// <summary>The characters of the base64 text of a signature made with this key (RSA: as many bytes as the modulus).</summary>
+        private static int SignatureLength(RSAParameters key)
+        {
+            var bytes = key.Modulus == null ? 0 : key.Modulus.Length;
+            return (bytes + 2) / 3 * 4;
+        }
+
         public LicenceDecision Inspect(string licenceText, string machineFingerprint)
         {
             if (string.IsNullOrWhiteSpace(licenceText) || licenceText.Length > 65536)
@@ -126,17 +171,8 @@ namespace AutoEcole.Licensing
                 return LicenceDecision.Reject(LicenceFailure.Unreadable);
             }
 
-            var lines = licenceText.TrimStart('\uFEFF').Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
-            var parts = new System.Collections.Generic.List<string>();
-            foreach (var line in lines)
-            {
-                if (!string.IsNullOrWhiteSpace(line))
-                {
-                    parts.Add(line.Trim());
-                }
-            }
-
-            if (parts.Count != 3 || parts[0] != "AEM-LICENCE-1")
+            var parts = LicenceText.Parts(licenceText, SignatureLength(_publicKey));
+            if (parts == null)
             {
                 return LicenceDecision.Reject(LicenceFailure.Unreadable);
             }
@@ -196,7 +232,7 @@ namespace AutoEcole.Licensing
                     return LicenceDecision.Reject(LicenceFailure.WrongMachine);
                 }
 
-                return LicenceDecision.Accept(licenceId, licenseeName, Sha256(payload), fingerprint);
+                return LicenceDecision.Accept(licenceId, licenseeName, Sha256(payload), fingerprint, LicenceText.Header + "\n" + parts[1] + "\n" + parts[2] + "\n");
             }
         }
 

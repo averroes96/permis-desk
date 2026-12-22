@@ -15,7 +15,7 @@ namespace AutoEcole.Application
 
     public sealed class LicenceDecision
     {
-        private LicenceDecision(bool isValid, LicenceFailure failure, string licenceId, string licenseeName, string payloadSha256, string fingerprint)
+        private LicenceDecision(bool isValid, LicenceFailure failure, string licenceId, string licenseeName, string payloadSha256, string fingerprint, string canonicalText)
         {
             IsValid = isValid;
             Failure = failure;
@@ -23,6 +23,7 @@ namespace AutoEcole.Application
             LicenseeName = licenseeName;
             PayloadSha256 = payloadSha256;
             Fingerprint = fingerprint;
+            CanonicalText = canonicalText;
         }
 
         public bool IsValid { get; }
@@ -37,6 +38,12 @@ namespace AutoEcole.Application
 
         public string Fingerprint { get; }
 
+        /// <summary>
+        /// The accepted licence in its exact file form (the header and two lines), whatever way it arrived: a file, or text
+        /// pasted with its lines joined, wrapped or quoted. This is what is kept on disk.
+        /// </summary>
+        public string CanonicalText { get; }
+
         public static LicenceDecision Reject(LicenceFailure failure)
         {
             if (failure == LicenceFailure.None)
@@ -44,12 +51,12 @@ namespace AutoEcole.Application
                 throw new ArgumentException("A rejection needs a reason.", nameof(failure));
             }
 
-            return new LicenceDecision(false, failure, "", "", "", "");
+            return new LicenceDecision(false, failure, "", "", "", "", "");
         }
 
-        public static LicenceDecision Accept(string licenceId, string licenseeName, string payloadSha256, string fingerprint)
+        public static LicenceDecision Accept(string licenceId, string licenseeName, string payloadSha256, string fingerprint, string canonicalText = "")
         {
-            return new LicenceDecision(true, LicenceFailure.None, licenceId, licenseeName, payloadSha256, fingerprint);
+            return new LicenceDecision(true, LicenceFailure.None, licenceId, licenseeName, payloadSha256, fingerprint, canonicalText);
         }
     }
 

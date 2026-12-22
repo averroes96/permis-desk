@@ -745,7 +745,7 @@ specification and implementation plan are finalized.
 
 | Are minor and major application upgrades included? \| Open \|
 
-| Is there a trial or demonstration edition? \| Open \|
+| Is there a trial or demonstration edition? \| Decided: a free trial of 7 days from first use, then the licence screen only. See architecture.md section 9. \|
 
 | Is technical support included, and for how long? \| Open \|
 

@@ -1115,7 +1115,7 @@ namespace AutoEcole.Documents
             switch (line.Kind)
             {
                 case StatementRules.ProgrammeLine:
-                    return text.Get("pdf.statement.programme");
+                    return text.Get(line.StandardMinor > 0 ? "pdf.statement.programmeCustom" : "pdf.statement.programme");
                 case LedgerKinds.Charge:
                     return text.Get("ledger.charge." + (ChargeCodes.Known(line.ChargeCode) ? line.ChargeCode : "other"));
                 case LedgerKinds.Reversal:
@@ -1131,6 +1131,13 @@ namespace AutoEcole.Documents
 
         private static string EntryNote(StatementLine line, TextCatalog text)
         {
+            if (line.Kind == StatementRules.ProgrammeLine)
+            {
+                return line.StandardMinor > 0
+                    ? string.Format(text.Get("pdf.statement.standardPrice"), LedgerRules.FormatDinars(line.StandardMinor) + " " + text.Get("pdf.currency"))
+                    : "";
+            }
+
             var parts = new List<string>();
             if (line.IsReversed)
             {

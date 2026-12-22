@@ -1,5 +1,6 @@
 using System.IO;
 using System.Reflection;
+using AutoEcole.Application;
 using AutoEcole.Licensing;
 
 namespace AutoEcole.Desktop
@@ -16,6 +17,22 @@ namespace AutoEcole.Desktop
 #else
         public const bool IsDevelopment = false;
 #endif
+
+        /// <summary>
+        /// Days of the free trial. A development build can shorten it with the environment variable AUTOECOLE_TRIAL_DAYS (0: already
+        /// over) to see the licence screen that follows; a Release build ignores the variable, so it cannot be used to extend a trial.
+        /// </summary>
+        public static int TrialDays()
+        {
+#if DEVELOPMENT_LICENCE_KEY
+            var text = System.Environment.GetEnvironmentVariable("AUTOECOLE_TRIAL_DAYS");
+            if (int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var days) && days >= 0 && days <= TrialService.Days)
+            {
+                return days;
+            }
+#endif
+            return TrialService.Days;
+        }
 
         public static System.Security.Cryptography.RSAParameters Load()
         {

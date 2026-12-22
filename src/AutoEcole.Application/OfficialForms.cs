@@ -179,9 +179,11 @@ namespace AutoEcole.Application
         /// <summary>
         /// Practical lessons and practical exams in date order. Lessons before the manoeuvres exam was passed
         /// are manoeuvres lessons, later ones circulation lessons; each kind is numbered on its own.
+        /// With <paramref name="fillHistory"/> off (the school writes the card by hand) the table and the
+        /// instructor line stay empty, and the lessons and exams are not even looked at.
         /// </summary>
         public static TrainingCardForm TrainingCard(SchoolHeading school, CandidateFile file, EnrolmentRecord enrolment,
-            IReadOnlyList<LessonRecord> lessons, IReadOnlyList<ExamRecord> exams)
+            IReadOnlyList<LessonRecord> lessons, IReadOnlyList<ExamRecord> exams, bool fillHistory = true)
         {
             var wilaya = Wilayas.Arabic(school.Wilaya);
             var form = new TrainingCardForm
@@ -190,11 +192,27 @@ namespace AutoEcole.Application
                 Name = PersonName(file.ArabicFamilyName, file.ArabicGivenName, file.FamilyName, file.GivenName),
                 BirthDate = BirthLine(file.BirthDate, file.BirthPlace),
                 Address = string.Join("، ", new[] { file.AddressLine, file.Commune }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part.Trim())),
-                RegisteredOn = FormDate(enrolment.RegisteredOn),
+                RegisteredOn = FormDate(SchoolRegisteredOn(file, enrolment)),
                 DelegationFiledOn = FormDate(enrolment.DelegationFiledOn),
                 DelegationNumber = enrolment.DelegationFileNumber
             };
 
+            if (fillHistory)
+            {
+                FillHistory(form, enrolment, lessons, exams);
+            }
+
+            while (form.Rows.Count < TrainingCardForm.MinimumRows)
+            {
+                form.Rows.Add(new TrainingCardRow());
+            }
+
+            return form;
+        }
+
+        /// <summary>The lessons and exams of the enrolment as card rows, and the instructor who taught most of them.</summary>
+        private static void FillHistory(TrainingCardForm form, EnrolmentRecord enrolment, IReadOnlyList<LessonRecord> lessons, IReadOnlyList<ExamRecord> exams)
+        {
             var manoeuvresPassed = exams
                 .Where(exam => exam.ExamType == ExamTypes.Manoeuvres && exam.Result == ExamResults.Passed)
                 .Select(exam => exam.ExamOn)
@@ -229,18 +247,26 @@ namespace AutoEcole.Application
             }
 
             form.Rows = lines.OrderBy(line => line.Key, StringComparer.Ordinal).Select(line => line.Value).ToList();
-            while (form.Rows.Count < TrainingCardForm.MinimumRows)
-            {
-                form.Rows.Add(new TrainingCardRow());
-            }
-
             form.Instructor = taught
                 .GroupBy(lesson => (lesson.InstructorFamilyName + " " + lesson.InstructorGivenName).Trim())
                 .Where(group => group.Key.Length > 0)
                 .OrderByDescending(group => group.Count())
                 .Select(group => group.Key)
                 .FirstOrDefault() ?? "";
-            return form;
+        }
+
+        /// <summary>
+        /// The "registered at the school" date: the one the manager typed, else the day the candidate's file
+        /// was created, else (a file without that date) the day the enrolment was opened.
+        /// </summary>
+        public static string SchoolRegisteredOn(CandidateFile file, EnrolmentRecord enrolment)
+        {
+            if (!string.IsNullOrWhiteSpace(enrolment.SchoolRegisteredOn))
+            {
+                return enrolment.SchoolRegisteredOn;
+            }
+
+            return !string.IsNullOrWhiteSpace(file.CreatedOn) ? file.CreatedOn : enrolment.RegisteredOn;
         }
 
         /// <summary>yyyy-MM-dd (or a timestamp) → yyyy/MM/dd, as written on the official forms.</summary>

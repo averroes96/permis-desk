@@ -117,6 +117,7 @@ Keys in use:
 | `exam.default_centre` | The exam centre a new session starts with (Paramètres › Examens). Empty means the centre of the session shown |
 | `backup.failed_at`, `backup.failure` | When the last backup failed and why (`backup.failure.folder` or `backup.failure.other`). Both empty once a backup works again. The home screen and Paramètres › Sauvegarde show them |
 | `exam.require_paid` | `1` when every exam needs the account settled first. The circulation exam always does, whatever this says: no licence without full payment. Absent means `0` |
+| `forms.training_card_from_app` | `0` when the school writes the Annex 04 history by hand: the lessons, exams and instructor are then printed empty (Paramètres › Examens). Absent or `1` means the app fills them |
 | `app.schema_version` | The last migration applied, kept in step by each migration since migration 3 |
 
 ### number_sequences
@@ -273,6 +274,7 @@ Archiving hides the person from the default list. It does not delete enrolments 
 | phase | `code`, `manoeuvres`, `circulation` or `licensed`. Not null, default `code`. Added by migration 4 |
 | delegation_file_number | Nullable. The number the delegation gives the candidate's file (رقم التسجيل), printed on Model 01 and Annex 04 |
 | delegation_filed_on | Nullable date the file was deposited at the delegation |
+| school_registered_on | Nullable date (yyyy-MM-dd), added by migration 12. The "registered at the school" date printed on Annex 04, typed by the manager. Empty means the day the candidate's file was created (`candidates.created_at`). `registered_on` is unrelated and unchanged |
 | notes | |
 | created_at, updated_at | |
 
@@ -317,6 +319,23 @@ Documents belong to the enrolment, because the requirement set belongs to the pr
 
 A daily check inside the application marks a validated document `expired` when `expiry_on` is before today. Eligibility treats `expired` as not satisfied.
 
+#### enrolment_prices
+
+The price of one candidate's course, when it differs from its programme's. Added by migration 11. Rows are never updated or deleted (triggers), like the ledger: the latest row is the price in force, and a receipt that is printed again looks for the price at the time it was issued.
+
+| Column | Notes |
+| --- | --- |
+| id | PK |
+| enrolment_id | FK enrolments |
+| price_minor | The course price from this moment, in centimes, above zero |
+| previous_minor | The price before this change, to show "from → to" |
+| is_custom | 1 for a price agreed with the candidate, 0 when the programme's own price was put back |
+| note | Why, when the person said |
+| set_by_user_id | FK users |
+| created_at | `YYYY-MM-DDTHH:MM:SS`; ties are ordered by rowid |
+
+A price can change as often as needed while the enrolment is open (draft, active, training_complete, exam_ready or suspended, for an active candidate) and its phase is not `licensed`. A new price must be above what the candidate has already paid, once extra charges and discounts are counted: `paid_minor + discount_minor - extra_minor`. That keeps a balance above zero; the application refuses the change otherwise, and the store checks it again inside the transaction. Each change also writes an `enrolment.price` audit event (`entity_type = 'enrolment'`) with `{"from":3400000,"to":3000000,"custom":true,"note":"…"}`.
+
 #### enrolment_balances (view)
 
 What each enrolment owes, read by every balance in the application (the Caisse, the candidate file, the board, the home screen, receipts, statements, the exam rules). Added by migration 10.
@@ -324,7 +343,9 @@ What each enrolment owes, read by every balance in the application (the Caisse, 
 | Column | Notes |
 | --- | --- |
 | enrolment_id | |
-| programme_minor | Theory plus practical price of the programme version the enrolment points at: the price when it enrolled. A later price change applies to new enrolments |
+| programme_minor | The price of the course owed from the enrolment: the latest row of `enrolment_prices` when a price was agreed with the candidate (migration 11), else the theory plus practical price of the programme version the enrolment points at, which is the price when it enrolled. A later change of the programme's price applies to new enrolments |
+| standard_minor | The programme's own price, whatever was agreed with this candidate (migration 11) |
+| is_custom | 1 when the latest row of `enrolment_prices` is a price agreed with the candidate, 0 when the programme's price is in force (migration 11) |
 | extra_minor | Charges other than the programme's parts, net of their reversals |
 | discount_minor | Discounts, net of their reversals |
 | paid_minor | Payments less refunds, net of their reversals |
@@ -637,10 +658,12 @@ Migrations are FluentMigrator classes in `src/AutoEcole.Data.Sqlite/Migrations`:
 | 8 | `RolesEnforced` | Adds `users.must_change_password` and `users.instructor_id`; adds the `exams.manage` and `phase.override` permissions; gives the Comptable `candidates.read` |
 | 9 | `ProgrammePrices` | Adds `training_programmes.theory_price_minor` and `practical_price_minor` |
 | 10 | `ProgrammeBalances` | Creates the `enrolment_balances` view |
+| 11 | `CoursePrices` | Creates `enrolment_prices` (append-only) and replaces the `enrolment_balances` view with one that reads the agreed price |
+| 12 | `SchoolRegistrationDate` | Adds `enrolments.school_registered_on`, the Annex 04 registration date |
 
-- Migrations 3 to 10 also set `app.schema_version`.
+- Migrations 3 to 12 also set `app.schema_version`.
 - Each migration has a `Down` that reverses it.
-- Migrations 4 to 10 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
+- Migrations 4 to 12 only add columns, tables and a view, or change data, so SQLite never has to rebuild a table.
 - The `wilayas` table stays empty. No seed is planned while the official forms take wilaya names from code.
 - A migration that has been applied in any shared build is immutable.
 - Upgrade runs migrations after the pre-upgrade backup.

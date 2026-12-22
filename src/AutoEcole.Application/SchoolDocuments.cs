@@ -69,6 +69,9 @@ namespace AutoEcole.Application
 
         public string ReversesCode { get; set; } = "";
 
+        /// <summary>On the first line, when the price was agreed with the candidate: the programme's own price, for the note.</summary>
+        public long StandardMinor { get; set; }
+
         public string ReceiptNumber { get; set; } = "";
 
         /// <summary>Raises what is owed (charges, refunds, reversals of payments); 0 when the entry is a credit.</summary>
@@ -130,8 +133,9 @@ namespace AutoEcole.Application
         /// <summary>The kind of the statement's first line: the programme's price, owed from the enrolment.</summary>
         public const string ProgrammeLine = "programme";
 
-        /// <param name="programmeMinor">The programme's price (theory and practical), owed from <paramref name="registeredOn"/>.</param>
-        public static void Fill(StatementForm form, IEnumerable<LedgerRow> rows, string language, long programmeMinor = 0, string registeredOn = "")
+        /// <param name="programmeMinor">The course price (theory and practical), owed from <paramref name="registeredOn"/>.</param>
+        /// <param name="standardMinor">The programme's own price when a different one was agreed with the candidate, else 0.</param>
+        public static void Fill(StatementForm form, IEnumerable<LedgerRow> rows, string language, long programmeMinor = 0, string registeredOn = "", long standardMinor = 0)
         {
             long balance = 0;
             if (programmeMinor > 0)
@@ -141,6 +145,7 @@ namespace AutoEcole.Application
                 {
                     Date = FleetRules.ToDisplayDate(registeredOn),
                     Kind = ProgrammeLine,
+                    StandardMinor = standardMinor,
                     DebitMinor = programmeMinor,
                     BalanceMinor = balance
                 });

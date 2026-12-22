@@ -114,7 +114,9 @@ Each school document exists in French and Arabic, whatever the language of the s
 Official forms are the exception. The application also fills two forms of the administration, laid out like the originals so the school can hand them in:
 
 - Model 01 (النموذج رقم 01), the list of candidates of an exam session, printed from the session in Examens.
-- Annex 04 (ملحق رقم 04), the candidate's training card, printed from the candidate's file.
+- Annex 04 (ملحق رقم 04), the candidate's training card, printed from the candidate's file. Two things in it are the school's to decide:
+  - The date "registered at the school" is typed on the enrolment card (Dossier and Parcours, beside the delegation file). Left empty, it is the day the candidate's file was created. It is not the enrolment's own `registered_on`, which balances, receipts and the board keep using.
+  - The history table (practical lessons, exams, examiner remarks) and the instructor's name are filled from the app, or left empty for handwriting when Paramètres › Examens says so (`forms.training_card_from_app`, on by default). The candidate's identity, the registration date and the delegation file stay filled either way.
 
 They are in Arabic, as the originals, and carry no "internal document" footer. They are written under `Documents\Officiels`.
 
@@ -149,9 +151,13 @@ The school imports a signed licence file, typically from a USB drive. The deskto
 
 The vendor signing tool holds the private key. That key is not committed and is not installed on school computers. A Release build embeds the product public key from `src/AutoEcole.Desktop/Licensing/licence-public.json` and refuses to build without it; a Debug build embeds the development key of `tests/keys`, whose private half is committed for the tests. How to create the product key and issue licences: [licence-keys.md](licence-keys.md).
 
-The approved technical policy is one perpetual licence bound to one computer. The payload carries a fingerprint of the Windows machine GUID and the system volume serial number. Replacing the computer is a vendor-issued replacement file. Commercial fine print that is still open (transfer fee, upgrade entitlement, support duration, trial edition) is listed in [assumptions-and-open-questions.md](assumptions-and-open-questions.md). The file format stays versioned so those policies can be expressed without a new activation protocol.
+The approved technical policy is one perpetual licence bound to one computer. The payload carries a fingerprint of the Windows machine GUID and the system volume serial number. Replacing the computer is a vendor-issued replacement file. Commercial fine print that is still open (transfer fee, upgrade entitlement, support duration) is listed in [assumptions-and-open-questions.md](assumptions-and-open-questions.md). The file format stays versioned so those policies can be expressed without a new activation protocol.
 
-An installation without a valid licence can open the first-run wizard and the activation screen. It does not open operational modules.
+An installation without a valid licence can open the first-run wizard and the activation screen. After sign-in it opens the operational modules only during the free trial.
+
+The free trial lasts 7 days from first use, and is the same full application. It is counted from the first sign-in after setup (an existing school without a licence starts its 7 days the first time it signs in after the upgrade). The start is written to `school_settings` as `trial.started_at`, with `trial.last_seen_at`, the latest moment the clock was seen at: the clock only counts forward, so putting the computer's date back does not give the days again. A start that cannot be read, or lies in the future, counts as an ended trial. The licence is checked first on every sign-in: a valid one ends the trial and nothing is shown. During the trial the sidebar shows the days left (amber, red for the last two days) with a way to the licence screen, which keeps a way back. The days are rechecked every minute, so a trial that ends while the application is open closes it on the licence screen, which then explains that the trial is over and that the data is intact. A licence imported or pasted there opens everything again.
+
+The trial cannot be made proof against a school that deletes its whole data folder, which also deletes its candidates and accounts, or edits the database by hand. What binds a school to the product is its data and its licence, not this check. A development build can shorten the trial with the environment variable `AUTOECOLE_TRIAL_DAYS`; a Release build ignores it.
 
 The first-run wizard, after school identity and the administrator account, asks the school to confirm category B training hours and the candidate document checklist. Both screens open with the proposed defaults in [database-design.md](database-design.md). The administrator can change any figure or document before continuing, and can change them again from Settings.
 

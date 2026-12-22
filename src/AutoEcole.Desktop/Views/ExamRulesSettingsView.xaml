@@ -28,6 +28,11 @@
                 <TextBox Style="{StaticResource Field}" Margin="0" Text="{Binding DefaultCentre, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Style="{StaticResource Note}" Text="{Binding L[settings.exams.defaultCentreHint]}" Margin="0,4,0,0" />
             </StackPanel>
+            <TextBlock Style="{StaticResource SectionHeading}" Text="{Binding L[settings.exams.card.heading]}" Margin="0,22,0,10" />
+            <CheckBox IsChecked="{Binding TrainingCardFromApp}" Margin="0,0,0,6">
+                <TextBlock Text="{Binding L[settings.exams.card.fromApp]}" FontSize="14" TextWrapping="Wrap" />
+            </CheckBox>
+            <TextBlock Style="{StaticResource Note}" Text="{Binding L[settings.exams.card.fromAppHint]}" Margin="26,0,0,0" TextWrapping="Wrap" />
             <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,8,0,0" Command="{Binding SaveCommand}" Content="{Binding L[settings.saveButton]}" />
         </StackPanel>
     </Border>

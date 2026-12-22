@@ -7,7 +7,7 @@
 
 The commercial model is a paid one-time licence. Installation, activation, and daily use must work without a network. There is no subscription check and no vendor account on the school PC.
 
-The approved technical policy is one perpetual licence for one computer, with a vendor-issued replacement file when the hardware changes. Transfer pricing, upgrade entitlement, and support duration are still open commercial questions. There is no trial edition in the first release.
+The approved technical policy is one perpetual licence for one computer, with a vendor-issued replacement file when the hardware changes. Transfer pricing, upgrade entitlement, and support duration are still open commercial questions. A school can try the whole application for 7 days before it needs a licence (see architecture.md section 9).
 
 ## Decision
 

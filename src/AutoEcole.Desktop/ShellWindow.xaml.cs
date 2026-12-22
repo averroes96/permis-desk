@@ -18,6 +18,10 @@ namespace AutoEcole.Desktop
     {
         private readonly DataPaths _paths;
         private readonly SqliteSchoolStore _store;
+        private readonly TrialService _trial;
+        private TrialStatus? _trialStatus;
+        private string? _licenceProblem;
+        private DateTime _nextTrialCheck = DateTime.MinValue;
         private readonly SignInService _signIn;
         private readonly TextCatalog _catalog;
         private readonly IdleLock _idle;
@@ -57,6 +61,7 @@ namespace AutoEcole.Desktop
             _signIn = new SignInService(_store);
             _verifier = new RsaLicenceVerifier(LicenceKey.Load());
             _activation = new LicenceActivationService(_verifier, new SqliteLicenceStore(paths.DatabaseFile));
+            _trial = new TrialService(_store, LicenceKey.TrialDays());
             _programmes = new SqliteProgrammeStore(paths.DatabaseFile);
             _programmeEditor = new ProgrammeEditor(_programmes);
             _candidates = new SqliteCandidateStore(paths.DatabaseFile);
@@ -157,6 +162,8 @@ namespace AutoEcole.Desktop
             };
             _candidateFile.PayDialogRequested += (sender, args) =>
                 new Views.PaymentWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
+            _candidateFile.PriceDialogRequested += (sender, args) =>
+                new Views.PriceWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
             _candidateFile.ReverseDialogRequested += (sender, args) =>
                 new Views.ReverseWindow(_candidateFile) { Owner = this, FlowDirection = FlowDirection, FontFamily = FontFamily }.ShowDialog();
             _today = new ViewModels.TodayViewModel(_localizer, new TodayEditor(new SqliteTodayStore(paths.DatabaseFile)), _lessons,
@@ -424,6 +431,7 @@ namespace AutoEcole.Desktop
             _caisse.Relabel();
             _documents.Relabel();
             UpdateSettingsBadge();
+            UpdateTrialPlate();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -479,31 +487,74 @@ namespace AutoEcole.Desktop
             EnterApplication();
         }
 
+        /// <summary>
+        /// After sign-in: a valid licence opens everything. Without one, the free trial decides: while it runs the
+        /// application opens, with the days left in the sidebar; once it is over only the licence screen opens.
+        /// </summary>
         private void EnterApplication()
         {
             _fingerprint = WindowsMachineFingerprint.Read();
+            var problem = LicenceProblem(out var decision);
+            if (problem == null && decision != null)
+            {
+                Remember(decision);
+                _licenseeName = decision.LicenseeName;
+                _trialStatus = null;
+                UpdateTrialPlate();
+                ShowAfterLicence();
+                return;
+            }
+
+            var trial = _trial.Check(DateTime.UtcNow);
+            if (trial.IsActive)
+            {
+                // A licence that is there but refused is named when the person opens the licence screen.
+                _licenceProblem = problem == "licence.missing" || problem == "licence.fingerprintUnavailable" ? null : problem;
+                _trialStatus = trial;
+                _nextTrialCheck = DateTime.UtcNow.AddMinutes(1);
+                UpdateTrialPlate();
+                ShowAfterLicence();
+                return;
+            }
+
+            // The trial is over. A licence that was refused says why; no licence at all says the trial ended.
+            _trialStatus = null;
+            UpdateTrialPlate();
+            ShowActivation(problem == "licence.missing" ? "licence.trialEnded" : problem ?? "licence.trialEnded");
+        }
+
+        /// <summary>The reason the licence in place is not accepted, or null when it is valid (then <paramref name="decision"/> is set).</summary>
+        private string? LicenceProblem(out LicenceDecision? decision)
+        {
+            decision = null;
             if (string.IsNullOrEmpty(_fingerprint))
             {
-                ShowActivation("licence.fingerprintUnavailable");
-                return;
+                return "licence.fingerprintUnavailable";
             }
 
             if (!File.Exists(_paths.LicenceFile))
             {
-                ShowActivation("licence.missing");
-                return;
+                return "licence.missing";
             }
 
-            var decision = _verifier.Inspect(File.ReadAllText(_paths.LicenceFile), _fingerprint);
-            if (!decision.IsValid)
+            string text;
+            try
             {
-                ShowActivation(FailureKey(decision.Failure));
-                return;
+                text = File.ReadAllText(_paths.LicenceFile);
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                return "licence.invalid";
             }
 
-            Remember(decision);
-            _licenseeName = decision.LicenseeName;
-            ShowAfterLicence();
+            var inspected = _verifier.Inspect(text, _fingerprint);
+            if (!inspected.IsValid)
+            {
+                return FailureKey(inspected.Failure);
+            }
+
+            decision = inspected;
+            return null;
         }
 
         private void Remember(LicenceDecision decision)
@@ -543,11 +594,39 @@ namespace AutoEcole.Desktop
                 return;
             }
 
-            var text = File.ReadAllText(dialog.FileName);
+            string text;
+            try
+            {
+                text = File.ReadAllText(dialog.FileName);
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                ShowLicenceStatus("licence.invalid");
+                return;
+            }
+
+            ActivateLicence(text, false);
+        }
+
+        /// <summary>The licence, from a file or from text pasted in the box: checked the same way, and kept as issued.</summary>
+        private void ActivateLicence(string text, bool pasted)
+        {
+            if (_session == null || string.IsNullOrEmpty(_fingerprint))
+            {
+                ShowLicenceStatus("licence.fingerprintUnavailable");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                ShowLicenceStatus("licence.pasteEmpty");
+                return;
+            }
+
             var decision = _activation.Import(text, _fingerprint, _session.UserId, DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"));
             if (!decision.IsValid)
             {
-                ShowLicenceStatus(FailureKey(decision.Failure));
+                ShowLicenceStatus(FailureKey(decision.Failure, pasted));
                 return;
             }
 
@@ -557,12 +636,16 @@ namespace AutoEcole.Desktop
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllText(_paths.LicenceFile, text);
+            File.WriteAllText(_paths.LicenceFile, decision.CanonicalText.Length > 0 ? decision.CanonicalText : text);
             _licenseeName = decision.LicenseeName;
+            // A licence ends the trial: no reminder, nothing left to count.
+            _trialStatus = null;
+            UpdateTrialPlate();
+            LicenceTextBox.Text = "";
             ShowLicenceActivated(decision);
         }
 
-        private static string FailureKey(LicenceFailure failure)
+        private static string FailureKey(LicenceFailure failure, bool pasted = false)
         {
             if (failure == LicenceFailure.WrongMachine)
             {
@@ -572,6 +655,12 @@ namespace AutoEcole.Desktop
             if (failure == LicenceFailure.UnsupportedFormat)
             {
                 return "licence.unsupported";
+            }
+
+            if (pasted)
+            {
+                // A text that is not even shaped like a licence is most often cut short; the others are refused as a file would be.
+                return failure == LicenceFailure.Unreadable || failure == LicenceFailure.Incomplete ? "licence.pasteUnreadable" : "licence.pasteInvalid";
             }
 
             return "licence.invalid";
@@ -650,6 +739,8 @@ namespace AutoEcole.Desktop
                 LockPanel.Visibility = Visibility.Visible;
                 LockPasswordBox.Focus();
             }
+
+            CheckTrialWhileOpen();
         }
 
         private void UnlockButton_Click(object sender, RoutedEventArgs e)

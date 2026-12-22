@@ -125,6 +125,41 @@ public class OfficialFormsTests
         Assert.Equal("Mansouri Karim", form.Instructor);
     }
 
+    [Fact]
+    public void Annex_04_history_stays_empty_when_the_school_writes_it_by_hand()
+    {
+        var enrolment = new EnrolmentRecord { Id = "e1", RegisteredOn = "2026-07-12", DelegationFileNumber = "12215/26", DelegationFiledOn = "2026-07-20" };
+        var file = new CandidateFile { FamilyName = "Mebarki", GivenName = "Ilyes", ArabicFamilyName = "مباركي", ArabicGivenName = "إلياس", BirthDate = "2004-02-02", AddressLine = "Cité 200 logements", Commune = "Chlef" };
+        var lessons = new[] { new LessonRecord { EnrolmentId = "e1", StartsAt = "2026-08-03T10:00", LessonType = LessonTypes.Practical, Status = LessonStatuses.Completed, DurationMinutes = 60, InstructorFamilyName = "Mansouri", InstructorGivenName = "Karim" } };
+        var exams = new[] { new ExamRecord { ExamType = ExamTypes.Manoeuvres, ExamOn = "2026-10-21", Result = ExamResults.Passed } };
+        var school = new SchoolHeading { Name = "الأمل", Wilaya = "02" };
+
+        var filled = OfficialForms.TrainingCard(school, file, enrolment, lessons, exams);
+        var blank = OfficialForms.TrainingCard(school, file, enrolment, lessons, exams, fillHistory: false);
+
+        Assert.Equal("مناورات — حصة 1 (ساعة)", filled.Rows[0].Session);
+        Assert.Equal("Mansouri Karim", filled.Instructor);
+
+        // The table and the instructor are left for handwriting; the identity and the dates are still filled.
+        Assert.Equal(TrainingCardForm.MinimumRows, blank.Rows.Count);
+        Assert.All(blank.Rows, row => Assert.Equal("", row.Date + row.Session + row.Remark));
+        Assert.Equal("", blank.Instructor);
+        Assert.Equal(filled.Name, blank.Name);
+        Assert.Equal(filled.Address, blank.Address);
+        Assert.Equal(filled.RegisteredOn, blank.RegisteredOn);
+        Assert.Equal("2026/07/20", blank.DelegationFiledOn);
+        Assert.Equal("12215/26", blank.DelegationNumber);
+    }
+
+    [Fact]
+    public void Annex_04_registration_date_is_the_typed_one_else_the_file_creation_day_else_the_enrolment_day()
+    {
+        var file = new CandidateFile { CreatedOn = "2026-06-30" };
+        Assert.Equal("2026/07/05", OfficialForms.FormDate(OfficialForms.SchoolRegisteredOn(file, new EnrolmentRecord { SchoolRegisteredOn = "2026-07-05", RegisteredOn = "2026-07-12" })));
+        Assert.Equal("2026/06/30", OfficialForms.FormDate(OfficialForms.SchoolRegisteredOn(file, new EnrolmentRecord { RegisteredOn = "2026-07-12" })));
+        Assert.Equal("2026/07/12", OfficialForms.FormDate(OfficialForms.SchoolRegisteredOn(new CandidateFile(), new EnrolmentRecord { RegisteredOn = "2026-07-12" })));
+    }
+
     [Theory]
     [InlineData("2004-02-02", "", "2004/02/02")]
     [InlineData("2004-02-02", "وهران", "2004/02/02 بوهران")]

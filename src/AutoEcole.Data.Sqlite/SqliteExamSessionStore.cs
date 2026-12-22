@@ -296,7 +296,9 @@ SELECT l.session_id FROM examinations x JOIN exam_session_lists l ON l.id = x.se
                 {
                     MaxPerList = MaxPerList(connection, null),
                     RequirePaid = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.require_paid';") == "1",
-                    DefaultCentre = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.default_centre';") ?? ""
+                    DefaultCentre = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'exam.default_centre';") ?? "",
+                    // Only an explicit "0" turns the card's history off: a school that never touched it keeps it filled.
+                    TrainingCardFromApp = connection.ExecuteScalar<string>("SELECT value FROM school_settings WHERE key = 'forms.training_card_from_app';") != "0"
                 };
             }
         }
@@ -310,7 +312,8 @@ SELECT l.session_id FROM examinations x JOIN exam_session_lists l ON l.id = x.se
                 {
                     new { key = "exam.max_per_list", value = settings.MaxPerList.ToString(CultureInfo.InvariantCulture) },
                     new { key = "exam.require_paid", value = settings.RequirePaid ? "1" : "0" },
-                    new { key = "exam.default_centre", value = settings.DefaultCentre ?? "" }
+                    new { key = "exam.default_centre", value = settings.DefaultCentre ?? "" },
+                    new { key = "forms.training_card_from_app", value = settings.TrainingCardFromApp ? "1" : "0" }
                 })
                 {
                     connection.Execute(@"

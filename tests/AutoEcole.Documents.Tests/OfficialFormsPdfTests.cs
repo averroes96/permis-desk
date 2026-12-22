@@ -80,4 +80,19 @@ public class OfficialFormsPdfTests
 
         AssertPdf(path, 1);
     }
+
+    [Fact]
+    public void Annex_04_left_empty_for_handwriting_still_prints_on_one_page()
+    {
+        var form = OfficialForms.TrainingCard(
+            new SchoolHeading { Name = "مدرسة الأمل", Wilaya = "Chlef" },
+            new CandidateFile { ArabicFamilyName = "مباركي", ArabicGivenName = "إلياس", BirthDate = "2004-02-02", AddressLine = "حي 200 مسكن", Commune = "الشلف", CreatedOn = "2026-07-01" },
+            new EnrolmentRecord { Id = "e1", RegisteredOn = "2026-07-12", SchoolRegisteredOn = "2026-06-28", DelegationFileNumber = "12215/26", DelegationFiledOn = "2026-07-20" },
+            new LessonRecord[0], new ExamRecord[0], fillHistory: false);
+
+        var path = NewPath("annexe04-blank");
+        OfficialFormsPdf.WriteTrainingCard(form, Font(), path);
+
+        AssertPdf(path, 1);
+    }
 }

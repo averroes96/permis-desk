@@ -44,9 +44,10 @@ namespace AutoEcole.LicenceIssuer
                 return 0;
             }
 
-            if (!options.ContainsKey("private-key") || !options.ContainsKey("fingerprint") || !options.ContainsKey("licensee") || !options.ContainsKey("output"))
+            if (!options.ContainsKey("private-key") || !options.ContainsKey("fingerprint") || !options.ContainsKey("licensee"))
             {
-                Console.Error.WriteLine("Usage: AutoEcole.LicenceIssuer --private-key <file> --fingerprint <id> --licensee <name> --output <file.aem> [--licence-id <id>] [--issued-at <timestamp>]");
+                Console.Error.WriteLine("Usage: AutoEcole.LicenceIssuer --private-key <file> --fingerprint <id> --licensee <name> [--output <file.aem>] [--licence-id <id>] [--issued-at <timestamp>]");
+                Console.Error.WriteLine("       Without --output the licence text is printed, to copy and paste into the application (macOS: ... | pbcopy).");
                 Console.Error.WriteLine("       AutoEcole.LicenceIssuer --generate-keypair <directory>");
                 return 2;
             }
@@ -60,6 +61,13 @@ namespace AutoEcole.LicenceIssuer
             var licenceId = options.ContainsKey("licence-id") ? options["licence-id"] : Guid.NewGuid().ToString();
             var issuedAt = options.ContainsKey("issued-at") ? options["issued-at"] : DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
             var text = LicencePayload.Issue(privateKey, licenceId, options["licensee"], issuedAt, options["fingerprint"]);
+            if (!options.ContainsKey("output"))
+            {
+                // Only the licence on the standard output, so that it can be piped to the clipboard.
+                Console.Out.Write(text);
+                return 0;
+            }
+
             var output = options["output"];
             var folder = Path.GetDirectoryName(output);
             if (!string.IsNullOrEmpty(folder))

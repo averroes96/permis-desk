@@ -24,6 +24,8 @@ namespace AutoEcole.Desktop
         private const int StepCount = 5;
         private static readonly string[] StepKeys = { "language", "school", "account", "backup", "programme" };
 
+        private const string LicenceActivatedBanner = "activated";
+        private string _licenceBanner = "";
         private readonly List<DocumentRow> _documentRows = new List<DocumentRow>();
         private string? _logoSource;
         private int _step;
@@ -135,8 +137,30 @@ namespace AutoEcole.Desktop
             LicenceImportTitle.Text = _catalog.Get("licence.step2");
             LicenceImportHint.Text = _catalog.Get("licence.step2Hint");
             LicenceImportButton.Content = _catalog.Get("licence.choose");
+            LicenceOrText.Text = Caps("licence.or");
+            LicencePasteTitle.Text = _catalog.Get("licence.pasteTitle");
+            LicencePasteHint.Text = _catalog.Get("licence.pasteHint");
+            LicencePasteButton.Content = _catalog.Get("licence.paste");
+            LicenceActivateButton.Content = Caps("licence.activate");
             LicenceContinueButton.Content = Caps("licence.continue");
+            LicenceTrialButton.Content = _catalog.Get("trial.keep");
+            LicenceBackupTitle.Text = _catalog.Get("licence.backup.title");
+            LicenceBackupText.Text = _catalog.Get("licence.backup.text");
+            LicenceBackupButton.Content = _catalog.Get("licence.backup.button");
+            LicenceBackupOpenButton.Content = _catalog.Get("licence.backup.open");
             LicenceFooter.Text = _catalog.Get("licence.footer") + (LicenceKey.IsDevelopment ? " " + _catalog.Get("licence.developmentBuild") : "");
+            // The banner says what it said, in the language now chosen.
+            if (LicencePanel.Visibility == Visibility.Visible && _licenceBanner.Length > 0)
+            {
+                if (_licenceBanner == LicenceActivatedBanner)
+                {
+                    ShowLicenceActivated(_licenseeName);
+                }
+                else
+                {
+                    ShowLicenceStatus(_licenceBanner);
+                }
+            }
 
             // Lock
             LockTitle.Text = _catalog.Get("lock.title");
@@ -906,7 +930,10 @@ namespace AutoEcole.Desktop
         private void ShowLicenceStatus(string errorKey)
         {
             var key = string.IsNullOrEmpty(errorKey) ? "licence.missing" : errorKey;
-            var missing = key == "licence.missing";
+            _licenceBanner = key;
+            ShowLicenceBackup(true);
+            // Amber for what is only waiting to be done (no licence yet, a trial still running); red for what was refused or has ended.
+            var missing = key == "licence.missing" || key == "licence.pasteEmpty" || key == "licence.trialActive";
             var colour = Themed(missing ? "Brush.Warning" : "Brush.Danger");
             LicenceStatusBox.BorderBrush = colour;
             LicenceStatusTriangle.Stroke = colour;
@@ -914,10 +941,19 @@ namespace AutoEcole.Desktop
             LicenceStatusMark.Visibility = Visibility.Visible;
             LicenceStatusCircle.Visibility = Visibility.Collapsed;
             LicenceStatusCheck.Visibility = Visibility.Collapsed;
-            LicenceStatusTitle.Text = _catalog.Get(key);
+            LicenceStatusTitle.Text = key == "licence.trialActive"
+                ? string.Format(CultureInfo.InvariantCulture, _catalog.Get("trial.title"), TrialDaysText())
+                : _catalog.Get(key);
+            // While the trial runs the way back into the application stays open, whatever happens on this screen.
+            LicenceTrialButton.Visibility = _trialStatus != null ? Visibility.Visible : Visibility.Collapsed;
             LicenceError.Text = _catalog.Get(key == "licence.missing" ? "licence.next.missing"
+                : key == "licence.trialEnded" ? "licence.next.trialEnded"
+                : key == "licence.trialActive" ? "licence.next.trialActive"
                 : key == "licence.wrongMachine" ? "licence.next.machine"
                 : key == "licence.fingerprintUnavailable" ? "licence.next.fingerprint"
+                : key == "licence.pasteEmpty" ? "licence.next.pasteEmpty"
+                : key == "licence.pasteUnreadable" ? "licence.next.pasteUnreadable"
+                : key == "licence.pasteInvalid" ? "licence.next.pasteInvalid"
                 : "licence.next.invalid");
             LicenceContinueButton.Visibility = Visibility.Collapsed;
             LicenceSteps.Visibility = Visibility.Visible;
@@ -926,6 +962,13 @@ namespace AutoEcole.Desktop
         /// <summary>The licence is in: green, who it is for, and the button to go on.</summary>
         private void ShowLicenceActivated(LicenceDecision decision)
         {
+            ShowLicenceActivated(decision.LicenseeName);
+        }
+
+        private void ShowLicenceActivated(string licensee)
+        {
+            _licenceBanner = LicenceActivatedBanner;
+            ShowLicenceBackup(false);
             var green = Themed("Brush.Success");
             LicenceStatusBox.BorderBrush = green;
             LicenceStatusTriangle.Visibility = Visibility.Collapsed;
@@ -933,9 +976,36 @@ namespace AutoEcole.Desktop
             LicenceStatusCircle.Visibility = Visibility.Visible;
             LicenceStatusCheck.Visibility = Visibility.Visible;
             LicenceStatusTitle.Text = _catalog.Get("licence.activated");
-            LicenceError.Text = string.Format(CultureInfo.InvariantCulture, _catalog.Get("licence.activatedText"), decision.LicenseeName);
+            LicenceError.Text = string.Format(CultureInfo.InvariantCulture, _catalog.Get("licence.activatedText"), licensee);
             LicenceContinueButton.Visibility = Visibility.Visible;
+            LicenceTrialButton.Visibility = Visibility.Collapsed;
             LicenceSteps.Visibility = Visibility.Collapsed;
+        }
+
+        /// <summary>Puts what is on the clipboard in the box, ready to be activated.</summary>
+        private void LicencePasteButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (Clipboard.ContainsText())
+                {
+                    LicenceTextBox.Text = Clipboard.GetText();
+                    LicenceTextBox.CaretIndex = LicenceTextBox.Text.Length;
+                    LicenceTextBox.Focus();
+                    return;
+                }
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                // The clipboard is held by another program: Ctrl+V in the box still works.
+            }
+
+            ShowLicenceStatus("licence.pasteEmpty");
+        }
+
+        private void LicenceActivateButton_Click(object sender, RoutedEventArgs e)
+        {
+            ActivateLicence(LicenceTextBox.Text, true);
         }
 
         private void LicenceContinueButton_Click(object sender, RoutedEventArgs e)

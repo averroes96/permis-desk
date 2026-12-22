@@ -115,7 +115,10 @@ WHERE t.id = $id;", new { id = transactionId });
                 // The account as it stood when this entry was recorded, so a reprint shows the same figures.
                 // Signs follow the effect, so reversals count against what they cancel.
                 var position = connection.QuerySingle<PositionRow>(@"
-SELECT (SELECT p.theory_price_minor + p.practical_price_minor FROM enrolments e JOIN training_programmes p ON p.id = e.programme_id WHERE e.id = $enrolmentId)
+SELECT (SELECT COALESCE((SELECT x.price_minor FROM enrolment_prices x
+                         WHERE x.enrolment_id = $enrolmentId AND x.created_at <= $createdAt
+                         ORDER BY x.created_at DESC, x.rowid DESC LIMIT 1), p.theory_price_minor + p.practical_price_minor)
+        FROM enrolments e JOIN training_programmes p ON p.id = e.programme_id WHERE e.id = $enrolmentId)
      + COALESCE(SUM(CASE WHEN COALESCE(o.kind, t.kind) IN ('charge', 'discount')
                           AND COALESCE(o.charge_code, t.charge_code, '') NOT IN ('theory_training', 'practical_training', 'training_package')
                          THEN CASE WHEN t.effect = 'increase_balance' THEN t.amount_minor ELSE -t.amount_minor END ELSE 0 END), 0) AS Due,

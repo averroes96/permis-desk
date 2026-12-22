@@ -241,6 +241,11 @@ namespace AutoEcole.Desktop.ViewModels
 
         public string DelegationDate { get; set; } = "";
 
+        /// <summary>dd/MM/yyyy as typed; empty means the file's creation day (Annex 04).</summary>
+        public string SchoolRegisteredDate { get; set; } = "";
+
+        public string SchoolRegisteredHint => _file == null ? "" : L.Format("dossier.schoolRegisteredHint", Display(_file.CreatedOn));
+
         public ObservableCollection<OtherEnrolmentViewModel> OtherEnrolments { get; } = new ObservableCollection<OtherEnrolmentViewModel>();
 
         public bool HasOtherEnrolments => OtherEnrolments.Count > 0;
@@ -269,6 +274,7 @@ namespace AutoEcole.Desktop.ViewModels
             var enrolment = Enrolment;
             DelegationNumber = enrolment?.DelegationFileNumber ?? "";
             DelegationDate = Display(enrolment?.DelegationFiledOn ?? "");
+            SchoolRegisteredDate = Display(enrolment?.SchoolRegisteredOn ?? "");
             NewCategoryId = "";
             Error = "";
             Rebuild();
@@ -291,7 +297,7 @@ namespace AutoEcole.Desktop.ViewModels
                 nameof(HasFile), nameof(HasEnrolment), nameof(Complete), nameof(Incomplete),
                 nameof(BandTitle), nameof(BandText), nameof(MandatoryText), nameof(HasNoDocuments), nameof(ShownName), nameof(ShownArabicName),
                 nameof(ShownBirth), nameof(ShownSex), nameof(ShownPhone), nameof(ShownAddress), nameof(ShownNotes), nameof(HasNotes), nameof(CategoryCode),
-                nameof(EnrolmentTitle), nameof(EnrolmentDetail), nameof(DelegationNumber), nameof(DelegationDate), nameof(HasOtherEnrolments),
+                nameof(EnrolmentTitle), nameof(EnrolmentDetail), nameof(DelegationNumber), nameof(DelegationDate), nameof(SchoolRegisteredDate), nameof(SchoolRegisteredHint), nameof(HasOtherEnrolments),
                 nameof(NewCategoryId)
             })
             {
@@ -658,7 +664,7 @@ namespace AutoEcole.Desktop.ViewModels
                 return;
             }
 
-            var errors = _candidates.SetDelegationFile(_enrolmentId, DelegationNumber, DelegationDate, Now());
+            var errors = _candidates.SetEnrolmentDates(_enrolmentId, DelegationNumber, DelegationDate, SchoolRegisteredDate, Now());
             if (errors.Count > 0)
             {
                 Error = string.Join(" ", errors.Select(key => L[key]));
