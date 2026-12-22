@@ -14,6 +14,9 @@ private key can issue licences, so it stays with the vendor, outside the reposit
 A Release build stops with an error while `Licensing/licence-public.json` is missing, so the development key cannot be
 shipped by mistake. A Debug build says on its licence screen that it also accepts test licences.
 
+Releases are signed with a separate **update key** (`~/autoecole-keys/update-private.json`, public half in
+`Licensing/update-public.json`), never with the licence key: see `docs/releasing.md`.
+
 ## Creating the product key (once)
 
 1. On the vendor's computer, choose a folder **outside** the repository, ideally on an encrypted USB key. The tool

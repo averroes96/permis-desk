@@ -139,6 +139,14 @@
         <Border x:Name="NavRail" Visibility="Collapsed" Background="{StaticResource Brush.Sidebar}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Bottom" Margin="12,12,12,18">
+                    <!-- An update downloaded and checked: the owner only, who decides when to install it. -->
+                    <Border x:Name="NavUpdate" Visibility="Collapsed" Background="White" BorderBrush="{StaticResource Brush.Success}" BorderThickness="3" CornerRadius="8" Padding="12,9" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock x:Name="NavUpdateCaption" FontSize="11" FontWeight="ExtraBold" Foreground="{StaticResource Brush.Success}" />
+                            <TextBlock x:Name="NavUpdateVersion" FontSize="16" FontWeight="Black" Foreground="{StaticResource Brush.Ink}" TextWrapping="Wrap" Margin="0,2,0,8" />
+                            <Button x:Name="NavUpdateButton" Style="{StaticResource SetupOutline}" MinHeight="34" Padding="10,4" FontSize="13" HorizontalAlignment="Stretch" Click="NavUpdateButton_Click" />
+                        </StackPanel>
+                    </Border>
                     <!-- The free trial: days left, and the way to the licence. Amber, then red for the last two days. -->
                     <Border x:Name="NavTrial" Visibility="Collapsed" Background="White" BorderBrush="{StaticResource Brush.Warning}" BorderThickness="3" CornerRadius="8" Padding="12,9" Margin="0,0,0,14">
                         <StackPanel>
