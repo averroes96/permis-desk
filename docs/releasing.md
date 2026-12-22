@@ -11,9 +11,9 @@ The workflow `.github/workflows/release.yml` builds four setups on a GitHub Wind
 
 | Event | Version shown in Windows | Where the setups go |
 |---|---|---|
-| Push to `main` (a merged pull request too) | `0.0.0-<commit>` | The "Latest main build (test)" pre-release, replaced at each push: a public link, no GitHub account needed. Also the run's page |
+| Push to `main` (a merged pull request too) | `0.0.0-g<commit>` | The "Latest main build (test)" pre-release, replaced at each push: a public link, no GitHub account needed. Also the run's page |
 | Push a tag `v1.2.0` | `1.2.0` | A draft release named after the tag, and the run's page |
-| Actions › Release › Run workflow, on any branch | `0.0.0-<commit>` | The run's page only (downloading needs a GitHub account) |
+| Actions › Release › Run workflow, on any branch | `0.0.0-g<commit>` | The run's page only (downloading needs a GitHub account) |
 
 A newer push to `main` cancels a build of `main` still running. A tag build always runs to the end.
 
@@ -62,7 +62,7 @@ What is sent: a request to `api.github.com` for the latest release, then the fil
 
 Builds that never look for updates:
 - a Debug build
-- a build with a suffixed version (`0.0.0-<commit>`)
+- a build with a suffixed version (`0.0.0-g<commit>`)
 
 A build made by hand without a version reports 1.0.0. It will look for updates.
 
