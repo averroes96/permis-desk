@@ -72,6 +72,17 @@ namespace AutoEcole.Desktop.Updates
             return attribute?.InformationalVersion ?? "0.0.0";
         }
 
+        /// <summary>The version shown in the sidebar and in Paramètres: 1.2.0, 0.0.0-g5b90704, or "1.0.0 (debug)" for a Debug build.</summary>
+        public static string DisplayVersion()
+        {
+            var version = UpdateRules.DisplayVersion(CurrentVersion());
+#if DEVELOPMENT_LICENCE_KEY
+            return version + " (debug)";
+#else
+            return version;
+#endif
+        }
+
         /// <summary>The update service of a Release build, or null: a Debug build carries no update key and never updates.</summary>
         public static UpdateService? Create()
         {

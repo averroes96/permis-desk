@@ -118,6 +118,7 @@
                     <views:VehiclesSettingsView DataContext="{Binding Vehicles}" Visibility="{Binding DataContext.IsVehicles, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}" />
                     <views:ExamRulesSettingsView DataContext="{Binding Exams}" Visibility="{Binding DataContext.IsExams, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}" />
                     <views:BackupSettingsView DataContext="{Binding Backup}" Visibility="{Binding DataContext.IsBackup, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}" />
+                    <views:UpdatesSettingsView DataContext="{Binding Updates}" Visibility="{Binding DataContext.IsUpdates, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}" />
                 </Grid>
             </ScrollViewer>
         </Grid>

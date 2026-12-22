@@ -171,6 +171,7 @@
                         <Button x:Name="NavFrenchButton" Style="{StaticResource NavLangButton}" Click="UseFrenchButton_Click" />
                         <Button x:Name="NavArabicButton" Style="{StaticResource NavLangButton}" Click="UseArabicButton_Click" />
                     </UniformGrid>
+                    <TextBlock x:Name="NavVersion" Foreground="{StaticResource Brush.SidebarMuted}" FontSize="11" Margin="4,10,4,0" />
                 </StackPanel>
                 <StackPanel Margin="0,22,0,0">
                     <!-- School plate: white frame on sign blue, as on the Signalisation mockup. -->
