@@ -32,7 +32,8 @@ public class CodeStoreTests
         var series = desk.Series("", new Random(5));
         var answers = series.Select((question, index) => index == 0 ? (question.Correct + 1) % question.Answers.Count : question.Correct).ToList();
         desk.Record(learning, "", series, answers, userId.ToString(), new DateTime(2026, 12, 22, 9, 0, 0));
-        desk.Record(learning, CodeThemes.Driver, desk.Series(CodeThemes.Driver, new Random(2)), new[] { 0, 0, 0 }, null, new DateTime(2026, 12, 22, 9, 30, 0));
+        var driver = desk.Series(CodeThemes.Driver, new Random(2));
+        desk.Record(learning, CodeThemes.Driver, driver, driver.Select(_ => 0).ToList(), null, new DateTime(2026, 12, 22, 9, 30, 0));
 
         var results = store.Results(new[] { learning, driving });
         Assert.Equal(2, results.Count);

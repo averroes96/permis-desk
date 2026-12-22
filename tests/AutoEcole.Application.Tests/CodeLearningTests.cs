@@ -9,6 +9,37 @@ namespace AutoEcole.Application.Tests;
 public class CodeLearningTests
 {
     [Fact]
+    public void Every_theme_and_readiness_has_French_and_Arabic_texts()
+    {
+        var keys = CodeThemes.All.Select(theme => "code.theme." + theme)
+            .Concat(new[] { "none", "progress", "review", "ready" }.Select(state => "code.ready." + state))
+            .Concat(new[] { "code.open", "code.mock", "code.counter", "code.quit.confirm" });
+        foreach (var language in new[] { "fr", "ar" })
+        {
+            var catalog = TextCatalog.Load(language);
+            foreach (var key in keys)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(catalog.Get(key)), language + " " + key);
+            }
+        }
+    }
+
+    [Fact]
+    public void Every_theme_has_enough_questions_for_a_series()
+    {
+        var bank = CodeBank.Load();
+        Assert.All(CodeThemes.All, theme => Assert.True(bank.OfTheme(theme).Count >= 8, theme));
+    }
+
+    [Fact]
+    public void The_code_screen_opens_for_whoever_reads_candidates()
+    {
+        Assert.Equal(new[] { Permissions.CandidatesRead }, Screens.Requires(Screens.Code));
+        Assert.True(Screens.CanOpen(permission => permission == Permissions.CandidatesRead, Screens.Code));
+        Assert.False(Screens.CanOpen(permission => permission == Permissions.FinanceRead, Screens.Code));
+    }
+
+    [Fact]
     public void The_built_in_bank_asks_every_sign_and_names_it_right()
     {
         var bank = CodeBank.Load();
@@ -138,7 +169,8 @@ public class CodeLearningTests
         Assert.Equal("2026-12-22T10:30:00", result.TakenAt);
         Assert.Same(result, Assert.Single(store.Saved));
 
-        var theme = desk.Record("e1", CodeThemes.Driver, desk.Series(CodeThemes.Driver, new Random(1)), new int[3].Select(_ => 0).ToList(), null, DateTime.Now);
+        var driver = desk.Series(CodeThemes.Driver, new Random(1));
+        var theme = desk.Record("e1", CodeThemes.Driver, driver, driver.Select(_ => 0).ToList(), null, DateTime.Now);
         Assert.Equal(CodeResultKinds.Theme, theme.Kind);
         Assert.Equal(CodeThemes.Driver, theme.Theme);
     }

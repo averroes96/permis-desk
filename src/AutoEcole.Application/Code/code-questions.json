@@ -118,6 +118,542 @@
       "correct": 1,
       "whyFr": "Le piéton engagé sur le passage est prioritaire : je m’arrête et je le laisse traverser.",
       "whyAr": "الراجل الذي بدأ العبور على الممر له الأولوية: أتوقف وأتركه يعبر."
+    },
+    {
+      "id": "q.overtake-left",
+      "theme": "croisement",
+      "fr": "En règle générale, je dépasse un autre véhicule :",
+      "ar": "كقاعدة عامة، أتجاوز مركبة أخرى:",
+      "answers": [
+        { "fr": "Par la droite", "ar": "من اليمين" },
+        { "fr": "Par la gauche", "ar": "من اليسار" },
+        { "fr": "Du côté où il y a le plus de place", "ar": "من الجهة التي بها أكبر مساحة" }
+      ],
+      "correct": 1,
+      "whyFr": "On circule à droite, on dépasse donc par la gauche. Le dépassement par la droite est une exception.",
+      "whyAr": "السير يكون على اليمين، لذلك يكون التجاوز من اليسار. أما التجاوز من اليمين فهو استثناء."
+    },
+    {
+      "id": "q.overtake-right",
+      "theme": "croisement",
+      "fr": "Je peux dépasser par la droite un véhicule qui :",
+      "ar": "يمكنني تجاوز مركبة من اليمين إذا:",
+      "answers": [
+        { "fr": "Roule lentement sur la voie de gauche", "ar": "كانت تسير ببطء على الرواق الأيسر" },
+        { "fr": "Ne me laisse pas passer", "ar": "لم تتركني أمر" },
+        { "fr": "A signalé qu’il tourne à gauche et s’est porté vers la gauche", "ar": "أشار سائقها إلى الانعطاف يسارًا واقترب من اليسار" }
+      ],
+      "correct": 2,
+      "whyFr": "C’est le cas où le dépassement par la droite est permis : le véhicule devant tourne à gauche et a libéré la droite.",
+      "whyAr": "هذه هي الحالة التي يُسمح فيها بالتجاوز من اليمين: المركبة الأمامية ستنعطف يسارًا وتركت الجهة اليمنى خالية."
+    },
+    {
+      "id": "q.overtake-checks",
+      "theme": "croisement",
+      "fr": "Avant de commencer un dépassement, je dois d’abord :",
+      "ar": "قبل الشروع في التجاوز، يجب علي أولا:",
+      "answers": [
+        { "fr": "Regarder dans mes rétroviseurs que personne ne me dépasse déjà, puis mettre le clignotant", "ar": "التأكد في المرايا أن لا أحد بصدد تجاوزي، ثم تشغيل الإشارة الضوئية" },
+        { "fr": "Klaxonner longuement", "ar": "استعمال المنبه الصوتي مطولا" },
+        { "fr": "Accélérer au maximum", "ar": "الزيادة في السرعة إلى أقصى حد" }
+      ],
+      "correct": 0,
+      "whyFr": "Je vérifie derrière moi et sur le côté, je m’assure d’avoir la place et la visibilité, puis j’annonce ma manœuvre au clignotant.",
+      "whyAr": "أتفقد الخلف والجانب، وأتأكد من وجود مساحة ورؤية كافيتين، ثم أعلن عن مناورتي بالإشارة الضوئية."
+    },
+    {
+      "id": "q.overtaken",
+      "theme": "croisement",
+      "fr": "Un véhicule est en train de me dépasser. Je dois :",
+      "ar": "مركبة بصدد تجاوزي. يجب علي:",
+      "answers": [
+        { "fr": "Accélérer pour ne pas le gêner longtemps", "ar": "الزيادة في السرعة حتى لا أعرقله طويلا" },
+        { "fr": "Serrer à droite et ne pas accélérer", "ar": "الالتزام باليمين وعدم الزيادة في السرعة" },
+        { "fr": "Me déporter vers la gauche", "ar": "الانحراف نحو اليسار" }
+      ],
+      "correct": 1,
+      "whyFr": "Celui qui est dépassé facilite la manœuvre : il garde sa droite et n’augmente pas sa vitesse.",
+      "whyAr": "على من يتم تجاوزه تسهيل المناورة: يلتزم باليمين ولا يزيد في سرعته."
+    },
+    {
+      "id": "q.overtake-hill",
+      "theme": "croisement",
+      "fr": "Le dépassement est interdit :",
+      "ar": "التجاوز ممنوع:",
+      "answers": [
+        { "fr": "Sur une route droite et dégagée", "ar": "على طريق مستقيم وخالٍ" },
+        { "fr": "Sur une route à deux voies dans mon sens", "ar": "على طريق به رواقان في اتجاهي" },
+        { "fr": "Au sommet d’une côte ou dans un virage sans visibilité suffisante", "ar": "في قمة المرتفع أو في منعرج بدون رؤية كافية" }
+      ],
+      "correct": 2,
+      "whyFr": "Sans visibilité, je ne vois pas ce qui arrive en face. C’est aussi interdit aux intersections, sur les passages pour piétons et aux passages à niveau.",
+      "whyAr": "بدون رؤية لا أرى ما يأتي من الأمام. ويُمنع التجاوز أيضا عند التقاطعات وممرات الراجلين والممرات المستوية."
+    },
+    {
+      "id": "q.continuous-line",
+      "theme": "croisement",
+      "fr": "Une ligne continue au milieu de la chaussée :",
+      "ar": "الخط المتصل في وسط الطريق:",
+      "answers": [
+        { "fr": "Ne doit être ni franchie ni chevauchée", "ar": "لا يجوز تجاوزه ولا السير فوقه" },
+        { "fr": "Peut être franchie pour dépasser un véhicule lent", "ar": "يمكن تجاوزه لتخطي مركبة بطيئة" },
+        { "fr": "Peut être chevauchée si la route est libre", "ar": "يمكن السير فوقه إذا كان الطريق خاليا" }
+      ],
+      "correct": 0,
+      "whyFr": "La ligne continue interdit de passer de l’autre côté, donc de dépasser en la franchissant. La ligne discontinue, elle, peut être franchie.",
+      "whyAr": "الخط المتصل يمنع المرور إلى الجهة الأخرى، وبالتالي التجاوز بعبوره. أما الخط المتقطع فيمكن عبوره."
+    },
+    {
+      "id": "q.no-overtaking",
+      "theme": "croisement",
+      "sign": "depassement-interdit",
+      "fr": "À ce panneau :",
+      "ar": "عند هذه الإشارة:",
+      "answers": [
+        { "fr": "Je peux dépasser si la route est droite", "ar": "يمكنني التجاوز إذا كان الطريق مستقيما" },
+        { "fr": "Je ne dépasse pas les véhicules à moteur jusqu’à la fin de l’interdiction", "ar": "لا أتجاوز المركبات ذات المحرك إلى غاية نهاية المنع" },
+        { "fr": "Seuls les camions n’ont pas le droit de dépasser", "ar": "الشاحنات وحدها ممنوعة من التجاوز" }
+      ],
+      "correct": 1,
+      "whyFr": "Les deux voitures, rouge et noire, dans le cercle rouge : interdiction de dépasser, jusqu’au panneau de fin d’interdiction.",
+      "whyAr": "سيارتان حمراء وسوداء داخل دائرة حمراء: ممنوع التجاوز إلى غاية إشارة نهاية المنع."
+    },
+    {
+      "id": "q.fold-back",
+      "theme": "croisement",
+      "fr": "Après un dépassement, je me rabats :",
+      "ar": "بعد التجاوز، أعود إلى يميني:",
+      "answers": [
+        { "fr": "Tout de suite, juste devant le véhicule dépassé", "ar": "مباشرة أمام المركبة التي تجاوزتها" },
+        { "fr": "Seulement quand le conducteur dépassé me fait signe", "ar": "فقط عندما يشير إلي السائق الذي تجاوزته" },
+        { "fr": "Quand je vois le véhicule dépassé dans mon rétroviseur intérieur, clignotant droit mis", "ar": "عندما أرى المركبة التي تجاوزتها في المرآة الداخلية، مع تشغيل الإشارة اليمنى" }
+      ],
+      "correct": 2,
+      "whyFr": "Je ne me rabats pas trop tôt pour ne pas couper la route du véhicule dépassé.",
+      "whyAr": "لا أعود إلى اليمين مبكرا حتى لا أقطع الطريق على المركبة التي تجاوزتها."
+    },
+    {
+      "id": "q.night-meeting",
+      "theme": "croisement",
+      "fr": "La nuit, sur route, un véhicule arrive en face. Je passe :",
+      "ar": "ليلا خارج المدينة، تقترب مركبة من الأمام. أنتقل إلى:",
+      "answers": [
+        { "fr": "En feux de croisement (codes)", "ar": "أضواء التقاطع (الأضواء القصيرة)" },
+        { "fr": "En feux de route (pleins phares)", "ar": "أضواء الطريق (الأضواء الطويلة)" },
+        { "fr": "En feux de position seulement", "ar": "أضواء الوضعية فقط" }
+      ],
+      "correct": 0,
+      "whyFr": "Les feux de route éblouissent le conducteur d’en face : je passe en feux de croisement assez tôt pour le croiser.",
+      "whyAr": "أضواء الطريق تبهر السائق القادم من الأمام: أنتقل إلى أضواء التقاطع في الوقت المناسب قبل ملاقاته."
+    },
+    {
+      "id": "q.obstacle-my-side",
+      "theme": "croisement",
+      "fr": "Un obstacle bloque ma voie (véhicule en panne, travaux) et un véhicule arrive en face :",
+      "ar": "عائق يسد رواقي (مركبة معطلة، أشغال) ومركبة تقترب من الأمام:",
+      "answers": [
+        { "fr": "Je passe d’abord, je suis arrivé avant lui", "ar": "أمر أولا لأنني وصلت قبله" },
+        { "fr": "Je ralentis et je le laisse passer avant de contourner l’obstacle", "ar": "أخفف السرعة وأتركه يمر قبل أن أتفادى العائق" },
+        { "fr": "Je klaxonne pour qu’il s’arrête", "ar": "أستعمل المنبه لكي يتوقف" }
+      ],
+      "correct": 1,
+      "whyFr": "L’obstacle est de mon côté : c’est à moi de céder le passage à celui qui vient en face.",
+      "whyAr": "العائق في جهتي: علي أنا أن أترك المرور لمن يأتي من الأمام."
+    },
+    {
+      "id": "q.dazzled",
+      "theme": "croisement",
+      "fr": "Je suis ébloui par les phares d’un véhicule qui vient en face. Je :",
+      "ar": "أنبهر بأضواء مركبة قادمة من الأمام. أقوم بـ:",
+      "answers": [
+        { "fr": "Lui réponds en pleins phares", "ar": "الرد عليه بالأضواء الطويلة" },
+        { "fr": "Ferme les yeux un instant", "ar": "إغماض عيني لحظة" },
+        { "fr": "Ralentis et regarde le bord droit de la chaussée", "ar": "تخفيف السرعة والنظر إلى الحافة اليمنى للطريق" }
+      ],
+      "correct": 2,
+      "whyFr": "Je garde ma trajectoire en regardant le bord droit et je ralentis, voire je m’arrête, jusqu’à retrouver la vue.",
+      "whyAr": "أحافظ على مساري بالنظر إلى الحافة اليمنى وأخفف السرعة، بل أتوقف، إلى أن تعود رؤيتي."
+    },
+    {
+      "id": "q.stop-or-park",
+      "theme": "stationnement",
+      "fr": "Je m’arrête un instant pour déposer un passager, sans quitter le volant. C’est :",
+      "ar": "أتوقف لحظة لإنزال راكب دون مغادرة المقود. هذا:",
+      "answers": [
+        { "fr": "Un arrêt", "ar": "توقف" },
+        { "fr": "Un stationnement", "ar": "وقوف" },
+        { "fr": "Ni l’un ni l’autre", "ar": "لا هذا ولا ذاك" }
+      ],
+      "correct": 0,
+      "whyFr": "L’arrêt est une immobilisation courte, conducteur au volant ou tout près, prêt à repartir. Sinon, c’est un stationnement.",
+      "whyAr": "التوقف هو توقيف قصير للمركبة والسائق أمام المقود أو قريب منها، مستعد للانطلاق. وإلا فهو وقوف."
+    },
+    {
+      "id": "q.no-parking",
+      "theme": "stationnement",
+      "sign": "stationnement-interdit",
+      "fr": "À ce panneau, je peux :",
+      "ar": "عند هذه الإشارة، يمكنني:",
+      "answers": [
+        { "fr": "Stationner moins d’une heure", "ar": "الوقوف أقل من ساعة" },
+        { "fr": "M’arrêter un instant, mais pas stationner", "ar": "التوقف لحظة، دون الوقوف" },
+        { "fr": "Ni m’arrêter ni stationner", "ar": "لا التوقف ولا الوقوف" }
+      ],
+      "correct": 1,
+      "whyFr": "Une seule barre rouge sur fond bleu : le stationnement est interdit, l’arrêt reste permis.",
+      "whyAr": "شريط أحمر واحد على خلفية زرقاء: الوقوف ممنوع، أما التوقف فمسموح."
+    },
+    {
+      "id": "q.no-stopping",
+      "theme": "stationnement",
+      "sign": "arret-stationnement-interdits",
+      "fr": "À ce panneau :",
+      "ar": "عند هذه الإشارة:",
+      "answers": [
+        { "fr": "Je peux m’arrêter, mais pas stationner", "ar": "يمكنني التوقف دون الوقوف" },
+        { "fr": "Je peux stationner la nuit seulement", "ar": "يمكنني الوقوف ليلا فقط" },
+        { "fr": "L’arrêt et le stationnement sont tous les deux interdits", "ar": "التوقف والوقوف ممنوعان معا" }
+      ],
+      "correct": 2,
+      "whyFr": "Deux barres rouges en croix : ni arrêt ni stationnement.",
+      "whyAr": "شريطان أحمران متقاطعان: لا توقف ولا وقوف."
+    },
+    {
+      "id": "q.park-crossing",
+      "theme": "stationnement",
+      "fr": "Il est interdit de stationner :",
+      "ar": "يُمنع الوقوف:",
+      "answers": [
+        { "fr": "Le long du trottoir d’une rue large", "ar": "على طول رصيف شارع واسع" },
+        { "fr": "Sur un passage pour piétons ou sur le trottoir", "ar": "على ممر الراجلين أو على الرصيف" },
+        { "fr": "Dans un parking", "ar": "في حظيرة السيارات" }
+      ],
+      "correct": 1,
+      "whyFr": "Le passage pour piétons et le trottoir sont aux piétons : y stationner les oblige à marcher sur la chaussée.",
+      "whyAr": "ممر الراجلين والرصيف مخصصان للراجلين: الوقوف فيهما يجبرهم على المشي في الطريق."
+    },
+    {
+      "id": "q.park-bend",
+      "theme": "stationnement",
+      "fr": "Le stationnement est dangereux, donc interdit :",
+      "ar": "الوقوف خطير وبالتالي ممنوع:",
+      "answers": [
+        { "fr": "Dans un virage ou en haut d’une côte, quand la visibilité est insuffisante", "ar": "في منعرج أو في قمة مرتفع عندما تكون الرؤية غير كافية" },
+        { "fr": "Sur un emplacement marqué au sol", "ar": "في مكان مخطط على الأرض" },
+        { "fr": "Le long d’une ligne discontinue en ville", "ar": "على طول خط متقطع في المدينة" }
+      ],
+      "correct": 0,
+      "whyFr": "Les autres conducteurs ne voient mon véhicule qu’au dernier moment. C’est aussi le cas près des intersections et des passages à niveau.",
+      "whyAr": "لا يرى السائقون الآخرون مركبتي إلا في آخر لحظة. وكذلك الأمر قرب التقاطعات والممرات المستوية."
+    },
+    {
+      "id": "q.park-outside-town",
+      "theme": "stationnement",
+      "fr": "Hors agglomération, pour stationner je me place de préférence :",
+      "ar": "خارج التجمعات السكنية، للوقوف أضع مركبتي من الأفضل:",
+      "answers": [
+        { "fr": "Au milieu de la chaussée, feux de détresse allumés", "ar": "وسط الطريق مع تشغيل أضواء الخطر" },
+        { "fr": "Sur le côté gauche, face aux véhicules", "ar": "على الجهة اليسرى في مواجهة المركبات" },
+        { "fr": "En dehors de la chaussée, sur l’accotement, quand c’est possible", "ar": "خارج قارعة الطريق، على الحافة، كلما أمكن ذلك" }
+      ],
+      "correct": 2,
+      "whyFr": "Hors agglomération, je libère la chaussée quand je le peux ; sinon je me range le plus à droite possible.",
+      "whyAr": "خارج التجمعات السكنية، أترك قارعة الطريق حرة كلما استطعت، وإلا ألتزم بأقصى اليمين."
+    },
+    {
+      "id": "q.double-parking",
+      "theme": "stationnement",
+      "fr": "Le stationnement en double file :",
+      "ar": "الوقوف في الصف الثاني:",
+      "answers": [
+        { "fr": "Est permis si j’allume les feux de détresse", "ar": "مسموح إذا شغلت أضواء الخطر" },
+        { "fr": "Est interdit", "ar": "ممنوع" },
+        { "fr": "Est permis moins de dix minutes", "ar": "مسموح لأقل من عشر دقائق" }
+      ],
+      "correct": 1,
+      "whyFr": "Il bloque une voie de circulation et enferme les véhicules garés. Les feux de détresse n’y changent rien.",
+      "whyAr": "يسد رواقا من الطريق ويحبس المركبات المتوقفة. وأضواء الخطر لا تغير شيئا."
+    },
+    {
+      "id": "q.bus-stop",
+      "theme": "stationnement",
+      "sign": "arret-bus",
+      "fr": "À un arrêt d’autobus signalé par ce panneau :",
+      "ar": "عند موقف حافلات مشار إليه بهذه الإشارة:",
+      "answers": [
+        { "fr": "Je ne stationne pas : l’emplacement est réservé aux autobus", "ar": "لا أقف: المكان مخصص للحافلات" },
+        { "fr": "Je peux stationner si l’autobus est déjà passé", "ar": "يمكنني الوقوف إذا مرت الحافلة" },
+        { "fr": "Je peux stationner une heure", "ar": "يمكنني الوقوف لمدة ساعة" }
+      ],
+      "correct": 0,
+      "whyFr": "Un véhicule garé à l’arrêt oblige l’autobus à s’arrêter sur la chaussée, et les voyageurs à descendre au milieu de la circulation.",
+      "whyAr": "المركبة المتوقفة في الموقف تجبر الحافلة على التوقف في الطريق، والركاب على النزول وسط حركة المرور."
+    },
+    {
+      "id": "q.leave-car",
+      "theme": "stationnement",
+      "fr": "Avant de quitter mon véhicule stationné, je :",
+      "ar": "قبل مغادرة مركبتي المتوقفة:",
+      "answers": [
+        { "fr": "Laisse le moteur tourner si je reviens vite", "ar": "أترك المحرك يدور إذا كنت سأعود بسرعة" },
+        { "fr": "Coupe le moteur, serre le frein à main et ferme à clé", "ar": "أطفئ المحرك، أشد فرامل اليد وأغلق بالمفتاح" },
+        { "fr": "Laisse la clé sur le contact", "ar": "أترك المفتاح في مكانه" }
+      ],
+      "correct": 1,
+      "whyFr": "Moteur coupé et frein serré, le véhicule ne bouge pas ; fermé à clé, on ne peut pas le prendre.",
+      "whyAr": "بإطفاء المحرك وشد الفرامل لا تتحرك المركبة، وبإغلاقها بالمفتاح لا يمكن أخذها."
+    },
+    {
+      "id": "q.open-door",
+      "theme": "stationnement",
+      "fr": "Pour ouvrir ma portière du côté de la circulation, je :",
+      "ar": "لفتح باب مركبتي من جهة حركة المرور:",
+      "answers": [
+        { "fr": "Regarde dans le rétroviseur et derrière moi avant d’ouvrir", "ar": "أنظر في المرآة وخلفي قبل الفتح" },
+        { "fr": "Ouvre en grand d’un seul coup", "ar": "أفتحه كليا دفعة واحدة" },
+        { "fr": "Klaxonne avant d’ouvrir", "ar": "أستعمل المنبه قبل الفتح" }
+      ],
+      "correct": 0,
+      "whyFr": "Une portière ouverte sans regarder peut renverser un cycliste ou un motocycliste qui arrive.",
+      "whyAr": "الباب المفتوح دون النظر قد يُسقط دراجا أو سائق دراجة نارية قادما."
+    },
+    {
+      "id": "q.park-downhill",
+      "theme": "stationnement",
+      "fr": "Je stationne dans une forte descente, le long d’un trottoir. Je :",
+      "ar": "أقف في منحدر قوي على طول الرصيف:",
+      "answers": [
+        { "fr": "Laisse les roues droites, au point mort", "ar": "أترك العجلات مستقيمة والسرعة في الوضع المحايد" },
+        { "fr": "Laisse le moteur tourner", "ar": "أترك المحرك يدور" },
+        { "fr": "Serre le frein à main, engage une vitesse et tourne les roues vers le trottoir", "ar": "أشد فرامل اليد، أضع السرعة وأدير العجلات نحو الرصيف" }
+      ],
+      "correct": 2,
+      "whyFr": "Si le frein lâche, la vitesse engagée retient le véhicule et les roues tournées l’arrêtent contre le trottoir.",
+      "whyAr": "إذا لم تصمد الفرامل، فالسرعة المعشقة تمسك المركبة والعجلات المدارة توقفها عند الرصيف."
+    },
+    {
+      "id": "q.tyre-pressure",
+      "theme": "vehicule",
+      "fr": "Je contrôle la pression des pneus :",
+      "ar": "أراقب ضغط العجلات:",
+      "answers": [
+        { "fr": "Pneus froids, avant de rouler", "ar": "والعجلات باردة قبل السير" },
+        { "fr": "Après un long trajet, pneus chauds", "ar": "بعد مسافة طويلة والعجلات ساخنة" },
+        { "fr": "Seulement au contrôle technique", "ar": "فقط عند المراقبة التقنية" }
+      ],
+      "correct": 0,
+      "whyFr": "Chaud, l’air du pneu se dilate et la pression lue est fausse. On mesure à froid, selon les valeurs du constructeur.",
+      "whyAr": "عندما تسخن العجلة يتمدد الهواء فتكون القراءة خاطئة. يُقاس الضغط والعجلات باردة حسب قيم الصانع."
+    },
+    {
+      "id": "q.worn-tyre",
+      "theme": "vehicule",
+      "fr": "Un pneu usé (lisse) :",
+      "ar": "العجلة البالية (الملساء):",
+      "answers": [
+        { "fr": "Améliore l’adhérence sur route mouillée", "ar": "تحسن التماسك على الطريق المبلل" },
+        { "fr": "Allonge le freinage et augmente le risque d’aquaplanage", "ar": "تطيل مسافة الفرملة وتزيد خطر الانزلاق على الماء" },
+        { "fr": "N’a aucun effet sur la conduite", "ar": "لا تأثير لها على السياقة" }
+      ],
+      "correct": 1,
+      "whyFr": "Les rainures du pneu chassent l’eau. Sans elles, le pneu flotte sur l’eau et ne freine plus.",
+      "whyAr": "أخاديد العجلة تطرد الماء، وبدونها تطفو العجلة على الماء ولا تفرمل."
+    },
+    {
+      "id": "q.oil-level",
+      "theme": "vehicule",
+      "fr": "Je vérifie le niveau d’huile du moteur :",
+      "ar": "أراقب مستوى زيت المحرك:",
+      "answers": [
+        { "fr": "Moteur en marche", "ar": "والمحرك يدور" },
+        { "fr": "En roulant, au tableau de bord", "ar": "أثناء السير من لوحة القيادة" },
+        { "fr": "Moteur arrêté, véhicule sur un sol plat", "ar": "والمحرك متوقف والمركبة على أرض مستوية" }
+      ],
+      "correct": 2,
+      "whyFr": "À l’arrêt et à plat, l’huile est redescendue dans le carter et la jauge donne le bon niveau.",
+      "whyAr": "عند التوقف وعلى أرض مستوية ينزل الزيت إلى الحوض فيعطي المقياس المستوى الصحيح."
+    },
+    {
+      "id": "q.hazard-lights",
+      "theme": "vehicule",
+      "fr": "J’allume les feux de détresse :",
+      "ar": "أشغل أضواء الخطر:",
+      "answers": [
+        { "fr": "Pour stationner en double file", "ar": "للوقوف في الصف الثاني" },
+        { "fr": "Quand mon véhicule en panne ou immobilisé constitue un danger", "ar": "عندما تشكل مركبتي المعطلة أو المتوقفة خطرا" },
+        { "fr": "Quand il pleut", "ar": "عندما تمطر" }
+      ],
+      "correct": 1,
+      "whyFr": "Les feux de détresse signalent un danger aux autres, ils n’autorisent pas un stationnement interdit.",
+      "whyAr": "أضواء الخطر تنبه الآخرين إلى خطر، ولا تبيح وقوفا ممنوعا."
+    },
+    {
+      "id": "q.breakdown",
+      "theme": "vehicule",
+      "fr": "Mon véhicule tombe en panne sur la chaussée. Je :",
+      "ar": "تعطلت مركبتي على قارعة الطريق:",
+      "answers": [
+        { "fr": "Allume les feux de détresse et place le triangle de présignalisation en amont, bien visible", "ar": "أشغل أضواء الخطر وأضع المثلث العاكس قبل المركبة في مكان ظاهر" },
+        { "fr": "Reste au volant en attendant", "ar": "أبقى أمام المقود وأنتظر" },
+        { "fr": "Pose le triangle juste contre l’arrière du véhicule", "ar": "أضع المثلث ملاصقا لمؤخرة المركبة" }
+      ],
+      "correct": 0,
+      "whyFr": "Le triangle doit prévenir assez tôt ceux qui arrivent : je le place à bonne distance en amont, et je fais sortir les passagers du côté sûr.",
+      "whyAr": "يجب أن ينبه المثلث القادمين مبكرا: أضعه على مسافة كافية قبل المركبة، وأُنزل الركاب من الجهة الآمنة."
+    },
+    {
+      "id": "q.rear-fog",
+      "theme": "vehicule",
+      "fr": "Le feu arrière de brouillard s’utilise :",
+      "ar": "يُستعمل الضوء الخلفي للضباب:",
+      "answers": [
+        { "fr": "Quand il pleut", "ar": "عندما تمطر" },
+        { "fr": "Par brouillard ou chute de neige", "ar": "في الضباب أو عند تساقط الثلوج" },
+        { "fr": "La nuit en ville", "ar": "ليلا في المدينة" }
+      ],
+      "correct": 1,
+      "whyFr": "Il est très puissant : sous la pluie ou la nuit, il éblouit le conducteur qui suit.",
+      "whyAr": "هذا الضوء قوي جدا: تحت المطر أو ليلا يبهر السائق الذي يسير خلفي."
+    },
+    {
+      "id": "q.abs",
+      "theme": "vehicule",
+      "fr": "L’ABS :",
+      "ar": "نظام ABS:",
+      "answers": [
+        { "fr": "Raccourcit toujours la distance de freinage", "ar": "يقصر دائما مسافة الفرملة" },
+        { "fr": "Remplace le frein à main", "ar": "يعوض فرامل اليد" },
+        { "fr": "Empêche les roues de se bloquer et permet de garder la direction en freinant fort", "ar": "يمنع انغلاق العجلات ويسمح بالتحكم في الاتجاه عند الفرملة القوية" }
+      ],
+      "correct": 2,
+      "whyFr": "Avec l’ABS, je peux freiner fort et contourner l’obstacle. Il ne raccourcit pas toujours le freinage : je garde mes distances.",
+      "whyAr": "مع نظام ABS يمكنني الفرملة بقوة وتفادي العائق. لكنه لا يقصر دائما مسافة الفرملة: أحافظ على مسافة الأمان."
+    },
+    {
+      "id": "q.documents",
+      "theme": "vehicule",
+      "fr": "Lors d’un contrôle routier, je présente :",
+      "ar": "عند المراقبة في الطريق، أقدم:",
+      "answers": [
+        { "fr": "Mon permis de conduire, la carte grise et l’attestation d’assurance", "ar": "رخصة السياقة، البطاقة الرمادية وشهادة التأمين" },
+        { "fr": "Seulement ma carte d’identité", "ar": "بطاقة التعريف فقط" },
+        { "fr": "La facture d’achat du véhicule", "ar": "فاتورة شراء المركبة" }
+      ],
+      "correct": 0,
+      "whyFr": "Ce sont les papiers du conducteur et du véhicule à avoir toujours à bord.",
+      "whyAr": "هذه وثائق السائق والمركبة التي يجب أن تكون دائما على متنها."
+    },
+    {
+      "id": "q.headrest",
+      "theme": "vehicule",
+      "fr": "L’appui-tête est bien réglé quand :",
+      "ar": "مسند الرأس مضبوط جيدا عندما:",
+      "answers": [
+        { "fr": "Il est au niveau du cou", "ar": "يكون في مستوى الرقبة" },
+        { "fr": "Son haut arrive au niveau du haut de la tête", "ar": "يكون أعلاه في مستوى أعلى الرأس" },
+        { "fr": "Il est enlevé pour mieux voir derrière", "ar": "يُنزع لرؤية الخلف بشكل أفضل" }
+      ],
+      "correct": 1,
+      "whyFr": "Trop bas, il ne retient pas la tête en cas de choc arrière et la nuque se plie.",
+      "whyAr": "إذا كان منخفضا جدا لا يمسك الرأس عند الاصطدام من الخلف فتنثني الرقبة."
+    },
+    {
+      "id": "q.red-warning",
+      "theme": "vehicule",
+      "fr": "Un voyant rouge s’allume au tableau de bord pendant que je roule. Je :",
+      "ar": "يشتعل مؤشر أحمر في لوحة القيادة أثناء السير:",
+      "answers": [
+        { "fr": "M’arrête dès que possible, en sécurité, et je fais vérifier", "ar": "أتوقف في أقرب وقت في مكان آمن وأقوم بالفحص" },
+        { "fr": "Continue jusqu’à ma destination", "ar": "أواصل إلى وجهتي" },
+        { "fr": "Accélère pour arriver plus vite au garage", "ar": "أزيد في السرعة للوصول بسرعة إلى المرآب" }
+      ],
+      "correct": 0,
+      "whyFr": "Rouge veut dire danger (freins, huile, température) : continuer peut casser le moteur ou me priver de freins.",
+      "whyAr": "الأحمر يعني الخطر (الفرامل، الزيت، الحرارة): المواصلة قد تُتلف المحرك أو تفقدني الفرامل."
+    },
+    {
+      "id": "q.safety-gap",
+      "theme": "conducteur",
+      "fr": "Sur route, je laisse devant moi une distance d’au moins :",
+      "ar": "على الطريق، أترك أمامي مسافة لا تقل عن:",
+      "answers": [
+        { "fr": "Une longueur de voiture", "ar": "طول سيارة واحدة" },
+        { "fr": "Deux secondes de trajet", "ar": "ثانيتين من السير" },
+        { "fr": "Un demi-mètre", "ar": "نصف متر" }
+      ],
+      "correct": 1,
+      "whyFr": "Je compte deux secondes entre le passage du véhicule devant et le mien au même repère ; plus encore sous la pluie.",
+      "whyAr": "أحسب ثانيتين بين مرور المركبة الأمامية ومروري عند نفس المعلم، وأكثر من ذلك تحت المطر."
+    },
+    {
+      "id": "q.alcohol",
+      "theme": "conducteur",
+      "fr": "L’alcool, même en petite quantité :",
+      "ar": "الكحول، ولو بكمية قليلة:",
+      "answers": [
+        { "fr": "Rend plus attentif", "ar": "يزيد في الانتباه" },
+        { "fr": "N’a d’effet qu’après plusieurs heures", "ar": "لا يؤثر إلا بعد عدة ساعات" },
+        { "fr": "Allonge le temps de réaction et fait sous-estimer le danger", "ar": "يطيل وقت رد الفعل ويجعلني أستخف بالخطر" }
+      ],
+      "correct": 2,
+      "whyFr": "L’alcool ralentit les réflexes et donne une fausse confiance. Le café ou l’air frais n’en effacent pas l’effet.",
+      "whyAr": "الكحول يبطئ ردود الفعل ويعطي ثقة زائفة، والقهوة أو الهواء النقي لا يزيلان أثره."
+    },
+    {
+      "id": "q.fatigue",
+      "theme": "conducteur",
+      "fr": "Sur un long trajet, je fais une pause :",
+      "ar": "في مسافة طويلة، آخذ استراحة:",
+      "answers": [
+        { "fr": "Environ toutes les deux heures, et dès les premiers signes de fatigue", "ar": "كل ساعتين تقريبا، ومنذ ظهور أولى علامات التعب" },
+        { "fr": "Seulement quand je fais le plein", "ar": "فقط عند التزود بالوقود" },
+        { "fr": "Jamais, pour arriver plus tôt", "ar": "أبدا، لأصل مبكرا" }
+      ],
+      "correct": 0,
+      "whyFr": "Bâillements, yeux qui piquent, raideur : je m’arrête. Une courte sieste est le seul vrai remède.",
+      "whyAr": "التثاؤب، حرقة العينين، التصلب: أتوقف. والقيلولة القصيرة هي العلاج الحقيقي الوحيد."
+    },
+    {
+      "id": "q.stopping-distance",
+      "theme": "conducteur",
+      "fr": "Quand ma vitesse augmente, ma distance d’arrêt :",
+      "ar": "عندما تزيد سرعتي، فإن مسافة التوقف:",
+      "answers": [
+        { "fr": "Ne change pas", "ar": "لا تتغير" },
+        { "fr": "Augmente beaucoup plus vite que la vitesse", "ar": "تزيد أسرع بكثير من السرعة" },
+        { "fr": "Diminue grâce aux freins", "ar": "تنقص بفضل الفرامل" }
+      ],
+      "correct": 1,
+      "whyFr": "La distance de freinage croît avec le carré de la vitesse : en roulant deux fois plus vite, je freine sur environ quatre fois plus de distance.",
+      "whyAr": "مسافة الفرملة تزيد بمربع السرعة: إذا سرت بضعف السرعة أحتاج تقريبا إلى أربعة أضعاف المسافة للفرملة."
+    },
+    {
+      "id": "q.rain",
+      "theme": "conducteur",
+      "fr": "Sous la pluie, je :",
+      "ar": "تحت المطر:",
+      "answers": [
+        { "fr": "Garde ma vitesse habituelle, le véhicule a l’ABS", "ar": "أحافظ على سرعتي المعتادة لأن المركبة مزودة بـ ABS" },
+        { "fr": "Allume les feux de détresse en roulant", "ar": "أشغل أضواء الخطر أثناء السير" },
+        { "fr": "Réduis ma vitesse et augmente mes distances", "ar": "أخفض سرعتي وأزيد مسافة الأمان" }
+      ],
+      "correct": 2,
+      "whyFr": "Sur route mouillée, les pneus accrochent moins et le freinage s’allonge. Les premières pluies, avec la poussière et l’huile, rendent la route très glissante.",
+      "whyAr": "على الطريق المبلل يقل تماسك العجلات وتطول الفرملة. والأمطار الأولى مع الغبار والزيت تجعل الطريق شديد الانزلاق."
+    },
+    {
+      "id": "q.emergency-vehicle",
+      "theme": "conducteur",
+      "fr": "Une ambulance, sirène et gyrophare allumés, arrive derrière moi. Je :",
+      "ar": "سيارة إسعاف تقترب من خلفي بصفارتها وأضوائها الدوارة:",
+      "answers": [
+        { "fr": "Facilite son passage en me rangeant à droite dès que c’est possible sans danger", "ar": "أسهل مرورها بالالتزام باليمين كلما أمكن دون خطر" },
+        { "fr": "Accélère pour rester devant elle", "ar": "أزيد السرعة لأبقى أمامها" },
+        { "fr": "Freine brusquement sur place", "ar": "أفرمل فجأة في مكاني" }
+      ],
+      "correct": 0,
+      "whyFr": "Les véhicules d’intérêt général prioritaires passent avant tout le monde ; je leur libère la voie sans créer de danger.",
+      "whyAr": "مركبات المصلحة العامة ذات الأولوية تمر قبل الجميع، وأفسح لها الطريق دون إحداث خطر."
     }
   ]
 }
