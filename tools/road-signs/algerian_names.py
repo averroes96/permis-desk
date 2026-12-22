@@ -76,6 +76,36 @@ NAMES = {
     "arret-bus": "موقف الحافلات",
     "entree-agglomeration": "مدخل التجمع السكاني",
     "sortie-agglomeration": "مخرج التجمع السكاني",
+    # Batch 3 · danger
+    "montee": "صعود خطير",
+    "gravillons": "تطاير الحصى",
+    "tramway": "مرور الترامواي",
+    "neige": "خطر الثلج أو الجليد",
+    "avions": "مرور الطائرات على علو منخفض",
+    # Batch 3 · narrow sections
+    "sens-inverse-cedez": "الأولوية للمرور القادم من الاتجاه المعاكس",
+    "sens-inverse-priorite": "الأولوية على المرور القادم من الاتجاه المعاكس",
+    # Batch 3 · bans
+    "fin-depassement-interdit": "نهاية منع التجاوز",
+    "depassement-interdit-poids-lourds": "ممنوع التجاوز على الوزن الثقيل",
+    "largeur": "العرض الأقصى 2,5 م",
+    "vehicules-moteur-interdit": "ممنوع دخول المركبات ذات المحرك",
+    "motos-interdit": "ممنوع مرور الدراجات النارية",
+    # Batch 3 · obligations
+    "contournement-gauche": "المرور إجباري على اليسار",
+    "tout-droit-ou-droite": "اتجاه إجباري إلى الأمام أو إلى اليمين",
+    "tout-droit-ou-gauche": "اتجاه إجباري إلى الأمام أو إلى اليسار",
+    "droite-ou-gauche": "اتجاه إجباري إلى اليمين أو إلى اليسار",
+    "fin-vitesse-minimale": "نهاية السرعة الدنيا الإجبارية",
+    # Batch 3 · services
+    "secours": "مركز الإسعافات الأولية",
+    "telephone": "هاتف",
+    "restaurant": "مطعم",
+    "hotel": "فندق",
+    "cafe": "مقهى",
+    "mecanique": "ورشة إصلاح السيارات",
+    "taxi": "موقف سيارات الأجرة (طاكسي)",
+    "camping": "مخيم",
 }
 
 SECTION_NAMES = {

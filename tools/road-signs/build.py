@@ -20,10 +20,11 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 
 import batch1  # noqa: E402
 import batch2  # noqa: E402
+import batch3  # noqa: E402
 from algerian_names import NAMES  # noqa: E402
 
-BATCHES = [batch1, batch2]
-CATALOGUE_VERSION = "2027.1"
+BATCHES = [batch1, batch2, batch3]
+CATALOGUE_VERSION = "2027.2"
 
 # Where the text sits: a TextBlock's top is its baseline minus the font's ascent (hhea ascender / units per em).
 LATIN_ASCENT = 1766 / 2000   # Overpass

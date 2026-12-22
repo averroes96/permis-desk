@@ -654,6 +654,21 @@
       "correct": 0,
       "whyFr": "Les véhicules d’intérêt général prioritaires passent avant tout le monde ; je leur libère la voie sans créer de danger.",
       "whyAr": "مركبات المصلحة العامة ذات الأولوية تمر قبل الجميع، وأفسح لها الطريق دون إحداث خطر."
+    },
+    {
+      "id": "q.narrow-passage",
+      "theme": "croisement",
+      "sign": "sens-inverse-cedez",
+      "fr": "Ce panneau est placé avant un passage étroit. Je dois :",
+      "ar": "هذه الإشارة موضوعة قبل ممر ضيق. يجب علي:",
+      "answers": [
+        { "fr": "Passer en premier, les véhicules d’en face attendent", "ar": "المرور أولا، والمركبات المقابلة تنتظر" },
+        { "fr": "Laisser passer les véhicules qui viennent en face", "ar": "ترك المرور للمركبات القادمة من الأمام" },
+        { "fr": "Klaxonner avant de m’engager", "ar": "استعمال المنبه قبل الدخول" }
+      ],
+      "correct": 1,
+      "whyFr": "Ma flèche est la rouge : je cède le passage. De l’autre côté, les conducteurs ont le panneau carré bleu qui leur donne la priorité.",
+      "whyAr": "سهمي هو الأحمر: أترك المرور. وفي الجهة الأخرى للسائقين الإشارة المربعة الزرقاء التي تمنحهم الأولوية."
     }
   ]
 }

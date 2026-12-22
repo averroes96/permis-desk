@@ -1,5 +1,5 @@
 {
-  "version": "2027.1",
+  "version": "2027.2",
   "signs": [
     {
       "slug": "virage-droite",
@@ -396,6 +396,156 @@
       "family": "indication",
       "fr": "Sortie d’agglomération",
       "ar": "مخرج التجمع السكاني"
+    },
+    {
+      "slug": "montee",
+      "family": "danger",
+      "fr": "Montée dangereuse",
+      "ar": "صعود خطير"
+    },
+    {
+      "slug": "gravillons",
+      "family": "danger",
+      "fr": "Projection de gravillons",
+      "ar": "تطاير الحصى"
+    },
+    {
+      "slug": "tramway",
+      "family": "danger",
+      "fr": "Traversée de tramway",
+      "ar": "مرور الترامواي"
+    },
+    {
+      "slug": "neige",
+      "family": "danger",
+      "fr": "Neige ou verglas",
+      "ar": "خطر الثلج أو الجليد"
+    },
+    {
+      "slug": "avions",
+      "family": "danger",
+      "fr": "Passage d’avions à basse altitude",
+      "ar": "مرور الطائرات على علو منخفض"
+    },
+    {
+      "slug": "sens-inverse-cedez",
+      "family": "priorite",
+      "fr": "Cédez le passage à la circulation venant en sens inverse",
+      "ar": "الأولوية للمرور القادم من الاتجاه المعاكس"
+    },
+    {
+      "slug": "sens-inverse-priorite",
+      "family": "priorite",
+      "fr": "Priorité par rapport à la circulation venant en sens inverse",
+      "ar": "الأولوية على المرور القادم من الاتجاه المعاكس"
+    },
+    {
+      "slug": "fin-depassement-interdit",
+      "family": "interdiction",
+      "fr": "Fin d’interdiction de dépasser",
+      "ar": "نهاية منع التجاوز"
+    },
+    {
+      "slug": "depassement-interdit-poids-lourds",
+      "family": "interdiction",
+      "fr": "Dépassement interdit aux poids lourds",
+      "ar": "ممنوع التجاوز على الوزن الثقيل"
+    },
+    {
+      "slug": "largeur",
+      "family": "interdiction",
+      "fr": "Largeur limitée à 2,5 m",
+      "ar": "العرض الأقصى 2,5 م"
+    },
+    {
+      "slug": "vehicules-moteur-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux véhicules à moteur",
+      "ar": "ممنوع دخول المركبات ذات المحرك"
+    },
+    {
+      "slug": "motos-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux motocyclettes",
+      "ar": "ممنوع مرور الدراجات النارية"
+    },
+    {
+      "slug": "contournement-gauche",
+      "family": "obligation",
+      "fr": "Contournement obligatoire par la gauche",
+      "ar": "المرور إجباري على اليسار"
+    },
+    {
+      "slug": "tout-droit-ou-droite",
+      "family": "obligation",
+      "fr": "Directions obligatoires : tout droit ou à droite",
+      "ar": "اتجاه إجباري إلى الأمام أو إلى اليمين"
+    },
+    {
+      "slug": "tout-droit-ou-gauche",
+      "family": "obligation",
+      "fr": "Directions obligatoires : tout droit ou à gauche",
+      "ar": "اتجاه إجباري إلى الأمام أو إلى اليسار"
+    },
+    {
+      "slug": "droite-ou-gauche",
+      "family": "obligation",
+      "fr": "Directions obligatoires : à droite ou à gauche",
+      "ar": "اتجاه إجباري إلى اليمين أو إلى اليسار"
+    },
+    {
+      "slug": "fin-vitesse-minimale",
+      "family": "obligation",
+      "fr": "Fin de vitesse minimale obligatoire",
+      "ar": "نهاية السرعة الدنيا الإجبارية"
+    },
+    {
+      "slug": "secours",
+      "family": "indication",
+      "fr": "Poste de premiers secours",
+      "ar": "مركز الإسعافات الأولية"
+    },
+    {
+      "slug": "telephone",
+      "family": "indication",
+      "fr": "Téléphone",
+      "ar": "هاتف"
+    },
+    {
+      "slug": "restaurant",
+      "family": "indication",
+      "fr": "Restaurant",
+      "ar": "مطعم"
+    },
+    {
+      "slug": "hotel",
+      "family": "indication",
+      "fr": "Hôtel",
+      "ar": "فندق"
+    },
+    {
+      "slug": "cafe",
+      "family": "indication",
+      "fr": "Café, buvette",
+      "ar": "مقهى"
+    },
+    {
+      "slug": "mecanique",
+      "family": "indication",
+      "fr": "Atelier de réparation",
+      "ar": "ورشة إصلاح السيارات"
+    },
+    {
+      "slug": "taxi",
+      "family": "indication",
+      "fr": "Station de taxis",
+      "ar": "موقف سيارات الأجرة (طاكسي)"
+    },
+    {
+      "slug": "camping",
+      "family": "indication",
+      "fr": "Terrain de camping",
+      "ar": "مخيم"
     }
   ]
 }
