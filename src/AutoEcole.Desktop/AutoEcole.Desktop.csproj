@@ -50,6 +50,21 @@
   <Target Name="RequireProductLicenceKey" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release' And !Exists('$(LicencePublicKey)')">
     <Error Text="Release build without the product licence key: $(MSBuildProjectDirectory)\$(LicencePublicKey) is missing. Generate the key pair outside the repository and copy its public half there (docs\licence-keys.md). The development key is never shipped." />
   </Target>
+  <!--
+    The public key that release checksums are checked against before an update is run (docs\releasing.md). Release builds
+    only: a Debug build never updates itself. Its private half stays on the vendor's computer, like the licence key's.
+  -->
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <EmbeddedResource Include="Licensing\update-public.json">
+      <LogicalName>AutoEcole.Desktop.update-public.json</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Target Name="RequireUpdateKey" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release' And !Exists('Licensing\update-public.json')">
+    <Error Text="Release build without the update key: $(MSBuildProjectDirectory)\Licensing\update-public.json is missing (docs\releasing.md)." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
   </ItemGroup>

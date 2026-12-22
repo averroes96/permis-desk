@@ -23,11 +23,19 @@ namespace AutoEcole.LicenceIssuer
                     return 3;
                 }
 
-                var privatePath = Path.Combine(directory, "licence-private.json");
-                var publicPath = Path.Combine(directory, "licence-public.json");
+                // "licence" (the default) signs licences; "update" signs releases. Two keys: one leaking does not give the other.
+                var keyName = options.ContainsKey("key-name") ? options["key-name"] : "licence";
+                if (keyName != "licence" && keyName != "update")
+                {
+                    Console.Error.WriteLine("Refused: --key-name is licence or update.");
+                    return 2;
+                }
+
+                var privatePath = Path.Combine(directory, keyName + "-private.json");
+                var publicPath = Path.Combine(directory, keyName + "-public.json");
                 if (File.Exists(privatePath) || File.Exists(publicPath))
                 {
-                    Console.Error.WriteLine("Refused: a key pair already exists in " + directory + ". Replacing it would make every licence it signed unusable.");
+                    Console.Error.WriteLine("Refused: a key pair already exists in " + directory + ". Replacing it would make everything it signed unusable.");
                     return 3;
                 }
 
@@ -40,15 +48,21 @@ namespace AutoEcole.LicenceIssuer
                 }
 
                 Console.WriteLine("Private key (keep it secret, keep a backup): " + privatePath);
-                Console.WriteLine("Public key (copy it to src/AutoEcole.Desktop/Licensing/licence-public.json): " + publicPath);
+                Console.WriteLine("Public key (copy it to src/AutoEcole.Desktop/Licensing/" + keyName + "-public.json): " + publicPath);
                 return 0;
+            }
+
+            if (options.ContainsKey("sign-checksums"))
+            {
+                return SignChecksums(options);
             }
 
             if (!options.ContainsKey("private-key") || !options.ContainsKey("fingerprint") || !options.ContainsKey("licensee"))
             {
                 Console.Error.WriteLine("Usage: AutoEcole.LicenceIssuer --private-key <file> --fingerprint <id> --licensee <name> [--output <file.aem>] [--licence-id <id>] [--issued-at <timestamp>]");
                 Console.Error.WriteLine("       Without --output the licence text is printed, to copy and paste into the application (macOS: ... | pbcopy).");
-                Console.Error.WriteLine("       AutoEcole.LicenceIssuer --generate-keypair <directory>");
+                Console.Error.WriteLine("       AutoEcole.LicenceIssuer --generate-keypair <directory> [--key-name licence|update]");
+                Console.Error.WriteLine("       AutoEcole.LicenceIssuer --sign-checksums <SHA256SUMS.txt> --private-key <update-private.json> [--public-key <update-public.json>]");
                 return 2;
             }
 
@@ -77,6 +91,38 @@ namespace AutoEcole.LicenceIssuer
 
             File.WriteAllText(output, text);
             Console.WriteLine(output);
+            return 0;
+        }
+
+        /// <summary>
+        /// Signs a release's SHA256SUMS.txt with the update key and writes SHA256SUMS.txt.sig beside it. With --public-key, refuses a
+        /// private key that is not the other half of the key the application checks (the licence key by mistake, say).
+        /// </summary>
+        private static int SignChecksums(Dictionary<string, string> options)
+        {
+            if (!options.ContainsKey("private-key"))
+            {
+                Console.Error.WriteLine("Usage: AutoEcole.LicenceIssuer --sign-checksums <SHA256SUMS.txt> --private-key <update-private.json> [--public-key <update-public.json>]");
+                return 2;
+            }
+
+            var checksumsPath = options["sign-checksums"];
+            var privateKey = RsaKeyFile.Read(File.ReadAllText(options["private-key"]), includePrivate: true);
+            if (options.ContainsKey("public-key"))
+            {
+                var publicKey = RsaKeyFile.Read(File.ReadAllText(options["public-key"]), includePrivate: false);
+                if (!ReleaseSignature.SamePair(privateKey, publicKey))
+                {
+                    Console.Error.WriteLine("Refused: " + options["private-key"] + " is not the private half of " + options["public-key"] + ".");
+                    return 3;
+                }
+            }
+
+            var bytes = File.ReadAllBytes(checksumsPath);
+            var signature = ReleaseSignature.Sign(bytes, privateKey);
+            var signaturePath = checksumsPath + ".sig";
+            File.WriteAllText(signaturePath, signature);
+            Console.WriteLine(signaturePath);
             return 0;
         }
 

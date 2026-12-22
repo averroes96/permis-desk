@@ -22,23 +22,36 @@
 #define AppId "{{A7C3E1B2-4D58-4F0A-9C6E-2B8F1D0A6E44}"
 #define NetRedist "ndp48-x86-x64-allos-enu.exe"
 
+; /DUpdatePackage builds the light setup the application downloads to update
+; itself (AutoEcoleManager-Update-x64): the same program, without the .NET and
+; Visual C++ redistributables, which a machine that updates already has.
 #if Arch == "x64"
   #define Payload "..\\src\\AutoEcole.Desktop\\bin\\Release\\net48\\win-x64\\*"
-  #define SetupName "AutoEcoleManager-Setup-x64"
+  #ifdef UpdatePackage
+    #define SetupName "AutoEcoleManager-Update-x64"
+  #else
+    #define SetupName "AutoEcoleManager-Setup-x64"
+  #endif
   #define VcRedist "vc_redist.x64.exe"
 #else
   #define Payload "..\\src\\AutoEcole.Desktop\\bin\\Release\\net48\\win-x86\\*"
-  #define SetupName "AutoEcoleManager-Setup-x86"
+  #ifdef UpdatePackage
+    #define SetupName "AutoEcoleManager-Update-x86"
+  #else
+    #define SetupName "AutoEcoleManager-Setup-x86"
+  #endif
   #define VcRedist "vc_redist.x86.exe"
 #endif
 
 #define HasNetRedist 0
 #define HasVcRedist 0
-#ifexist "redist\\ndp48-x86-x64-allos-enu.exe"
-  #define HasNetRedist 1
-#endif
-#ifexist "redist\\{#VcRedist}"
-  #define HasVcRedist 1
+#ifndef UpdatePackage
+  #ifexist "redist\\ndp48-x86-x64-allos-enu.exe"
+    #define HasNetRedist 1
+  #endif
+  #ifexist "redist\\{#VcRedist}"
+    #define HasVcRedist 1
+  #endif
 #endif
 
 [Setup]
@@ -107,8 +120,15 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Lancer AutoEcoleManager / تشغيل البرنامج"; Flags: postinstall nowait skipifsilent
+; An update started from the application (/SILENT /RELAUNCH=1) reopens it for the person who was using it, not as administrator.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: RelaunchAfterUpdate
 
 [Code]
+function RelaunchAfterUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
 function Net48Installed: Boolean;
 var
   Release: Cardinal;

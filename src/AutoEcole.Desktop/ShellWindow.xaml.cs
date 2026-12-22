@@ -246,6 +246,7 @@ namespace AutoEcole.Desktop
             CaisseBoard.DataContext = _caisse;
             DocumentsBoard.DataContext = _documents;
             ApplyFont();
+            StartUpdates();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             _timer.Tick += Timer_Tick;
             if (_store.IsFirstRun())
@@ -432,6 +433,7 @@ namespace AutoEcole.Desktop
             _documents.Relabel();
             UpdateSettingsBadge();
             UpdateTrialPlate();
+            UpdateUpdatePlate();
             DateField.UiLanguage = _catalog.Language;
             DateField.TodayLabel = _catalog.Get("desk.heading");
             var french = _catalog.Language == "fr";
@@ -493,6 +495,7 @@ namespace AutoEcole.Desktop
         /// </summary>
         private void EnterApplication()
         {
+            UpdateUpdatePlate();
             _fingerprint = WindowsMachineFingerprint.Read();
             var problem = LicenceProblem(out var decision);
             if (problem == null && decision != null)
@@ -741,6 +744,7 @@ namespace AutoEcole.Desktop
             }
 
             CheckTrialWhileOpen();
+            CheckUpdatesWhileOpen();
         }
 
         private void UnlockButton_Click(object sender, RoutedEventArgs e)
