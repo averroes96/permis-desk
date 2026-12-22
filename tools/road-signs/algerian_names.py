@@ -1,0 +1,87 @@
+"""Arabic sign names as Algerian driving schools word them. Overrides the names written beside each drawing."""
+
+NAMES = {
+    # Batch 1 · danger
+    "virage-droite": "منعرج خطير على اليمين",
+    "virage-gauche": "منعرج خطير على اليسار",
+    "virages": "منعرجات خطيرة متتالية، الأول على اليمين",
+    "ralentisseur": "ممهل",
+    "chaussee-retrecie": "طريق ضيق من الجهتين",
+    "feux": "إشارات ضوئية ثلاثية الألوان",
+    "pietons-danger": "ممر الراجلين",
+    "autres-dangers": "خطر مجهول",
+    # Batch 1 · intersections and priority
+    "priorite-droite": "تقاطع طرق، الأولوية لليمين",
+    "route-non-prioritaire": "تقاطع مع طريق غير ذي أولوية",
+    "giratoire-danger": "ملتقى طرق دوراني",
+    "cedez": "أعط الأولوية",
+    "stop": "قف (توقف إجباري)",
+    "route-prioritaire": "طريق ذو أولوية",
+    "fin-route-prioritaire": "نهاية الطريق ذي الأولوية",
+    # Batch 1 · prohibitions
+    "circulation-interdite": "ممنوع المرور في الاتجاهين",
+    "sens-interdit": "اتجاه ممنوع",
+    "tourner-gauche-interdit": "ممنوع الاتجاه إلى اليسار",
+    "tourner-droite-interdit": "ممنوع الاتجاه إلى اليمين",
+    "demi-tour-interdit": "ممنوع نصف الدورة",
+    "depassement-interdit": "ممنوع التجاوز",
+    "vitesse-60": "السرعة القصوى 60 كلم/سا",
+    "klaxon-interdit": "ممنوع استعمال المنبه الصوتي",
+    "stationnement-interdit": "ممنوع الوقوف",
+    "arret-stationnement-interdits": "ممنوع التوقف والوقوف",
+    "fin-interdictions": "نهاية كل الممنوعات",
+    # Batch 1 · obligations
+    "obligation-droite": "اتجاه إجباري إلى اليمين",
+    "obligation-gauche": "اتجاه إجباري إلى اليسار",
+    "contournement-droite": "المرور إجباري على اليمين",
+    "tout-droit": "اتجاه إجباري إلى الأمام",
+    "giratoire-obligatoire": "اتجاه دوراني إجباري",
+    # Batch 1 · information
+    "sens-unique": "اتجاه وحيد",
+    "parking": "حظيرة السيارات",
+    "impasse": "طريق مسدود",
+    "passage-pietons": "ممر الراجلين",
+    # Batch 2 · danger
+    "chaussee-glissante": "طريق زلق",
+    "descente": "منحدر خطير",
+    "enfants": "مكان يرتاده الأطفال",
+    "animaux": "مرور الحيوانات الأليفة",
+    "dromadaires": "مرور الإبل",
+    "chute-pierres": "خطر سقوط الحجارة",
+    "passage-niveau-barrieres": "ممر مستو بحواجز",
+    "passage-niveau": "ممر مستو بدون حواجز",
+    "travaux": "أشغال",
+    "vent-lateral": "رياح جانبية",
+    "cyclistes": "خروج الدراجين",
+    "double-sens": "مرور في الاتجاهين",
+    "retreci-droite": "طريق ضيق من اليمين",
+    "chaussee-deformee": "طريق غير مستو",
+    # Batch 2 · prohibitions and limits
+    "vitesse-40": "السرعة القصوى 40 كلم/سا",
+    "vitesse-80": "السرعة القصوى 80 كلم/سا",
+    "vitesse-120": "السرعة القصوى 120 كلم/سا",
+    "fin-limitation": "نهاية تحديد السرعة",
+    "poids-lourds-interdit": "ممنوع مرور الوزن الثقيل",
+    "pietons-interdit": "ممنوع مرور الراجلين",
+    "cycles-interdit": "ممنوع مرور الدراجات",
+    "hauteur": "العلو الأقصى 3,5 م",
+    "poids": "الوزن الإجمالي الأقصى 3,5 طن",
+    # Batch 2 · obligations
+    "piste-cyclable": "طريق إجباري للدراجات",
+    "chemin-pietons": "طريق إجباري للراجلين",
+    "vitesse-minimale": "السرعة الدنيا الإجبارية 30 كلم/سا",
+    # Batch 2 · information and services
+    "hopital": "مستشفى",
+    "station-service": "محطة الوقود",
+    "arret-bus": "موقف الحافلات",
+    "entree-agglomeration": "مدخل التجمع السكاني",
+    "sortie-agglomeration": "مخرج التجمع السكاني",
+}
+
+SECTION_NAMES = {
+    "danger": "إشارات الخطر",
+    "priorite": "إشارات التقاطع والأولوية",
+    "interdiction": "إشارات المنع",
+    "obligation": "إشارات الإجبار",
+    "indication": "إشارات الإرشاد",
+}

@@ -13,5 +13,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Localization\fr.json" />
     <EmbeddedResource Include="Localization\ar.json" />
+    <EmbeddedResource Include="Code\road-signs.json" LogicalName="AutoEcole.Application.Code.road-signs.json" />
+    <EmbeddedResource Include="Code\code-questions.json" LogicalName="AutoEcole.Application.Code.code-questions.json" />
   </ItemGroup>
 </Project>

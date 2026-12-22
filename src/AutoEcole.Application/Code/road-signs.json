@@ -1,0 +1,401 @@
+{
+  "version": "2027.1",
+  "signs": [
+    {
+      "slug": "virage-droite",
+      "family": "danger",
+      "fr": "Virage à droite",
+      "ar": "منعرج خطير على اليمين"
+    },
+    {
+      "slug": "virage-gauche",
+      "family": "danger",
+      "fr": "Virage à gauche",
+      "ar": "منعرج خطير على اليسار"
+    },
+    {
+      "slug": "virages",
+      "family": "danger",
+      "fr": "Succession de virages, le premier à droite",
+      "ar": "منعرجات خطيرة متتالية، الأول على اليمين"
+    },
+    {
+      "slug": "ralentisseur",
+      "family": "danger",
+      "fr": "Ralentisseur (dos-d’âne)",
+      "ar": "ممهل"
+    },
+    {
+      "slug": "chaussee-retrecie",
+      "family": "danger",
+      "fr": "Chaussée rétrécie",
+      "ar": "طريق ضيق من الجهتين"
+    },
+    {
+      "slug": "feux",
+      "family": "danger",
+      "fr": "Feux tricolores",
+      "ar": "إشارات ضوئية ثلاثية الألوان"
+    },
+    {
+      "slug": "pietons-danger",
+      "family": "danger",
+      "fr": "Passage pour piétons",
+      "ar": "ممر الراجلين"
+    },
+    {
+      "slug": "autres-dangers",
+      "family": "danger",
+      "fr": "Autres dangers",
+      "ar": "خطر مجهول"
+    },
+    {
+      "slug": "priorite-droite",
+      "family": "priorite",
+      "fr": "Intersection : priorité à droite",
+      "ar": "تقاطع طرق، الأولوية لليمين"
+    },
+    {
+      "slug": "route-non-prioritaire",
+      "family": "priorite",
+      "fr": "Intersection avec une route non prioritaire",
+      "ar": "تقاطع مع طريق غير ذي أولوية"
+    },
+    {
+      "slug": "giratoire-danger",
+      "family": "priorite",
+      "fr": "Carrefour à sens giratoire",
+      "ar": "ملتقى طرق دوراني"
+    },
+    {
+      "slug": "cedez",
+      "family": "priorite",
+      "fr": "Cédez le passage",
+      "ar": "أعط الأولوية"
+    },
+    {
+      "slug": "stop",
+      "family": "priorite",
+      "fr": "Arrêt obligatoire (STOP)",
+      "ar": "قف (توقف إجباري)"
+    },
+    {
+      "slug": "route-prioritaire",
+      "family": "priorite",
+      "fr": "Route prioritaire",
+      "ar": "طريق ذو أولوية"
+    },
+    {
+      "slug": "fin-route-prioritaire",
+      "family": "priorite",
+      "fr": "Fin de route prioritaire",
+      "ar": "نهاية الطريق ذي الأولوية"
+    },
+    {
+      "slug": "circulation-interdite",
+      "family": "interdiction",
+      "fr": "Circulation interdite",
+      "ar": "ممنوع المرور في الاتجاهين"
+    },
+    {
+      "slug": "sens-interdit",
+      "family": "interdiction",
+      "fr": "Sens interdit",
+      "ar": "اتجاه ممنوع"
+    },
+    {
+      "slug": "tourner-gauche-interdit",
+      "family": "interdiction",
+      "fr": "Interdiction de tourner à gauche",
+      "ar": "ممنوع الاتجاه إلى اليسار"
+    },
+    {
+      "slug": "tourner-droite-interdit",
+      "family": "interdiction",
+      "fr": "Interdiction de tourner à droite",
+      "ar": "ممنوع الاتجاه إلى اليمين"
+    },
+    {
+      "slug": "demi-tour-interdit",
+      "family": "interdiction",
+      "fr": "Demi-tour interdit",
+      "ar": "ممنوع نصف الدورة"
+    },
+    {
+      "slug": "depassement-interdit",
+      "family": "interdiction",
+      "fr": "Interdiction de dépasser",
+      "ar": "ممنوع التجاوز"
+    },
+    {
+      "slug": "vitesse-60",
+      "family": "interdiction",
+      "fr": "Vitesse limitée à 60 km/h",
+      "ar": "السرعة القصوى 60 كلم/سا"
+    },
+    {
+      "slug": "klaxon-interdit",
+      "family": "interdiction",
+      "fr": "Signaux sonores interdits",
+      "ar": "ممنوع استعمال المنبه الصوتي"
+    },
+    {
+      "slug": "stationnement-interdit",
+      "family": "interdiction",
+      "fr": "Stationnement interdit",
+      "ar": "ممنوع الوقوف"
+    },
+    {
+      "slug": "arret-stationnement-interdits",
+      "family": "interdiction",
+      "fr": "Arrêt et stationnement interdits",
+      "ar": "ممنوع التوقف والوقوف"
+    },
+    {
+      "slug": "fin-interdictions",
+      "family": "interdiction",
+      "fr": "Fin de toutes les interdictions",
+      "ar": "نهاية كل الممنوعات"
+    },
+    {
+      "slug": "obligation-droite",
+      "family": "obligation",
+      "fr": "Obligation de tourner à droite",
+      "ar": "اتجاه إجباري إلى اليمين"
+    },
+    {
+      "slug": "obligation-gauche",
+      "family": "obligation",
+      "fr": "Obligation de tourner à gauche",
+      "ar": "اتجاه إجباري إلى اليسار"
+    },
+    {
+      "slug": "contournement-droite",
+      "family": "obligation",
+      "fr": "Contournement obligatoire par la droite",
+      "ar": "المرور إجباري على اليمين"
+    },
+    {
+      "slug": "tout-droit",
+      "family": "obligation",
+      "fr": "Direction obligatoire tout droit",
+      "ar": "اتجاه إجباري إلى الأمام"
+    },
+    {
+      "slug": "giratoire-obligatoire",
+      "family": "obligation",
+      "fr": "Sens giratoire obligatoire",
+      "ar": "اتجاه دوراني إجباري"
+    },
+    {
+      "slug": "sens-unique",
+      "family": "indication",
+      "fr": "Sens unique",
+      "ar": "اتجاه وحيد"
+    },
+    {
+      "slug": "parking",
+      "family": "indication",
+      "fr": "Parking",
+      "ar": "حظيرة السيارات"
+    },
+    {
+      "slug": "impasse",
+      "family": "indication",
+      "fr": "Impasse",
+      "ar": "طريق مسدود"
+    },
+    {
+      "slug": "passage-pietons",
+      "family": "indication",
+      "fr": "Passage pour piétons",
+      "ar": "ممر الراجلين"
+    },
+    {
+      "slug": "chaussee-glissante",
+      "family": "danger",
+      "fr": "Chaussée glissante",
+      "ar": "طريق زلق"
+    },
+    {
+      "slug": "descente",
+      "family": "danger",
+      "fr": "Descente dangereuse",
+      "ar": "منحدر خطير"
+    },
+    {
+      "slug": "enfants",
+      "family": "danger",
+      "fr": "Endroit fréquenté par les enfants",
+      "ar": "مكان يرتاده الأطفال"
+    },
+    {
+      "slug": "animaux",
+      "family": "danger",
+      "fr": "Passage d’animaux domestiques",
+      "ar": "مرور الحيوانات الأليفة"
+    },
+    {
+      "slug": "dromadaires",
+      "family": "danger",
+      "fr": "Passage de dromadaires",
+      "ar": "مرور الإبل"
+    },
+    {
+      "slug": "chute-pierres",
+      "family": "danger",
+      "fr": "Chute de pierres",
+      "ar": "خطر سقوط الحجارة"
+    },
+    {
+      "slug": "passage-niveau-barrieres",
+      "family": "danger",
+      "fr": "Passage à niveau avec barrières",
+      "ar": "ممر مستو بحواجز"
+    },
+    {
+      "slug": "passage-niveau",
+      "family": "danger",
+      "fr": "Passage à niveau sans barrières",
+      "ar": "ممر مستو بدون حواجز"
+    },
+    {
+      "slug": "travaux",
+      "family": "danger",
+      "fr": "Travaux",
+      "ar": "أشغال"
+    },
+    {
+      "slug": "vent-lateral",
+      "family": "danger",
+      "fr": "Vent latéral",
+      "ar": "رياح جانبية"
+    },
+    {
+      "slug": "cyclistes",
+      "family": "danger",
+      "fr": "Débouché de cyclistes",
+      "ar": "خروج الدراجين"
+    },
+    {
+      "slug": "double-sens",
+      "family": "danger",
+      "fr": "Circulation dans les deux sens",
+      "ar": "مرور في الاتجاهين"
+    },
+    {
+      "slug": "retreci-droite",
+      "family": "danger",
+      "fr": "Chaussée rétrécie par la droite",
+      "ar": "طريق ضيق من اليمين"
+    },
+    {
+      "slug": "chaussee-deformee",
+      "family": "danger",
+      "fr": "Chaussée déformée",
+      "ar": "طريق غير مستو"
+    },
+    {
+      "slug": "vitesse-40",
+      "family": "interdiction",
+      "fr": "Vitesse limitée à 40 km/h",
+      "ar": "السرعة القصوى 40 كلم/سا"
+    },
+    {
+      "slug": "vitesse-80",
+      "family": "interdiction",
+      "fr": "Vitesse limitée à 80 km/h",
+      "ar": "السرعة القصوى 80 كلم/سا"
+    },
+    {
+      "slug": "vitesse-120",
+      "family": "interdiction",
+      "fr": "Vitesse limitée à 120 km/h",
+      "ar": "السرعة القصوى 120 كلم/سا"
+    },
+    {
+      "slug": "fin-limitation",
+      "family": "interdiction",
+      "fr": "Fin de limitation de vitesse",
+      "ar": "نهاية تحديد السرعة"
+    },
+    {
+      "slug": "poids-lourds-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux poids lourds",
+      "ar": "ممنوع مرور الوزن الثقيل"
+    },
+    {
+      "slug": "pietons-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux piétons",
+      "ar": "ممنوع مرور الراجلين"
+    },
+    {
+      "slug": "cycles-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux cycles",
+      "ar": "ممنوع مرور الدراجات"
+    },
+    {
+      "slug": "hauteur",
+      "family": "interdiction",
+      "fr": "Hauteur limitée à 3,5 m",
+      "ar": "العلو الأقصى 3,5 م"
+    },
+    {
+      "slug": "poids",
+      "family": "interdiction",
+      "fr": "Poids total limité à 3,5 t",
+      "ar": "الوزن الإجمالي الأقصى 3,5 طن"
+    },
+    {
+      "slug": "piste-cyclable",
+      "family": "obligation",
+      "fr": "Piste cyclable obligatoire",
+      "ar": "طريق إجباري للدراجات"
+    },
+    {
+      "slug": "chemin-pietons",
+      "family": "obligation",
+      "fr": "Chemin obligatoire pour piétons",
+      "ar": "طريق إجباري للراجلين"
+    },
+    {
+      "slug": "vitesse-minimale",
+      "family": "obligation",
+      "fr": "Vitesse minimale obligatoire (30)",
+      "ar": "السرعة الدنيا الإجبارية 30 كلم/سا"
+    },
+    {
+      "slug": "hopital",
+      "family": "indication",
+      "fr": "Hôpital",
+      "ar": "مستشفى"
+    },
+    {
+      "slug": "station-service",
+      "family": "indication",
+      "fr": "Station-service",
+      "ar": "محطة الوقود"
+    },
+    {
+      "slug": "arret-bus",
+      "family": "indication",
+      "fr": "Arrêt d’autobus",
+      "ar": "موقف الحافلات"
+    },
+    {
+      "slug": "entree-agglomeration",
+      "family": "indication",
+      "fr": "Entrée d’agglomération",
+      "ar": "مدخل التجمع السكاني"
+    },
+    {
+      "slug": "sortie-agglomeration",
+      "family": "indication",
+      "fr": "Sortie d’agglomération",
+      "ar": "مخرج التجمع السكاني"
+    }
+  ]
+}

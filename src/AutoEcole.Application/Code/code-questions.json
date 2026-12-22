@@ -1,0 +1,123 @@
+{
+  "note": "Questions written by hand, with their explanation. Each sign of road-signs.json also gives a 'what does this sign mean?' question. Have an instructor check each new question against the road code in force (law 26-09 of 2026).",
+  "questions": [
+    {
+      "id": "q.yield",
+      "theme": "priorites",
+      "sign": "cedez",
+      "fr": "À ce panneau, je dois :",
+      "ar": "عند هذه الإشارة، يجب علي:",
+      "answers": [
+        { "fr": "M’arrêter obligatoirement", "ar": "التوقف إجباريًا" },
+        { "fr": "Laisser passer les véhicules de la route que j’aborde", "ar": "ترك المرور للمركبات على الطريق الذي أدخله" },
+        { "fr": "Passer en priorité", "ar": "المرور بالأولوية" }
+      ],
+      "correct": 1,
+      "whyFr": "Le triangle pointe vers le bas : je ralentis et je laisse passer les véhicules de la route que j’aborde. Je ne m’arrête que si quelqu’un arrive.",
+      "whyAr": "المثلث مقلوب: أخفف السرعة وأترك المرور للمركبات على الطريق الذي أدخله، ولا أتوقف إلا عند الضرورة."
+    },
+    {
+      "id": "q.stop",
+      "theme": "priorites",
+      "sign": "stop",
+      "fr": "À ce panneau :",
+      "ar": "عند هذه الإشارة:",
+      "answers": [
+        { "fr": "Je ralentis et je passe si la voie est libre", "ar": "أخفف السرعة وأمر إذا كان الطريق خاليًا" },
+        { "fr": "Je m’arrête au bord de la chaussée, même si la voie est libre", "ar": "أتوقف عند حافة الطريق حتى لو كان خاليًا" },
+        { "fr": "Je laisse passer seulement les piétons", "ar": "أترك المرور للراجلين فقط" }
+      ],
+      "correct": 1,
+      "whyFr": "Le STOP impose l’arrêt complet, puis de laisser passer tous les véhicules de la route abordée.",
+      "whyAr": "إشارة «قف» تفرض التوقف التام، ثم ترك المرور لجميع المركبات على الطريق الذي أدخله."
+    },
+    {
+      "id": "q.no-entry",
+      "theme": "signalisation",
+      "sign": "sens-interdit",
+      "fr": "Ce panneau signifie :",
+      "ar": "تعني هذه الإشارة:",
+      "answers": [
+        { "fr": "Stationnement interdit", "ar": "ممنوع الوقوف" },
+        { "fr": "Entrée interdite à tous les véhicules dans ce sens", "ar": "ممنوع الدخول لجميع المركبات في هذا الاتجاه" },
+        { "fr": "Route à sens unique devant moi", "ar": "طريق ذو اتجاه وحيد أمامي" }
+      ],
+      "correct": 1,
+      "whyFr": "Disque rouge à barre blanche : on n’entre pas dans cette voie dans ce sens. Le sens unique s’annonce par un panneau carré bleu à flèche blanche.",
+      "whyAr": "قرص أحمر بشريط أبيض: لا أدخل هذا الطريق في هذا الاتجاه. أما الاتجاه الوحيد فتدل عليه إشارة مربعة زرقاء بسهم أبيض."
+    },
+    {
+      "id": "q.priority-right",
+      "theme": "priorites",
+      "sign": "priorite-droite",
+      "fr": "À une intersection sans panneau ni feu, je laisse passer les véhicules qui viennent :",
+      "ar": "عند تقاطع بدون إشارة ولا أضواء، أترك المرور للمركبات القادمة:",
+      "answers": [
+        { "fr": "De ma gauche", "ar": "من اليسار" },
+        { "fr": "De ma droite", "ar": "من اليمين" },
+        { "fr": "D’en face", "ar": "من الأمام" }
+      ],
+      "correct": 1,
+      "whyFr": "Sans signalisation, la priorité est à droite.",
+      "whyAr": "في غياب الإشارات، الأولوية لليمين."
+    },
+    {
+      "id": "q.amber-light",
+      "theme": "signalisation",
+      "sign": "feux",
+      "fr": "Le feu orange fixe signifie :",
+      "ar": "الضوء البرتقالي الثابت يعني:",
+      "answers": [
+        { "fr": "Je peux passer en accélérant", "ar": "يمكنني المرور بالتسارع" },
+        { "fr": "Je m’arrête, sauf si l’arrêt est dangereux", "ar": "أتوقف، إلا إذا كان التوقف خطيرًا" },
+        { "fr": "Je passe si personne n’arrive", "ar": "أمر إذا لم يكن أحد قادمًا" }
+      ],
+      "correct": 1,
+      "whyFr": "Le feu orange annonce le rouge : je m’arrête, sauf si je suis trop près pour m’arrêter sans danger.",
+      "whyAr": "الضوء البرتقالي يسبق الأحمر: أتوقف، إلا إذا كنت قريبًا جدًا بحيث يصبح التوقف خطيرًا."
+    },
+    {
+      "id": "q.seatbelt",
+      "theme": "conducteur",
+      "fr": "La ceinture de sécurité est obligatoire :",
+      "ar": "حزام الأمان إجباري:",
+      "answers": [
+        { "fr": "Pour le conducteur seulement", "ar": "للسائق فقط" },
+        { "fr": "À l’avant seulement", "ar": "في المقاعد الأمامية فقط" },
+        { "fr": "À l’avant et à l’arrière", "ar": "في المقاعد الأمامية والخلفية" }
+      ],
+      "correct": 2,
+      "whyFr": "Le code de la route de 2026 (loi 26-09) l’impose aussi aux passagers de l’arrière.",
+      "whyAr": "قانون المرور الجديد (القانون 26-09) يفرضه أيضًا على ركاب المقاعد الخلفية."
+    },
+    {
+      "id": "q.phone",
+      "theme": "conducteur",
+      "fr": "Téléphoner en conduisant, le téléphone tenu en main, est :",
+      "ar": "استعمال الهاتف باليد أثناء السياقة:",
+      "answers": [
+        { "fr": "Autorisé en ville", "ar": "مسموح داخل المدينة" },
+        { "fr": "Interdit", "ar": "ممنوع" },
+        { "fr": "Autorisé sur une route droite", "ar": "مسموح في طريق مستقيم" }
+      ],
+      "correct": 1,
+      "whyFr": "Tenir son téléphone en conduisant est interdit : les yeux sur la route, les mains sur le volant.",
+      "whyAr": "يمنع حمل الهاتف أثناء السياقة: العينان على الطريق واليدان على المقود."
+    },
+    {
+      "id": "q.pedestrian",
+      "theme": "conducteur",
+      "sign": "passage-pietons",
+      "fr": "Un piéton s’engage sur le passage pour piétons. Je dois :",
+      "ar": "راجل يبدأ عبور ممر الراجلين. يجب علي:",
+      "answers": [
+        { "fr": "Klaxonner pour qu’il se presse", "ar": "استعمال المنبه ليسرع" },
+        { "fr": "M’arrêter et le laisser traverser", "ar": "التوقف وتركه يعبر" },
+        { "fr": "Passer derrière lui sans ralentir", "ar": "المرور خلفه دون تخفيف السرعة" }
+      ],
+      "correct": 1,
+      "whyFr": "Le piéton engagé sur le passage est prioritaire : je m’arrête et je le laisse traverser.",
+      "whyAr": "الراجل الذي بدأ العبور على الممر له الأولوية: أتوقف وأتركه يعبر."
+    }
+  ]
+}

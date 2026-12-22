@@ -48,6 +48,7 @@ namespace AutoEcole.Desktop
         private readonly ViewModels.PlanningViewModel _planning;
         private readonly ViewModels.CaisseViewModel _caisse;
         private readonly ViewModels.DocumentsViewModel _documents;
+        private readonly ViewModels.CodeHubViewModel _code;
         private UserSession? _session;
         private string _fingerprint = "";
         private string _licenseeName = "";
@@ -237,6 +238,9 @@ namespace AutoEcole.Desktop
                 ShowExamSessions();
             };
             _board.NewCandidateRequested += (sender, args) => StartNewCandidate();
+            _code = new ViewModels.CodeHubViewModel(_localizer, new CodeDesk(new SqliteCodeStore(paths.DatabaseFile), CodeBank.Load()), () => _session?.UserId);
+            _code.ClassroomRequested += (sender, classroom) => OpenClassroom(classroom);
+            _code.PracticeRequested += (sender, practice) => OpenPractice(practice);
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
             CandidateBoard.DataContext = _board;
@@ -247,6 +251,7 @@ namespace AutoEcole.Desktop
             PlanningBoard.DataContext = _planning;
             CaisseBoard.DataContext = _caisse;
             DocumentsBoard.DataContext = _documents;
+            CodeBoard.DataContext = _code;
             ApplyFont();
             StartUpdates();
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
@@ -341,6 +346,8 @@ namespace AutoEcole.Desktop
             NavLessons.Style = section == "lessons" ? selected : idle;
             NavExams.Style = section == "sessions" ? selected : idle;
             ExamSessionsBoard.Visibility = section == "sessions" ? Visibility.Visible : Visibility.Collapsed;
+            NavCode.Style = section == "code" ? selected : idle;
+            CodeBoard.Visibility = section == "code" ? Visibility.Visible : Visibility.Collapsed;
             NavLedger.Style = section == "ledger" ? selected : idle;
             NavDocuments.Style = section == "documents" ? selected : idle;
             NavSettings.Style = section == "settings" ? selected : idle;
@@ -433,6 +440,7 @@ namespace AutoEcole.Desktop
             _planning.Relabel();
             _caisse.Relabel();
             _documents.Relabel();
+            _code.Relabel();
             UpdateSettingsBadge();
             UpdateTrialPlate();
             UpdateUpdatePlate();
@@ -456,6 +464,7 @@ namespace AutoEcole.Desktop
             NavCandidates.Content = _catalog.Get("candidate.open");
             NavLessons.Content = _catalog.Get("lesson.open");
             NavExams.Content = _catalog.Get("exam.open");
+            NavCode.Content = _catalog.Get("code.open");
             NavLedger.Content = _catalog.Get("ledger.open");
             NavDocuments.Content = _catalog.Get("doc.open");
             OpenProgrammeButton.Content = _catalog.Get("programme.open");
