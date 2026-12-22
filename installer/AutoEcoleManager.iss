@@ -136,6 +136,14 @@ begin
   Result := RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release', Release) and (Release >= 528040);
 end;
 
+// .NET Framework 4.8 installs on Windows 7 SP1, Windows 8.1, and Windows 10 from version 1607 (build 14393), so
+// Windows 11 too. It does not install on Windows 8 (6.2) nor on Windows 10 1507 (build 10240) or 1511 (10586):
+// its installer stops there with code 5100.
+function WindowsTooOldForNet48(const Version: TWindowsVersion): Boolean;
+begin
+  Result := ((Version.Major = 6) and (Version.Minor = 2)) or ((Version.Major = 10) and (Version.Build < 14393));
+end;
+
 function InitializeSetup: Boolean;
 var
   ResultCode: Integer;
@@ -149,6 +157,17 @@ begin
   if Net48Installed then
   begin
     Log('.NET Framework 4.8 is already installed. The redistributable will not run.');
+  end
+  else if WindowsTooOldForNet48(Version) then
+  begin
+    Log(Format('Windows %d.%d build %d cannot install .NET Framework 4.8. Setup stops.', [Version.Major, Version.Minor, Version.Build]));
+    MsgBox(Format('Français : cette version de Windows (%d.%d, build %d) ne peut pas installer .NET Framework 4.8, nécessaire à AutoEcoleManager.' + #13#10 +
+                  'Mettez d''abord Windows à jour : Windows 10 version 1607 ou plus récente (build 14393 et suivants), Windows 11, Windows 8.1 ou Windows 7 SP1.' + #13#10 + #13#10 +
+                  'العربية: هذا الإصدار من ويندوز (%d.%d، البناء %d) لا يمكنه تثبيت دوت نت 4.8 الضروري لـ AutoEcoleManager.' + #13#10 +
+                  'حدّث ويندوز أولا: ويندوز 10 الإصدار 1607 أو أحدث (البناء 14393 فما فوق)، أو ويندوز 11، أو ويندوز 8.1، أو ويندوز 7 SP1.',
+                  [Version.Major, Version.Minor, Version.Build, Version.Major, Version.Minor, Version.Build]), mbError, MB_OK);
+    Result := False;
+    Exit;
   end
   else
   begin
@@ -170,6 +189,19 @@ begin
     begin
       MsgBox('Français : le programme .NET Framework 4.8 n''a pas pu démarrer.' + #13#10 +
              'العربية: تعذر تشغيل برنامج تثبيت دوت نت 4.8.', mbError, MB_OK);
+      Result := False;
+      Exit;
+    end;
+
+    if ResultCode = 5100 then
+    begin
+      // The .NET installer's own verdict: this computer does not meet its requirements.
+      MsgBox('Français : .NET Framework 4.8 refuse de s''installer sur cet ordinateur (code 5100 : configuration requise non remplie).' + #13#10 +
+             'Causes habituelles : espace disque insuffisant sur C:, ou sous Windows 7 SP1 les mises à jour KB4474419 et KB4490628 absentes.' + #13#10 +
+             'Le journal %TEMP%\Microsoft .NET Framework 4.8 Setup_*.html indique la raison exacte.' + #13#10 + #13#10 +
+             'العربية: يرفض دوت نت 4.8 التثبيت على هذا الحاسوب (الرمز 5100: المتطلبات غير متوفرة).' + #13#10 +
+             'الأسباب المعتادة: مساحة غير كافية على القرص C:، أو على ويندوز 7 SP1 غياب التحديثين KB4474419 و KB4490628.' + #13#10 +
+             'يذكر السجل %TEMP%\Microsoft .NET Framework 4.8 Setup_*.html السبب بالضبط.', mbError, MB_OK);
       Result := False;
       Exit;
     end;

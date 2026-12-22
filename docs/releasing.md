@@ -81,6 +81,7 @@ Back up both private halves outside this Mac.
 
 ## Limits
 
+- Supported Windows: what .NET Framework 4.8 installs on. That means Windows 7 SP1, Windows 8.1, Windows 10 version 1607 (build 14393) or later, and Windows 11. On Windows 8 and on Windows 10 1507 (build 10240, also LTSB 2015) or 1511 (build 10586), the setup stops at once and asks to update Windows first.
 - The setups are not code-signed. Windows SmartScreen shows "Windows protected your PC" when a setup is run by hand: "More info", then "Run anyway". Updates started from the application go through the Windows administrator prompt. Signing needs a code-signing certificate.
 - Embedding the .NET Framework makes each first-install setup about 110 MB bigger. To drop it, remove its line from the download step. The setup then looks for it in a `redist` folder beside itself.
 - Someone in control of the GitHub account could change what the workflow builds. Such a build reaches schools only if you sign it, so look at what you sign.
