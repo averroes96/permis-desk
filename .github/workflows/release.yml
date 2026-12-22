@@ -69,7 +69,8 @@ jobs:
 
       - name: Test
         run: |
-          dotnet test AutoEcole.sln -v q
+          # Minimal verbosity prints each failing test's message and stack trace; quiet only named them.
+          dotnet test AutoEcole.sln -v minimal
           if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
 
       - name: Build the program (Release, x64 and x86)
