@@ -19,6 +19,10 @@ public class InstallerScriptTests
         Assert.Contains("SetupLogging=yes", script);
         Assert.Contains("ExtraDiskSpaceRequired=314572800", script);
         Assert.Contains("Release >= 528040", script);
+        // Windows 8 and Windows 10 before 1607 cannot install .NET 4.8: said plainly before trying, and code 5100 explained.
+        Assert.Contains("WindowsTooOldForNet48", script);
+        Assert.Contains("Version.Build < 14393", script);
+        Assert.Contains("ResultCode = 5100", script);
         Assert.Contains("skipifsilent", script);
         Assert.Contains("uninsneveruninstall", script);
         Assert.DoesNotContain("[UninstallDelete]", script);
