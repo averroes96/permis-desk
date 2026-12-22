@@ -72,7 +72,6 @@ namespace AutoEcole.Documents
                         column.Item().AlignCenter().Text("ملحق رقم 04").Bold();
                         column.Item().PaddingTop(2, Unit.Millimetre).PaddingBottom(4, Unit.Millimetre).AlignCenter()
                             .Text("بطاقة التكوين (ملاحظات) عن المترشحين لنيل رخصة القيادة").FontSize(15).Bold();
-                        Field(column, "مدرسة تعليم السياقة :", form.School);
                         Field(column, "الاسم و اللقب :", form.Name);
                         Field(column, "تاريخ و مكان الازدياد :", form.BirthDate);
                         Field(column, "العنوان :", form.Address);

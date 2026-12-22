@@ -86,8 +86,6 @@ namespace AutoEcole.Application
     {
         public const int MinimumRows = 16;
 
-        public string School { get; set; } = "";
-
         public string Name { get; set; } = "";
 
         public string BirthDate { get; set; } = "";
@@ -182,13 +180,12 @@ namespace AutoEcole.Application
         /// With <paramref name="fillHistory"/> off (the school writes the card by hand) the table and the
         /// instructor line stay empty, and the lessons and exams are not even looked at.
         /// </summary>
-        public static TrainingCardForm TrainingCard(SchoolHeading school, CandidateFile file, EnrolmentRecord enrolment,
+        public static TrainingCardForm TrainingCard(CandidateFile file, EnrolmentRecord enrolment,
             IReadOnlyList<LessonRecord> lessons, IReadOnlyList<ExamRecord> exams, bool fillHistory = true)
         {
-            var wilaya = Wilayas.Arabic(school.Wilaya);
+            // No school line: the card is handed in with the school's stamp, which names it.
             var form = new TrainingCardForm
             {
-                School = wilaya.Length > 0 ? school.Name + " — ولاية " + wilaya : school.Name,
                 Name = PersonName(file.ArabicFamilyName, file.ArabicGivenName, file.FamilyName, file.GivenName),
                 BirthDate = BirthLine(file.BirthDate, file.BirthPlace),
                 Address = string.Join("، ", new[] { file.AddressLine, file.Commune }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part.Trim())),

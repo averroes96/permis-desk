@@ -69,7 +69,6 @@ public class OfficialFormsPdfTests
     public void Annex_04_prints_on_one_page()
     {
         var form = OfficialForms.TrainingCard(
-            new SchoolHeading { Name = "مدرسة الأمل", Wilaya = "Chlef" },
             new CandidateFile { ArabicFamilyName = "مباركي", ArabicGivenName = "إلياس", BirthDate = "2004-02-02", AddressLine = "حي 200 مسكن", Commune = "الشلف" },
             new EnrolmentRecord { Id = "e1", RegisteredOn = "2026-07-12", DelegationFileNumber = "12215/26", DelegationFiledOn = "2026-07-20" },
             new[] { new LessonRecord { EnrolmentId = "e1", StartsAt = "2026-08-03T10:00", LessonType = LessonTypes.Practical, Status = LessonStatuses.Completed, DurationMinutes = 60, InstructorFamilyName = "منصوري", InstructorGivenName = "كريم" } },
@@ -85,7 +84,6 @@ public class OfficialFormsPdfTests
     public void Annex_04_left_empty_for_handwriting_still_prints_on_one_page()
     {
         var form = OfficialForms.TrainingCard(
-            new SchoolHeading { Name = "مدرسة الأمل", Wilaya = "Chlef" },
             new CandidateFile { ArabicFamilyName = "مباركي", ArabicGivenName = "إلياس", BirthDate = "2004-02-02", AddressLine = "حي 200 مسكن", Commune = "الشلف", CreatedOn = "2026-07-01" },
             new EnrolmentRecord { Id = "e1", RegisteredOn = "2026-07-12", SchoolRegisteredOn = "2026-06-28", DelegationFileNumber = "12215/26", DelegationFiledOn = "2026-07-20" },
             new LessonRecord[0], new ExamRecord[0], fillHistory: false);

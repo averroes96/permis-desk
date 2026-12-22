@@ -104,9 +104,8 @@ public class OfficialFormsTests
             new ExamRecord { ExamType = ExamTypes.Circulation, ExamOn = "2026-12-16", Result = ExamResults.Pending }
         };
 
-        var form = OfficialForms.TrainingCard(new SchoolHeading { Name = "الأمل", Wilaya = "02" }, file, enrolment, lessons, exams);
+        var form = OfficialForms.TrainingCard(file, enrolment, lessons, exams);
 
-        Assert.Equal("الأمل — ولاية الشلف", form.School);
         Assert.Equal("مباركي إلياس", form.Name);
         Assert.Equal("2004/02/02 بالشلف", form.BirthDate);
         Assert.Equal("Cité 200 logements، Chlef", form.Address);
@@ -132,10 +131,9 @@ public class OfficialFormsTests
         var file = new CandidateFile { FamilyName = "Mebarki", GivenName = "Ilyes", ArabicFamilyName = "مباركي", ArabicGivenName = "إلياس", BirthDate = "2004-02-02", AddressLine = "Cité 200 logements", Commune = "Chlef" };
         var lessons = new[] { new LessonRecord { EnrolmentId = "e1", StartsAt = "2026-08-03T10:00", LessonType = LessonTypes.Practical, Status = LessonStatuses.Completed, DurationMinutes = 60, InstructorFamilyName = "Mansouri", InstructorGivenName = "Karim" } };
         var exams = new[] { new ExamRecord { ExamType = ExamTypes.Manoeuvres, ExamOn = "2026-10-21", Result = ExamResults.Passed } };
-        var school = new SchoolHeading { Name = "الأمل", Wilaya = "02" };
 
-        var filled = OfficialForms.TrainingCard(school, file, enrolment, lessons, exams);
-        var blank = OfficialForms.TrainingCard(school, file, enrolment, lessons, exams, fillHistory: false);
+        var filled = OfficialForms.TrainingCard(file, enrolment, lessons, exams);
+        var blank = OfficialForms.TrainingCard(file, enrolment, lessons, exams, fillHistory: false);
 
         Assert.Equal("مناورات — حصة 1 (ساعة)", filled.Rows[0].Session);
         Assert.Equal("Mansouri Karim", filled.Instructor);

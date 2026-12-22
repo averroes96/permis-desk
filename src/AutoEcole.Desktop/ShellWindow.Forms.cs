@@ -41,7 +41,7 @@ namespace AutoEcole.Desktop
 
             // Paramètres › Examens: some managers write the lessons and remarks by hand, so the history stays empty.
             var fromApp = new ExamSessionEditor(new SqliteExamSessionStore(_paths.DatabaseFile)).Settings().TrainingCardFromApp;
-            var form = OfficialForms.TrainingCard(_office.School(), file, enrolment,
+            var form = OfficialForms.TrainingCard(file, enrolment,
                 fromApp ? _lessons.LessonsFor(enrolmentId) : Array.Empty<LessonRecord>(),
                 fromApp ? _exams.Attempts(enrolmentId) : Array.Empty<ExamRecord>(),
                 fromApp);

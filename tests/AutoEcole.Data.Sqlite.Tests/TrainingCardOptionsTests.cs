@@ -105,6 +105,6 @@ public class TrainingCardOptionsTests
 
     private static TrainingCardForm Card(CandidateFile file, EnrolmentRecord enrolment)
     {
-        return OfficialForms.TrainingCard(new SchoolHeading { Name = "École" }, file, enrolment, new LessonRecord[0], new ExamRecord[0]);
+        return OfficialForms.TrainingCard(file, enrolment, new LessonRecord[0], new ExamRecord[0]);
     }
 }
