@@ -139,6 +139,7 @@ end;
 // .NET Framework 4.8 installs on Windows 7 SP1, Windows 8.1, and Windows 10 from version 1607 (build 14393), so
 // Windows 11 too. It does not install on Windows 8 (6.2) nor on Windows 10 1507 (build 10240) or 1511 (10586):
 // its installer stops there with code 5100.
+// Note: in [Code], a line must never start with "[" (even indented): Inno Setup reads it as a new section.
 function WindowsTooOldForNet48(const Version: TWindowsVersion): Boolean;
 begin
   Result := ((Version.Major = 6) and (Version.Minor = 2)) or ((Version.Major = 10) and (Version.Build < 14393));
@@ -164,8 +165,8 @@ begin
     MsgBox(Format('Français : cette version de Windows (%d.%d, build %d) ne peut pas installer .NET Framework 4.8, nécessaire à AutoEcoleManager.' + #13#10 +
                   'Mettez d''abord Windows à jour : Windows 10 version 1607 ou plus récente (build 14393 et suivants), Windows 11, Windows 8.1 ou Windows 7 SP1.' + #13#10 + #13#10 +
                   'العربية: هذا الإصدار من ويندوز (%d.%d، البناء %d) لا يمكنه تثبيت دوت نت 4.8 الضروري لـ AutoEcoleManager.' + #13#10 +
-                  'حدّث ويندوز أولا: ويندوز 10 الإصدار 1607 أو أحدث (البناء 14393 فما فوق)، أو ويندوز 11، أو ويندوز 8.1، أو ويندوز 7 SP1.',
-                  [Version.Major, Version.Minor, Version.Build, Version.Major, Version.Minor, Version.Build]), mbError, MB_OK);
+                  'حدّث ويندوز أولا: ويندوز 10 الإصدار 1607 أو أحدث (البناء 14393 فما فوق)، أو ويندوز 11، أو ويندوز 8.1، أو ويندوز 7 SP1.', [
+                  Version.Major, Version.Minor, Version.Build, Version.Major, Version.Minor, Version.Build]), mbError, MB_OK);
     Result := False;
     Exit;
   end

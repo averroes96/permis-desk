@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Xunit;
 
@@ -6,10 +7,23 @@ namespace AutoEcole.Application.Tests;
 public class InstallerScriptTests
 {
     [Fact]
+    public void No_code_line_starts_with_a_bracket_which_Inno_Setup_reads_as_a_section()
+    {
+        var lines = File.ReadAllLines(ScriptPath());
+        var code = Array.FindIndex(lines, line => line.Trim() == "[Code]");
+        Assert.True(code >= 0);
+        for (var index = code + 1; index < lines.Length; index++)
+        {
+            var line = lines[index];
+            Assert.False(line.Length > 0 && char.IsWhiteSpace(line[0]) && line.TrimStart().StartsWith("[", StringComparison.Ordinal),
+                "Line " + (index + 1) + " of the installer script starts with '[': " + line.Trim());
+        }
+    }
+
+    [Fact]
     public void Installer_keeps_program_data_skips_an_installed_runtime_and_backs_up_before_upgrade()
     {
-        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
-        var script = File.ReadAllText(Path.Combine(root, "installer", "AutoEcoleManager.iss"));
+        var script = File.ReadAllText(ScriptPath());
 
         Assert.Contains("MinVersion=6.1sp1", script);
         Assert.Contains("AutoEcoleManager-Setup-x86", script);
@@ -41,5 +55,11 @@ public class InstallerScriptTests
         var secondConfirm = script.IndexOf("confirmation définitive", System.StringComparison.Ordinal);
         var deleteData = script.IndexOf("DelTree(Dir, True, True, True);", System.StringComparison.Ordinal);
         Assert.True(silentKeep >= 0 && silentKeep < secondConfirm && secondConfirm < deleteData);
+    }
+
+    private static string ScriptPath()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+        return Path.Combine(root, "installer", "AutoEcoleManager.iss");
     }
 }
