@@ -32,6 +32,9 @@ namespace AutoEcole.Application
     {
         public const string Home = "home";
         public const string Candidates = "candidates";
+
+        /// <summary>Code de la route: classroom sessions, candidate practice and mock exams.</summary>
+        public const string Code = "code";
         public const string Exams = "sessions";
         public const string Planning = "lessons";
         public const string Ledger = "ledger";
@@ -44,6 +47,7 @@ namespace AutoEcole.Application
             switch (screen)
             {
                 case Candidates:
+                case Code:
                     return new[] { Permissions.CandidatesRead };
                 case Exams:
                     return new[] { Permissions.ExamsManage };

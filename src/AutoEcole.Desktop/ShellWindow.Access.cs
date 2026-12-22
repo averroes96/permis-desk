@@ -28,6 +28,7 @@ namespace AutoEcole.Desktop
         {
             NavCandidates.Visibility = Shown(Screens.Candidates);
             NavExams.Visibility = Shown(Screens.Exams);
+            NavCode.Visibility = Shown(Screens.Code);
             NavLessons.Visibility = Shown(Screens.Planning);
             NavLedger.Visibility = Shown(Screens.Ledger);
             NavDocuments.Visibility = Shown(Screens.Documents);

@@ -186,6 +186,7 @@
                     </Border>
                     <Button x:Name="NavDay" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.Home}" Click="NavDay_Click" />
                     <Button x:Name="NavCandidates" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.Users}" Click="OpenCandidateBoard_Click" />
+                    <Button x:Name="NavCode" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.Triangle}" Click="NavCode_Click" />
                     <Button x:Name="NavExams" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.Clipboard}" Click="OpenExamsButton_Click" />
                     <Button x:Name="NavLessons" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.Calendar}" Click="OpenLessonsButton_Click" />
                     <Button x:Name="NavLedger" Style="{StaticResource NavButton}" Tag="{StaticResource Icon.CreditCard}" Click="OpenLedgerButton_Click" />
@@ -223,6 +224,8 @@
         <views:CandidatesBoardView x:Name="CandidateBoard" Visibility="Collapsed" />
 
         <views:ExamSessionsView x:Name="ExamSessionsBoard" Visibility="Collapsed" />
+
+        <views:CodeHubView x:Name="CodeBoard" Visibility="Collapsed" />
 
         <views:SettingsView x:Name="SettingsBoard" Visibility="Collapsed" />
 
