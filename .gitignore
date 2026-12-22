@@ -5,6 +5,9 @@ TestResults/
 *.user
 *.suo
 artifacts/
+# Inno Setup output, and the Microsoft redistributables it embeds (downloaded, never committed).
+installer/output/
+installer/redist/
 spikes/m0-windows7/out/
 # Licence signing keys: a private key never enters the repository. Only the development key of the tests does.
 *private*.json
