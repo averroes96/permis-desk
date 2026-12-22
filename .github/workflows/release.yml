@@ -54,8 +54,9 @@ jobs:
             }
             $version = $Matches[1]
           } else {
-            # A build of main or of a branch: shows as 0.0.0-<commit> in Windows' list of programs.
-            $version = "0.0.0-$($env:GITHUB_SHA.Substring(0, 7))"
+            # A build of main or of a branch: shows as 0.0.0-g<commit> in Windows' list of programs. The "g" keeps the
+            # suffix a word: a commit starting with 0 (0973797) would be a number with a leading zero, which NuGet refuses.
+            $version = "0.0.0-g$($env:GITHUB_SHA.Substring(0, 7))"
           }
           "value=$version" >> $env:GITHUB_OUTPUT
           Write-Host "Version $version"

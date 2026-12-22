@@ -19,6 +19,7 @@ public class UpdateRulesTests
 
     [Theory]
     [InlineData("0.0.0-5b90704")]
+    [InlineData("0.0.0-g0973797+0973797a1b2c")]
     [InlineData("0.0.0-5b90704+5b90704a98f5")]
     [InlineData("1.2")]
     [InlineData("1.2.0.1")]
