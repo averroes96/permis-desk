@@ -29,12 +29,15 @@ namespace AutoEcole.Data.Sqlite
                 File.Delete(destinationFile);
             }
 
+            // No pooling: a pooled connection keeps the copy open after this method, and Windows then refuses
+            // to delete the staging folder, which failed every backup there (Mac and Linux allow it).
             var sourceBuilder = new SqliteConnectionStringBuilder
             {
                 DataSource = _databaseFile,
-                Mode = SqliteOpenMode.ReadOnly
+                Mode = SqliteOpenMode.ReadOnly,
+                Pooling = false
             };
-            var destinationBuilder = new SqliteConnectionStringBuilder { DataSource = destinationFile };
+            var destinationBuilder = new SqliteConnectionStringBuilder { DataSource = destinationFile, Pooling = false };
             using (var source = new SqliteConnection(sourceBuilder.ConnectionString))
             using (var destination = new SqliteConnection(destinationBuilder.ConnectionString))
             {
