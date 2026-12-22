@@ -113,6 +113,22 @@ namespace AutoEcole.Application
             return true;
         }
 
+        /// <summary>
+        /// The version as shown to people: 1.2.0 for a release, 0.0.0-g5b90704 for a build of main. The commit after "+" that the
+        /// build adds is left out: it says nothing to a school, and a build of main already names its commit.
+        /// </summary>
+        public static string DisplayVersion(string text)
+        {
+            var value = (text ?? "").Trim();
+            var plus = value.IndexOf('+');
+            if (plus >= 0)
+            {
+                value = value.Substring(0, plus);
+            }
+
+            return TryParseRelease(value, out var release) ? release.ToString(3) : value.Length > 0 ? value : "0.0.0";
+        }
+
         /// <summary>The light setup the application downloads: no .NET or Visual C++ inside, a machine that updates has them.</summary>
         public static string PackageName(Version version, string arch)
         {

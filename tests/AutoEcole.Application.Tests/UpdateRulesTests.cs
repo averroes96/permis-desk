@@ -31,6 +31,19 @@ public class UpdateRulesTests
         Assert.False(UpdateRules.TryParseRelease(text, out _));
     }
 
+    [Theory]
+    [InlineData("1.2.0", "1.2.0")]
+    [InlineData("1.2.0+5b90704a98f5b62833d7", "1.2.0")]
+    [InlineData("v0.1.1", "0.1.1")]
+    [InlineData("0.0.0-g38c17ad+38c17ad1f2e3", "0.0.0-g38c17ad")]
+    [InlineData("0.0.0-g38c17ad", "0.0.0-g38c17ad")]
+    [InlineData("", "0.0.0")]
+    [InlineData(null, "0.0.0")]
+    public void The_version_shown_leaves_out_the_build_commit(string? text, string expected)
+    {
+        Assert.Equal(expected, UpdateRules.DisplayVersion(text!));
+    }
+
     [Fact]
     public void Checksum_lines_are_read_from_the_release_file()
     {

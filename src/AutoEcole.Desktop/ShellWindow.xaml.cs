@@ -191,6 +191,7 @@ namespace AutoEcole.Desktop
                 message => MessageBox.Show(this, message, _catalog.Get("backup.title"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) == MessageBoxResult.OK,
                 () => _session?.UserId);
             backup.Restored += (sender, args) => ShowHome();
+            _updatesSection = new ViewModels.UpdatesSettingsViewModel(_localizer, UpdateStateNow, CheckUpdatesNow, InstallUpdate);
             _settings = new ViewModels.SettingsViewModel(_localizer, new ViewModels.SettingsSection[]
             {
                 school,
@@ -199,7 +200,8 @@ namespace AutoEcole.Desktop
                 new ViewModels.InstructorsSettingsViewModel(_localizer, _fleet, () => _programmes.CurrentProgrammes()),
                 new ViewModels.VehiclesSettingsViewModel(_localizer, _fleet, () => _programmes.CurrentProgrammes(), _store),
                 new ViewModels.ExamRulesSettingsViewModel(_localizer, new ExamSessionEditor(new SqliteExamSessionStore(paths.DatabaseFile))),
-                backup
+                backup,
+                _updatesSection
             });
             foreach (var section in _settings.All)
             {

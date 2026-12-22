@@ -23,6 +23,9 @@ namespace AutoEcole.Desktop
         private ReadyUpdate? _readyUpdate;
         private DateTime _nextUpdateCheck = DateTime.MinValue;
         private bool _updateChecking;
+        private DateTime? _lastUpdateCheck;
+        private bool _lastUpdateFailed;
+        private ViewModels.UpdatesSettingsViewModel? _updatesSection;
 
         /// <summary>At start: what was downloaded earlier and still checks out is offered at once, even offline.</summary>
         private void StartUpdates()
@@ -41,7 +44,6 @@ namespace AutoEcole.Desktop
             catch (Exception exception) when (exception is System.IO.IOException || exception is UnauthorizedAccessException || exception is System.Security.Cryptography.CryptographicException)
             {
                 // A broken update folder never stops the application; the next check starts it again.
-                _updates = null;
                 _readyUpdate = null;
             }
         }
@@ -49,12 +51,27 @@ namespace AutoEcole.Desktop
         /// <summary>From the timer: a check soon after start, then every six hours, an hour after a failure (offline).</summary>
         private void CheckUpdatesWhileOpen()
         {
-            if (_updates == null || _updateChecking || DateTime.UtcNow < _nextUpdateCheck)
+            if (DateTime.UtcNow >= _nextUpdateCheck)
+            {
+                CheckUpdates(false);
+            }
+        }
+
+        /// <summary>Paramètres › Mises à jour › Vérifier maintenant: the same check, at once, with its result in a toast.</summary>
+        private void CheckUpdatesNow()
+        {
+            CheckUpdates(true);
+        }
+
+        private void CheckUpdates(bool asked)
+        {
+            if (_updates == null || _updateChecking)
             {
                 return;
             }
 
             _updateChecking = true;
+            _updatesSection?.Refresh();
             var service = _updates;
             Task.Run(() =>
             {
@@ -78,16 +95,42 @@ namespace AutoEcole.Desktop
             {
                 _updateChecking = false;
                 _nextUpdateCheck = DateTime.UtcNow + (task.Result.Item2 ? UpdateInterval : UpdateRetry);
+                _lastUpdateCheck = DateTime.Now;
+                _lastUpdateFailed = !task.Result.Item2;
                 _readyUpdate = task.Result.Item1;
                 UpdateUpdatePlate();
+                if (_updatesSection != null)
+                {
+                    _updatesSection.Refresh();
+                    if (asked)
+                    {
+                        ShowToastText(_updatesSection.StatusText);
+                    }
+                }
             }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        /// <summary>What Paramètres › Mises à jour shows.</summary>
+        private ViewModels.UpdateState UpdateStateNow()
+        {
+            return new ViewModels.UpdateState
+            {
+                Version = UpdateSetup.DisplayVersion(),
+                Enabled = _updates != null,
+                Checking = _updateChecking,
+                LastCheck = _lastUpdateCheck,
+                LastCheckFailed = _lastUpdateFailed,
+                ReadyVersion = _readyUpdate?.VersionText ?? "",
+                MayInstall = MayInstallUpdates,
+            };
         }
 
         private bool MayInstallUpdates => _session != null && _session.RoleCode == Roles.Owner;
 
-        /// <summary>The sidebar plate: the owner only, once an update is downloaded and checked.</summary>
+        /// <summary>The sidebar plate: the owner only, once an update is downloaded and checked. Under it, this build's version.</summary>
         private void UpdateUpdatePlate()
         {
+            NavVersion.Text = string.Format(CultureInfo.InvariantCulture, _catalog.Get("nav.version"), UpdateSetup.DisplayVersion());
             if (_readyUpdate == null || !MayInstallUpdates)
             {
                 NavUpdate.Visibility = Visibility.Collapsed;
@@ -101,6 +144,12 @@ namespace AutoEcole.Desktop
         }
 
         private void NavUpdateButton_Click(object sender, RoutedEventArgs e)
+        {
+            InstallUpdate();
+        }
+
+        /// <summary>From the sidebar plate or from Paramètres › Mises à jour.</summary>
+        private void InstallUpdate()
         {
             var update = _readyUpdate;
             if (update == null || _updates == null || !MayInstallUpdates)
@@ -122,6 +171,7 @@ namespace AutoEcole.Desktop
                     _readyUpdate = null;
                     _nextUpdateCheck = DateTime.MinValue;
                     UpdateUpdatePlate();
+                    _updatesSection?.Refresh();
                     ShowToastText(_catalog.Get("update.invalid"));
                     return;
                 }

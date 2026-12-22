@@ -105,6 +105,8 @@ namespace AutoEcole.Desktop.ViewModels
 
         public SettingsSection Backup => Section("backup");
 
+        public SettingsSection Updates => Section("updates");
+
         public bool IsSchool => _selected == "school";
 
         public bool IsUsers => _selected == "users";
@@ -118,6 +120,8 @@ namespace AutoEcole.Desktop.ViewModels
         public bool IsExams => _selected == "exams";
 
         public bool IsBackup => _selected == "backup";
+
+        public bool IsUpdates => _selected == "updates";
 
         public string SelectedTitle => L["settings.section." + _selected].ToUpper(CultureInfo.GetCultureInfo(L.Language == "ar" ? "ar-DZ" : "fr-FR"));
 
@@ -172,7 +176,7 @@ namespace AutoEcole.Desktop.ViewModels
         private void Rebuild()
         {
             BuildList();
-            foreach (var name in new[] { nameof(IsSchool), nameof(IsUsers), nameof(IsProgramme), nameof(IsInstructors), nameof(IsVehicles), nameof(IsExams), nameof(IsBackup), nameof(SelectedTitle) })
+            foreach (var name in new[] { nameof(IsSchool), nameof(IsUsers), nameof(IsProgramme), nameof(IsInstructors), nameof(IsVehicles), nameof(IsExams), nameof(IsBackup), nameof(IsUpdates), nameof(SelectedTitle) })
             {
                 OnPropertyChanged(name);
             }
