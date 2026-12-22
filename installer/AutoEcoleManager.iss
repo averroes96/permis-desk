@@ -7,13 +7,17 @@
 ; are embedded. If they are absent, the setup looks beside itself at
 ; redist\ and skips a component that is already installed.
 ; The .NET and Visual C++ redistributables are not stored in the repository.
+; /DAppVersion=1.2.0 sets the version shown in Windows (the release workflow
+; passes the tag's); without it the version is 1.0.0.
 
 #ifndef Arch
   #define Arch "x86"
 #endif
 
 #define AppName "AutoEcoleManager"
-#define AppVersion "1.0.0"
+#ifndef AppVersion
+  #define AppVersion "1.0.0"
+#endif
 #define AppExe "AutoEcoleManager.exe"
 #define AppId "{{A7C3E1B2-4D58-4F0A-9C6E-2B8F1D0A6E44}"
 #define NetRedist "ndp48-x86-x64-allos-enu.exe"

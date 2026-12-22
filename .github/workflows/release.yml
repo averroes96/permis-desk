@@ -1,0 +1,139 @@
+# Builds the two Windows setups (x64 and x86) on a GitHub Windows machine.
+#
+# - Every push to main: tests, builds, and keeps both setups as a download on the run's
+#   page (Actions > Release > the run > Artifacts, kept 14 days). No release is made.
+# - Push a tag like v1.2.0: the same, and both setups are attached to a DRAFT release
+#   named after the tag. Check it on GitHub, then press "Publish release".
+# - Actions > Release > "Run workflow" on any branch: the setups on the run's page only.
+#   Handy to try a branch on the VM.
+#
+# See docs/releasing.md.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # only used to create the draft release
+
+defaults:
+  run:
+    shell: pwsh
+
+# A newer push to main replaces a build still running; tag builds always finish.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  setups:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Version
+        id: version
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+)$') {
+              throw "Release tags look like v1.2.0, not '$env:GITHUB_REF_NAME'."
+            }
+            $version = $Matches[1]
+          } else {
+            # A build of main or of a branch: shows as 0.0.0-<commit> in Windows' list of programs.
+            $version = "0.0.0-$($env:GITHUB_SHA.Substring(0, 7))"
+          }
+          "value=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $version"
+
+      - name: Refuse the development licence key
+        run: |
+          # A Release build embeds Licensing/licence-public.json. If it were the test key, anyone with the
+          # repository could sign licences for it.
+          $product = Get-Content src/AutoEcole.Desktop/Licensing/licence-public.json -Raw | ConvertFrom-Json
+          $development = Get-Content tests/keys/dev-licence-public.json -Raw | ConvertFrom-Json
+          if (-not $product.modulus -or $product.modulus -eq $development.modulus) {
+            throw "src/AutoEcole.Desktop/Licensing/licence-public.json must be the product public key (docs/licence-keys.md)."
+          }
+
+      - name: Test
+        run: |
+          dotnet test AutoEcole.sln -v q
+          if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
+
+      - name: Build the program (Release, x64 and x86)
+        run: |
+          foreach ($rid in 'win-x64', 'win-x86') {
+            dotnet build src/AutoEcole.Desktop/AutoEcole.Desktop.csproj -c Release -r $rid -v q "-p:Version=${{ steps.version.outputs.value }}"
+            if ($LASTEXITCODE -ne 0) { throw "Release build failed for $rid." }
+          }
+
+      - name: Download the .NET Framework 4.8 and Visual C++ redistributables
+        run: |
+          # Embedded in the setups so a machine without them installs offline. The setup skips
+          # each one when it is already installed. Both must carry a valid Microsoft signature.
+          New-Item -ItemType Directory -Force installer/redist | Out-Null
+          $files = [ordered]@{
+            'ndp48-x86-x64-allos-enu.exe' = 'https://go.microsoft.com/fwlink/?linkid=2088631'
+            'vc_redist.x64.exe'           = 'https://aka.ms/vs/17/release/vc_redist.x64.exe'
+            'vc_redist.x86.exe'           = 'https://aka.ms/vs/17/release/vc_redist.x86.exe'
+          }
+          foreach ($name in $files.Keys) {
+            $path = Join-Path installer/redist $name
+            Invoke-WebRequest -Uri $files[$name] -OutFile $path -UseBasicParsing
+            $signature = Get-AuthenticodeSignature $path
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+              throw "$name is not signed by Microsoft (signature: $($signature.Status))."
+            }
+            Write-Host "$name $((Get-Item $path).VersionInfo.ProductVersion), signed by Microsoft"
+          }
+
+      - name: Compile the setups (Inno Setup 6)
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw "Could not install Inno Setup." }
+          }
+          $version = '${{ steps.version.outputs.value }}'
+          foreach ($arch in 'x64', 'x86') {
+            & $iscc /Q "/DArch=$arch" "/DAppVersion=$version" installer\AutoEcoleManager.iss
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed for $arch." }
+            Rename-Item "installer\output\AutoEcoleManager-Setup-$arch.exe" "AutoEcoleManager-Setup-$version-$arch.exe"
+          }
+          Get-ChildItem installer\output\*.exe | ForEach-Object {
+            "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content installer\output\SHA256SUMS.txt
+          Get-Content installer\output\SHA256SUMS.txt
+
+      - name: Keep the setups on the run's page
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoEcoleManager-${{ steps.version.outputs.value }}
+          path: |
+            installer/output/*.exe
+            installer/output/SHA256SUMS.txt
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Draft the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # PowerShell does not expand wildcards for programs, so the files are listed here.
+          $assets = @((Get-ChildItem installer/output/*.exe).FullName) + (Resolve-Path installer/output/SHA256SUMS.txt).Path
+          gh release create $env:GITHUB_REF_NAME @assets `
+            --draft --verify-tag --generate-notes --title "AutoEcoleManager ${{ steps.version.outputs.value }}"
+          if ($LASTEXITCODE -ne 0) { throw "Could not create the release." }
