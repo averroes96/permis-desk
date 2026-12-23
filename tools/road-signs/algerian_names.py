@@ -163,6 +163,18 @@ NAMES = {
     "categorie-poids-lourds": "لوحة الصنف: الوزن الثقيل",
     "stop-150": "لوحة: قف على بعد 150 م",
     "trace-priorite": "لوحة: مسار الطريق ذي الأولوية",
+    # Batch 7 · marquages au sol
+    "ligne-continue": "خط متصل",
+    "ligne-discontinue": "خط متقطع",
+    "ligne-mixte-franchissable": "خط مختلط، متقطع من جهتي",
+    "ligne-mixte-infranchissable": "خط مختلط، متصل من جهتي",
+    "ligne-annonce": "خط التنبيه (خطوط طويلة)",
+    "fleche-rabattement": "سهم الرجوع إلى اليمين",
+    "ligne-stop": "خط التوقف (قف)",
+    "ligne-cedez": "خط ترك الأولوية",
+    "passage-pietons-sol": "ممر الراجلين (علامة أرضية)",
+    "zone-hachures": "منطقة مخططة",
+    "fleches-selection": "أسهم اختيار الاتجاه",
 }
 
 SECTION_NAMES = {
@@ -172,4 +184,5 @@ SECTION_NAMES = {
     "obligation": "إشارات الإجبار",
     "indication": "إشارات الإرشاد",
     "panonceau": "اللوحات الإضافية",
+    "marquage": "العلامات الأرضية",
 }

@@ -127,6 +127,7 @@ namespace AutoEcole.Application
             ["obligation"] = new[] { "Disque bleu : une obligation.", "قرص أزرق: إجبار." },
             ["indication"] = new[] { "Panneau carré ou rectangulaire : une indication.", "إشارة مربعة أو مستطيلة: إرشاد." },
             ["panonceau"] = new[] { "Panonceau : il précède ou complète le panneau placé au-dessus.", "لوحة إضافية: توضح أو تكمل الإشارة الموضوعة فوقها." },
+            ["marquage"] = new[] { "Marquage au sol : peint sur la chaussée, il se respecte comme un panneau.", "علامة أرضية: مرسومة على الطريق، وتحترم مثل الإشارة." },
         };
 
         public CodeBank(string version, IReadOnlyList<RoadSign> signs, IReadOnlyList<CodeQuestion> questions)
@@ -224,9 +225,17 @@ namespace AutoEcole.Application
             answers.Insert(correct, new CodeAnswer(sign.French, sign.Arabic));
             // Why: what the shape says, then what this sign asks of the driver.
             return new CodeQuestion("sign." + sign.Slug, sign.Family == "priorite" ? CodeThemes.Priorities : CodeThemes.Signs, sign.Slug,
-                "Que signifie ce panneau ?", "ماذا تعني هذه الإشارة؟", answers, correct,
+                Asked(sign.Family)[0], Asked(sign.Family)[1], answers, correct,
                 (sign.ShapeFrench + " " + sign.DoFrench).Trim(), (sign.ShapeArabic + " " + sign.DoArabic).Trim());
         }
+
+        /// <summary>The question asked of a sign, a sub-plate or a road marking.</summary>
+        private static string[] Asked(string family) => family switch
+        {
+            "panonceau" => new[] { "Que signifie ce panonceau ?", "ماذا تعني هذه اللوحة الإضافية؟" },
+            "marquage" => new[] { "Que signifie ce marquage au sol ?", "ماذا تعني هذه العلامة الأرضية؟" },
+            _ => new[] { "Que signifie ce panneau ?", "ماذا تعني هذه الإشارة؟" },
+        };
 
         /// <summary>FNV-1a: the same number for the same text everywhere (string.GetHashCode changes between runs).</summary>
         private static int StableSeed(string text)
