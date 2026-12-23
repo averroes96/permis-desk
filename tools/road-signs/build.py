@@ -2,11 +2,12 @@
 Builds everything the road-sign drawings feed, from the batch files:
 
   src/AutoEcole.Desktop/Themes/RoadSigns.xaml      one vector DataTemplate per sign ("Sign.<slug>"), drawn by the app
-  src/AutoEcole.Application/Code/road-signs.json   the catalogue: slug, family, French and Arabic names (questions come from it)
+  src/AutoEcole.Application/Code/road-signs.json   the catalogue: slug, family, names and what to do, in French and Arabic
   tools/road-signs/svg/<slug>.svg                  the same drawings as SVG, to review or print
 
 Run from anywhere: python3 tools/road-signs/build.py
-Add a batch: write batchN.py like the others, import it below, and put its Arabic names in algerian_names.py.
+Add a batch: write batchN.py like the others, import it below, put its Arabic names in algerian_names.py and what
+each sign asks of the driver in descriptions.py.
 """
 import json
 import os
@@ -22,6 +23,7 @@ import batch1  # noqa: E402
 import batch2  # noqa: E402
 import batch3  # noqa: E402
 from algerian_names import NAMES  # noqa: E402
+from descriptions import DESCRIPTIONS  # noqa: E402
 
 BATCHES = [batch1, batch2, batch3]
 CATALOGUE_VERSION = "2027.2"
@@ -122,6 +124,12 @@ def main():
     duplicates = {s for s in slugs if slugs.count(s) > 1}
     if duplicates:
         raise SystemExit("Same slug twice: " + ", ".join(sorted(duplicates)))
+    missing = [slug for slug in slugs if slug not in DESCRIPTIONS]
+    if missing:
+        raise SystemExit("No description in descriptions.py for: " + ", ".join(missing))
+    unknown = sorted(set(DESCRIPTIONS) - set(slugs))
+    if unknown:
+        raise SystemExit("Description of a sign no batch draws: " + ", ".join(unknown))
 
     svg_dir = os.path.join(HERE, "svg")
     os.makedirs(svg_dir, exist_ok=True)
@@ -143,7 +151,8 @@ def main():
 
     catalogue = {
         "version": CATALOGUE_VERSION,
-        "signs": [{"slug": slug, "family": family, "fr": fr, "ar": ar} for slug, family, fr, ar, _body in signs],
+        "signs": [{"slug": slug, "family": family, "fr": fr, "ar": ar, "doFr": DESCRIPTIONS[slug][0], "doAr": DESCRIPTIONS[slug][1]}
+                  for slug, family, fr, ar, _body in signs],
     }
     code_dir = os.path.join(ROOT, "src", "AutoEcole.Application", "Code")
     os.makedirs(code_dir, exist_ok=True)

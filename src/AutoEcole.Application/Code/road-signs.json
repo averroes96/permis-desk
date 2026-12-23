@@ -5,547 +5,729 @@
       "slug": "virage-droite",
       "family": "danger",
       "fr": "Virage à droite",
-      "ar": "منعرج خطير على اليمين"
+      "ar": "منعرج خطير على اليمين",
+      "doFr": "Virage dangereux à droite : je ralentis avant le virage et je garde ma droite.",
+      "doAr": "منعرج خطير على اليمين: أخفف السرعة قبل المنعرج وألتزم بيميني."
     },
     {
       "slug": "virage-gauche",
       "family": "danger",
       "fr": "Virage à gauche",
-      "ar": "منعرج خطير على اليسار"
+      "ar": "منعرج خطير على اليسار",
+      "doFr": "Virage dangereux à gauche : je ralentis avant le virage et je garde ma droite.",
+      "doAr": "منعرج خطير على اليسار: أخفف السرعة قبل المنعرج وألتزم بيميني."
     },
     {
       "slug": "virages",
       "family": "danger",
       "fr": "Succession de virages, le premier à droite",
-      "ar": "منعرجات خطيرة متتالية، الأول على اليمين"
+      "ar": "منعرجات خطيرة متتالية، الأول على اليمين",
+      "doFr": "Plusieurs virages dangereux se suivent, le premier à droite : je ralentis avant le premier.",
+      "doAr": "عدة منعرجات خطيرة متتالية، الأول على اليمين: أخفف السرعة قبل الأول."
     },
     {
       "slug": "ralentisseur",
       "family": "danger",
       "fr": "Ralentisseur (dos-d’âne)",
-      "ar": "ممهل"
+      "ar": "ممهل",
+      "doFr": "Dos-d’âne sur la chaussée : je ralentis fortement avant de le franchir.",
+      "doAr": "ممهل على الطريق: أخفف السرعة كثيرا قبل عبوره."
     },
     {
       "slug": "chaussee-retrecie",
       "family": "danger",
       "fr": "Chaussée rétrécie",
-      "ar": "طريق ضيق من الجهتين"
+      "ar": "طريق ضيق من الجهتين",
+      "doFr": "La chaussée se rétrécit des deux côtés : je ralentis et je laisse passer les véhicules d’en face si la place manque.",
+      "doAr": "الطريق يضيق من الجهتين: أخفف السرعة وأترك المركبات المقابلة تمر إذا لم تكف المساحة."
     },
     {
       "slug": "feux",
       "family": "danger",
       "fr": "Feux tricolores",
-      "ar": "إشارات ضوئية ثلاثية الألوان"
+      "ar": "إشارات ضوئية ثلاثية الألوان",
+      "doFr": "Feux tricolores plus loin : je ralentis et je me prépare à m’arrêter.",
+      "doAr": "إشارات ضوئية في الأمام: أخفف السرعة وأستعد للتوقف."
     },
     {
       "slug": "pietons-danger",
       "family": "danger",
       "fr": "Passage pour piétons",
-      "ar": "ممر الراجلين"
+      "ar": "ممر الراجلين",
+      "doFr": "Passage pour piétons plus loin : je ralentis et je me prépare à laisser traverser les piétons.",
+      "doAr": "ممر للراجلين في الأمام: أخفف السرعة وأستعد لترك الراجلين يعبرون."
     },
     {
       "slug": "autres-dangers",
       "family": "danger",
       "fr": "Autres dangers",
-      "ar": "خطر مجهول"
+      "ar": "خطر مجهول",
+      "doFr": "Un danger que le dessin ne précise pas (un panonceau dessous peut le dire) : je ralentis et je redouble d’attention.",
+      "doAr": "خطر لا يحدده الرسم (قد تبينه لوحة صغيرة تحته): أخفف السرعة وأزيد من الانتباه."
     },
     {
       "slug": "priorite-droite",
       "family": "priorite",
       "fr": "Intersection : priorité à droite",
-      "ar": "تقاطع طرق، الأولوية لليمين"
+      "ar": "تقاطع طرق، الأولوية لليمين",
+      "doFr": "À la prochaine intersection, je laisse passer les véhicules qui viennent de ma droite.",
+      "doAr": "في التقاطع القادم، أترك المرور للمركبات القادمة من يميني."
     },
     {
       "slug": "route-non-prioritaire",
       "family": "priorite",
       "fr": "Intersection avec une route non prioritaire",
-      "ar": "تقاطع مع طريق غير ذي أولوية"
+      "ar": "تقاطع مع طريق غير ذي أولوية",
+      "doFr": "À la prochaine intersection, j’ai la priorité sur la route qui croise ; je reste prudent.",
+      "doAr": "في التقاطع القادم، لي الأولوية على الطريق المتقاطع، مع البقاء حذرا."
     },
     {
       "slug": "giratoire-danger",
       "family": "priorite",
       "fr": "Carrefour à sens giratoire",
-      "ar": "ملتقى طرق دوراني"
+      "ar": "ملتقى طرق دوراني",
+      "doFr": "Carrefour giratoire plus loin : je ralentis, je tourne dans le sens des flèches et je respecte le panneau de priorité placé à l’entrée.",
+      "doAr": "ملتقى دوراني في الأمام: أخفف السرعة، أدور في اتجاه الأسهم وأحترم إشارة الأولوية الموضوعة عند المدخل."
     },
     {
       "slug": "cedez",
       "family": "priorite",
       "fr": "Cédez le passage",
-      "ar": "أعط الأولوية"
+      "ar": "أعط الأولوية",
+      "doFr": "Je ralentis et je laisse passer les véhicules de la route que j’aborde ; je ne m’arrête que si c’est nécessaire.",
+      "doAr": "أخفف السرعة وأترك المرور للمركبات على الطريق الذي أدخله، ولا أتوقف إلا عند الضرورة."
     },
     {
       "slug": "stop",
       "family": "priorite",
       "fr": "Arrêt obligatoire (STOP)",
-      "ar": "قف (توقف إجباري)"
+      "ar": "قف (توقف إجباري)",
+      "doFr": "Arrêt complet obligatoire à la limite de la chaussée, puis je laisse passer tous les véhicules de la route abordée.",
+      "doAr": "توقف تام إجباري عند حافة الطريق، ثم أترك المرور لجميع المركبات على الطريق الذي أدخله."
     },
     {
       "slug": "route-prioritaire",
       "family": "priorite",
       "fr": "Route prioritaire",
-      "ar": "طريق ذو أولوية"
+      "ar": "طريق ذو أولوية",
+      "doFr": "Je suis sur une route prioritaire : aux intersections, ceux qui la croisent me cèdent le passage, jusqu’au panneau de fin.",
+      "doAr": "أنا على طريق ذي أولوية: في التقاطعات يترك لي من يقطعه المرور، إلى غاية إشارة النهاية."
     },
     {
       "slug": "fin-route-prioritaire",
       "family": "priorite",
       "fr": "Fin de route prioritaire",
-      "ar": "نهاية الطريق ذي الأولوية"
+      "ar": "نهاية الطريق ذي الأولوية",
+      "doFr": "Ma route n’est plus prioritaire : aux intersections suivantes, j’applique la priorité à droite ou les panneaux.",
+      "doAr": "طريقي لم يعد ذا أولوية: في التقاطعات التالية أطبق الأولوية لليمين أو الإشارات."
     },
     {
       "slug": "circulation-interdite",
       "family": "interdiction",
       "fr": "Circulation interdite",
-      "ar": "ممنوع المرور في الاتجاهين"
+      "ar": "ممنوع المرور في الاتجاهين",
+      "doFr": "Aucun véhicule ne peut circuler sur cette voie, dans un sens comme dans l’autre.",
+      "doAr": "لا يجوز لأي مركبة السير في هذا الطريق، في الاتجاهين."
     },
     {
       "slug": "sens-interdit",
       "family": "interdiction",
       "fr": "Sens interdit",
-      "ar": "اتجاه ممنوع"
+      "ar": "اتجاه ممنوع",
+      "doFr": "Interdit d’entrer dans cette voie dans ce sens, pour tous les véhicules.",
+      "doAr": "ممنوع الدخول إلى هذا الطريق في هذا الاتجاه على جميع المركبات."
     },
     {
       "slug": "tourner-gauche-interdit",
       "family": "interdiction",
       "fr": "Interdiction de tourner à gauche",
-      "ar": "ممنوع الاتجاه إلى اليسار"
+      "ar": "ممنوع الاتجاه إلى اليسار",
+      "doFr": "Je ne tourne pas à gauche à la prochaine intersection.",
+      "doAr": "لا أنعطف إلى اليسار في التقاطع القادم."
     },
     {
       "slug": "tourner-droite-interdit",
       "family": "interdiction",
       "fr": "Interdiction de tourner à droite",
-      "ar": "ممنوع الاتجاه إلى اليمين"
+      "ar": "ممنوع الاتجاه إلى اليمين",
+      "doFr": "Je ne tourne pas à droite à la prochaine intersection.",
+      "doAr": "لا أنعطف إلى اليمين في التقاطع القادم."
     },
     {
       "slug": "demi-tour-interdit",
       "family": "interdiction",
       "fr": "Demi-tour interdit",
-      "ar": "ممنوع نصف الدورة"
+      "ar": "ممنوع نصف الدورة",
+      "doFr": "Je ne fais pas demi-tour à partir de ce panneau.",
+      "doAr": "لا أقوم بنصف دورة ابتداء من هذه الإشارة."
     },
     {
       "slug": "depassement-interdit",
       "family": "interdiction",
       "fr": "Interdiction de dépasser",
-      "ar": "ممنوع التجاوز"
+      "ar": "ممنوع التجاوز",
+      "doFr": "Je ne dépasse pas les véhicules à moteur jusqu’au panneau de fin d’interdiction.",
+      "doAr": "لا أتجاوز المركبات ذات المحرك إلى غاية إشارة نهاية المنع."
     },
     {
       "slug": "vitesse-60",
       "family": "interdiction",
       "fr": "Vitesse limitée à 60 km/h",
-      "ar": "السرعة القصوى 60 كلم/سا"
+      "ar": "السرعة القصوى 60 كلم/سا",
+      "doFr": "Je ne dépasse pas 60 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+      "doAr": "لا أتجاوز 60 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."
     },
     {
       "slug": "klaxon-interdit",
       "family": "interdiction",
       "fr": "Signaux sonores interdits",
-      "ar": "ممنوع استعمال المنبه الصوتي"
+      "ar": "ممنوع استعمال المنبه الصوتي",
+      "doFr": "Je n’utilise pas l’avertisseur sonore, sauf en cas de danger immédiat.",
+      "doAr": "لا أستعمل المنبه الصوتي إلا في حالة خطر وشيك."
     },
     {
       "slug": "stationnement-interdit",
       "family": "interdiction",
       "fr": "Stationnement interdit",
-      "ar": "ممنوع الوقوف"
+      "ar": "ممنوع الوقوف",
+      "doFr": "Stationnement interdit ; l’arrêt bref reste permis.",
+      "doAr": "الوقوف ممنوع، أما التوقف القصير فمسموح."
     },
     {
       "slug": "arret-stationnement-interdits",
       "family": "interdiction",
       "fr": "Arrêt et stationnement interdits",
-      "ar": "ممنوع التوقف والوقوف"
+      "ar": "ممنوع التوقف والوقوف",
+      "doFr": "Ni arrêt ni stationnement, même pour un instant.",
+      "doAr": "لا توقف ولا وقوف، ولو للحظة."
     },
     {
       "slug": "fin-interdictions",
       "family": "interdiction",
       "fr": "Fin de toutes les interdictions",
-      "ar": "نهاية كل الممنوعات"
+      "ar": "نهاية كل الممنوعات",
+      "doFr": "Fin des interdictions signalées avant par des panneaux (vitesse, dépassement…) : les règles générales s’appliquent de nouveau.",
+      "doAr": "نهاية الممنوعات المشار إليها سابقا بالإشارات (السرعة، التجاوز…): تعود القواعد العامة."
     },
     {
       "slug": "obligation-droite",
       "family": "obligation",
       "fr": "Obligation de tourner à droite",
-      "ar": "اتجاه إجباري إلى اليمين"
+      "ar": "اتجاه إجباري إلى اليمين",
+      "doFr": "Je dois tourner à droite.",
+      "doAr": "يجب علي الانعطاف إلى اليمين."
     },
     {
       "slug": "obligation-gauche",
       "family": "obligation",
       "fr": "Obligation de tourner à gauche",
-      "ar": "اتجاه إجباري إلى اليسار"
+      "ar": "اتجاه إجباري إلى اليسار",
+      "doFr": "Je dois tourner à gauche.",
+      "doAr": "يجب علي الانعطاف إلى اليسار."
     },
     {
       "slug": "contournement-droite",
       "family": "obligation",
       "fr": "Contournement obligatoire par la droite",
-      "ar": "المرور إجباري على اليمين"
+      "ar": "المرور إجباري على اليمين",
+      "doFr": "Je passe obligatoirement à droite de l’obstacle ou du terre-plein.",
+      "doAr": "أمر إجباريا على يمين العائق أو الحاجز الأوسط."
     },
     {
       "slug": "tout-droit",
       "family": "obligation",
       "fr": "Direction obligatoire tout droit",
-      "ar": "اتجاه إجباري إلى الأمام"
+      "ar": "اتجاه إجباري إلى الأمام",
+      "doFr": "Je dois continuer tout droit ; tourner à droite ou à gauche est interdit.",
+      "doAr": "يجب علي مواصلة السير إلى الأمام، والانعطاف يمينا أو يسارا ممنوع."
     },
     {
       "slug": "giratoire-obligatoire",
       "family": "obligation",
       "fr": "Sens giratoire obligatoire",
-      "ar": "اتجاه دوراني إجباري"
+      "ar": "اتجاه دوراني إجباري",
+      "doFr": "Je tourne autour du terre-plein central dans le sens indiqué par les flèches.",
+      "doAr": "أدور حول الحاجز الأوسط في الاتجاه الذي تشير إليه الأسهم."
     },
     {
       "slug": "sens-unique",
       "family": "indication",
       "fr": "Sens unique",
-      "ar": "اتجاه وحيد"
+      "ar": "اتجاه وحيد",
+      "doFr": "Route à sens unique, dans le sens de la flèche : aucun véhicule ne vient en face.",
+      "doAr": "طريق ذو اتجاه وحيد في اتجاه السهم: لا تأتي مركبات من الأمام."
     },
     {
       "slug": "parking",
       "family": "indication",
       "fr": "Parking",
-      "ar": "حظيرة السيارات"
+      "ar": "حظيرة السيارات",
+      "doFr": "Parc de stationnement : je peux y garer mon véhicule.",
+      "doAr": "حظيرة للسيارات: يمكنني ركن مركبتي فيها."
     },
     {
       "slug": "impasse",
       "family": "indication",
       "fr": "Impasse",
-      "ar": "طريق مسدود"
+      "ar": "طريق مسدود",
+      "doFr": "Route sans issue : je ne pourrai pas en sortir par l’autre bout.",
+      "doAr": "طريق مسدود: لا يمكنني الخروج من الطرف الآخر."
     },
     {
       "slug": "passage-pietons",
       "family": "indication",
       "fr": "Passage pour piétons",
-      "ar": "ممر الراجلين"
+      "ar": "ممر الراجلين",
+      "doFr": "Passage pour piétons : je laisse traverser le piéton engagé ou qui s’apprête à traverser.",
+      "doAr": "ممر الراجلين: أترك المرور للراجل الذي بدأ العبور أو يستعد له."
     },
     {
       "slug": "chaussee-glissante",
       "family": "danger",
       "fr": "Chaussée glissante",
-      "ar": "طريق زلق"
+      "ar": "طريق زلق",
+      "doFr": "La chaussée peut être glissante (pluie, boue, huile) : je ralentis et j’évite les freinages et les coups de volant brusques.",
+      "doAr": "الطريق قد يكون زلقا (مطر، وحل، زيت): أخفف السرعة وأتجنب الفرملة والانعطاف المفاجئين."
     },
     {
       "slug": "descente",
       "family": "danger",
       "fr": "Descente dangereuse",
-      "ar": "منحدر خطير"
+      "ar": "منحدر خطير",
+      "doFr": "Forte descente : je ralentis, je rétrograde pour utiliser le frein moteur et je freine sans excès.",
+      "doAr": "منحدر قوي: أخفف السرعة، أنزل السرعة لأستعمل فرملة المحرك، وأفرمل دون إفراط."
     },
     {
       "slug": "enfants",
       "family": "danger",
       "fr": "Endroit fréquenté par les enfants",
-      "ar": "مكان يرتاده الأطفال"
+      "ar": "مكان يرتاده الأطفال",
+      "doFr": "Endroit fréquenté par des enfants (école, jeux) : je ralentis fortement et je surveille les bords de la route.",
+      "doAr": "مكان يرتاده الأطفال (مدرسة، ألعاب): أخفف السرعة كثيرا وأراقب حافتي الطريق."
     },
     {
       "slug": "animaux",
       "family": "danger",
       "fr": "Passage d’animaux domestiques",
-      "ar": "مرور الحيوانات الأليفة"
+      "ar": "مرور الحيوانات الأليفة",
+      "doFr": "Des animaux domestiques peuvent traverser : je ralentis et je suis prêt à m’arrêter.",
+      "doAr": "قد تعبر حيوانات أليفة: أخفف السرعة وأكون مستعدا للتوقف."
     },
     {
       "slug": "dromadaires",
       "family": "danger",
       "fr": "Passage de dromadaires",
-      "ar": "مرور الإبل"
+      "ar": "مرور الإبل",
+      "doFr": "Des dromadaires peuvent traverser : je ralentis, de jour comme de nuit, et je suis prêt à m’arrêter.",
+      "doAr": "قد تعبر الإبل: أخفف السرعة ليلا ونهارا وأكون مستعدا للتوقف."
     },
     {
       "slug": "chute-pierres",
       "family": "danger",
       "fr": "Chute de pierres",
-      "ar": "خطر سقوط الحجارة"
+      "ar": "خطر سقوط الحجارة",
+      "doFr": "Des pierres peuvent tomber ou se trouver sur la chaussée : je ralentis et je ne m’arrête pas à cet endroit.",
+      "doAr": "قد تسقط حجارة أو تكون على الطريق: أخفف السرعة ولا أتوقف في هذا المكان."
     },
     {
       "slug": "passage-niveau-barrieres",
       "family": "danger",
       "fr": "Passage à niveau avec barrières",
-      "ar": "ممر مستو بحواجز"
+      "ar": "ممر مستو بحواجز",
+      "doFr": "Passage à niveau avec barrières : je m’arrête quand les barrières se ferment ou que le feu rouge clignote.",
+      "doAr": "ممر مستو بحواجز: أتوقف عندما تنغلق الحواجز أو يومض الضوء الأحمر."
     },
     {
       "slug": "passage-niveau",
       "family": "danger",
       "fr": "Passage à niveau sans barrières",
-      "ar": "ممر مستو بدون حواجز"
+      "ar": "ممر مستو بدون حواجز",
+      "doFr": "Passage à niveau sans barrières : je ralentis, je regarde des deux côtés et je laisse passer le train, toujours prioritaire.",
+      "doAr": "ممر مستو بدون حواجز: أخفف السرعة، أنظر إلى الجهتين، وأترك القطار يمر فله الأولوية دائما."
     },
     {
       "slug": "travaux",
       "family": "danger",
       "fr": "Travaux",
-      "ar": "أشغال"
+      "ar": "أشغال",
+      "doFr": "Chantier sur la route : je ralentis et je suis les panneaux et les indications du personnel.",
+      "doAr": "أشغال على الطريق: أخفف السرعة وأتبع الإشارات وتوجيهات العمال."
     },
     {
       "slug": "vent-lateral",
       "family": "danger",
       "fr": "Vent latéral",
-      "ar": "رياح جانبية"
+      "ar": "رياح جانبية",
+      "doFr": "Fort vent de côté possible : je tiens bien le volant et je ralentis, surtout en dépassant un gros véhicule.",
+      "doAr": "رياح جانبية قوية محتملة: أمسك المقود جيدا وأخفف السرعة، خاصة عند تجاوز مركبة كبيرة."
     },
     {
       "slug": "cyclistes",
       "family": "danger",
       "fr": "Débouché de cyclistes",
-      "ar": "خروج الدراجين"
+      "ar": "خروج الدراجين",
+      "doFr": "Des cyclistes peuvent déboucher sur la route : je ralentis et je reste attentif.",
+      "doAr": "قد يخرج دراجون إلى الطريق: أخفف السرعة وأبقى منتبها."
     },
     {
       "slug": "double-sens",
       "family": "danger",
       "fr": "Circulation dans les deux sens",
-      "ar": "مرور في الاتجاهين"
+      "ar": "مرور في الاتجاهين",
+      "doFr": "La circulation se fait dans les deux sens : des véhicules viennent en face, je garde ma droite.",
+      "doAr": "المرور في الاتجاهين: تأتي مركبات من الأمام، فألتزم بيميني."
     },
     {
       "slug": "retreci-droite",
       "family": "danger",
       "fr": "Chaussée rétrécie par la droite",
-      "ar": "طريق ضيق من اليمين"
+      "ar": "طريق ضيق من اليمين",
+      "doFr": "La chaussée se rétrécit par la droite : je me décale vers la gauche en surveillant les autres véhicules.",
+      "doAr": "الطريق يضيق من اليمين: أنتقل نحو اليسار مع مراقبة المركبات الأخرى."
     },
     {
       "slug": "chaussee-deformee",
       "family": "danger",
       "fr": "Chaussée déformée",
-      "ar": "طريق غير مستو"
+      "ar": "طريق غير مستو",
+      "doFr": "Chaussée en mauvais état (bosses, creux) : je ralentis.",
+      "doAr": "طريق في حالة سيئة (نتوءات، حفر): أخفف السرعة."
     },
     {
       "slug": "vitesse-40",
       "family": "interdiction",
       "fr": "Vitesse limitée à 40 km/h",
-      "ar": "السرعة القصوى 40 كلم/سا"
+      "ar": "السرعة القصوى 40 كلم/سا",
+      "doFr": "Je ne dépasse pas 40 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+      "doAr": "لا أتجاوز 40 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."
     },
     {
       "slug": "vitesse-80",
       "family": "interdiction",
       "fr": "Vitesse limitée à 80 km/h",
-      "ar": "السرعة القصوى 80 كلم/سا"
+      "ar": "السرعة القصوى 80 كلم/سا",
+      "doFr": "Je ne dépasse pas 80 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+      "doAr": "لا أتجاوز 80 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."
     },
     {
       "slug": "vitesse-120",
       "family": "interdiction",
       "fr": "Vitesse limitée à 120 km/h",
-      "ar": "السرعة القصوى 120 كلم/سا"
+      "ar": "السرعة القصوى 120 كلم/سا",
+      "doFr": "Je ne dépasse pas 120 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+      "doAr": "لا أتجاوز 120 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."
     },
     {
       "slug": "fin-limitation",
       "family": "interdiction",
       "fr": "Fin de limitation de vitesse",
-      "ar": "نهاية تحديد السرعة"
+      "ar": "نهاية تحديد السرعة",
+      "doFr": "La limitation de vitesse signalée avant prend fin : la vitesse maximale de la route s’applique de nouveau.",
+      "doAr": "ينتهي تحديد السرعة المشار إليه سابقا: تعود السرعة القصوى العادية للطريق."
     },
     {
       "slug": "poids-lourds-interdit",
       "family": "interdiction",
       "fr": "Accès interdit aux poids lourds",
-      "ar": "ممنوع مرور الوزن الثقيل"
+      "ar": "ممنوع مرور الوزن الثقيل",
+      "doFr": "Les véhicules de transport de marchandises (poids lourds) n’ont pas le droit d’entrer.",
+      "doAr": "مركبات نقل البضائع (الوزن الثقيل) ممنوعة من الدخول."
     },
     {
       "slug": "pietons-interdit",
       "family": "interdiction",
       "fr": "Accès interdit aux piétons",
-      "ar": "ممنوع مرور الراجلين"
+      "ar": "ممنوع مرور الراجلين",
+      "doFr": "Les piétons n’ont pas le droit d’emprunter cette voie.",
+      "doAr": "يُمنع على الراجلين سلوك هذا الطريق."
     },
     {
       "slug": "cycles-interdit",
       "family": "interdiction",
       "fr": "Accès interdit aux cycles",
-      "ar": "ممنوع مرور الدراجات"
+      "ar": "ممنوع مرور الدراجات",
+      "doFr": "Les cyclistes n’ont pas le droit d’emprunter cette voie.",
+      "doAr": "يُمنع على الدراجين سلوك هذا الطريق."
     },
     {
       "slug": "hauteur",
       "family": "interdiction",
       "fr": "Hauteur limitée à 3,5 m",
-      "ar": "العلو الأقصى 3,5 م"
+      "ar": "العلو الأقصى 3,5 م",
+      "doFr": "Interdit aux véhicules de plus de 3,5 m de haut, chargement compris.",
+      "doAr": "ممنوع على المركبات التي يزيد علوها عن 3,5 م بما في ذلك الحمولة."
     },
     {
       "slug": "poids",
       "family": "interdiction",
       "fr": "Poids total limité à 3,5 t",
-      "ar": "الوزن الإجمالي الأقصى 3,5 طن"
+      "ar": "الوزن الإجمالي الأقصى 3,5 طن",
+      "doFr": "Interdit aux véhicules dont le poids total en charge dépasse 3,5 tonnes.",
+      "doAr": "ممنوع على المركبات التي يزيد وزنها الإجمالي بالحمولة عن 3,5 طن."
     },
     {
       "slug": "piste-cyclable",
       "family": "obligation",
       "fr": "Piste cyclable obligatoire",
-      "ar": "طريق إجباري للدراجات"
+      "ar": "طريق إجباري للدراجات",
+      "doFr": "Voie réservée aux cycles : je n’y circule pas en voiture et je n’y stationne pas.",
+      "doAr": "طريق مخصص للدراجات: لا أسير فيه بالسيارة ولا أقف فيه."
     },
     {
       "slug": "chemin-pietons",
       "family": "obligation",
       "fr": "Chemin obligatoire pour piétons",
-      "ar": "طريق إجباري للراجلين"
+      "ar": "طريق إجباري للراجلين",
+      "doFr": "Chemin réservé aux piétons : interdit aux véhicules.",
+      "doAr": "طريق مخصص للراجلين: ممنوع على المركبات."
     },
     {
       "slug": "vitesse-minimale",
       "family": "obligation",
       "fr": "Vitesse minimale obligatoire (30)",
-      "ar": "السرعة الدنيا الإجبارية 30 كلم/سا"
+      "ar": "السرعة الدنيا الإجبارية 30 كلم/سا",
+      "doFr": "Je roule à au moins 30 km/h sur cette voie, quand les conditions le permettent.",
+      "doAr": "أسير بسرعة لا تقل عن 30 كلم/سا في هذا الطريق عندما تسمح الظروف."
     },
     {
       "slug": "hopital",
       "family": "indication",
       "fr": "Hôpital",
-      "ar": "مستشفى"
+      "ar": "مستشفى",
+      "doFr": "Hôpital à proximité : j’évite le bruit et je laisse passer les ambulances.",
+      "doAr": "مستشفى بالقرب: أتجنب الضجيج وأترك سيارات الإسعاف تمر."
     },
     {
       "slug": "station-service",
       "family": "indication",
       "fr": "Station-service",
-      "ar": "محطة الوقود"
+      "ar": "محطة الوقود",
+      "doFr": "Station-service à proximité.",
+      "doAr": "محطة وقود بالقرب."
     },
     {
       "slug": "arret-bus",
       "family": "indication",
       "fr": "Arrêt d’autobus",
-      "ar": "موقف الحافلات"
+      "ar": "موقف الحافلات",
+      "doFr": "Arrêt d’autobus : emplacement réservé aux autobus ; je n’y stationne pas et je fais attention aux voyageurs.",
+      "doAr": "موقف حافلات: مكان مخصص للحافلات، لا أقف فيه وأنتبه للركاب."
     },
     {
       "slug": "entree-agglomeration",
       "family": "indication",
       "fr": "Entrée d’agglomération",
-      "ar": "مدخل التجمع السكاني"
+      "ar": "مدخل التجمع السكاني",
+      "doFr": "J’entre dans une agglomération : je réduis ma vitesse à la limite en ville et je fais attention aux piétons.",
+      "doAr": "أدخل تجمعا سكانيا: أخفض سرعتي إلى الحد المسموح في المدينة وأنتبه للراجلين."
     },
     {
       "slug": "sortie-agglomeration",
       "family": "indication",
       "fr": "Sortie d’agglomération",
-      "ar": "مخرج التجمع السكاني"
+      "ar": "مخرج التجمع السكاني",
+      "doFr": "Je sors de l’agglomération : les limites de vitesse hors agglomération s’appliquent de nouveau.",
+      "doAr": "أخرج من التجمع السكاني: تعود حدود السرعة خارج التجمعات السكنية."
     },
     {
       "slug": "montee",
       "family": "danger",
       "fr": "Montée dangereuse",
-      "ar": "صعود خطير"
+      "ar": "صعود خطير",
+      "doFr": "Forte montée : je choisis le bon rapport et je reste prudent au sommet, où je vois mal ce qui arrive.",
+      "doAr": "صعود قوي: أختار السرعة المناسبة وأبقى حذرا في القمة حيث تقل الرؤية."
     },
     {
       "slug": "gravillons",
       "family": "danger",
       "fr": "Projection de gravillons",
-      "ar": "تطاير الحصى"
+      "ar": "تطاير الحصى",
+      "doFr": "Gravillons sur la chaussée : je ralentis et j’augmente mes distances pour ne pas projeter de pierres.",
+      "doAr": "حصى على الطريق: أخفف السرعة وأزيد المسافة حتى لا أقذف الحجارة."
     },
     {
       "slug": "tramway",
       "family": "danger",
       "fr": "Traversée de tramway",
-      "ar": "مرور الترامواي"
+      "ar": "مرور الترامواي",
+      "doFr": "Une ligne de tramway traverse la route : je regarde des deux côtés et je laisse passer le tramway.",
+      "doAr": "خط ترامواي يقطع الطريق: أنظر إلى الجهتين وأترك الترامواي يمر."
     },
     {
       "slug": "neige",
       "family": "danger",
       "fr": "Neige ou verglas",
-      "ar": "خطر الثلج أو الجليد"
+      "ar": "خطر الثلج أو الجليد",
+      "doFr": "Risque de neige ou de verglas : je ralentis, j’augmente mes distances et j’évite les gestes brusques.",
+      "doAr": "خطر الثلج أو الجليد: أخفف السرعة، أزيد المسافة وأتجنب الحركات المفاجئة."
     },
     {
       "slug": "avions",
       "family": "danger",
       "fr": "Passage d’avions à basse altitude",
-      "ar": "مرور الطائرات على علو منخفض"
+      "ar": "مرور الطائرات على علو منخفض",
+      "doFr": "Des avions passent bas, près d’un aérodrome : je ne me laisse pas surprendre par leur bruit soudain.",
+      "doAr": "طائرات تمر على علو منخفض قرب مطار: لا أتفاجأ بصوتها المفاجئ."
     },
     {
       "slug": "sens-inverse-cedez",
       "family": "priorite",
       "fr": "Cédez le passage à la circulation venant en sens inverse",
-      "ar": "الأولوية للمرور القادم من الاتجاه المعاكس"
+      "ar": "الأولوية للمرور القادم من الاتجاه المعاكس",
+      "doFr": "Avant un passage étroit : je laisse passer les véhicules qui viennent en face.",
+      "doAr": "قبل ممر ضيق: أترك المرور للمركبات القادمة من الأمام."
     },
     {
       "slug": "sens-inverse-priorite",
       "family": "priorite",
       "fr": "Priorité par rapport à la circulation venant en sens inverse",
-      "ar": "الأولوية على المرور القادم من الاتجاه المعاكس"
+      "ar": "الأولوية على المرور القادم من الاتجاه المعاكس",
+      "doFr": "Avant un passage étroit : j’ai la priorité sur les véhicules d’en face, mais je reste prudent.",
+      "doAr": "قبل ممر ضيق: لي الأولوية على المركبات القادمة من الأمام، مع البقاء حذرا."
     },
     {
       "slug": "fin-depassement-interdit",
       "family": "interdiction",
       "fr": "Fin d’interdiction de dépasser",
-      "ar": "نهاية منع التجاوز"
+      "ar": "نهاية منع التجاوز",
+      "doFr": "Je peux de nouveau dépasser, en respectant les règles du dépassement.",
+      "doAr": "يمكنني التجاوز من جديد مع احترام قواعد التجاوز."
     },
     {
       "slug": "depassement-interdit-poids-lourds",
       "family": "interdiction",
       "fr": "Dépassement interdit aux poids lourds",
-      "ar": "ممنوع التجاوز على الوزن الثقيل"
+      "ar": "ممنوع التجاوز على الوزن الثقيل",
+      "doFr": "Les poids lourds ne doivent pas dépasser les autres véhicules à moteur ; les voitures, elles, peuvent dépasser.",
+      "doAr": "يُمنع على الوزن الثقيل تجاوز المركبات ذات المحرك الأخرى، أما السيارات فيمكنها التجاوز."
     },
     {
       "slug": "largeur",
       "family": "interdiction",
       "fr": "Largeur limitée à 2,5 m",
-      "ar": "العرض الأقصى 2,5 م"
+      "ar": "العرض الأقصى 2,5 م",
+      "doFr": "Interdit aux véhicules de plus de 2,5 m de large, chargement compris.",
+      "doAr": "ممنوع على المركبات التي يزيد عرضها عن 2,5 م بما في ذلك الحمولة."
     },
     {
       "slug": "vehicules-moteur-interdit",
       "family": "interdiction",
       "fr": "Accès interdit aux véhicules à moteur",
-      "ar": "ممنوع دخول المركبات ذات المحرك"
+      "ar": "ممنوع دخول المركبات ذات المحرك",
+      "doFr": "Interdit à tous les véhicules à moteur, voitures comme motos.",
+      "doAr": "ممنوع على جميع المركبات ذات المحرك، السيارات والدراجات النارية."
     },
     {
       "slug": "motos-interdit",
       "family": "interdiction",
       "fr": "Accès interdit aux motocyclettes",
-      "ar": "ممنوع مرور الدراجات النارية"
+      "ar": "ممنوع مرور الدراجات النارية",
+      "doFr": "Les motocyclettes n’ont pas le droit d’entrer.",
+      "doAr": "الدراجات النارية ممنوعة من الدخول."
     },
     {
       "slug": "contournement-gauche",
       "family": "obligation",
       "fr": "Contournement obligatoire par la gauche",
-      "ar": "المرور إجباري على اليسار"
+      "ar": "المرور إجباري على اليسار",
+      "doFr": "Je passe obligatoirement à gauche de l’obstacle.",
+      "doAr": "أمر إجباريا على يسار العائق."
     },
     {
       "slug": "tout-droit-ou-droite",
       "family": "obligation",
       "fr": "Directions obligatoires : tout droit ou à droite",
-      "ar": "اتجاه إجباري إلى الأمام أو إلى اليمين"
+      "ar": "اتجاه إجباري إلى الأمام أو إلى اليمين",
+      "doFr": "À la prochaine intersection, je continue tout droit ou je tourne à droite ; à gauche est interdit.",
+      "doAr": "في التقاطع القادم، أواصل إلى الأمام أو أنعطف إلى اليمين، واليسار ممنوع."
     },
     {
       "slug": "tout-droit-ou-gauche",
       "family": "obligation",
       "fr": "Directions obligatoires : tout droit ou à gauche",
-      "ar": "اتجاه إجباري إلى الأمام أو إلى اليسار"
+      "ar": "اتجاه إجباري إلى الأمام أو إلى اليسار",
+      "doFr": "À la prochaine intersection, je continue tout droit ou je tourne à gauche ; à droite est interdit.",
+      "doAr": "في التقاطع القادم، أواصل إلى الأمام أو أنعطف إلى اليسار، واليمين ممنوع."
     },
     {
       "slug": "droite-ou-gauche",
       "family": "obligation",
       "fr": "Directions obligatoires : à droite ou à gauche",
-      "ar": "اتجاه إجباري إلى اليمين أو إلى اليسار"
+      "ar": "اتجاه إجباري إلى اليمين أو إلى اليسار",
+      "doFr": "À la prochaine intersection, je tourne à droite ou à gauche ; continuer tout droit est interdit.",
+      "doAr": "في التقاطع القادم، أنعطف إلى اليمين أو إلى اليسار، والسير إلى الأمام ممنوع."
     },
     {
       "slug": "fin-vitesse-minimale",
       "family": "obligation",
       "fr": "Fin de vitesse minimale obligatoire",
-      "ar": "نهاية السرعة الدنيا الإجبارية"
+      "ar": "نهاية السرعة الدنيا الإجبارية",
+      "doFr": "La vitesse minimale de 30 km/h ne s’impose plus.",
+      "doAr": "لم تعد السرعة الدنيا 30 كلم/سا إجبارية."
     },
     {
       "slug": "secours",
       "family": "indication",
       "fr": "Poste de premiers secours",
-      "ar": "مركز الإسعافات الأولية"
+      "ar": "مركز الإسعافات الأولية",
+      "doFr": "Poste de premiers secours à proximité.",
+      "doAr": "مركز للإسعافات الأولية بالقرب."
     },
     {
       "slug": "telephone",
       "family": "indication",
       "fr": "Téléphone",
-      "ar": "هاتف"
+      "ar": "هاتف",
+      "doFr": "Téléphone à disposition à proximité.",
+      "doAr": "هاتف متاح بالقرب."
     },
     {
       "slug": "restaurant",
       "family": "indication",
       "fr": "Restaurant",
-      "ar": "مطعم"
+      "ar": "مطعم",
+      "doFr": "Restaurant à proximité.",
+      "doAr": "مطعم بالقرب."
     },
     {
       "slug": "hotel",
       "family": "indication",
       "fr": "Hôtel",
-      "ar": "فندق"
+      "ar": "فندق",
+      "doFr": "Hôtel à proximité.",
+      "doAr": "فندق بالقرب."
     },
     {
       "slug": "cafe",
       "family": "indication",
       "fr": "Café, buvette",
-      "ar": "مقهى"
+      "ar": "مقهى",
+      "doFr": "Café ou buvette à proximité.",
+      "doAr": "مقهى بالقرب."
     },
     {
       "slug": "mecanique",
       "family": "indication",
       "fr": "Atelier de réparation",
-      "ar": "ورشة إصلاح السيارات"
+      "ar": "ورشة إصلاح السيارات",
+      "doFr": "Atelier de réparation automobile à proximité.",
+      "doAr": "ورشة لإصلاح السيارات بالقرب."
     },
     {
       "slug": "taxi",
       "family": "indication",
       "fr": "Station de taxis",
-      "ar": "موقف سيارات الأجرة (طاكسي)"
+      "ar": "موقف سيارات الأجرة (طاكسي)",
+      "doFr": "Station réservée aux taxis : je n’y stationne pas.",
+      "doAr": "موقف مخصص لسيارات الأجرة: لا أقف فيه."
     },
     {
       "slug": "camping",
       "family": "indication",
       "fr": "Terrain de camping",
-      "ar": "مخيم"
+      "ar": "مخيم",
+      "doFr": "Terrain de camping à proximité.",
+      "doAr": "مخيم بالقرب."
     }
   ]
 }

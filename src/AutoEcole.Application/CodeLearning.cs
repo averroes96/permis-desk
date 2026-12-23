@@ -101,6 +101,16 @@ namespace AutoEcole.Application
         public string French { get; set; } = "";
 
         public string Arabic { get; set; } = "";
+
+        /// <summary>What the sign asks of the driver ("Ce qu'il faut faire"), from tools/road-signs/descriptions.py.</summary>
+        public string DoFrench { get; set; } = "";
+
+        public string DoArabic { get; set; } = "";
+
+        /// <summary>What the sign's shape and colours say, the same for its whole family.</summary>
+        public string ShapeFrench { get; set; } = "";
+
+        public string ShapeArabic { get; set; } = "";
     }
 
     /// <summary>
@@ -132,6 +142,12 @@ namespace AutoEcole.Application
 
         public IReadOnlyList<CodeQuestion> Questions { get; }
 
+        /// <summary>The questions written by hand that show this sign (not its own "what does this sign mean?").</summary>
+        public IReadOnlyList<CodeQuestion> WrittenAbout(string slug)
+        {
+            return Questions.Where(question => question.Sign == slug && question.Id != "sign." + slug).ToList();
+        }
+
         public IReadOnlyList<CodeQuestion> OfTheme(string theme)
         {
             return Questions.Where(question => question.Theme == theme).ToList();
@@ -162,7 +178,15 @@ namespace AutoEcole.Application
         {
             var catalogue = JsonSerializer.Deserialize<SignCatalogue>(signsJson, Json) ?? new SignCatalogue();
             var written = JsonSerializer.Deserialize<WrittenQuestions>(questionsJson, Json) ?? new WrittenQuestions();
-            var signs = catalogue.Signs.Select(sign => new RoadSign { Slug = sign.Slug, Family = sign.Family, French = sign.Fr, Arabic = sign.Ar }).ToList();
+            var signs = catalogue.Signs.Select(sign =>
+            {
+                var shape = FamilyWhy.TryGetValue(sign.Family, out var text) ? text : new[] { "", "" };
+                return new RoadSign
+                {
+                    Slug = sign.Slug, Family = sign.Family, French = sign.Fr, Arabic = sign.Ar,
+                    DoFrench = sign.DoFr ?? "", DoArabic = sign.DoAr ?? "", ShapeFrench = shape[0], ShapeArabic = shape[1]
+                };
+            }).ToList();
             var questions = signs.Select(sign => SignQuestion(sign, signs)).ToList();
             questions.AddRange(written.Questions.Select(question => new CodeQuestion(
                 question.Id, question.Theme, question.Sign ?? "", question.Fr, question.Ar,
@@ -195,9 +219,10 @@ namespace AutoEcole.Application
             var answers = others.Select(other => new CodeAnswer(other.French, other.Arabic)).ToList();
             var correct = random.Next(answers.Count + 1);
             answers.Insert(correct, new CodeAnswer(sign.French, sign.Arabic));
-            var why = FamilyWhy.TryGetValue(sign.Family, out var text) ? text : new[] { "", "" };
+            // Why: what the shape says, then what this sign asks of the driver.
             return new CodeQuestion("sign." + sign.Slug, sign.Family == "priorite" ? CodeThemes.Priorities : CodeThemes.Signs, sign.Slug,
-                "Que signifie ce panneau ?", "ماذا تعني هذه الإشارة؟", answers, correct, why[0], why[1]);
+                "Que signifie ce panneau ?", "ماذا تعني هذه الإشارة؟", answers, correct,
+                (sign.ShapeFrench + " " + sign.DoFrench).Trim(), (sign.ShapeArabic + " " + sign.DoArabic).Trim());
         }
 
         /// <summary>FNV-1a: the same number for the same text everywhere (string.GetHashCode changes between runs).</summary>
@@ -233,6 +258,10 @@ namespace AutoEcole.Application
             public string Fr { get; set; } = "";
 
             public string Ar { get; set; } = "";
+
+            public string? DoFr { get; set; }
+
+            public string? DoAr { get; set; }
         }
 
         private sealed class WrittenQuestions
