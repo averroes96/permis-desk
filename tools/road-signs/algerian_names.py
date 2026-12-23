@@ -237,6 +237,19 @@ NAMES = {
     "passage-cyclistes-sol": "ممر الدراجات (علامة أرضية)",
     "feu-tram-arret": "إشارة الترامواي: خط أفقي",
     "feu-tram-passage": "إشارة الترامواي: خط عمودي",
+    # Batch 13
+    "balise-virage-chevron": "علامة المنعطف: سهم واحد",
+    "balise-multichevrons": "علامة المنعطف: عدة أسهم",
+    "borne-delineation": "عمود تحديد حافة الطريق",
+    "borne-kilometrique": "علامة كيلومترية (طريق وطني)",
+    "chaussee-ensablee": "خطر زحف الرمال على الطريق",
+    "vitesse-70": "السرعة القصوى 70 كلم/سا",
+    "vitesse-90": "السرعة القصوى 90 كلم/سا",
+    "controle-radar": "مراقبة آلية للسرعة (رادار)",
+    "voie-vehicules-lents": "مسلك المركبات البطيئة",
+    "ligne-jaune-continue": "خط أصفر متصل على حافة الرصيف",
+    "ligne-jaune-discontinue": "خط أصفر متقطع على حافة الرصيف",
+    "chevrons-distance": "علامات مسافة الأمان",
 }
 
 SECTION_NAMES = {

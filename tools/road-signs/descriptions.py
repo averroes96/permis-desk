@@ -453,6 +453,31 @@ DESCRIPTIONS = {
                        "هذه الإشارة تخص الترامواي وحده: عليه التوقف. أما أنا فأتبع أضوائي."),
     "feu-tram-passage": ("Ce signal ne s’adresse qu’au tramway : il peut passer. Je ne traverse pas ses voies devant lui.",
                          "هذه الإشارة تخص الترامواي وحده: يمكنه المرور. لا أقطع سكته أمامه."),
+    # Batch 13
+    "balise-virage-chevron": ("Virage serré dans le sens du chevron : je ralentis avant d’y entrer.",
+                              "منعطف حاد في اتجاه السهم: أخفض السرعة قبل الدخول فيه."),
+    "balise-multichevrons": ("Virage dangereux dans le sens des chevrons : je ralentis nettement avant le virage, pas dedans.",
+                             "منعطف خطير في اتجاه الأسهم: أخفض السرعة بوضوح قبل المنعطف وليس داخله."),
+    "borne-delineation": ("Ces bornes jalonnent le bord de la route : la nuit, leurs catadioptres dessinent le tracé de la chaussée.",
+                          "هذه الأعمدة تحدد حافة الطريق: في الليل، تبين عاكساتها مسار الطريق."),
+    "borne-kilometrique": ("Elle donne le numéro de la route et le point kilométrique : utile pour dire où je suis si j’appelle les secours.",
+                           "تبين رقم الطريق والنقطة الكيلومترية: مفيدة لتحديد مكاني عند الاتصال بالإسعاف."),
+    "chaussee-ensablee": ("Du sable peut couvrir la chaussée : je ralentis, j’évite de freiner ou de braquer brusquement et je garde mes distances.",
+                          "قد تغطي الرمال الطريق: أخفض السرعة، أتجنب الكبح أو الانعطاف المفاجئ وأحافظ على مسافة الأمان."),
+    "vitesse-70": ("Je ne dépasse pas 70 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+                   "لا أتجاوز 70 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."),
+    "vitesse-90": ("Je ne dépasse pas 90 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+                   "لا أتجاوز 90 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."),
+    "controle-radar": ("Un radar automatique contrôle la vitesse plus loin : je respecte la limitation, sans freiner brusquement devant lui.",
+                       "رادار آلي يراقب السرعة في الأمام: أحترم السرعة المحددة دون كبح مفاجئ أمامه."),
+    "voie-vehicules-lents": ("La voie de droite est pour les véhicules lents, souvent dans une montée : si je roule lentement, je la prends ; on dépasse par la gauche.",
+                             "المسلك الأيمن للمركبات البطيئة، غالبا في الصعود: إذا كنت أسير ببطء آخذه، والتجاوز يكون من اليسار."),
+    "ligne-jaune-continue": ("Le long de ce trottoir, l’arrêt et le stationnement sont interdits.",
+                             "على طول هذا الرصيف، التوقف والوقوف ممنوعان."),
+    "ligne-jaune-discontinue": ("Le long de ce trottoir, le stationnement est interdit ; l’arrêt bref reste permis.",
+                                "على طول هذا الرصيف، الوقوف ممنوع، والتوقف القصير مسموح."),
+    "chevrons-distance": ("Je garde au moins deux chevrons entre moi et le véhicule qui me précède : c’est ma distance de sécurité.",
+                          "أترك على الأقل علامتين بيني وبين المركبة التي أمامي: هذه مسافة الأمان."),
 }
 
 
@@ -462,6 +487,7 @@ END_OF_BAN = ("Disque blanc barré de noir : la fin d’une interdiction.", "ق�
 END_OF_DUTY = ("Disque bleu barré de rouge : la fin d’une obligation.", "قرص أزرق مشطوب بالأحمر: نهاية إجبار.")
 CROSS = ("Croix rouge et blanche : un passage à niveau sans barrières, juste après.", "صليب أحمر وأبيض: ممر مستو بدون حواجز مباشرة بعده.")
 POST = ("Balise blanche à bandes rouges : elle compte la distance jusqu’au passage à niveau.", "علامة بيضاء بخطوط حمراء: تحسب المسافة المتبقية إلى الممر المستوي.")
+CHEVRON = ("Balise bleue à chevrons blancs : elle montre le sens d’un virage dangereux.", "علامة زرقاء بأسهم بيضاء: تبين اتجاه منعطف خطير.")
 
 SHAPES = {
     "fin-interdictions": END_OF_BAN,
@@ -481,4 +507,8 @@ SHAPES = {
     "balise-pn-3": POST,
     "balise-pn-2": POST,
     "balise-pn-1": POST,
+    "balise-virage-chevron": CHEVRON,
+    "balise-multichevrons": CHEVRON,
+    "borne-delineation": ("Borne blanche à bande noire et catadioptre : elle jalonne le bord de la route.", "عمود أبيض بشريط أسود وعاكس: يحدد حافة الطريق."),
+    "borne-kilometrique": ("Borne blanche à tête rouge : un repère kilométrique d’une route nationale.", "علامة بيضاء برأس أحمر: معلم كيلومتري لطريق وطني."),
 }
