@@ -21,6 +21,7 @@ namespace AutoEcole.Desktop.ViewModels
         private CodeSettings _settings = new CodeSettings();
         private IReadOnlyList<CodeLearnerSummary> _summaries = Array.Empty<CodeLearnerSummary>();
         private string _error = "";
+        private bool _isBrowsingSigns;
 
         public CodeHubViewModel(Localizer localizer, CodeDesk desk, Func<Guid?> currentUser)
         {
@@ -29,6 +30,13 @@ namespace AutoEcole.Desktop.ViewModels
             _currentUser = currentUser;
             ClassroomCommand = new RelayCommand(() => OpenClassroom(""));
             PracticeCommand = new RelayCommand(() => OpenPractice("", null));
+            Signs = new CodeSignsViewModel(localizer, desk.Bank);
+            Signs.BackRequested += (sender, args) => IsBrowsingSigns = false;
+            SignsCommand = new RelayCommand(() =>
+            {
+                Signs.Reset();
+                IsBrowsingSigns = true;
+            });
         }
 
         /// <summary>A classroom session to show full screen.</summary>
@@ -42,6 +50,25 @@ namespace AutoEcole.Desktop.ViewModels
         public RelayCommand ClassroomCommand { get; }
 
         public RelayCommand PracticeCommand { get; }
+
+        public RelayCommand SignsCommand { get; }
+
+        /// <summary>The sign catalogue, shown in place of the hub while <see cref="IsBrowsingSigns"/>.</summary>
+        public CodeSignsViewModel Signs { get; }
+
+        public bool IsBrowsingSigns
+        {
+            get => _isBrowsingSigns;
+            set
+            {
+                if (SetProperty(ref _isBrowsingSigns, value))
+                {
+                    OnPropertyChanged(nameof(IsOnHub));
+                }
+            }
+        }
+
+        public bool IsOnHub => !IsBrowsingSigns;
 
         public ObservableCollection<CodeThemeCard> Themes { get; } = new ObservableCollection<CodeThemeCard>();
 
@@ -88,8 +115,15 @@ namespace AutoEcole.Desktop.ViewModels
             Relabel();
         }
 
+        /// <summary>The sidebar's Code entry always opens the hub, even from the catalogue.</summary>
+        public void ShowHub()
+        {
+            IsBrowsingSigns = false;
+        }
+
         public void Relabel()
         {
+            Signs.Relabel();
             Themes.Clear();
             foreach (var theme in CodeThemes.All)
             {

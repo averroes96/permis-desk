@@ -25,6 +25,74 @@ public class CodeLearningTests
     }
 
     [Fact]
+    public void Every_sign_says_what_to_do_and_what_its_shape_means_in_both_languages()
+    {
+        var bank = CodeBank.Load();
+        Assert.All(bank.Signs, sign =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(sign.DoFrench), sign.Slug);
+            Assert.False(string.IsNullOrWhiteSpace(sign.DoArabic), sign.Slug);
+            Assert.False(string.IsNullOrWhiteSpace(sign.ShapeFrench), sign.Slug);
+            Assert.False(string.IsNullOrWhiteSpace(sign.ShapeArabic), sign.Slug);
+        });
+        // No text pasted on two signs by mistake (services all end the same way, but name the service).
+        Assert.Equal(bank.Signs.Count, bank.Signs.Select(sign => sign.DoFrench).Distinct().Count());
+        Assert.Equal(bank.Signs.Count, bank.Signs.Select(sign => sign.DoArabic).Distinct().Count());
+    }
+
+    [Fact]
+    public void A_sign_question_explains_the_shape_then_what_to_do()
+    {
+        var bank = CodeBank.Load();
+        var stop = bank.Signs.Single(sign => sign.Slug == "stop");
+        var question = bank.Questions.Single(item => item.Id == "sign.stop");
+
+        Assert.StartsWith(stop.ShapeFrench, question.WhyFrench, StringComparison.Ordinal);
+        Assert.EndsWith(stop.DoFrench, question.WhyFrench, StringComparison.Ordinal);
+        Assert.EndsWith(stop.DoArabic, question.WhyArabic, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_written_questions_about_a_sign_leave_out_its_own_question()
+    {
+        var bank = CodeBank.Load();
+
+        var yield = bank.WrittenAbout("cedez");
+
+        Assert.Contains(yield, question => question.Id == "q.yield");
+        Assert.DoesNotContain(yield, question => question.Id == "sign.cedez");
+        Assert.Empty(bank.WrittenAbout("camping"));
+    }
+
+    [Fact]
+    public void A_catalogue_without_texts_still_reads()
+    {
+        var bank = CodeBank.Read(
+            """{"version":"t","signs":[{"slug":"a","family":"danger","fr":"A","ar":"أ"},{"slug":"b","family":"danger","fr":"B","ar":"ب"},{"slug":"c","family":"danger","fr":"C","ar":"ج","doFr":"Faire C","doAr":"افعل ج"}]}""",
+            """{"questions":[]}""");
+
+        Assert.Equal("", bank.Signs[0].DoFrench);
+        Assert.Equal("Faire C", bank.Signs[2].DoFrench);
+        Assert.Equal("افعل ج", bank.Signs[2].DoArabic);
+        Assert.NotEmpty(bank.Signs[0].ShapeFrench);
+    }
+
+    [Fact]
+    public void Every_family_of_the_catalogue_has_its_labels()
+    {
+        var families = CodeBank.Load().Signs.Select(sign => sign.Family).Distinct().ToList();
+        foreach (var language in new[] { "fr", "ar" })
+        {
+            var catalog = TextCatalog.Load(language);
+            foreach (var family in families)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(catalog.Get("code.family." + family)), language + " " + family);
+                Assert.False(string.IsNullOrWhiteSpace(catalog.Get("code.familyShort." + family)), language + " " + family);
+            }
+        }
+    }
+
+    [Fact]
     public void Every_theme_has_enough_questions_for_a_series()
     {
         var bank = CodeBank.Load();

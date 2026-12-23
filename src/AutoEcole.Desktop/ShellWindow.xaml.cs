@@ -241,6 +241,7 @@ namespace AutoEcole.Desktop
             _code = new ViewModels.CodeHubViewModel(_localizer, new CodeDesk(new SqliteCodeStore(paths.DatabaseFile), CodeBank.Load()), () => _session?.UserId);
             _code.ClassroomRequested += (sender, classroom) => OpenClassroom(classroom);
             _code.PracticeRequested += (sender, practice) => OpenPractice(practice);
+            _code.Signs.ProjectRequested += (sender, args) => OpenSign(_code.Signs);
             _idle = new IdleLock(new SystemClock());
             InitializeComponent();
             CandidateBoard.DataContext = _board;

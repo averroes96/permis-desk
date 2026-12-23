@@ -21,6 +21,7 @@ namespace AutoEcole.Desktop
             HideWorkPanels();
             SetDesk(true, "code");
             _timer.Start();
+            _code.ShowHub();
             Apply();
             _code.Refresh();
         }
@@ -32,6 +33,20 @@ namespace AutoEcole.Desktop
         private void OpenClassroom(ViewModels.CodeClassroomViewModel classroom)
         {
             ShowOwned(new Views.CodeClassroomWindow(classroom));
+        }
+
+        /// <summary>The chosen sign full screen; the arrows move through the catalogue behind it.</summary>
+        private void OpenSign(ViewModels.CodeSignsViewModel signs)
+        {
+            signs.IsProjecting = true;
+            try
+            {
+                ShowOwned(new Views.CodeSignWindow(signs));
+            }
+            finally
+            {
+                signs.IsProjecting = false;
+            }
         }
 
         private void OpenPractice(ViewModels.CodePracticeViewModel practice)
