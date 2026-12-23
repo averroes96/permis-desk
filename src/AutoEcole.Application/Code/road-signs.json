@@ -1,5 +1,5 @@
 {
-  "version": "2027.2",
+  "version": "2027.3",
   "signs": [
     {
       "slug": "virage-droite",
@@ -728,6 +728,214 @@
       "ar": "مخيم",
       "doFr": "Terrain de camping à proximité.",
       "doAr": "مخيم بالقرب."
+    },
+    {
+      "slug": "retreci-gauche",
+      "family": "danger",
+      "fr": "Chaussée rétrécie par la gauche",
+      "ar": "طريق ضيق من اليسار",
+      "doFr": "La chaussée se rétrécit par la gauche : je reste bien à droite et je surveille les véhicules d’en face.",
+      "doAr": "يضيق الطريق من اليسار: ألتزم بيميني وأراقب المركبات القادمة من الأمام."
+    },
+    {
+      "slug": "virages-gauche",
+      "family": "danger",
+      "fr": "Succession de virages, le premier à gauche",
+      "ar": "منعرجات خطيرة متتالية، الأول على اليسار",
+      "doFr": "Plusieurs virages dangereux se suivent, le premier à gauche : je ralentis avant le premier.",
+      "doAr": "عدة منعرجات خطيرة متتالية، الأول على اليسار: أخفف السرعة قبل الأول."
+    },
+    {
+      "slug": "quai",
+      "family": "danger",
+      "fr": "Débouché sur un quai ou une berge",
+      "ar": "طريق يؤدي إلى رصيف أو ضفة",
+      "doFr": "La route débouche sur un quai ou une berge : je ralentis, l’eau est au bout de la route.",
+      "doAr": "الطريق يؤدي إلى رصيف أو ضفة: أخفف السرعة، فالماء في نهاية الطريق."
+    },
+    {
+      "slug": "animaux-sauvages",
+      "family": "danger",
+      "fr": "Passage d’animaux sauvages",
+      "ar": "مرور الحيوانات البرية",
+      "doFr": "Des animaux sauvages peuvent surgir sur la route : je ralentis, surtout à l’aube et la nuit.",
+      "doAr": "قد تظهر حيوانات برية فجأة على الطريق: أخفف السرعة، خاصة في الفجر وفي الليل."
+    },
+    {
+      "slug": "croix-saint-andre",
+      "family": "danger",
+      "fr": "Passage à niveau à une voie ferrée",
+      "ar": "ممر مستو بسكة حديدية واحدة",
+      "doFr": "Juste avant un passage à niveau sans barrières, à une voie ferrée : je m’arrête si un train approche et je le laisse passer.",
+      "doAr": "مباشرة قبل ممر مستو بدون حواجز بسكة واحدة: أتوقف إذا اقترب قطار وأتركه يمر."
+    },
+    {
+      "slug": "croix-saint-andre-double",
+      "family": "danger",
+      "fr": "Passage à niveau à plusieurs voies ferrées",
+      "ar": "ممر مستو بعدة سكك حديدية",
+      "doFr": "Passage à niveau sans barrières à plusieurs voies : après un train, un autre peut venir sur l’autre voie ; je regarde encore avant de traverser.",
+      "doAr": "ممر مستو بدون حواجز بعدة سكك: بعد مرور قطار قد يأتي قطار آخر على السكة الأخرى؛ أنظر مجددا قبل العبور."
+    },
+    {
+      "slug": "vitesse-50",
+      "family": "interdiction",
+      "fr": "Vitesse limitée à 50 km/h",
+      "ar": "السرعة القصوى 50 كلم/سا",
+      "doFr": "Je ne dépasse pas 50 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+      "doAr": "لا أتجاوز 50 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."
+    },
+    {
+      "slug": "longueur",
+      "family": "interdiction",
+      "fr": "Longueur limitée à 10 m",
+      "ar": "الطول الأقصى 10 م",
+      "doFr": "Interdit aux véhicules, ou ensembles de véhicules, de plus de 10 m de long.",
+      "doAr": "ممنوع على المركبات أو مجموعات المركبات التي يزيد طولها عن 10 م."
+    },
+    {
+      "slug": "poids-essieu",
+      "family": "interdiction",
+      "fr": "Poids par essieu limité à 6,5 t",
+      "ar": "الوزن الأقصى على المحور 6,5 طن",
+      "doFr": "Interdit aux véhicules dont un essieu porte plus de 6,5 t.",
+      "doAr": "ممنوع على المركبات التي يزيد الوزن على أحد محاورها عن 6,5 طن."
+    },
+    {
+      "slug": "distance-minimale",
+      "family": "interdiction",
+      "fr": "Distance minimale entre véhicules : 70 m",
+      "ar": "مسافة الأمان الدنيا 70 م",
+      "doFr": "Je laisse au moins 70 m entre mon véhicule et celui qui me précède.",
+      "doAr": "أترك 70 م على الأقل بين مركبتي والمركبة التي أمامي."
+    },
+    {
+      "slug": "matieres-dangereuses",
+      "family": "interdiction",
+      "fr": "Accès interdit aux véhicules transportant des marchandises dangereuses",
+      "ar": "ممنوع مرور المركبات الناقلة للمواد الخطرة",
+      "doFr": "Les véhicules signalés par une plaque orange (marchandises dangereuses) n’ont pas le droit d’entrer.",
+      "doAr": "المركبات التي تحمل اللوحة البرتقالية (مواد خطرة) ممنوعة من الدخول."
+    },
+    {
+      "slug": "tracteurs-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux tracteurs agricoles",
+      "ar": "ممنوع مرور الجرارات الفلاحية",
+      "doFr": "Les tracteurs et engins agricoles n’ont pas le droit d’entrer.",
+      "doAr": "الجرارات والآلات الفلاحية ممنوعة من الدخول."
+    },
+    {
+      "slug": "charrettes-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux véhicules à traction animale",
+      "ar": "ممنوع مرور العربات المجرورة بالحيوانات",
+      "doFr": "Les charrettes et voitures tirées par des animaux n’ont pas le droit d’entrer.",
+      "doAr": "العربات المجرورة بالحيوانات ممنوعة من الدخول."
+    },
+    {
+      "slug": "douane",
+      "family": "interdiction",
+      "fr": "Douane : arrêt obligatoire",
+      "ar": "الجمارك: التوقف إجباري",
+      "doFr": "Poste de douane : je m’arrête obligatoirement et je présente mes documents.",
+      "doAr": "مركز الجمارك: أتوقف إجباريا وأقدم وثائقي."
+    },
+    {
+      "slug": "chaines-neige",
+      "family": "obligation",
+      "fr": "Chaînes à neige obligatoires",
+      "ar": "سلاسل الثلج إجبارية",
+      "doFr": "Je ne continue qu’avec des chaînes à neige montées sur les roues motrices.",
+      "doAr": "لا أواصل السير إلا بسلاسل الثلج مركبة على العجلات المحركة."
+    },
+    {
+      "slug": "voie-bus",
+      "family": "obligation",
+      "fr": "Voie réservée aux autobus",
+      "ar": "رواق مخصص للحافلات",
+      "doFr": "Voie réservée aux autobus : je n’y circule pas et je n’y stationne pas.",
+      "doAr": "رواق مخصص للحافلات: لا أسير فيه ولا أقف فيه."
+    },
+    {
+      "slug": "pietons-cycles",
+      "family": "obligation",
+      "fr": "Chemin obligatoire pour piétons et cycles",
+      "ar": "طريق إجباري للراجلين والدراجات",
+      "doFr": "Chemin réservé aux piétons et aux cycles : interdit aux autres véhicules.",
+      "doAr": "طريق مخصص للراجلين والدراجات: ممنوع على المركبات الأخرى."
+    },
+    {
+      "slug": "fin-piste-cyclable",
+      "family": "obligation",
+      "fr": "Fin de piste cyclable obligatoire",
+      "ar": "نهاية الطريق الإجباري للدراجات",
+      "doFr": "La piste cyclable obligatoire prend fin : les cyclistes rejoignent la chaussée, je fais attention à eux.",
+      "doAr": "ينتهي الطريق الإجباري للدراجات: يعود الدراجون إلى الطريق، فأنتبه لهم."
+    },
+    {
+      "slug": "contournement-deux-cotes",
+      "family": "obligation",
+      "fr": "Contournement obligatoire par la droite ou par la gauche",
+      "ar": "المرور إجباري على اليمين أو على اليسار",
+      "doFr": "Je peux contourner l’obstacle par la droite ou par la gauche.",
+      "doAr": "يمكنني تجاوز العائق من اليمين أو من اليسار."
+    },
+    {
+      "slug": "autoroute",
+      "family": "indication",
+      "fr": "Autoroute",
+      "ar": "طريق سيار",
+      "doFr": "J’entre sur une autoroute : interdite aux piétons, aux cycles et aux véhicules lents ; demi-tour, marche arrière et arrêt hors urgence interdits.",
+      "doAr": "أدخل طريقا سيارا: ممنوع على الراجلين والدراجات والمركبات البطيئة؛ ويمنع فيه الدوران إلى الخلف والرجوع إلى الوراء والتوقف إلا للضرورة."
+    },
+    {
+      "slug": "fin-autoroute",
+      "family": "indication",
+      "fr": "Fin d’autoroute",
+      "ar": "نهاية الطريق السيار",
+      "doFr": "L’autoroute se termine : ses règles ne s’appliquent plus, j’adapte ma vitesse à la route qui suit.",
+      "doAr": "ينتهي الطريق السيار: لا تطبق قواعده بعد الآن، فأكيف سرعتي مع الطريق الموالي."
+    },
+    {
+      "slug": "route-express",
+      "family": "indication",
+      "fr": "Route pour automobiles (voie express)",
+      "ar": "طريق سريع مخصص للسيارات",
+      "doFr": "Route réservée aux véhicules à moteur rapides : interdite aux piétons, aux cycles et aux charrettes.",
+      "doAr": "طريق مخصص للمركبات ذات المحرك السريعة: ممنوع على الراجلين والدراجات والعربات."
+    },
+    {
+      "slug": "tunnel",
+      "family": "indication",
+      "fr": "Tunnel",
+      "ar": "نفق",
+      "doFr": "Entrée d’un tunnel : j’allume mes feux de croisement et je garde mes distances.",
+      "doAr": "مدخل نفق: أشعل أضواء التقاطع وأحافظ على مسافة الأمان."
+    },
+    {
+      "slug": "passerelle-pietons",
+      "family": "indication",
+      "fr": "Passerelle ou passage souterrain pour piétons",
+      "ar": "جسر أو نفق للراجلين",
+      "doFr": "Passerelle ou passage souterrain : les piétons doivent l’emprunter pour traverser.",
+      "doAr": "جسر أو نفق للراجلين: على الراجلين استعماله لعبور الطريق."
+    },
+    {
+      "slug": "aire-repos",
+      "family": "indication",
+      "fr": "Aire de repos",
+      "ar": "منطقة استراحة",
+      "doFr": "Aire de repos à proximité : je peux m’y arrêter pour me reposer.",
+      "doAr": "منطقة استراحة بالقرب: يمكنني التوقف فيها للراحة."
+    },
+    {
+      "slug": "toilettes",
+      "family": "indication",
+      "fr": "Toilettes",
+      "ar": "دورات المياه",
+      "doFr": "Toilettes à proximité.",
+      "doAr": "دورات مياه بالقرب."
     }
   ]
 }
