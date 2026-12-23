@@ -294,6 +294,25 @@ DESCRIPTIONS = {
                            "سرعة منصوح بها وليست إجبارية: أسير بحوالي 70 كلم/سا إذا سمحت الظروف."),
     "fin-vitesse-conseillee": ("La vitesse conseillée prend fin : je respecte la limite de la route.",
                                "تنتهي السرعة المنصوح بها: أحترم السرعة القصوى للطريق."),
+    # Batch 6 · panonceaux
+    "distance-150": ("Le danger ou la règle du panneau au-dessus commence à 150 m d’ici.",
+                     "يبدأ الخطر أو الأمر المبين في الإشارة التي فوقها على بعد 150 م من هنا."),
+    "etendue-2km": ("Le danger ou la règle du panneau au-dessus s’étend sur 2 km à partir d’ici.",
+                    "يمتد الخطر أو الأمر المبين في الإشارة التي فوقها على مسافة 2 كلم من هنا."),
+    "debut-prescription": ("Début : la règle du panneau au-dessus s’applique à partir d’ici.",
+                           "البداية: يسري الأمر المبين في الإشارة التي فوقها ابتداء من هنا."),
+    "rappel-prescription": ("Rappel : la règle du panneau au-dessus s’applique avant et après ce point.",
+                            "تذكير: يسري الأمر المبين في الإشارة التي فوقها قبل هذه النقطة وبعدها."),
+    "fin-prescription": ("Fin : la règle du panneau au-dessus s’arrête ici.",
+                         "النهاية: ينتهي هنا الأمر المبين في الإشارة التي فوقها."),
+    "horaire": ("La règle du panneau au-dessus ne s’applique que de 8 h à 18 h.",
+                "لا يسري الأمر المبين في الإشارة التي فوقها إلا من الساعة 8 إلى الساعة 18."),
+    "categorie-poids-lourds": ("Le panneau au-dessus ne concerne que les poids lourds.",
+                               "الإشارة التي فوقها تخص الوزن الثقيل فقط."),
+    "stop-150": ("Sous un « Cédez le passage » : un STOP m’attend 150 m plus loin, je me prépare à m’arrêter.",
+                 "تحت إشارة «ترك الأولوية»: توجد إشارة قف بعد 150 م، أستعد للتوقف."),
+    "trace-priorite": ("Le trait épais montre où va la route prioritaire au carrefour : ici, elle tourne à gauche. Les routes en trait fin cèdent le passage.",
+                       "الخط السميك يبين مسار الطريق ذي الأولوية في التقاطع: هنا ينعطف إلى اليسار. الطرق ذات الخط الرقيق تترك الأولوية."),
 }
 
 

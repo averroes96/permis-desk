@@ -1,5 +1,5 @@
 {
-  "version": "2027.4",
+  "version": "2027.5",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1112,6 +1112,78 @@
       "ar": "نهاية السرعة المنصوح بها",
       "doFr": "La vitesse conseillée prend fin : je respecte la limite de la route.",
       "doAr": "تنتهي السرعة المنصوح بها: أحترم السرعة القصوى للطريق."
+    },
+    {
+      "slug": "distance-150",
+      "family": "panonceau",
+      "fr": "Panonceau de distance : à 150 m",
+      "ar": "لوحة المسافة: على بعد 150 م",
+      "doFr": "Le danger ou la règle du panneau au-dessus commence à 150 m d’ici.",
+      "doAr": "يبدأ الخطر أو الأمر المبين في الإشارة التي فوقها على بعد 150 م من هنا."
+    },
+    {
+      "slug": "etendue-2km",
+      "family": "panonceau",
+      "fr": "Panonceau d’étendue : sur 2 km",
+      "ar": "لوحة الامتداد: على مسافة 2 كلم",
+      "doFr": "Le danger ou la règle du panneau au-dessus s’étend sur 2 km à partir d’ici.",
+      "doAr": "يمتد الخطر أو الأمر المبين في الإشارة التي فوقها على مسافة 2 كلم من هنا."
+    },
+    {
+      "slug": "debut-prescription",
+      "family": "panonceau",
+      "fr": "Panonceau : début de la prescription",
+      "ar": "لوحة: بداية سريان الإشارة",
+      "doFr": "Début : la règle du panneau au-dessus s’applique à partir d’ici.",
+      "doAr": "البداية: يسري الأمر المبين في الإشارة التي فوقها ابتداء من هنا."
+    },
+    {
+      "slug": "rappel-prescription",
+      "family": "panonceau",
+      "fr": "Panonceau : rappel de la prescription",
+      "ar": "لوحة: تذكير بسريان الإشارة",
+      "doFr": "Rappel : la règle du panneau au-dessus s’applique avant et après ce point.",
+      "doAr": "تذكير: يسري الأمر المبين في الإشارة التي فوقها قبل هذه النقطة وبعدها."
+    },
+    {
+      "slug": "fin-prescription",
+      "family": "panonceau",
+      "fr": "Panonceau : fin de la prescription",
+      "ar": "لوحة: نهاية سريان الإشارة",
+      "doFr": "Fin : la règle du panneau au-dessus s’arrête ici.",
+      "doAr": "النهاية: ينتهي هنا الأمر المبين في الإشارة التي فوقها."
+    },
+    {
+      "slug": "horaire",
+      "family": "panonceau",
+      "fr": "Panonceau d’horaire : de 8 h à 18 h",
+      "ar": "لوحة التوقيت: من 8 سا إلى 18 سا",
+      "doFr": "La règle du panneau au-dessus ne s’applique que de 8 h à 18 h.",
+      "doAr": "لا يسري الأمر المبين في الإشارة التي فوقها إلا من الساعة 8 إلى الساعة 18."
+    },
+    {
+      "slug": "categorie-poids-lourds",
+      "family": "panonceau",
+      "fr": "Panonceau de catégorie : poids lourds",
+      "ar": "لوحة الصنف: الوزن الثقيل",
+      "doFr": "Le panneau au-dessus ne concerne que les poids lourds.",
+      "doAr": "الإشارة التي فوقها تخص الوزن الثقيل فقط."
+    },
+    {
+      "slug": "stop-150",
+      "family": "panonceau",
+      "fr": "Panonceau : STOP à 150 m",
+      "ar": "لوحة: قف على بعد 150 م",
+      "doFr": "Sous un « Cédez le passage » : un STOP m’attend 150 m plus loin, je me prépare à m’arrêter.",
+      "doAr": "تحت إشارة «ترك الأولوية»: توجد إشارة قف بعد 150 م، أستعد للتوقف."
+    },
+    {
+      "slug": "trace-priorite",
+      "family": "panonceau",
+      "fr": "Panonceau : tracé de la route prioritaire",
+      "ar": "لوحة: مسار الطريق ذي الأولوية",
+      "doFr": "Le trait épais montre où va la route prioritaire au carrefour : ici, elle tourne à gauche. Les routes en trait fin cèdent le passage.",
+      "doAr": "الخط السميك يبين مسار الطريق ذي الأولوية في التقاطع: هنا ينعطف إلى اليسار. الطرق ذات الخط الرقيق تترك الأولوية."
     }
   ]
 }
