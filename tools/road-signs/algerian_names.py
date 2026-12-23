@@ -175,6 +175,19 @@ NAMES = {
     "passage-pietons-sol": "ممر الراجلين (علامة أرضية)",
     "zone-hachures": "منطقة مخططة",
     "fleches-selection": "أسهم اختيار الاتجاه",
+    # Batch 8 · feux et agent
+    "feu-rouge": "الضوء الأحمر",
+    "feu-orange": "الضوء البرتقالي الثابت",
+    "feu-vert": "الضوء الأخضر",
+    "feu-orange-clignotant": "الضوء البرتقالي الوامض",
+    "feu-rouge-fleche-verte": "ضوء أحمر مع سهم أخضر إلى اليمين",
+    "feu-pietons-rouge": "ضوء الراجلين الأحمر",
+    "feu-pietons-vert": "ضوء الراجلين الأخضر",
+    "feu-passage-niveau": "أضواء حمراء وامضة عند الممر المستوي",
+    "voie-fermee": "مسلك مغلق (صليب أحمر)",
+    "voie-ouverte": "مسلك مفتوح (سهم أخضر)",
+    "agent-bras-leve": "الشرطي: الذراع مرفوعة",
+    "agent-bras-tendus": "الشرطي: الذراعان ممدودتان، من الأمام",
 }
 
 SECTION_NAMES = {
@@ -185,4 +198,5 @@ SECTION_NAMES = {
     "indication": "إشارات الإرشاد",
     "panonceau": "اللوحات الإضافية",
     "marquage": "العلامات الأرضية",
+    "signal": "الأضواء وإشارات الشرطي",
 }

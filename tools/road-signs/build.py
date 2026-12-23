@@ -6,6 +6,8 @@ Builds everything the road-sign drawings feed, from the batch files:
   tools/road-signs/svg/<slug>.svg                  the same drawings as SVG, to review or print
 
 Run from anywhere: python3 tools/road-signs/build.py
+Junction situations (situations.py) are drawn the same way but are not signs: they go in the catalogue's "situations"
+list, for the written questions of the Priorities series that point at them.
 Add a batch: write batchN.py like the others, import it below, put its Arabic names in algerian_names.py and what
 each sign asks of the driver in descriptions.py (and in SHAPES there, what its shape means if its family's does not fit).
 """
@@ -26,11 +28,13 @@ import batch4  # noqa: E402
 import batch5  # noqa: E402
 import batch6  # noqa: E402
 import batch7  # noqa: E402
+import batch8  # noqa: E402
+from situations import SITUATIONS  # noqa: E402
 from algerian_names import NAMES  # noqa: E402
 from descriptions import DESCRIPTIONS, SHAPES  # noqa: E402
 
-BATCHES = [batch1, batch2, batch3, batch4, batch5, batch6, batch7]
-CATALOGUE_VERSION = "2027.6"
+BATCHES = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8]
+CATALOGUE_VERSION = "2027.8"
 
 # Where the text sits: a TextBlock's top is its baseline minus the font's ascent (hhea ascender / units per em).
 LATIN_ASCENT = 1766 / 2000   # Overpass
@@ -61,7 +65,12 @@ def paint(element, inherited_fill="#000"):
         cap = element.get("stroke-linecap")
         if cap:
             wpf = {"round": "Round", "square": "Square", "butt": "Flat"}[cap]
-            out.append(f'StrokeStartLineCap="{wpf}" StrokeEndLineCap="{wpf}"')
+            out.append(f'StrokeStartLineCap="{wpf}" StrokeEndLineCap="{wpf}"' + (f' StrokeDashCap="{wpf}"' if element.get("stroke-dasharray") else ""))
+        dashes = element.get("stroke-dasharray")
+        if dashes:
+            # WPF counts dashes in stroke widths, SVG in user units.
+            width = float(element.get("stroke-width", "1"))
+            out.append('StrokeDashArray="' + " ".join(num(float(v) / width) for v in re.split(r"[ ,]+", dashes.strip())) + '"')
     return " ".join(out)
 
 
@@ -129,6 +138,11 @@ def main():
                 signs.append((slug, family, fr, NAMES[slug], body))
 
     slugs = [s[0] for s in signs]
+    drawings = [(slug, body) for slug, _f, _fr, _ar, body in signs] + [(slug, body) for slug, _fr, _ar, body in SITUATIONS]
+    every = [slug for slug, _body in drawings]
+    duplicates = {s for s in every if every.count(s) > 1}
+    if duplicates:
+        raise SystemExit("Same slug twice (signs and situations share the drawings): " + ", ".join(sorted(duplicates)))
     duplicates = {s for s in slugs if slugs.count(s) > 1}
     if duplicates:
         raise SystemExit("Same slug twice: " + ", ".join(sorted(duplicates)))
@@ -145,9 +159,9 @@ def main():
     svg_dir = os.path.join(HERE, "svg")
     os.makedirs(svg_dir, exist_ok=True)
     for name in os.listdir(svg_dir):
-        if name.endswith(".svg") and name[:-4] not in slugs:
+        if name.endswith(".svg") and name[:-4] not in every:
             os.remove(os.path.join(svg_dir, name))
-    for slug, _family, _fr, _ar, body in signs:
+    for slug, body in drawings:
         with open(os.path.join(svg_dir, slug + ".svg"), "w", encoding="utf-8") as handle:
             handle.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{body}</svg>\n')
 
@@ -155,7 +169,7 @@ def main():
             '<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"\n'
             '                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"\n'
             '                    xmlns:local="clr-namespace:AutoEcole.Desktop">\n'
-            + "".join(sign_xaml(slug, body) for slug, _f, _fr, _ar, body in signs)
+            + "".join(sign_xaml(slug, body) for slug, body in drawings)
             + '</ResourceDictionary>\n')
     with open(os.path.join(ROOT, "src", "AutoEcole.Desktop", "Themes", "RoadSigns.xaml"), "w", encoding="utf-8") as handle:
         handle.write(xaml)
@@ -165,6 +179,7 @@ def main():
         "signs": [dict({"slug": slug, "family": family, "fr": fr, "ar": ar, "doFr": DESCRIPTIONS[slug][0], "doAr": DESCRIPTIONS[slug][1]},
                        **({"shapeFr": SHAPES[slug][0], "shapeAr": SHAPES[slug][1]} if slug in SHAPES else {}))
                   for slug, family, fr, ar, _body in signs],
+        "situations": [{"slug": slug, "fr": fr, "ar": ar} for slug, fr, ar, _body in SITUATIONS],
     }
     code_dir = os.path.join(ROOT, "src", "AutoEcole.Application", "Code")
     os.makedirs(code_dir, exist_ok=True)
@@ -172,7 +187,7 @@ def main():
         json.dump(catalogue, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
 
-    print(f"{len(signs)} signs: RoadSigns.xaml, road-signs.json, svg/")
+    print(f"{len(signs)} signs and {len(SITUATIONS)} situations: RoadSigns.xaml, road-signs.json, svg/")
 
 
 if __name__ == "__main__":

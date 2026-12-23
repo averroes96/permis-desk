@@ -20,7 +20,7 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The families in the order of the chips, with the shape their chip shows.</summary>
         private static readonly (string Family, string Shape)[] Families =
         {
-            ("danger", "triangle"), ("priorite", "triangle"), ("interdiction", "ring"), ("obligation", "disc"), ("indication", "square"), ("panonceau", "plate"), ("marquage", "road")
+            ("danger", "triangle"), ("priorite", "triangle"), ("interdiction", "ring"), ("obligation", "disc"), ("indication", "square"), ("panonceau", "plate"), ("marquage", "road"), ("signal", "light")
         };
 
         private readonly CodeBank _bank;
@@ -139,10 +139,10 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The family plate: "DANGER · إشارات الخطر".</summary>
         public string FamilyText => _selected == null ? "" : L["code.family." + _selected.Sign.Family];
 
-        /// <summary>Red plate for danger, priority and bans; blue for obligations and information; black for sub-plates and road markings.</summary>
+        /// <summary>Red plate for danger, priority and bans; blue for obligations and information; black for sub-plates, markings and lights.</summary>
         public bool IsRedFamily => _selected != null && _selected.Sign.Family != "obligation" && _selected.Sign.Family != "indication" && !IsInkFamily;
 
-        public bool IsInkFamily => _selected?.Sign.Family == "panonceau" || _selected?.Sign.Family == "marquage";
+        public bool IsInkFamily => _selected?.Sign.Family is "panonceau" or "marquage" or "signal";
 
         public string QuestionsTitle => L.Format("code.signs.questions", Questions.Count + (HasSelection ? 1 : 0));
 
@@ -159,7 +159,7 @@ namespace AutoEcole.Desktop.ViewModels
                 var own = _bank.Questions.FirstOrDefault(question => question.Id == "sign." + _selected.Slug);
                 var asked = own == null ? "" : L.Language == "ar" ? own.Arabic : own.French;
                 return L.Format("code.signs.ownQuestion", asked,
-                    L["code.theme." + (_selected.Sign.Family == "priorite" ? CodeThemes.Priorities : CodeThemes.Signs)]);
+                    L["code.theme." + CodeThemes.OfSignFamily(_selected.Sign.Family)]);
             }
         }
 

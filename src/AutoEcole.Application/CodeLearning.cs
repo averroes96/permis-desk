@@ -88,6 +88,29 @@ namespace AutoEcole.Application
         public const string Vehicle = "vehicule";
 
         public static readonly IReadOnlyList<string> All = new[] { Signs, Priorities, Crossing, Parking, Driver, Vehicle };
+
+        /// <summary>The series that asks a sign's own question: priority signs, lights and police gestures go to Priorities.</summary>
+        public static string OfSignFamily(string family) => family == "priorite" || family == "signal" ? Priorities : Signs;
+    }
+
+    /// <summary>
+    /// A road situation drawn from above (who goes first at this junction?), shown by written questions. It is drawn like
+    /// the signs (tools/road-signs/situations.py) but is not a sign: the sign catalogue does not list it.
+    /// </summary>
+    public sealed class CodeSituation
+    {
+        public CodeSituation(string slug, string french, string arabic)
+        {
+            Slug = slug;
+            French = french;
+            Arabic = arabic;
+        }
+
+        public string Slug { get; }
+
+        public string French { get; }
+
+        public string Arabic { get; }
     }
 
     /// <summary>A road sign of the catalogue (tools/road-signs builds it with the drawings).</summary>
@@ -128,13 +151,16 @@ namespace AutoEcole.Application
             ["indication"] = new[] { "Panneau carré ou rectangulaire : une indication.", "إشارة مربعة أو مستطيلة: إرشاد." },
             ["panonceau"] = new[] { "Panonceau : il précède ou complète le panneau placé au-dessus.", "لوحة إضافية: توضح أو تكمل الإشارة الموضوعة فوقها." },
             ["marquage"] = new[] { "Marquage au sol : peint sur la chaussée, il se respecte comme un panneau.", "علامة أرضية: مرسومة على الطريق، وتحترم مثل الإشارة." },
+            ["signal"] = new[] { "Feu ou geste d’agent : il règle le passage ; les gestes d’un agent passent avant les feux et les panneaux.", "ضوء أو إشارة شرطي: ينظم المرور؛ وإشارات الشرطي مقدمة على الأضواء والإشارات." },
         };
 
-        public CodeBank(string version, IReadOnlyList<RoadSign> signs, IReadOnlyList<CodeQuestion> questions)
+        public CodeBank(string version, IReadOnlyList<RoadSign> signs, IReadOnlyList<CodeQuestion> questions,
+            IReadOnlyList<CodeSituation>? situations = null)
         {
             Version = version;
             Signs = signs;
             Questions = questions;
+            Situations = situations ?? Array.Empty<CodeSituation>();
         }
 
         /// <summary>The catalogue's version, shown on the screen ("version 2027.1").</summary>
@@ -143,6 +169,9 @@ namespace AutoEcole.Application
         public IReadOnlyList<RoadSign> Signs { get; }
 
         public IReadOnlyList<CodeQuestion> Questions { get; }
+
+        /// <summary>The junction drawings that written questions show.</summary>
+        public IReadOnlyList<CodeSituation> Situations { get; }
 
         /// <summary>The questions written by hand that show this sign (not its own "what does this sign mean?").</summary>
         public IReadOnlyList<CodeQuestion> WrittenAbout(string slug)
@@ -202,7 +231,8 @@ namespace AutoEcole.Application
                 throw new InvalidOperationException("The same question id twice: " + string.Join(", ", ids));
             }
 
-            return new CodeBank(catalogue.Version, signs, questions);
+            var situations = catalogue.Situations.Select(situation => new CodeSituation(situation.Slug, situation.Fr, situation.Ar)).ToList();
+            return new CodeBank(catalogue.Version, signs, questions, situations);
         }
 
         /// <summary>
@@ -224,16 +254,17 @@ namespace AutoEcole.Application
             var correct = random.Next(answers.Count + 1);
             answers.Insert(correct, new CodeAnswer(sign.French, sign.Arabic));
             // Why: what the shape says, then what this sign asks of the driver.
-            return new CodeQuestion("sign." + sign.Slug, sign.Family == "priorite" ? CodeThemes.Priorities : CodeThemes.Signs, sign.Slug,
+            return new CodeQuestion("sign." + sign.Slug, CodeThemes.OfSignFamily(sign.Family), sign.Slug,
                 Asked(sign.Family)[0], Asked(sign.Family)[1], answers, correct,
                 (sign.ShapeFrench + " " + sign.DoFrench).Trim(), (sign.ShapeArabic + " " + sign.DoArabic).Trim());
         }
 
-        /// <summary>The question asked of a sign, a sub-plate or a road marking.</summary>
+        /// <summary>The question asked of a sign, a sub-plate, a road marking, or a light or police gesture.</summary>
         private static string[] Asked(string family) => family switch
         {
             "panonceau" => new[] { "Que signifie ce panonceau ?", "ماذا تعني هذه اللوحة الإضافية؟" },
             "marquage" => new[] { "Que signifie ce marquage au sol ?", "ماذا تعني هذه العلامة الأرضية؟" },
+            "signal" => new[] { "Que signifie ce signal ?", "ماذا يعني هذا الضوء أو هذه الإشارة؟" },
             _ => new[] { "Que signifie ce panneau ?", "ماذا تعني هذه الإشارة؟" },
         };
 
@@ -259,6 +290,17 @@ namespace AutoEcole.Application
             public string Version { get; set; } = "";
 
             public List<SignEntry> Signs { get; set; } = new List<SignEntry>();
+
+            public List<SituationEntry> Situations { get; set; } = new List<SituationEntry>();
+        }
+
+        private sealed class SituationEntry
+        {
+            public string Slug { get; set; } = "";
+
+            public string Fr { get; set; } = "";
+
+            public string Ar { get; set; } = "";
         }
 
         private sealed class SignEntry
