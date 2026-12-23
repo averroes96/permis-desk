@@ -34,12 +34,14 @@ import batch9  # noqa: E402
 import batch10  # noqa: E402
 import batch11  # noqa: E402
 import batch12  # noqa: E402
+import batch13  # noqa: E402
+import batch14  # noqa: E402
 from situations import SITUATION_DATA, SITUATIONS  # noqa: E402
 from algerian_names import NAMES  # noqa: E402
 from descriptions import DESCRIPTIONS, SHAPES  # noqa: E402
 
-BATCHES = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12]
-CATALOGUE_VERSION = "2027.12"
+BATCHES = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12, batch13, batch14]
+CATALOGUE_VERSION = "2027.14"
 
 # Where the text sits: a TextBlock's top is its baseline minus the font's ascent (hhea ascender / units per em).
 LATIN_ASCENT = 1766 / 2000   # Overpass
@@ -95,6 +97,8 @@ def transforms(text):
 
 def element_xaml(element):
     tag = element.tag.replace(SVG, "")
+    if element.get("transform") and tag != "g":
+        raise ValueError(f"Only a <g> may carry a transform, not a <{tag}>: wrap it in a group.")
     if tag == "path":
         # F1: non-zero filling, as in SVG (WPF's path markup defaults to even-odd).
         return f'<Path Data="F1 {element.get("d")}" {paint(element)} />'
