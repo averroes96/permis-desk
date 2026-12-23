@@ -230,6 +230,13 @@ NAMES = {
     "panonceau-verglas": "لوحة: خطر الجليد",
     "categorie-autobus": "لوحة الصنف: الحافلات",
     "agent-vu-dessus": "الشرطي بذراعين ممدودتين، من الأعلى",
+    # Batch 12
+    "piste-cyclable-conseillee": "مسلك منصوح به للدراجات",
+    "fin-piste-cyclable-conseillee": "نهاية المسلك المنصوح به للدراجات",
+    "borne-recharge": "محطة شحن المركبات الكهربائية",
+    "passage-cyclistes-sol": "ممر الدراجات (علامة أرضية)",
+    "feu-tram-arret": "إشارة الترامواي: خط أفقي",
+    "feu-tram-passage": "إشارة الترامواي: خط عمودي",
 }
 
 SECTION_NAMES = {
