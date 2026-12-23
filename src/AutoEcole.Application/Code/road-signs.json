@@ -1,5 +1,5 @@
 {
-  "version": "2027.10",
+  "version": "2027.11",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1590,6 +1590,106 @@
       "ar": "لوحة: مخصص للأشخاص ذوي الإعاقة",
       "doFr": "La règle du panneau au-dessus ne concerne que les véhicules des personnes handicapées.",
       "doAr": "قاعدة الإشارة التي فوقها تخص مركبات الأشخاص ذوي الإعاقة فقط."
+    },
+    {
+      "slug": "peage",
+      "family": "interdiction",
+      "fr": "Arrêt au poste de péage",
+      "ar": "التوقف عند محطة الدفع",
+      "doFr": "Je m’arrête au poste de péage pour payer, puis je repars.",
+      "doAr": "أتوقف عند محطة الدفع لأدفع ثم أواصل."
+    },
+    {
+      "slug": "fin-klaxon-interdit",
+      "family": "interdiction",
+      "fr": "Fin d’interdiction des signaux sonores",
+      "ar": "نهاية منع استعمال المنبه",
+      "doFr": "Fin de l’interdiction du klaxon ; je ne m’en sers toujours qu’en cas de danger.",
+      "doAr": "نهاية منع المنبه؛ ولا أستعمله إلا عند الخطر.",
+      "shapeFr": "Disque blanc barré de noir : la fin d’une interdiction.",
+      "shapeAr": "قرص أبيض مشطوب بالأسود: نهاية منع."
+    },
+    {
+      "slug": "explosifs",
+      "family": "interdiction",
+      "fr": "Accès interdit aux véhicules transportant des explosifs",
+      "ar": "ممنوع على المركبات الناقلة للمتفجرات",
+      "doFr": "Les véhicules qui transportent des explosifs ou des matières inflammables n’entrent pas.",
+      "doAr": "لا تدخل المركبات الناقلة للمتفجرات أو المواد القابلة للاشتعال."
+    },
+    {
+      "slug": "pollution-eaux",
+      "family": "interdiction",
+      "fr": "Accès interdit aux véhicules transportant des produits qui polluent les eaux",
+      "ar": "ممنوع على المركبات الناقلة لمواد ملوثة للمياه",
+      "doFr": "Les véhicules dont le chargement peut polluer les eaux n’entrent pas : une source ou un barrage est proche.",
+      "doAr": "لا تدخل المركبات التي قد تلوث حمولتها المياه: يوجد منبع أو سد قريب."
+    },
+    {
+      "slug": "fin-chemin-cavaliers",
+      "family": "obligation",
+      "fr": "Fin de chemin obligatoire pour cavaliers",
+      "ar": "نهاية الطريق الإجباري للفرسان",
+      "doFr": "Fin du chemin réservé aux cavaliers.",
+      "doAr": "نهاية الطريق المخصص للفرسان.",
+      "shapeFr": "Disque bleu barré de rouge : la fin d’une obligation.",
+      "shapeAr": "قرص أزرق مشطوب بالأحمر: نهاية إجبار."
+    },
+    {
+      "slug": "impasse-issue-pietons",
+      "family": "indication",
+      "fr": "Impasse avec issue pour piétons",
+      "ar": "طريق مسدود مع منفذ للراجلين",
+      "doFr": "Pas d’issue pour les véhicules, mais les piétons peuvent passer au bout.",
+      "doAr": "لا منفذ للمركبات، لكن يمكن للراجلين المرور في آخره."
+    },
+    {
+      "slug": "chaussee-surelevee",
+      "family": "indication",
+      "fr": "Surélévation de chaussée (plateau)",
+      "ar": "هضبة مرتفعة على الطريق",
+      "doFr": "La chaussée est surélevée, souvent pour un passage piétons : je ralentis fortement.",
+      "doAr": "الطريق مرتفع، غالبا عند ممر الراجلين: أخفف السرعة كثيرا."
+    },
+    {
+      "slug": "station-gpl",
+      "family": "indication",
+      "fr": "Station GPL",
+      "ar": "محطة غاز البترول المميع (سيرغاز)",
+      "doFr": "Station qui distribue du GPL carburant (Sirghaz).",
+      "doAr": "محطة توزع غاز البترول المميع وقودا (سيرغاز)."
+    },
+    {
+      "slug": "point-eau",
+      "family": "indication",
+      "fr": "Point d’eau potable",
+      "ar": "نقطة ماء صالح للشرب",
+      "doFr": "Un point d’eau potable est disponible.",
+      "doAr": "نقطة ماء صالح للشرب متوفرة."
+    },
+    {
+      "slug": "panonceau-verglas",
+      "family": "panonceau",
+      "fr": "Panonceau : risque de verglas",
+      "ar": "لوحة: خطر الجليد",
+      "doFr": "Le danger du panneau au-dessus vient du verglas : je roule doucement et sans geste brusque.",
+      "doAr": "خطر الإشارة التي فوقها سببه الجليد: أسير ببطء ودون حركات مفاجئة."
+    },
+    {
+      "slug": "categorie-autobus",
+      "family": "panonceau",
+      "fr": "Panonceau de catégorie : autobus et autocars",
+      "ar": "لوحة الصنف: الحافلات",
+      "doFr": "La règle du panneau au-dessus ne concerne que les autobus et autocars.",
+      "doAr": "قاعدة الإشارة التي فوقها تخص الحافلات فقط."
+    },
+    {
+      "slug": "agent-vu-dessus",
+      "family": "signal",
+      "fr": "Agent bras tendus, vu du dessus",
+      "ar": "الشرطي بذراعين ممدودتين، من الأعلى",
+      "doFr": "Ceux qui voient l’agent de profil passent ; ceux qui l’ont de face ou de dos s’arrêtent.",
+      "doAr": "من يرى الشرطي من جانبه يمر؛ ومن يراه من أمامه أو من ظهره يتوقف."
     }
   ],
   "situations": [
