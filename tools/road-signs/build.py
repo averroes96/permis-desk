@@ -2,12 +2,12 @@
 Builds everything the road-sign drawings feed, from the batch files:
 
   src/AutoEcole.Desktop/Themes/RoadSigns.xaml      one vector DataTemplate per sign ("Sign.<slug>"), drawn by the app
-  src/AutoEcole.Application/Code/road-signs.json   the catalogue: slug, family, names and what to do, in French and Arabic
+  src/AutoEcole.Application/Code/road-signs.json   the catalogue: slug, family, names, what to do and, for some, what the shape means
   tools/road-signs/svg/<slug>.svg                  the same drawings as SVG, to review or print
 
 Run from anywhere: python3 tools/road-signs/build.py
 Add a batch: write batchN.py like the others, import it below, put its Arabic names in algerian_names.py and what
-each sign asks of the driver in descriptions.py.
+each sign asks of the driver in descriptions.py (and in SHAPES there, what its shape means if its family's does not fit).
 """
 import json
 import os
@@ -23,11 +23,12 @@ import batch1  # noqa: E402
 import batch2  # noqa: E402
 import batch3  # noqa: E402
 import batch4  # noqa: E402
+import batch5  # noqa: E402
 from algerian_names import NAMES  # noqa: E402
-from descriptions import DESCRIPTIONS  # noqa: E402
+from descriptions import DESCRIPTIONS, SHAPES  # noqa: E402
 
-BATCHES = [batch1, batch2, batch3, batch4]
-CATALOGUE_VERSION = "2027.3"
+BATCHES = [batch1, batch2, batch3, batch4, batch5]
+CATALOGUE_VERSION = "2027.4"
 
 # Where the text sits: a TextBlock's top is its baseline minus the font's ascent (hhea ascender / units per em).
 LATIN_ASCENT = 1766 / 2000   # Overpass
@@ -135,6 +136,9 @@ def main():
     unknown = sorted(set(DESCRIPTIONS) - set(slugs))
     if unknown:
         raise SystemExit("Description of a sign no batch draws: " + ", ".join(unknown))
+    unknown = sorted(set(SHAPES) - set(slugs))
+    if unknown:
+        raise SystemExit("Shape text of a sign no batch draws: " + ", ".join(unknown))
 
     svg_dir = os.path.join(HERE, "svg")
     os.makedirs(svg_dir, exist_ok=True)
@@ -156,7 +160,8 @@ def main():
 
     catalogue = {
         "version": CATALOGUE_VERSION,
-        "signs": [{"slug": slug, "family": family, "fr": fr, "ar": ar, "doFr": DESCRIPTIONS[slug][0], "doAr": DESCRIPTIONS[slug][1]}
+        "signs": [dict({"slug": slug, "family": family, "fr": fr, "ar": ar, "doFr": DESCRIPTIONS[slug][0], "doAr": DESCRIPTIONS[slug][1]},
+                       **({"shapeFr": SHAPES[slug][0], "shapeAr": SHAPES[slug][1]} if slug in SHAPES else {}))
                   for slug, family, fr, ar, _body in signs],
     }
     code_dir = os.path.join(ROOT, "src", "AutoEcole.Application", "Code")

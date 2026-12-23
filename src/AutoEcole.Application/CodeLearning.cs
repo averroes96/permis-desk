@@ -184,7 +184,9 @@ namespace AutoEcole.Application
                 return new RoadSign
                 {
                     Slug = sign.Slug, Family = sign.Family, French = sign.Fr, Arabic = sign.Ar,
-                    DoFrench = sign.DoFr ?? "", DoArabic = sign.DoAr ?? "", ShapeFrench = shape[0], ShapeArabic = shape[1]
+                    DoFrench = sign.DoFr ?? "", DoArabic = sign.DoAr ?? "",
+                    ShapeFrench = string.IsNullOrWhiteSpace(sign.ShapeFr) ? shape[0] : sign.ShapeFr!,
+                    ShapeArabic = string.IsNullOrWhiteSpace(sign.ShapeAr) ? shape[1] : sign.ShapeAr!
                 };
             }).ToList();
             var questions = signs.Select(sign => SignQuestion(sign, signs)).ToList();
@@ -262,6 +264,11 @@ namespace AutoEcole.Application
             public string? DoFr { get; set; }
 
             public string? DoAr { get; set; }
+
+            /// <summary>What this sign's shape means, when its family's usual shape does not fit it (an "end of" sign, a level-crossing cross).</summary>
+            public string? ShapeFr { get; set; }
+
+            public string? ShapeAr { get; set; }
         }
 
         private sealed class WrittenQuestions

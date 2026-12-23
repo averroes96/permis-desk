@@ -133,6 +133,26 @@ NAMES = {
     "passerelle-pietons": "جسر أو نفق للراجلين",
     "aire-repos": "منطقة استراحة",
     "toilettes": "دورات المياه",
+    # Batch 5
+    "balise-pn-3": "علامة اقتراب من ممر مستو: ثلاثة خطوط",
+    "balise-pn-2": "علامة اقتراب من ممر مستو: خطان",
+    "balise-pn-1": "علامة اقتراب من ممر مستو: خط واحد",
+    "vitesse-30": "السرعة القصوى 30 كلم/سا",
+    "vitesse-100": "السرعة القصوى 100 كلم/سا",
+    "fin-depassement-interdit-poids-lourds": "نهاية منع التجاوز على الوزن الثقيل",
+    "autocars-interdit": "ممنوع مرور الحافلات",
+    "cyclomoteurs-interdit": "ممنوع مرور الدراجات بمحرك",
+    "charrettes-bras-interdit": "ممنوع مرور العربات اليدوية",
+    "arret-police": "التوقف إجباري: حاجز الشرطة",
+    "voie-tramway": "مسلك مخصص للترامواي",
+    "fin-chemin-pietons": "نهاية الطريق الإجباري للراجلين",
+    "parking-handicapes": "موقف مخصص للأشخاص ذوي الإعاقة",
+    "arret-tramway": "محطة الترامواي",
+    "information": "مكتب الاستعلامات",
+    "appel-urgence": "هاتف النجدة",
+    "fin-route-express": "نهاية الطريق السريع",
+    "vitesse-conseillee": "السرعة المنصوح بها 70 كلم/سا",
+    "fin-vitesse-conseillee": "نهاية السرعة المنصوح بها",
 }
 
 SECTION_NAMES = {
