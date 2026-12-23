@@ -31,12 +31,13 @@ import batch7  # noqa: E402
 import batch8  # noqa: E402
 import batch9  # noqa: E402
 import batch10  # noqa: E402
+import batch11  # noqa: E402
 from situations import SITUATIONS  # noqa: E402
 from algerian_names import NAMES  # noqa: E402
 from descriptions import DESCRIPTIONS, SHAPES  # noqa: E402
 
-BATCHES = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10]
-CATALOGUE_VERSION = "2027.10"
+BATCHES = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11]
+CATALOGUE_VERSION = "2027.11"
 
 # Where the text sits: a TextBlock's top is its baseline minus the font's ascent (hhea ascender / units per em).
 LATIN_ASCENT = 1766 / 2000   # Overpass

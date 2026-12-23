@@ -217,6 +217,19 @@ NAMES = {
     "voie-bus-sol": "رواق الحافلات (علامة أرضية)",
     "panonceau-enlevement": "لوحة: الرفع إلى المحشر",
     "panonceau-handicapes": "لوحة: مخصص للأشخاص ذوي الإعاقة",
+    # Batch 11
+    "peage": "التوقف عند محطة الدفع",
+    "fin-klaxon-interdit": "نهاية منع استعمال المنبه",
+    "explosifs": "ممنوع على المركبات الناقلة للمتفجرات",
+    "pollution-eaux": "ممنوع على المركبات الناقلة لمواد ملوثة للمياه",
+    "fin-chemin-cavaliers": "نهاية الطريق الإجباري للفرسان",
+    "impasse-issue-pietons": "طريق مسدود مع منفذ للراجلين",
+    "chaussee-surelevee": "هضبة مرتفعة على الطريق",
+    "station-gpl": "محطة غاز البترول المميع (سيرغاز)",
+    "point-eau": "نقطة ماء صالح للشرب",
+    "panonceau-verglas": "لوحة: خطر الجليد",
+    "categorie-autobus": "لوحة الصنف: الحافلات",
+    "agent-vu-dessus": "الشرطي بذراعين ممدودتين، من الأعلى",
 }
 
 SECTION_NAMES = {
