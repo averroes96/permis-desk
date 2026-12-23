@@ -22,11 +22,12 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 import batch1  # noqa: E402
 import batch2  # noqa: E402
 import batch3  # noqa: E402
+import batch4  # noqa: E402
 from algerian_names import NAMES  # noqa: E402
 from descriptions import DESCRIPTIONS  # noqa: E402
 
-BATCHES = [batch1, batch2, batch3]
-CATALOGUE_VERSION = "2027.2"
+BATCHES = [batch1, batch2, batch3, batch4]
+CATALOGUE_VERSION = "2027.3"
 
 # Where the text sits: a TextBlock's top is its baseline minus the font's ascent (hhea ascender / units per em).
 LATIN_ASCENT = 1766 / 2000   # Overpass
@@ -83,6 +84,10 @@ def element_xaml(element):
     if tag == "circle":
         cx, cy, r = (float(element.get(k)) for k in ("cx", "cy", "r"))
         return (f'<Path {paint(element)}><Path.Data><EllipseGeometry Center="{num(cx)},{num(cy)}" RadiusX="{num(r)}" RadiusY="{num(r)}" />'
+                '</Path.Data></Path>')
+    if tag == "ellipse":
+        cx, cy, rx, ry = (float(element.get(k)) for k in ("cx", "cy", "rx", "ry"))
+        return (f'<Path {paint(element)}><Path.Data><EllipseGeometry Center="{num(cx)},{num(cy)}" RadiusX="{num(rx)}" RadiusY="{num(ry)}" />'
                 '</Path.Data></Path>')
     if tag == "rect":
         x, y, w, h = (float(element.get(k)) for k in ("x", "y", "width", "height"))
