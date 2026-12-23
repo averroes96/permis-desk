@@ -20,7 +20,7 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The families in the order of the chips, with the shape their chip shows.</summary>
         private static readonly (string Family, string Shape)[] Families =
         {
-            ("danger", "triangle"), ("priorite", "triangle"), ("interdiction", "ring"), ("obligation", "disc"), ("indication", "square")
+            ("danger", "triangle"), ("priorite", "triangle"), ("interdiction", "ring"), ("obligation", "disc"), ("indication", "square"), ("panonceau", "plate")
         };
 
         private readonly CodeBank _bank;
@@ -139,8 +139,10 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The family plate: "DANGER · إشارات الخطر".</summary>
         public string FamilyText => _selected == null ? "" : L["code.family." + _selected.Sign.Family];
 
-        /// <summary>Red plate for danger, priority and bans; blue for obligations and information.</summary>
-        public bool IsRedFamily => _selected != null && _selected.Sign.Family != "obligation" && _selected.Sign.Family != "indication";
+        /// <summary>Red plate for danger, priority and bans; blue for obligations and information; black for sub-plates.</summary>
+        public bool IsRedFamily => _selected != null && _selected.Sign.Family != "obligation" && _selected.Sign.Family != "indication" && !IsPlateFamily;
+
+        public bool IsPlateFamily => _selected?.Sign.Family == "panonceau";
 
         public string QuestionsTitle => L.Format("code.signs.questions", Questions.Count + (HasSelection ? 1 : 0));
 
@@ -247,6 +249,7 @@ namespace AutoEcole.Desktop.ViewModels
             OnPropertyChanged(nameof(ShapeArabic));
             OnPropertyChanged(nameof(FamilyText));
             OnPropertyChanged(nameof(IsRedFamily));
+            OnPropertyChanged(nameof(IsPlateFamily));
             OnPropertyChanged(nameof(QuestionsTitle));
             OnPropertyChanged(nameof(OwnQuestionText));
             OnPropertyChanged(nameof(Position));

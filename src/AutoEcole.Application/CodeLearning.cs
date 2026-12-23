@@ -126,6 +126,7 @@ namespace AutoEcole.Application
             ["interdiction"] = new[] { "Disque à bord rouge : une interdiction, valable à partir du panneau.", "قرص بحافة حمراء: منع يسري ابتداءً من الإشارة." },
             ["obligation"] = new[] { "Disque bleu : une obligation.", "قرص أزرق: إجبار." },
             ["indication"] = new[] { "Panneau carré ou rectangulaire : une indication.", "إشارة مربعة أو مستطيلة: إرشاد." },
+            ["panonceau"] = new[] { "Panonceau : il précède ou complète le panneau placé au-dessus.", "لوحة إضافية: توضح أو تكمل الإشارة الموضوعة فوقها." },
         };
 
         public CodeBank(string version, IReadOnlyList<RoadSign> signs, IReadOnlyList<CodeQuestion> questions)

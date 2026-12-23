@@ -153,6 +153,16 @@ NAMES = {
     "fin-route-express": "نهاية الطريق السريع",
     "vitesse-conseillee": "السرعة المنصوح بها 70 كلم/سا",
     "fin-vitesse-conseillee": "نهاية السرعة المنصوح بها",
+    # Batch 6 · panonceaux
+    "distance-150": "لوحة المسافة: على بعد 150 م",
+    "etendue-2km": "لوحة الامتداد: على مسافة 2 كلم",
+    "debut-prescription": "لوحة: بداية سريان الإشارة",
+    "rappel-prescription": "لوحة: تذكير بسريان الإشارة",
+    "fin-prescription": "لوحة: نهاية سريان الإشارة",
+    "horaire": "لوحة التوقيت: من 8 سا إلى 18 سا",
+    "categorie-poids-lourds": "لوحة الصنف: الوزن الثقيل",
+    "stop-150": "لوحة: قف على بعد 150 م",
+    "trace-priorite": "لوحة: مسار الطريق ذي الأولوية",
 }
 
 SECTION_NAMES = {
@@ -161,4 +171,5 @@ SECTION_NAMES = {
     "interdiction": "إشارات المنع",
     "obligation": "إشارات الإجبار",
     "indication": "إشارات الإرشاد",
+    "panonceau": "اللوحات الإضافية",
 }
