@@ -1,5 +1,5 @@
 {
-  "version": "2027.9",
+  "version": "2027.10",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1484,6 +1484,112 @@
       "ar": "لوحة: على جانبي الإشارة",
       "doFr": "La règle du panneau au-dessus s’applique des deux côtés du panneau, dans le sens des flèches.",
       "doAr": "قاعدة الإشارة التي فوقها تطبق على جانبي الإشارة في اتجاه السهمين."
+    },
+    {
+      "slug": "engins-agricoles",
+      "family": "danger",
+      "fr": "Débouché d’engins agricoles",
+      "ar": "خروج الآلات الفلاحية",
+      "doFr": "Des tracteurs et engins agricoles peuvent sortir sur la route : je ralentis et je reste prêt à m’arrêter.",
+      "doAr": "قد تخرج جرارات وآلات فلاحية إلى الطريق: أخفف السرعة وأبقى مستعدا للتوقف."
+    },
+    {
+      "slug": "gare-routiere",
+      "family": "indication",
+      "fr": "Gare routière",
+      "ar": "المحطة البرية",
+      "doFr": "Direction de la gare routière : attention aux autocars qui entrent et sortent.",
+      "doAr": "اتجاه المحطة البرية: أنتبه للحافلات التي تدخل وتخرج."
+    },
+    {
+      "slug": "port",
+      "family": "indication",
+      "fr": "Port",
+      "ar": "ميناء",
+      "doFr": "Direction du port.",
+      "doAr": "اتجاه الميناء."
+    },
+    {
+      "slug": "zone-pietonne",
+      "family": "indication",
+      "fr": "Zone piétonne",
+      "ar": "منطقة الراجلين",
+      "doFr": "Zone réservée aux piétons : je n’y entre pas, sauf véhicule autorisé, et alors au pas.",
+      "doAr": "منطقة مخصصة للراجلين: لا أدخلها إلا بمركبة مرخص لها، وعندئذ بسرعة الخطو."
+    },
+    {
+      "slug": "fin-zone-pietonne",
+      "family": "indication",
+      "fr": "Fin de zone piétonne",
+      "ar": "نهاية منطقة الراجلين",
+      "doFr": "Fin de la zone piétonne : les règles habituelles de circulation reprennent.",
+      "doAr": "نهاية منطقة الراجلين: تعود قواعد المرور العادية."
+    },
+    {
+      "slug": "voie-detresse",
+      "family": "indication",
+      "fr": "Voie de détresse (lit d’arrêt)",
+      "ar": "مسلك الطوارئ للتوقف",
+      "doFr": "Voie à prendre si mes freins lâchent dans la descente ; je ne m’y arrête jamais sans nécessité.",
+      "doAr": "مسلك أسلكه إذا تعطلت المكابح في المنحدر؛ ولا أتوقف فيه أبدا دون ضرورة."
+    },
+    {
+      "slug": "extincteur",
+      "family": "indication",
+      "fr": "Extincteur",
+      "ar": "مطفأة الحريق",
+      "doFr": "Un extincteur est à disposition ici, par exemple dans un tunnel.",
+      "doAr": "مطفأة حريق متوفرة هنا، مثلا داخل نفق."
+    },
+    {
+      "slug": "issue-secours",
+      "family": "indication",
+      "fr": "Issue de secours",
+      "ar": "مخرج الطوارئ",
+      "doFr": "Sortie de secours, à pied, en cas d’incendie ou d’accident dans le tunnel.",
+      "doAr": "مخرج الطوارئ، سيرا على الأقدام، في حالة حريق أو حادث داخل النفق.",
+      "shapeFr": "Panneau vert : une issue ou un équipement de sécurité.",
+      "shapeAr": "لوحة خضراء: مخرج أو تجهيز للسلامة."
+    },
+    {
+      "slug": "ligne-rive",
+      "family": "marquage",
+      "fr": "Ligne de rive",
+      "ar": "خط حافة الطريق",
+      "doFr": "Elle marque le bord de la chaussée : elle m’aide à garder ma place, surtout la nuit.",
+      "doAr": "يحدد حافة الطريق: يساعدني على الحفاظ على مكاني، خاصة في الليل."
+    },
+    {
+      "slug": "cases-stationnement",
+      "family": "marquage",
+      "fr": "Cases de stationnement",
+      "ar": "خانات الوقوف",
+      "doFr": "Je stationne à l’intérieur d’une case, sans déborder sur la voie ni sur la case voisine.",
+      "doAr": "أقف داخل الخانة دون التجاوز على الطريق أو على الخانة المجاورة."
+    },
+    {
+      "slug": "voie-bus-sol",
+      "family": "marquage",
+      "fr": "Voie réservée aux autobus (marquage)",
+      "ar": "رواق الحافلات (علامة أرضية)",
+      "doFr": "Voie réservée aux autobus : je ne roule pas et je ne m’arrête pas dedans.",
+      "doAr": "رواق مخصص للحافلات: لا أسير فيه ولا أتوقف فيه."
+    },
+    {
+      "slug": "panonceau-enlevement",
+      "family": "panonceau",
+      "fr": "Panonceau : enlèvement (fourrière)",
+      "ar": "لوحة: الرفع إلى المحشر",
+      "doFr": "Un véhicule garé ici en infraction est enlevé et mis en fourrière.",
+      "doAr": "المركبة المتوقفة هنا مخالفة ترفع وتوضع في المحشر."
+    },
+    {
+      "slug": "panonceau-handicapes",
+      "family": "panonceau",
+      "fr": "Panonceau : réservé aux personnes handicapées",
+      "ar": "لوحة: مخصص للأشخاص ذوي الإعاقة",
+      "doFr": "La règle du panneau au-dessus ne concerne que les véhicules des personnes handicapées.",
+      "doAr": "قاعدة الإشارة التي فوقها تخص مركبات الأشخاص ذوي الإعاقة فقط."
     }
   ],
   "situations": [

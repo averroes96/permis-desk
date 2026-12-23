@@ -203,6 +203,20 @@ NAMES = {
     "aeroport": "مطار",
     "gare": "محطة القطار",
     "panonceau-deux-sens": "لوحة: على جانبي الإشارة",
+    # Batch 10
+    "engins-agricoles": "خروج الآلات الفلاحية",
+    "gare-routiere": "المحطة البرية",
+    "port": "ميناء",
+    "zone-pietonne": "منطقة الراجلين",
+    "fin-zone-pietonne": "نهاية منطقة الراجلين",
+    "voie-detresse": "مسلك الطوارئ للتوقف",
+    "extincteur": "مطفأة الحريق",
+    "issue-secours": "مخرج الطوارئ",
+    "ligne-rive": "خط حافة الطريق",
+    "cases-stationnement": "خانات الوقوف",
+    "voie-bus-sol": "رواق الحافلات (علامة أرضية)",
+    "panonceau-enlevement": "لوحة: الرفع إلى المحشر",
+    "panonceau-handicapes": "لوحة: مخصص للأشخاص ذوي الإعاقة",
 }
 
 SECTION_NAMES = {
