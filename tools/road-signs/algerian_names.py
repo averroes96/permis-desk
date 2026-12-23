@@ -188,6 +188,21 @@ NAMES = {
     "voie-ouverte": "مسلك مفتوح (سهم أخضر)",
     "agent-bras-leve": "الشرطي: الذراع مرفوعة",
     "agent-bras-tendus": "الشرطي: الذراعان ممدودتان، من الأمام",
+    # Batch 9
+    "pont-mobile": "جسر متحرك",
+    "cassis": "منخفض في الطريق",
+    "cavaliers": "خروج الفرسان",
+    "remorque-interdit": "ممنوع على المركبات التي تجر مقطورة",
+    "stationnement-alterne-1": "الوقوف ممنوع من 1 إلى 15 من الشهر",
+    "stationnement-alterne-2": "الوقوف ممنوع من 16 إلى آخر الشهر",
+    "chemin-cavaliers": "طريق إجباري للفرسان",
+    "fin-chaines-neige": "نهاية إجبارية سلاسل الثلج",
+    "fin-voie-bus": "نهاية الرواق المخصص للحافلات",
+    "reduction-voies": "تقليص عدد المسالك",
+    "affectation-voies": "تخصيص المسالك حسب الاتجاه",
+    "aeroport": "مطار",
+    "gare": "محطة القطار",
+    "panonceau-deux-sens": "لوحة: على جانبي الإشارة",
 }
 
 SECTION_NAMES = {

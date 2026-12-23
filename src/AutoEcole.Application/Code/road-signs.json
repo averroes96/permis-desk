@@ -1,5 +1,5 @@
 {
-  "version": "2027.8",
+  "version": "2027.9",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1368,6 +1368,122 @@
       "ar": "الشرطي: الذراعان ممدودتان، من الأمام",
       "doFr": "Il me fait face ou me tourne le dos : je m’arrête. Ceux qui le voient de profil peuvent passer.",
       "doAr": "إذا كان مقابلا لي أو يعطيني ظهره أتوقف. ومن يراه من الجانب يمكنه المرور."
+    },
+    {
+      "slug": "pont-mobile",
+      "family": "danger",
+      "fr": "Pont mobile",
+      "ar": "جسر متحرك",
+      "doFr": "Un pont qui peut s’ouvrir pour les bateaux : je ralentis et je m’arrête s’il est levé ou si les feux l’indiquent.",
+      "doAr": "جسر يمكن أن يفتح لمرور السفن: أخفف السرعة وأتوقف إذا كان مرفوعا أو إذا أشارت الأضواء بذلك."
+    },
+    {
+      "slug": "cassis",
+      "family": "danger",
+      "fr": "Cassis (creux de la chaussée)",
+      "ar": "منخفض في الطريق",
+      "doFr": "Un creux traverse la chaussée : je ralentis avant pour ne pas perdre le contrôle.",
+      "doAr": "منخفض يقطع الطريق: أخفف السرعة قبله حتى لا أفقد التحكم."
+    },
+    {
+      "slug": "cavaliers",
+      "family": "danger",
+      "fr": "Débouché de cavaliers",
+      "ar": "خروج الفرسان",
+      "doFr": "Des cavaliers peuvent sortir sur la route : je ralentis, je n’utilise pas le klaxon et je les dépasse largement.",
+      "doAr": "قد يخرج فرسان إلى الطريق: أخفف السرعة ولا أستعمل المنبه وأتجاوزهم بمسافة كافية."
+    },
+    {
+      "slug": "remorque-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux véhicules tractant une remorque",
+      "ar": "ممنوع على المركبات التي تجر مقطورة",
+      "doFr": "Un véhicule qui tracte une remorque n’entre pas ; sans remorque, je peux passer.",
+      "doAr": "لا تدخل المركبة التي تجر مقطورة؛ وبدون مقطورة يمكنني المرور."
+    },
+    {
+      "slug": "stationnement-alterne-1",
+      "family": "interdiction",
+      "fr": "Stationnement interdit du 1er au 15 du mois",
+      "ar": "الوقوف ممنوع من 1 إلى 15 من الشهر",
+      "doFr": "Je ne stationne pas de ce côté du 1er au 15 du mois ; du 16 à la fin du mois, c’est permis.",
+      "doAr": "لا أقف في هذا الجانب من 1 إلى 15 من الشهر؛ ومن 16 إلى آخر الشهر يجوز الوقوف."
+    },
+    {
+      "slug": "stationnement-alterne-2",
+      "family": "interdiction",
+      "fr": "Stationnement interdit du 16 à la fin du mois",
+      "ar": "الوقوف ممنوع من 16 إلى آخر الشهر",
+      "doFr": "Je ne stationne pas de ce côté du 16 à la fin du mois ; du 1er au 15, c’est permis.",
+      "doAr": "لا أقف في هذا الجانب من 16 إلى آخر الشهر؛ ومن 1 إلى 15 يجوز الوقوف."
+    },
+    {
+      "slug": "chemin-cavaliers",
+      "family": "obligation",
+      "fr": "Chemin obligatoire pour cavaliers",
+      "ar": "طريق إجباري للفرسان",
+      "doFr": "Chemin réservé aux cavaliers, qui doivent l’emprunter ; je n’y entre pas en voiture.",
+      "doAr": "طريق مخصص للفرسان وعليهم سلوكه؛ لا أدخله بالسيارة."
+    },
+    {
+      "slug": "fin-chaines-neige",
+      "family": "obligation",
+      "fr": "Fin des chaînes à neige obligatoires",
+      "ar": "نهاية إجبارية سلاسل الثلج",
+      "doFr": "Les chaînes à neige ne sont plus obligatoires : je peux les retirer dès que je peux m’arrêter sans danger.",
+      "doAr": "لم تعد سلاسل الثلج إجبارية: يمكنني نزعها عندما أتوقف دون خطر.",
+      "shapeFr": "Disque bleu barré de rouge : la fin d’une obligation.",
+      "shapeAr": "قرص أزرق مشطوب بالأحمر: نهاية إجبار."
+    },
+    {
+      "slug": "fin-voie-bus",
+      "family": "obligation",
+      "fr": "Fin de voie réservée aux autobus",
+      "ar": "نهاية الرواق المخصص للحافلات",
+      "doFr": "La voie réservée aux autobus s’arrête : les autres véhicules peuvent de nouveau y rouler.",
+      "doAr": "ينتهي الرواق المخصص للحافلات: يمكن للمركبات الأخرى السير فيه من جديد.",
+      "shapeFr": "Disque bleu barré de rouge : la fin d’une obligation.",
+      "shapeAr": "قرص أزرق مشطوب بالأحمر: نهاية إجبار."
+    },
+    {
+      "slug": "reduction-voies",
+      "family": "indication",
+      "fr": "Réduction du nombre de voies",
+      "ar": "تقليص عدد المسالك",
+      "doFr": "La voie de droite se termine : je me rabats à temps, en laissant passer ceux qui roulent déjà dans la voie voisine.",
+      "doAr": "ينتهي المسلك الأيمن: أنتقل في الوقت المناسب مع ترك المرور لمن يسير في المسلك المجاور."
+    },
+    {
+      "slug": "affectation-voies",
+      "family": "indication",
+      "fr": "Affectation des voies",
+      "ar": "تخصيص المسالك حسب الاتجاه",
+      "doFr": "Je choisis ma voie à l’avance selon ma direction, et je n’en change plus près du carrefour.",
+      "doAr": "أختار مسلكي مسبقا حسب اتجاهي ولا أغيره قرب التقاطع."
+    },
+    {
+      "slug": "aeroport",
+      "family": "indication",
+      "fr": "Aéroport",
+      "ar": "مطار",
+      "doFr": "Direction de l’aéroport.",
+      "doAr": "اتجاه المطار."
+    },
+    {
+      "slug": "gare",
+      "family": "indication",
+      "fr": "Gare ferroviaire",
+      "ar": "محطة القطار",
+      "doFr": "Direction de la gare ferroviaire.",
+      "doAr": "اتجاه محطة القطار."
+    },
+    {
+      "slug": "panonceau-deux-sens",
+      "family": "panonceau",
+      "fr": "Panonceau : de part et d’autre du panneau",
+      "ar": "لوحة: على جانبي الإشارة",
+      "doFr": "La règle du panneau au-dessus s’applique des deux côtés du panneau, dans le sens des flèches.",
+      "doAr": "قاعدة الإشارة التي فوقها تطبق على جانبي الإشارة في اتجاه السهمين."
     }
   ],
   "situations": [
