@@ -7,7 +7,8 @@ Builds everything the road-sign drawings feed, from the batch files:
 
 Run from anywhere: python3 tools/road-signs/build.py
 Junction situations (situations.py) are drawn the same way but are not signs: they go in the catalogue's "situations"
-list, for the written questions of the Priorities series that point at them.
+list with their junction (arms, signs and lights, road users) and their "who goes first?" question; the app works out
+the right answer from the junction.
 Add a batch: write batchN.py like the others, import it below, put its Arabic names in algerian_names.py and what
 each sign asks of the driver in descriptions.py (and in SHAPES there, what its shape means if its family's does not fit).
 """
@@ -32,12 +33,13 @@ import batch8  # noqa: E402
 import batch9  # noqa: E402
 import batch10  # noqa: E402
 import batch11  # noqa: E402
-from situations import SITUATIONS  # noqa: E402
+import batch12  # noqa: E402
+from situations import SITUATION_DATA, SITUATIONS  # noqa: E402
 from algerian_names import NAMES  # noqa: E402
 from descriptions import DESCRIPTIONS, SHAPES  # noqa: E402
 
-BATCHES = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11]
-CATALOGUE_VERSION = "2027.11"
+BATCHES = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12]
+CATALOGUE_VERSION = "2027.12"
 
 # Where the text sits: a TextBlock's top is its baseline minus the font's ascent (hhea ascender / units per em).
 LATIN_ASCENT = 1766 / 2000   # Overpass
@@ -182,7 +184,7 @@ def main():
         "signs": [dict({"slug": slug, "family": family, "fr": fr, "ar": ar, "doFr": DESCRIPTIONS[slug][0], "doAr": DESCRIPTIONS[slug][1]},
                        **({"shapeFr": SHAPES[slug][0], "shapeAr": SHAPES[slug][1]} if slug in SHAPES else {}))
                   for slug, family, fr, ar, _body in signs],
-        "situations": [{"slug": slug, "fr": fr, "ar": ar} for slug, fr, ar, _body in SITUATIONS],
+        "situations": [situation.entry() for situation in SITUATION_DATA],
     }
     code_dir = os.path.join(ROOT, "src", "AutoEcole.Application", "Code")
     os.makedirs(code_dir, exist_ok=True)

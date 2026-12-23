@@ -440,6 +440,19 @@ DESCRIPTIONS = {
                           "قاعدة الإشارة التي فوقها تخص الحافلات فقط."),
     "agent-vu-dessus": ("Ceux qui voient l’agent de profil passent ; ceux qui l’ont de face ou de dos s’arrêtent.",
                         "من يرى الشرطي من جانبه يمر؛ ومن يراه من أمامه أو من ظهره يتوقف."),
+    # Batch 12
+    "piste-cyclable-conseillee": ("Piste ou bande conseillée aux cyclistes : je n’y roule pas et je ne m’y arrête pas.",
+                                  "مسلك منصوح به للدراجات: لا أسير فيه ولا أتوقف فيه."),
+    "fin-piste-cyclable-conseillee": ("Fin de la piste ou bande conseillée aux cyclistes : ils reviennent sur la chaussée, j’y fais attention.",
+                                      "نهاية المسلك المنصوح به للدراجات: يعود الدراجون إلى الطريق، فأنتبه لهم."),
+    "borne-recharge": ("Une borne de recharge pour véhicules électriques est disponible ici.",
+                       "محطة لشحن المركبات الكهربائية متوفرة هنا."),
+    "passage-cyclistes-sol": ("Des cyclistes peuvent traverser ici : je ralentis et je les laisse passer.",
+                              "قد يعبر الدراجون هنا: أخفف السرعة وأتركهم يمرون."),
+    "feu-tram-arret": ("Ce signal ne s’adresse qu’au tramway : il doit s’arrêter. Moi, je suis mes propres feux.",
+                       "هذه الإشارة تخص الترامواي وحده: عليه التوقف. أما أنا فأتبع أضوائي."),
+    "feu-tram-passage": ("Ce signal ne s’adresse qu’au tramway : il peut passer. Je ne traverse pas ses voies devant lui.",
+                         "هذه الإشارة تخص الترامواي وحده: يمكنه المرور. لا أقطع سكته أمامه."),
 }
 
 

@@ -1,5 +1,5 @@
 {
-  "version": "2027.11",
+  "version": "2027.12",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1690,48 +1690,910 @@
       "ar": "الشرطي بذراعين ممدودتين، من الأعلى",
       "doFr": "Ceux qui voient l’agent de profil passent ; ceux qui l’ont de face ou de dos s’arrêtent.",
       "doAr": "من يرى الشرطي من جانبه يمر؛ ومن يراه من أمامه أو من ظهره يتوقف."
+    },
+    {
+      "slug": "piste-cyclable-conseillee",
+      "family": "indication",
+      "fr": "Piste ou bande cyclable conseillée",
+      "ar": "مسلك منصوح به للدراجات",
+      "doFr": "Piste ou bande conseillée aux cyclistes : je n’y roule pas et je ne m’y arrête pas.",
+      "doAr": "مسلك منصوح به للدراجات: لا أسير فيه ولا أتوقف فيه."
+    },
+    {
+      "slug": "fin-piste-cyclable-conseillee",
+      "family": "indication",
+      "fr": "Fin de piste ou bande cyclable conseillée",
+      "ar": "نهاية المسلك المنصوح به للدراجات",
+      "doFr": "Fin de la piste ou bande conseillée aux cyclistes : ils reviennent sur la chaussée, j’y fais attention.",
+      "doAr": "نهاية المسلك المنصوح به للدراجات: يعود الدراجون إلى الطريق، فأنتبه لهم."
+    },
+    {
+      "slug": "borne-recharge",
+      "family": "indication",
+      "fr": "Borne de recharge électrique",
+      "ar": "محطة شحن المركبات الكهربائية",
+      "doFr": "Une borne de recharge pour véhicules électriques est disponible ici.",
+      "doAr": "محطة لشحن المركبات الكهربائية متوفرة هنا."
+    },
+    {
+      "slug": "passage-cyclistes-sol",
+      "family": "marquage",
+      "fr": "Passage pour cyclistes (marquage)",
+      "ar": "ممر الدراجات (علامة أرضية)",
+      "doFr": "Des cyclistes peuvent traverser ici : je ralentis et je les laisse passer.",
+      "doAr": "قد يعبر الدراجون هنا: أخفف السرعة وأتركهم يمرون."
+    },
+    {
+      "slug": "feu-tram-arret",
+      "family": "signal",
+      "fr": "Signal du tramway : barre horizontale",
+      "ar": "إشارة الترامواي: خط أفقي",
+      "doFr": "Ce signal ne s’adresse qu’au tramway : il doit s’arrêter. Moi, je suis mes propres feux.",
+      "doAr": "هذه الإشارة تخص الترامواي وحده: عليه التوقف. أما أنا فأتبع أضوائي."
+    },
+    {
+      "slug": "feu-tram-passage",
+      "family": "signal",
+      "fr": "Signal du tramway : barre verticale",
+      "ar": "إشارة الترامواي: خط عمودي",
+      "doFr": "Ce signal ne s’adresse qu’au tramway : il peut passer. Je ne traverse pas ses voies devant lui.",
+      "doAr": "هذه الإشارة تخص الترامواي وحده: يمكنه المرور. لا أقطع سكته أمامه."
     }
   ],
   "situations": [
     {
       "slug": "sit-priorite-droite",
       "fr": "Carrefour sans panneau : deux voitures",
-      "ar": "تقاطع بدون إشارة: سيارتان"
+      "ar": "تقاطع بدون إشارة: سيارتان",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {},
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "east",
+          "move": "straight"
+        }
+      ],
+      "order": "B>A",
+      "question": {
+        "id": "q.sit-right",
+        "fr": "Je suis la voiture A. Aucun panneau à ce carrefour. Qui passe en premier ?",
+        "ar": "أنا السيارة A. لا توجد أي إشارة في هذا التقاطع. من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "B, qui arrive à ma droite",
+            "ar": "B، القادمة من يميني",
+            "order": "B>A"
+          },
+          {
+            "fr": "Moi, A, car je vais tout droit",
+            "ar": "أنا A، لأنني أسير مباشرة",
+            "order": "A>B"
+          },
+          {
+            "fr": "Le premier arrivé au carrefour",
+            "ar": "من يصل أولا إلى التقاطع"
+          }
+        ],
+        "whyFr": "Sans panneau ni feu, la priorité est à droite : je laisse passer B, qui vient de ma droite.",
+        "whyAr": "في غياب الإشارات والأضواء، الأولوية لليمين: أترك المرور لـ B القادمة من يميني."
+      }
     },
     {
       "slug": "sit-stop",
       "fr": "Carrefour : STOP pour B",
-      "ar": "تقاطع: إشارة قف لـ B"
+      "ar": "تقاطع: إشارة قف لـ B",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "east": "stop"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "east",
+          "move": "straight"
+        }
+      ],
+      "order": "A>B",
+      "question": {
+        "id": "q.sit-stop",
+        "fr": "Je suis la voiture A. B a un panneau STOP. Qui passe en premier ?",
+        "ar": "أنا السيارة A. لدى B إشارة قف. من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "B, car elle vient de ma droite",
+            "ar": "B، لأنها قادمة من يميني",
+            "order": "B>A"
+          },
+          {
+            "fr": "Moi, A : B doit s’arrêter et me laisser passer",
+            "ar": "أنا A: يجب على B التوقف وترك المرور لي",
+            "order": "A>B"
+          },
+          {
+            "fr": "Celui qui klaxonne le premier",
+            "ar": "من يستعمل المنبه أولا"
+          }
+        ],
+        "whyFr": "Le STOP impose à B de s’arrêter et de céder le passage : il annule la priorité à droite. Je passe, en restant attentif.",
+        "whyAr": "إشارة قف تفرض على B التوقف وترك المرور، فهي تلغي الأولوية لليمين. أمر مع البقاء منتبها."
+      }
     },
     {
       "slug": "sit-cedez-gauche",
       "fr": "Carrefour : « Cédez le passage » pour A, B à sa gauche",
-      "ar": "تقاطع: «ترك الأولوية» لـ A، وB على يساره"
+      "ar": "تقاطع: «ترك الأولوية» لـ A، وB على يساره",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "south": "cedez"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "west",
+          "move": "straight"
+        }
+      ],
+      "order": "B>A",
+      "question": {
+        "id": "q.sit-yield-left",
+        "fr": "Je suis la voiture A, devant un panneau « Cédez le passage ». B arrive à ma gauche. Je dois :",
+        "ar": "أنا السيارة A أمام إشارة «ترك الأولوية». تأتي B من يساري. يجب علي:",
+        "answers": [
+          {
+            "fr": "Passer, car B vient de ma gauche",
+            "ar": "المرور، لأن B قادمة من يساري",
+            "order": "A>B"
+          },
+          {
+            "fr": "Laisser passer B",
+            "ar": "ترك المرور لـ B",
+            "order": "B>A"
+          },
+          {
+            "fr": "M’arrêter même si personne ne vient",
+            "ar": "التوقف حتى لو لم يأت أحد"
+          }
+        ],
+        "whyFr": "Avec « Cédez le passage », je laisse passer les véhicules de la route que je traverse, qu’ils viennent de droite ou de gauche. Je ne m’arrête que si c’est nécessaire.",
+        "whyAr": "مع «ترك الأولوية» أترك المرور لمركبات الطريق الذي أقطعه، سواء جاءت من اليمين أو من اليسار، ولا أتوقف إلا عند الضرورة."
+      }
     },
     {
       "slug": "sit-trois-voitures",
       "fr": "Carrefour sans panneau : trois voitures",
-      "ar": "تقاطع بدون إشارة: ثلاث سيارات"
+      "ar": "تقاطع بدون إشارة: ثلاث سيارات",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {},
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "east",
+          "move": "straight"
+        },
+        {
+          "id": "C",
+          "kind": "car",
+          "from": "north",
+          "move": "straight"
+        }
+      ],
+      "order": "C>B>A",
+      "question": {
+        "id": "q.sit-three-cars",
+        "fr": "Trois voitures, aucun panneau. Dans quel ordre passent-elles ?",
+        "ar": "ثلاث سيارات ولا توجد أي إشارة. بأي ترتيب تمر؟",
+        "answers": [
+          {
+            "fr": "C, puis B, puis A",
+            "ar": "C ثم B ثم A",
+            "order": "C>B>A"
+          },
+          {
+            "fr": "A, puis B, puis C",
+            "ar": "A ثم B ثم C",
+            "order": "A>B>C"
+          },
+          {
+            "fr": "B, puis A, puis C",
+            "ar": "B ثم A ثم C",
+            "order": "B>A>C"
+          }
+        ],
+        "whyFr": "Priorité à droite : C n’a personne à sa droite, elle passe la première. B laisse passer C, puis passe avant A, qui l’a à sa droite.",
+        "whyAr": "الأولوية لليمين: لا أحد على يمين C فتمر أولا. B تترك المرور لـ C ثم تمر قبل A، لأن B على يمين A."
+      }
     },
     {
       "slug": "sit-tourner-gauche",
       "fr": "Carrefour : A tourne à gauche, B arrive en face",
-      "ar": "تقاطع: A تنعطف يسارا وB تأتي من الأمام"
+      "ar": "تقاطع: A تنعطف يسارا وB تأتي من الأمام",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {},
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "left"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "north",
+          "move": "straight"
+        }
+      ],
+      "order": "B>A",
+      "question": {
+        "id": "q.sit-left-turn",
+        "fr": "Je suis la voiture A et je tourne à gauche. B arrive en face et va tout droit. Qui passe en premier ?",
+        "ar": "أنا السيارة A وأنعطف يسارا. تأتي B من الأمام وتسير مباشرة. من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "Moi, A, car j’ai mis mon clignotant",
+            "ar": "أنا A، لأنني شغلت الإشارة الضوئية",
+            "order": "A>B"
+          },
+          {
+            "fr": "B, qui va tout droit",
+            "ar": "B التي تسير مباشرة",
+            "order": "B>A"
+          },
+          {
+            "fr": "Le plus rapide des deux",
+            "ar": "الأسرع بينهما"
+          }
+        ],
+        "whyFr": "Pour tourner à gauche, je coupe la route des véhicules d’en face : je les laisse passer, puis je tourne.",
+        "whyAr": "عند الانعطاف يسارا أقطع طريق المركبات المقابلة: أتركها تمر ثم أنعطف."
+      }
     },
     {
       "slug": "sit-giratoire",
       "fr": "Giratoire : A entre, B circule sur l’anneau",
-      "ar": "ملتقى دوراني: A تدخل وB تسير في الحلقة"
+      "ar": "ملتقى دوراني: A تدخل وB تسير في الحلقة",
+      "junction": "roundabout",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "south": "cedez"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "enter"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "south",
+          "move": "ring"
+        }
+      ],
+      "order": "B>A",
+      "question": {
+        "id": "q.sit-roundabout",
+        "fr": "Je suis la voiture A et j’entre dans le giratoire. B y circule déjà. Qui passe en premier ?",
+        "ar": "أنا السيارة A وأدخل الملتقى الدوراني. B تسير فيه من قبل. من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "Moi, A, car B est à ma gauche",
+            "ar": "أنا A، لأن B على يساري",
+            "order": "A>B"
+          },
+          {
+            "fr": "B, qui est déjà sur l’anneau",
+            "ar": "B الموجودة في الحلقة",
+            "order": "B>A"
+          },
+          {
+            "fr": "Celui qui va le plus loin",
+            "ar": "من يذهب أبعد"
+          }
+        ],
+        "whyFr": "Le panneau « Cédez le passage » à l’entrée donne la priorité à ceux qui tournent déjà dans le giratoire. J’attends que B soit passée.",
+        "whyAr": "إشارة «ترك الأولوية» عند المدخل تعطي الأولوية لمن يدور في الملتقى. أنتظر حتى تمر B."
+      }
     },
     {
       "slug": "sit-urgence",
       "fr": "Carrefour : B est une ambulance en intervention",
-      "ar": "تقاطع: B سيارة إسعاف في مهمة"
+      "ar": "تقاطع: B سيارة إسعاف في مهمة",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {},
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "emergency",
+          "from": "west",
+          "move": "straight"
+        }
+      ],
+      "order": "B>A",
+      "question": {
+        "id": "q.sit-emergency",
+        "fr": "Je suis la voiture A. B est une ambulance, sirène et gyrophare allumés, qui arrive à ma gauche. Je dois :",
+        "ar": "أنا السيارة A. B سيارة إسعاف بصفارتها وأضوائها الدوارة، تأتي من يساري. يجب علي:",
+        "answers": [
+          {
+            "fr": "Passer, car elle vient de ma gauche",
+            "ar": "المرور، لأنها قادمة من يساري",
+            "order": "A>B"
+          },
+          {
+            "fr": "La laisser passer",
+            "ar": "تركها تمر",
+            "order": "B>A"
+          },
+          {
+            "fr": "Accélérer pour dégager le carrefour avant elle",
+            "ar": "زيادة السرعة لإخلاء التقاطع قبلها"
+          }
+        ],
+        "whyFr": "Un véhicule prioritaire en intervention passe avant tout le monde, d’où qu’il vienne. Je le laisse passer sans créer de danger.",
+        "whyAr": "المركبة ذات الأولوية في مهمة تمر قبل الجميع من أي جهة جاءت. أتركها تمر دون إحداث خطر."
+      }
     },
     {
       "slug": "sit-pieton",
       "fr": "Carrefour : A tourne à droite, un piéton traverse",
-      "ar": "تقاطع: A تنعطف يمينا وراجل يعبر"
+      "ar": "تقاطع: A تنعطف يمينا وراجل يعبر",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {},
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "right"
+        },
+        {
+          "id": "P",
+          "kind": "pedestrian",
+          "from": "east",
+          "move": "cross"
+        }
+      ],
+      "order": "P>A",
+      "question": {
+        "id": "q.sit-pedestrian",
+        "fr": "Je suis la voiture A et je tourne à droite. Un piéton traverse la rue où je m’engage. Je dois :",
+        "ar": "أنا السيارة A وأنعطف يمينا. راجل يعبر الشارع الذي أدخله. يجب علي:",
+        "answers": [
+          {
+            "fr": "Passer avant lui, car j’ai mis mon clignotant",
+            "ar": "المرور قبله، لأنني شغلت الإشارة الضوئية",
+            "order": "A>P"
+          },
+          {
+            "fr": "Klaxonner pour qu’il se presse",
+            "ar": "استعمال المنبه ليسرع"
+          },
+          {
+            "fr": "M’arrêter et le laisser traverser",
+            "ar": "التوقف وتركه يعبر",
+            "order": "P>A"
+          }
+        ],
+        "whyFr": "En tournant, je cède le passage au piéton qui traverse la chaussée où je m’engage, a fortiori sur un passage pour piétons.",
+        "whyAr": "عند الانعطاف أترك المرور للراجل الذي يعبر الطريق الذي أدخله، خاصة في ممر الراجلين."
+      }
+    },
+    {
+      "slug": "sit-te-sans-panneau",
+      "fr": "Intersection en T sans panneau",
+      "ar": "تقاطع على شكل T بدون إشارة",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south"
+      ],
+      "controls": {},
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "east",
+          "move": "left"
+        }
+      ],
+      "order": "B>A",
+      "question": {
+        "id": "q.sit-te-sans-panneau",
+        "fr": "Je suis la voiture A et je continue tout droit. B sort de la route de droite. Aucun panneau. Qui passe en premier ?",
+        "ar": "أنا السيارة A وأواصل مباشرة. تخرج B من الطريق الذي على يميني. لا توجد أي إشارة. من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "B, qui vient de ma droite",
+            "ar": "B، القادمة من يميني",
+            "order": "B>A"
+          },
+          {
+            "fr": "Moi, A, car la route continue tout droit",
+            "ar": "أنا A، لأن الطريق يستمر مباشرة",
+            "order": "A>B"
+          },
+          {
+            "fr": "Celui qui roule le plus vite",
+            "ar": "من يسير أسرع"
+          }
+        ],
+        "whyFr": "Sans panneau, la priorité à droite vaut aussi en T : la route qui continue n’est pas prioritaire pour autant.",
+        "whyAr": "في غياب الإشارات تطبق الأولوية لليمين في التقاطع على شكل T أيضا: الطريق المستمر ليس ذا أولوية لهذا السبب."
+      }
+    },
+    {
+      "slug": "sit-route-prioritaire",
+      "fr": "Route prioritaire : « Cédez le passage » pour B",
+      "ar": "طريق ذو أولوية: «ترك الأولوية» لـ B",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "south": "prioritaire",
+        "east": "cedez"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "east",
+          "move": "straight"
+        }
+      ],
+      "order": "A>B",
+      "question": {
+        "id": "q.sit-route-prioritaire",
+        "fr": "Je suis la voiture A, sur une route prioritaire. B arrive à ma droite, devant un « Cédez le passage ». Qui passe en premier ?",
+        "ar": "أنا السيارة A على طريق ذي أولوية. تأتي B من يميني أمام إشارة «ترك الأولوية». من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "B, qui vient de ma droite",
+            "ar": "B، القادمة من يميني",
+            "order": "B>A"
+          },
+          {
+            "fr": "Moi, A, car je suis sur la route prioritaire",
+            "ar": "أنا A، لأنني على الطريق ذي الأولوية",
+            "order": "A>B"
+          },
+          {
+            "fr": "Nous passons en même temps",
+            "ar": "نمر في نفس الوقت",
+            "order": "A+B"
+          }
+        ],
+        "whyFr": "Sur la route prioritaire, la priorité à droite ne joue pas : B me cède le passage. Je reste prêt à freiner s’il ne le fait pas.",
+        "whyAr": "على الطريق ذي الأولوية لا تطبق الأولوية لليمين: تترك لي B المرور. وأبقى مستعدا للفرملة إن لم تفعل."
+      }
+    },
+    {
+      "slug": "sit-feu-vert-gauche",
+      "fr": "Feux verts : A tourne à gauche, B arrive en face",
+      "ar": "أضواء خضراء: A تنعطف يسارا وB تأتي من الأمام",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "south": "feu-vert",
+        "north": "feu-vert"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "left"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "north",
+          "move": "straight"
+        }
+      ],
+      "order": "B>A",
+      "question": {
+        "id": "q.sit-feu-vert-gauche",
+        "fr": "Le feu est vert pour A et pour B. A tourne à gauche, B va tout droit en face. Qui passe en premier ?",
+        "ar": "الضوء أخضر لـ A ولـ B. تنعطف A يسارا وتسير B مباشرة من الأمام. من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "A, puisque son feu est vert",
+            "ar": "A، لأن ضوءها أخضر",
+            "order": "A>B"
+          },
+          {
+            "fr": "B, qui va tout droit",
+            "ar": "B التي تسير مباشرة",
+            "order": "B>A"
+          },
+          {
+            "fr": "Les deux en même temps",
+            "ar": "الاثنتان في نفس الوقت",
+            "order": "A+B"
+          }
+        ],
+        "whyFr": "Même au feu vert, celui qui tourne à gauche laisse passer les véhicules d’en face.",
+        "whyAr": "حتى عند الضوء الأخضر، من ينعطف يسارا يترك المرور للمركبات المقابلة."
+      }
+    },
+    {
+      "slug": "sit-feu-rouge-droite",
+      "fr": "Feux : vert pour A, rouge pour B",
+      "ar": "أضواء: أخضر لـ A وأحمر لـ B",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "south": "feu-vert",
+        "east": "feu-rouge"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "east",
+          "move": "straight"
+        }
+      ],
+      "order": "A>B",
+      "question": {
+        "id": "q.sit-feu-rouge-droite",
+        "fr": "Mon feu est vert. B, à ma droite, a le feu rouge. Qui passe en premier ?",
+        "ar": "ضوئي أخضر. B على يميني وضوءها أحمر. من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "B, car elle vient de ma droite",
+            "ar": "B، لأنها قادمة من يميني",
+            "order": "B>A"
+          },
+          {
+            "fr": "Moi, A : le feu rouge arrête B",
+            "ar": "أنا A: الضوء الأحمر يوقف B",
+            "order": "A>B"
+          },
+          {
+            "fr": "Celui qui est arrivé le premier",
+            "ar": "من وصل أولا"
+          }
+        ],
+        "whyFr": "Les feux passent avant la priorité à droite : B s’arrête au rouge, je passe au vert.",
+        "whyAr": "الأضواء مقدمة على الأولوية لليمين: تتوقف B عند الأحمر وأمر أنا عند الأخضر."
+      }
+    },
+    {
+      "slug": "sit-pieton-gauche",
+      "fr": "Feu vert : A tourne à gauche, un piéton traverse",
+      "ar": "ضوء أخضر: A تنعطف يسارا وراجل يعبر",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "south": "feu-vert"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "left"
+        },
+        {
+          "id": "P",
+          "kind": "pedestrian",
+          "from": "west",
+          "move": "cross"
+        }
+      ],
+      "order": "P>A",
+      "question": {
+        "id": "q.sit-pieton-gauche",
+        "fr": "Mon feu est vert et je tourne à gauche. Un piéton traverse la rue où je vais. Je dois :",
+        "ar": "ضوئي أخضر وأنعطف يسارا. راجل يعبر الشارع الذي أتجه إليه. يجب علي:",
+        "answers": [
+          {
+            "fr": "Passer, puisque mon feu est vert",
+            "ar": "المرور، لأن ضوئي أخضر",
+            "order": "A>P"
+          },
+          {
+            "fr": "Le laisser finir de traverser",
+            "ar": "تركه يكمل العبور",
+            "order": "P>A"
+          },
+          {
+            "fr": "Klaxonner pour qu’il se dépêche",
+            "ar": "استعمال المنبه ليسرع"
+          }
+        ],
+        "whyFr": "Quand mon feu est vert, les piétons de la rue où je tourne peuvent avoir le leur aussi : je les laisse traverser avant de m’engager.",
+        "whyAr": "عندما يكون ضوئي أخضر قد يكون ضوء الراجلين في الشارع الذي أنعطف إليه أخضر أيضا: أتركهم يعبرون قبل أن أدخل."
+      }
+    },
+    {
+      "slug": "sit-droite-gauche",
+      "fr": "A tourne à droite, B tourne à gauche vers la même rue",
+      "ar": "A تنعطف يمينا وB تنعطف يسارا إلى نفس الشارع",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {},
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "right"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "north",
+          "move": "left"
+        }
+      ],
+      "order": "A>B",
+      "question": {
+        "id": "q.sit-droite-gauche",
+        "fr": "Je tourne à droite. B, en face, tourne à gauche dans la même rue. Qui passe en premier ?",
+        "ar": "أنعطف يمينا. B من الأمام تنعطف يسارا إلى نفس الشارع. من يمر أولا؟",
+        "answers": [
+          {
+            "fr": "Moi, A, qui tourne à droite",
+            "ar": "أنا A التي تنعطف يمينا",
+            "order": "A>B"
+          },
+          {
+            "fr": "B, qui était là avant moi",
+            "ar": "B التي وصلت قبلي",
+            "order": "B>A"
+          },
+          {
+            "fr": "Les deux en même temps",
+            "ar": "الاثنتان في نفس الوقت",
+            "order": "A+B"
+          }
+        ],
+        "whyFr": "Celui qui tourne à gauche laisse passer les véhicules d’en face, même ceux qui tournent à droite.",
+        "whyAr": "من ينعطف يسارا يترك المرور للمركبات المقابلة، حتى تلك التي تنعطف يمينا."
+      }
+    },
+    {
+      "slug": "sit-stop-deux",
+      "fr": "STOP pour A, une voiture de chaque côté",
+      "ar": "قف لـ A وسيارة من كل جهة",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "south": "stop"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "car",
+          "from": "west",
+          "move": "straight"
+        },
+        {
+          "id": "C",
+          "kind": "car",
+          "from": "east",
+          "move": "straight"
+        }
+      ],
+      "order": "B+C>A",
+      "question": {
+        "id": "q.sit-stop-deux",
+        "fr": "Je suis A, au STOP. B arrive de gauche, C de droite, toutes deux tout droit. Dans quel ordre passe-t-on ?",
+        "ar": "أنا A عند إشارة قف. تأتي B من اليسار وC من اليمين، وكلتاهما تسير مباشرة. بأي ترتيب نمر؟",
+        "answers": [
+          {
+            "fr": "B et C ensemble, puis moi",
+            "ar": "B وC معا ثم أنا",
+            "order": "B+C>A"
+          },
+          {
+            "fr": "C, puis moi, puis B",
+            "ar": "C ثم أنا ثم B",
+            "order": "C>A>B"
+          },
+          {
+            "fr": "Moi, puis B et C",
+            "ar": "أنا ثم B وC",
+            "order": "A>B+C"
+          }
+        ],
+        "whyFr": "Au STOP, je laisse passer tous ceux de la route que je coupe, de droite comme de gauche. B et C ne se gênent pas.",
+        "whyAr": "عند إشارة قف أترك المرور لكل من على الطريق الذي أقطعه، من اليمين ومن اليسار. وB وC لا تعيق إحداهما الأخرى."
+      }
+    },
+    {
+      "slug": "sit-urgence-feu-rouge",
+      "fr": "Ambulance au feu rouge",
+      "ar": "سيارة إسعاف عند الضوء الأحمر",
+      "junction": "crossroads",
+      "arms": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "controls": {
+        "south": "feu-vert",
+        "east": "feu-rouge"
+      },
+      "users": [
+        {
+          "id": "A",
+          "kind": "car",
+          "from": "south",
+          "move": "straight"
+        },
+        {
+          "id": "B",
+          "kind": "emergency",
+          "from": "east",
+          "move": "straight"
+        }
+      ],
+      "order": "B>A",
+      "question": {
+        "id": "q.sit-urgence-feu-rouge",
+        "fr": "Mon feu est vert. B, une ambulance en intervention, arrive à droite, à son feu rouge. Je dois :",
+        "ar": "ضوئي أخضر. B سيارة إسعاف في مهمة تأتي من اليمين وضوءها أحمر. يجب علي:",
+        "answers": [
+          {
+            "fr": "Passer, puisque mon feu est vert",
+            "ar": "المرور، لأن ضوئي أخضر",
+            "order": "A>B"
+          },
+          {
+            "fr": "La laisser passer",
+            "ar": "تركها تمر",
+            "order": "B>A"
+          },
+          {
+            "fr": "Klaxonner pour la prévenir",
+            "ar": "استعمال المنبه لتنبيهها"
+          }
+        ],
+        "whyFr": "Un véhicule prioritaire en intervention peut franchir un feu rouge : même au vert, je le laisse passer.",
+        "whyAr": "يمكن للمركبة ذات الأولوية في مهمة تجاوز الضوء الأحمر: حتى عند الأخضر أتركها تمر."
+      }
     }
   ]
 }

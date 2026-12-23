@@ -94,16 +94,20 @@ namespace AutoEcole.Application
     }
 
     /// <summary>
-    /// A road situation drawn from above (who goes first at this junction?), shown by written questions. It is drawn like
-    /// the signs (tools/road-signs/situations.py) but is not a sign: the sign catalogue does not list it.
+    /// A road situation drawn from above (who goes first at this junction?). It is drawn like the signs
+    /// (tools/road-signs/situations.py) but is not a sign: the sign catalogue does not list it. Its junction says who
+    /// is where and does what, so <see cref="JunctionRules"/> can work out the order; its author's order is kept too, and
+    /// the tests check that both agree.
     /// </summary>
     public sealed class CodeSituation
     {
-        public CodeSituation(string slug, string french, string arabic)
+        public CodeSituation(string slug, string french, string arabic, Junction? junction = null, string order = "")
         {
             Slug = slug;
             French = french;
             Arabic = arabic;
+            Junction = junction;
+            Order = order;
         }
 
         public string Slug { get; }
@@ -111,6 +115,11 @@ namespace AutoEcole.Application
         public string French { get; }
 
         public string Arabic { get; }
+
+        public Junction? Junction { get; }
+
+        /// <summary>The passing order the author gives, as <see cref="JunctionRules.Format"/> writes it ("C&gt;B&gt;A").</summary>
+        public string Order { get; }
     }
 
     /// <summary>A road sign of the catalogue (tools/road-signs builds it with the drawings).</summary>
@@ -225,15 +234,87 @@ namespace AutoEcole.Application
                 question.Id, question.Theme, question.Sign ?? "", question.Fr, question.Ar,
                 question.Answers.Select(answer => new CodeAnswer(answer.Fr, answer.Ar)).ToList(),
                 question.Correct, question.WhyFr ?? "", question.WhyAr ?? "")));
+            var situations = catalogue.Situations.Select(ReadSituation).ToList();
+            questions.AddRange(catalogue.Situations.Where(entry => entry.Question != null)
+                .Select(entry => SituationQuestion(entry, situations.Single(situation => situation.Slug == entry.Slug))));
             var ids = questions.GroupBy(question => question.Id).Where(group => group.Count() > 1).Select(group => group.Key).ToList();
             if (ids.Count > 0)
             {
                 throw new InvalidOperationException("The same question id twice: " + string.Join(", ", ids));
             }
 
-            var situations = catalogue.Situations.Select(situation => new CodeSituation(situation.Slug, situation.Fr, situation.Ar)).ToList();
             return new CodeBank(catalogue.Version, signs, questions, situations);
         }
+
+        private static CodeSituation ReadSituation(SituationEntry entry)
+        {
+            if (entry.Users.Count == 0)
+            {
+                return new CodeSituation(entry.Slug, entry.Fr, entry.Ar);
+            }
+
+            var arms = entry.Arms.Count == 0 ? new[] { Arm.North, Arm.East, Arm.South, Arm.West } : entry.Arms.Select(ParseArm).ToArray();
+            var controls = entry.Controls.ToDictionary(pair => ParseArm(pair.Key), pair => ParseControl(pair.Value));
+            var users = entry.Users.Select(user => new RoadUser(user.Id, ParseKind(user.Kind), ParseArm(user.From), ParseManoeuvre(user.Move))).ToList();
+            return new CodeSituation(entry.Slug, entry.Fr, entry.Ar, new Junction(entry.Junction == "roundabout", arms, controls, users), entry.Order ?? "");
+        }
+
+        /// <summary>
+        /// A situation's "who goes first?": the right answer is the one whose order is the order the rules give, so a
+        /// question can never mark a wrong order as right. Exactly one answer must match, or the bank does not load.
+        /// </summary>
+        private static CodeQuestion SituationQuestion(SituationEntry entry, CodeSituation situation)
+        {
+            var question = entry.Question!;
+            var order = situation.Junction == null ? "" : JunctionRules.Format(JunctionRules.PassingOrder(situation.Junction));
+            var matching = question.Answers.Select((answer, index) => (answer, index)).Where(pair => pair.answer.Order == order).ToList();
+            if (order.Length == 0 || matching.Count != 1)
+            {
+                throw new InvalidOperationException($"Situation {entry.Slug}: the rules give \"{order}\", which {matching.Count} answers give.");
+            }
+
+            return new CodeQuestion(question.Id, CodeThemes.Priorities, entry.Slug, question.Fr, question.Ar,
+                question.Answers.Select(answer => new CodeAnswer(answer.Fr, answer.Ar)).ToList(), matching[0].index,
+                question.WhyFr ?? "", question.WhyAr ?? "");
+        }
+
+        private static Arm ParseArm(string name) => name switch
+        {
+            "north" => Arm.North,
+            "east" => Arm.East,
+            "south" => Arm.South,
+            "west" => Arm.West,
+            _ => throw new InvalidOperationException("Unknown arm: " + name),
+        };
+
+        private static ArmControl ParseControl(string name) => name switch
+        {
+            "stop" => ArmControl.Stop,
+            "cedez" => ArmControl.GiveWay,
+            "prioritaire" => ArmControl.Priority,
+            "feu-vert" => ArmControl.GreenLight,
+            "feu-rouge" => ArmControl.RedLight,
+            _ => throw new InvalidOperationException("Unknown control: " + name),
+        };
+
+        private static RoadUserKind ParseKind(string name) => name switch
+        {
+            "car" => RoadUserKind.Car,
+            "emergency" => RoadUserKind.Emergency,
+            "pedestrian" => RoadUserKind.Pedestrian,
+            _ => throw new InvalidOperationException("Unknown road user: " + name),
+        };
+
+        private static Manoeuvre ParseManoeuvre(string name) => name switch
+        {
+            "straight" => Manoeuvre.Straight,
+            "left" => Manoeuvre.Left,
+            "right" => Manoeuvre.Right,
+            "cross" => Manoeuvre.Cross,
+            "enter" => Manoeuvre.Enter,
+            "ring" => Manoeuvre.Ring,
+            _ => throw new InvalidOperationException("Unknown manoeuvre: " + name),
+        };
 
         /// <summary>
         /// "What does this sign mean?": the sign's name and two names of the same family, in an order fixed by the slug so the
@@ -301,6 +382,55 @@ namespace AutoEcole.Application
             public string Fr { get; set; } = "";
 
             public string Ar { get; set; } = "";
+
+            /// <summary>crossroads (also a T-junction, with three arms) or roundabout.</summary>
+            public string Junction { get; set; } = "crossroads";
+
+            public List<string> Arms { get; set; } = new List<string>();
+
+            public Dictionary<string, string> Controls { get; set; } = new Dictionary<string, string>();
+
+            public List<UserEntry> Users { get; set; } = new List<UserEntry>();
+
+            public string? Order { get; set; }
+
+            public SituationQuestionEntry? Question { get; set; }
+        }
+
+        private sealed class UserEntry
+        {
+            public string Id { get; set; } = "";
+
+            public string Kind { get; set; } = "car";
+
+            public string From { get; set; } = "";
+
+            public string Move { get; set; } = "";
+        }
+
+        private sealed class SituationQuestionEntry
+        {
+            public string Id { get; set; } = "";
+
+            public string Fr { get; set; } = "";
+
+            public string Ar { get; set; } = "";
+
+            public List<OrderedAnswer> Answers { get; set; } = new List<OrderedAnswer>();
+
+            public string? WhyFr { get; set; }
+
+            public string? WhyAr { get; set; }
+        }
+
+        /// <summary>An answer of a situation's question, with the passing order it stands for (none for a wrong idea such as "the first to honk").</summary>
+        private sealed class OrderedAnswer
+        {
+            public string Fr { get; set; } = "";
+
+            public string Ar { get; set; } = "";
+
+            public string? Order { get; set; }
         }
 
         private sealed class SignEntry
