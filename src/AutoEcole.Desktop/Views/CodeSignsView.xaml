@@ -25,6 +25,12 @@
             <DataTemplate x:Key="Shape.plate">
                 <Border Width="22" Height="12" CornerRadius="2" Background="White" BorderBrush="#111827" BorderThickness="2" />
             </DataTemplate>
+            <DataTemplate x:Key="Shape.road">
+                <Grid Width="17" Height="17">
+                    <Border CornerRadius="3" Background="#3F4652" />
+                    <Path Data="M8.5,2 V6 M8.5,8 V11 M8.5,13 V16" Stroke="White" StrokeThickness="2" />
+                </Grid>
+            </DataTemplate>
 
             <Style x:Key="Chip" TargetType="Button">
                 <Setter Property="Background" Value="White" />
@@ -72,6 +78,9 @@
                     </DataTrigger>
                     <DataTrigger Binding="{Binding Shape}" Value="plate">
                         <Setter Property="ContentTemplate" Value="{StaticResource Shape.plate}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Shape}" Value="road">
+                        <Setter Property="ContentTemplate" Value="{StaticResource Shape.road}" />
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -211,7 +220,7 @@
                                             <DataTrigger Binding="{Binding IsRedFamily}" Value="True">
                                                 <Setter Property="BorderBrush" Value="{StaticResource Code.Red}" />
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding IsPlateFamily}" Value="True">
+                                            <DataTrigger Binding="{Binding IsInkFamily}" Value="True">
                                                 <Setter Property="BorderBrush" Value="{StaticResource Code.Ink}" />
                                             </DataTrigger>
                                         </Style.Triggers>
@@ -225,7 +234,7 @@
                                                 <DataTrigger Binding="{Binding IsRedFamily}" Value="True">
                                                     <Setter Property="Foreground" Value="{StaticResource Code.Red}" />
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding IsPlateFamily}" Value="True">
+                                                <DataTrigger Binding="{Binding IsInkFamily}" Value="True">
                                                     <Setter Property="Foreground" Value="{StaticResource Code.Ink}" />
                                                 </DataTrigger>
                                             </Style.Triggers>

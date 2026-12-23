@@ -104,6 +104,17 @@ public class CodeLearningTests
     }
 
     [Fact]
+    public void A_sign_question_names_a_sign_a_sub_plate_or_a_road_marking()
+    {
+        var bank = CodeBank.Load();
+
+        Assert.Equal("Que signifie ce panneau ?", bank.Questions.Single(item => item.Id == "sign.stop").French);
+        Assert.Equal("Que signifie ce panonceau ?", bank.Questions.Single(item => item.Id == "sign.distance-150").French);
+        Assert.Equal("Que signifie ce marquage au sol ?", bank.Questions.Single(item => item.Id == "sign.ligne-continue").French);
+        Assert.Equal("ماذا تعني هذه العلامة الأرضية؟", bank.Questions.Single(item => item.Id == "sign.ligne-continue").Arabic);
+    }
+
+    [Fact]
     public void Every_family_of_the_catalogue_has_its_labels()
     {
         var families = CodeBank.Load().Signs.Select(sign => sign.Family).Distinct().ToList();

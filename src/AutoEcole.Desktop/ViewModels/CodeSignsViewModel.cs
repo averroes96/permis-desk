@@ -20,7 +20,7 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The families in the order of the chips, with the shape their chip shows.</summary>
         private static readonly (string Family, string Shape)[] Families =
         {
-            ("danger", "triangle"), ("priorite", "triangle"), ("interdiction", "ring"), ("obligation", "disc"), ("indication", "square"), ("panonceau", "plate")
+            ("danger", "triangle"), ("priorite", "triangle"), ("interdiction", "ring"), ("obligation", "disc"), ("indication", "square"), ("panonceau", "plate"), ("marquage", "road")
         };
 
         private readonly CodeBank _bank;
@@ -139,16 +139,29 @@ namespace AutoEcole.Desktop.ViewModels
         /// <summary>The family plate: "DANGER · إشارات الخطر".</summary>
         public string FamilyText => _selected == null ? "" : L["code.family." + _selected.Sign.Family];
 
-        /// <summary>Red plate for danger, priority and bans; blue for obligations and information; black for sub-plates.</summary>
-        public bool IsRedFamily => _selected != null && _selected.Sign.Family != "obligation" && _selected.Sign.Family != "indication" && !IsPlateFamily;
+        /// <summary>Red plate for danger, priority and bans; blue for obligations and information; black for sub-plates and road markings.</summary>
+        public bool IsRedFamily => _selected != null && _selected.Sign.Family != "obligation" && _selected.Sign.Family != "indication" && !IsInkFamily;
 
-        public bool IsPlateFamily => _selected?.Sign.Family == "panonceau";
+        public bool IsInkFamily => _selected?.Sign.Family == "panonceau" || _selected?.Sign.Family == "marquage";
 
         public string QuestionsTitle => L.Format("code.signs.questions", Questions.Count + (HasSelection ? 1 : 0));
 
-        /// <summary>Where its "what does this sign mean?" question is asked: the Signs or the Priorities series.</summary>
-        public string OwnQuestionText => _selected == null ? "" : L.Format("code.signs.ownQuestion",
-            L["code.theme." + (_selected.Sign.Family == "priorite" ? CodeThemes.Priorities : CodeThemes.Signs)]);
+        /// <summary>Its own question ("what does this sign / sub-plate / marking mean?") and where it is asked: the Signs or the Priorities series.</summary>
+        public string OwnQuestionText
+        {
+            get
+            {
+                if (_selected == null)
+                {
+                    return "";
+                }
+
+                var own = _bank.Questions.FirstOrDefault(question => question.Id == "sign." + _selected.Slug);
+                var asked = own == null ? "" : L.Language == "ar" ? own.Arabic : own.French;
+                return L.Format("code.signs.ownQuestion", asked,
+                    L["code.theme." + (_selected.Sign.Family == "priorite" ? CodeThemes.Priorities : CodeThemes.Signs)]);
+            }
+        }
 
         public string Position
         {
@@ -249,7 +262,7 @@ namespace AutoEcole.Desktop.ViewModels
             OnPropertyChanged(nameof(ShapeArabic));
             OnPropertyChanged(nameof(FamilyText));
             OnPropertyChanged(nameof(IsRedFamily));
-            OnPropertyChanged(nameof(IsPlateFamily));
+            OnPropertyChanged(nameof(IsInkFamily));
             OnPropertyChanged(nameof(QuestionsTitle));
             OnPropertyChanged(nameof(OwnQuestionText));
             OnPropertyChanged(nameof(Position));

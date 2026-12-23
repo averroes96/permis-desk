@@ -1,5 +1,5 @@
 {
-  "version": "2027.5",
+  "version": "2027.6",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1184,6 +1184,94 @@
       "ar": "لوحة: مسار الطريق ذي الأولوية",
       "doFr": "Le trait épais montre où va la route prioritaire au carrefour : ici, elle tourne à gauche. Les routes en trait fin cèdent le passage.",
       "doAr": "الخط السميك يبين مسار الطريق ذي الأولوية في التقاطع: هنا ينعطف إلى اليسار. الطرق ذات الخط الرقيق تترك الأولوية."
+    },
+    {
+      "slug": "ligne-continue",
+      "family": "marquage",
+      "fr": "Ligne continue",
+      "ar": "خط متصل",
+      "doFr": "Je ne la franchis pas et je ne roule pas dessus, même pour dépasser.",
+      "doAr": "لا أعبره ولا أسير فوقه، حتى من أجل التجاوز."
+    },
+    {
+      "slug": "ligne-discontinue",
+      "family": "marquage",
+      "fr": "Ligne discontinue",
+      "ar": "خط متقطع",
+      "doFr": "Je peux la franchir pour dépasser ou pour tourner, quand la voie est libre.",
+      "doAr": "يمكنني عبوره للتجاوز أو للانعطاف، عندما يكون الطريق خاليا."
+    },
+    {
+      "slug": "ligne-mixte-franchissable",
+      "family": "marquage",
+      "fr": "Ligne mixte, discontinue de mon côté",
+      "ar": "خط مختلط، متقطع من جهتي",
+      "doFr": "Le trait discontinu est de mon côté : je peux franchir la ligne pour dépasser, puis revenir à droite.",
+      "doAr": "الخط المتقطع من جهتي: يمكنني عبور الخط للتجاوز، ثم الرجوع إلى اليمين."
+    },
+    {
+      "slug": "ligne-mixte-infranchissable",
+      "family": "marquage",
+      "fr": "Ligne mixte, continue de mon côté",
+      "ar": "خط مختلط، متصل من جهتي",
+      "doFr": "Le trait continu est de mon côté : je ne franchis pas la ligne.",
+      "doAr": "الخط المتصل من جهتي: لا أعبر الخط."
+    },
+    {
+      "slug": "ligne-annonce",
+      "family": "marquage",
+      "fr": "Ligne d’annonce (traits longs)",
+      "ar": "خط التنبيه (خطوط طويلة)",
+      "doFr": "Traits longs et rapprochés : une ligne continue approche, je ne commence pas de dépassement.",
+      "doAr": "خطوط طويلة ومتقاربة: خط متصل يقترب، لا أبدأ في التجاوز."
+    },
+    {
+      "slug": "fleche-rabattement",
+      "family": "marquage",
+      "fr": "Flèche de rabattement",
+      "ar": "سهم الرجوع إلى اليمين",
+      "doFr": "Une ligne continue approche : je termine mon dépassement et je me rabats à droite.",
+      "doAr": "خط متصل يقترب: أنهي التجاوز وأرجع إلى اليمين."
+    },
+    {
+      "slug": "ligne-stop",
+      "family": "marquage",
+      "fr": "Ligne d’arrêt (STOP)",
+      "ar": "خط التوقف (قف)",
+      "doFr": "Je m’arrête complètement avant la ligne, puis je cède le passage avant de repartir.",
+      "doAr": "أتوقف تماما قبل الخط، ثم أترك الأولوية قبل الانطلاق."
+    },
+    {
+      "slug": "ligne-cedez",
+      "family": "marquage",
+      "fr": "Ligne « cédez le passage »",
+      "ar": "خط ترك الأولوية",
+      "doFr": "Je ralentis et je cède le passage ; je m’arrête à la ligne si un véhicule arrive.",
+      "doAr": "أخفف السرعة وأترك الأولوية؛ وأتوقف عند الخط إذا قدمت مركبة."
+    },
+    {
+      "slug": "passage-pietons-sol",
+      "family": "marquage",
+      "fr": "Passage pour piétons (marquage)",
+      "ar": "ممر الراجلين (علامة أرضية)",
+      "doFr": "Je laisse passer les piétons qui traversent ou s’apprêtent à traverser, et je ne m’arrête jamais dessus.",
+      "doAr": "أترك الراجلين الذين يعبرون أو يستعدون للعبور يمرون، ولا أتوقف فوقه أبدا."
+    },
+    {
+      "slug": "zone-hachures",
+      "family": "marquage",
+      "fr": "Zone hachurée (zébras)",
+      "ar": "منطقة مخططة",
+      "doFr": "Zone neutralisée : je n’y roule pas et je ne m’y arrête pas.",
+      "doAr": "منطقة محايدة: لا أسير فيها ولا أتوقف فيها."
+    },
+    {
+      "slug": "fleches-selection",
+      "family": "marquage",
+      "fr": "Flèches de sélection",
+      "ar": "أسهم اختيار الاتجاه",
+      "doFr": "Avant le carrefour, je me place dans la voie dont la flèche indique ma direction.",
+      "doAr": "قبل التقاطع، أتموضع في المسلك الذي يشير سهمه إلى اتجاهي."
     }
   ]
 }
