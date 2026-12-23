@@ -78,6 +78,32 @@ public class CodeLearningTests
     }
 
     [Fact]
+    public void A_sign_with_its_own_shape_text_uses_it_in_place_of_its_family_text()
+    {
+        var bank = CodeBank.Read(
+            """{"version":"t","signs":[{"slug":"a","family":"interdiction","fr":"A","ar":"أ"},{"slug":"b","family":"interdiction","fr":"B","ar":"ب","shapeFr":"Disque barré","shapeAr":"قرص مشطوب"}]}""",
+            """{"questions":[]}""");
+
+        Assert.NotEqual("Disque barré", bank.Signs[0].ShapeFrench);
+        Assert.Equal("Disque barré", bank.Signs[1].ShapeFrench);
+        Assert.Equal("قرص مشطوب", bank.Signs[1].ShapeArabic);
+    }
+
+    [Fact]
+    public void End_of_signs_and_level_crossing_crosses_do_not_borrow_their_family_shape()
+    {
+        var bank = CodeBank.Load();
+        foreach (var slug in new[] { "fin-interdictions", "fin-limitation", "fin-vitesse-minimale", "croix-saint-andre" })
+        {
+            var sign = bank.Signs.Single(item => item.Slug == slug);
+            var family = bank.Signs.First(item => item.Family == sign.Family && !item.Slug.StartsWith("fin-", StringComparison.Ordinal)
+                                                   && !item.Slug.StartsWith("croix-", StringComparison.Ordinal));
+            Assert.NotEqual(family.ShapeFrench, sign.ShapeFrench);
+            Assert.NotEqual(family.ShapeArabic, sign.ShapeArabic);
+        }
+    }
+
+    [Fact]
     public void Every_family_of_the_catalogue_has_its_labels()
     {
         var families = CodeBank.Load().Signs.Select(sign => sign.Family).Distinct().ToList();

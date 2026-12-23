@@ -1,5 +1,5 @@
 {
-  "version": "2027.3",
+  "version": "2027.4",
   "signs": [
     {
       "slug": "virage-droite",
@@ -207,7 +207,9 @@
       "fr": "Fin de toutes les interdictions",
       "ar": "نهاية كل الممنوعات",
       "doFr": "Fin des interdictions signalées avant par des panneaux (vitesse, dépassement…) : les règles générales s’appliquent de nouveau.",
-      "doAr": "نهاية الممنوعات المشار إليها سابقا بالإشارات (السرعة، التجاوز…): تعود القواعد العامة."
+      "doAr": "نهاية الممنوعات المشار إليها سابقا بالإشارات (السرعة، التجاوز…): تعود القواعد العامة.",
+      "shapeFr": "Disque blanc barré de noir : la fin d’une interdiction.",
+      "shapeAr": "قرص أبيض مشطوب بالأسود: نهاية منع."
     },
     {
       "slug": "obligation-droite",
@@ -423,7 +425,9 @@
       "fr": "Fin de limitation de vitesse",
       "ar": "نهاية تحديد السرعة",
       "doFr": "La limitation de vitesse signalée avant prend fin : la vitesse maximale de la route s’applique de nouveau.",
-      "doAr": "ينتهي تحديد السرعة المشار إليه سابقا: تعود السرعة القصوى العادية للطريق."
+      "doAr": "ينتهي تحديد السرعة المشار إليه سابقا: تعود السرعة القصوى العادية للطريق.",
+      "shapeFr": "Disque blanc barré de noir : la fin d’une interdiction.",
+      "shapeAr": "قرص أبيض مشطوب بالأسود: نهاية منع."
     },
     {
       "slug": "poids-lourds-interdit",
@@ -591,7 +595,9 @@
       "fr": "Fin d’interdiction de dépasser",
       "ar": "نهاية منع التجاوز",
       "doFr": "Je peux de nouveau dépasser, en respectant les règles du dépassement.",
-      "doAr": "يمكنني التجاوز من جديد مع احترام قواعد التجاوز."
+      "doAr": "يمكنني التجاوز من جديد مع احترام قواعد التجاوز.",
+      "shapeFr": "Disque blanc barré de noir : la fin d’une interdiction.",
+      "shapeAr": "قرص أبيض مشطوب بالأسود: نهاية منع."
     },
     {
       "slug": "depassement-interdit-poids-lourds",
@@ -663,7 +669,9 @@
       "fr": "Fin de vitesse minimale obligatoire",
       "ar": "نهاية السرعة الدنيا الإجبارية",
       "doFr": "La vitesse minimale de 30 km/h ne s’impose plus.",
-      "doAr": "لم تعد السرعة الدنيا 30 كلم/سا إجبارية."
+      "doAr": "لم تعد السرعة الدنيا 30 كلم/سا إجبارية.",
+      "shapeFr": "Disque bleu barré de rouge : la fin d’une obligation.",
+      "shapeAr": "قرص أزرق مشطوب بالأحمر: نهاية إجبار."
     },
     {
       "slug": "secours",
@@ -767,7 +775,9 @@
       "fr": "Passage à niveau à une voie ferrée",
       "ar": "ممر مستو بسكة حديدية واحدة",
       "doFr": "Juste avant un passage à niveau sans barrières, à une voie ferrée : je m’arrête si un train approche et je le laisse passer.",
-      "doAr": "مباشرة قبل ممر مستو بدون حواجز بسكة واحدة: أتوقف إذا اقترب قطار وأتركه يمر."
+      "doAr": "مباشرة قبل ممر مستو بدون حواجز بسكة واحدة: أتوقف إذا اقترب قطار وأتركه يمر.",
+      "shapeFr": "Croix rouge et blanche : un passage à niveau sans barrières, juste après.",
+      "shapeAr": "صليب أحمر وأبيض: ممر مستو بدون حواجز مباشرة بعده."
     },
     {
       "slug": "croix-saint-andre-double",
@@ -775,7 +785,9 @@
       "fr": "Passage à niveau à plusieurs voies ferrées",
       "ar": "ممر مستو بعدة سكك حديدية",
       "doFr": "Passage à niveau sans barrières à plusieurs voies : après un train, un autre peut venir sur l’autre voie ; je regarde encore avant de traverser.",
-      "doAr": "ممر مستو بدون حواجز بعدة سكك: بعد مرور قطار قد يأتي قطار آخر على السكة الأخرى؛ أنظر مجددا قبل العبور."
+      "doAr": "ممر مستو بدون حواجز بعدة سكك: بعد مرور قطار قد يأتي قطار آخر على السكة الأخرى؛ أنظر مجددا قبل العبور.",
+      "shapeFr": "Croix rouge et blanche : un passage à niveau sans barrières, juste après.",
+      "shapeAr": "صليب أحمر وأبيض: ممر مستو بدون حواجز مباشرة بعده."
     },
     {
       "slug": "vitesse-50",
@@ -871,7 +883,9 @@
       "fr": "Fin de piste cyclable obligatoire",
       "ar": "نهاية الطريق الإجباري للدراجات",
       "doFr": "La piste cyclable obligatoire prend fin : les cyclistes rejoignent la chaussée, je fais attention à eux.",
-      "doAr": "ينتهي الطريق الإجباري للدراجات: يعود الدراجون إلى الطريق، فأنتبه لهم."
+      "doAr": "ينتهي الطريق الإجباري للدراجات: يعود الدراجون إلى الطريق، فأنتبه لهم.",
+      "shapeFr": "Disque bleu barré de rouge : la fin d’une obligation.",
+      "shapeAr": "قرص أزرق مشطوب بالأحمر: نهاية إجبار."
     },
     {
       "slug": "contournement-deux-cotes",
@@ -936,6 +950,168 @@
       "ar": "دورات المياه",
       "doFr": "Toilettes à proximité.",
       "doAr": "دورات مياه بالقرب."
+    },
+    {
+      "slug": "balise-pn-3",
+      "family": "danger",
+      "fr": "Balise avant un passage à niveau : trois bandes",
+      "ar": "علامة اقتراب من ممر مستو: ثلاثة خطوط",
+      "doFr": "Premier des trois repères avant un passage à niveau : je commence à ralentir.",
+      "doAr": "أول العلامات الثلاث قبل ممر مستو: أبدأ في تخفيف السرعة.",
+      "shapeFr": "Balise blanche à bandes rouges : elle compte la distance jusqu’au passage à niveau.",
+      "shapeAr": "علامة بيضاء بخطوط حمراء: تحسب المسافة المتبقية إلى الممر المستوي."
+    },
+    {
+      "slug": "balise-pn-2",
+      "family": "danger",
+      "fr": "Balise avant un passage à niveau : deux bandes",
+      "ar": "علامة اقتراب من ممر مستو: خطان",
+      "doFr": "Deuxième repère : le passage à niveau se rapproche, je ralentis encore.",
+      "doAr": "العلامة الثانية: الممر المستوي يقترب، أواصل تخفيف السرعة.",
+      "shapeFr": "Balise blanche à bandes rouges : elle compte la distance jusqu’au passage à niveau.",
+      "shapeAr": "علامة بيضاء بخطوط حمراء: تحسب المسافة المتبقية إلى الممر المستوي."
+    },
+    {
+      "slug": "balise-pn-1",
+      "family": "danger",
+      "fr": "Balise avant un passage à niveau : une bande",
+      "ar": "علامة اقتراب من ممر مستو: خط واحد",
+      "doFr": "Dernier repère avant le passage à niveau : je suis prêt à m’arrêter.",
+      "doAr": "آخر علامة قبل الممر المستوي: أكون مستعدا للتوقف.",
+      "shapeFr": "Balise blanche à bandes rouges : elle compte la distance jusqu’au passage à niveau.",
+      "shapeAr": "علامة بيضاء بخطوط حمراء: تحسب المسافة المتبقية إلى الممر المستوي."
+    },
+    {
+      "slug": "vitesse-30",
+      "family": "interdiction",
+      "fr": "Vitesse limitée à 30 km/h",
+      "ar": "السرعة القصوى 30 كلم/سا",
+      "doFr": "Je ne dépasse pas 30 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+      "doAr": "لا أتجاوز 30 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."
+    },
+    {
+      "slug": "vitesse-100",
+      "family": "interdiction",
+      "fr": "Vitesse limitée à 100 km/h",
+      "ar": "السرعة القصوى 100 كلم/سا",
+      "doFr": "Je ne dépasse pas 100 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+      "doAr": "لا أتجاوز 100 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."
+    },
+    {
+      "slug": "fin-depassement-interdit-poids-lourds",
+      "family": "interdiction",
+      "fr": "Fin d’interdiction de dépasser pour les poids lourds",
+      "ar": "نهاية منع التجاوز على الوزن الثقيل",
+      "doFr": "Les poids lourds peuvent de nouveau dépasser, quand c’est sans danger.",
+      "doAr": "يمكن للوزن الثقيل التجاوز من جديد، عندما يكون ذلك دون خطر.",
+      "shapeFr": "Disque blanc barré de noir : la fin d’une interdiction.",
+      "shapeAr": "قرص أبيض مشطوب بالأسود: نهاية منع."
+    },
+    {
+      "slug": "autocars-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux autocars",
+      "ar": "ممنوع مرور الحافلات",
+      "doFr": "Les autocars et autobus n’ont pas le droit d’entrer.",
+      "doAr": "الحافلات ممنوعة من الدخول."
+    },
+    {
+      "slug": "cyclomoteurs-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux cyclomoteurs",
+      "ar": "ممنوع مرور الدراجات بمحرك",
+      "doFr": "Les cyclomoteurs n’ont pas le droit d’entrer.",
+      "doAr": "الدراجات بمحرك ممنوعة من الدخول."
+    },
+    {
+      "slug": "charrettes-bras-interdit",
+      "family": "interdiction",
+      "fr": "Accès interdit aux voitures à bras",
+      "ar": "ممنوع مرور العربات اليدوية",
+      "doFr": "Les voitures à bras (charrettes poussées à la main) n’ont pas le droit d’entrer.",
+      "doAr": "العربات اليدوية (التي تدفع باليد) ممنوعة من الدخول."
+    },
+    {
+      "slug": "arret-police",
+      "family": "interdiction",
+      "fr": "Arrêt obligatoire au contrôle de police",
+      "ar": "التوقف إجباري: حاجز الشرطة",
+      "doFr": "Contrôle de police : je m’arrête obligatoirement et j’attends qu’on me laisse repartir.",
+      "doAr": "حاجز الشرطة: أتوقف إجباريا وأنتظر الإذن بمواصلة السير."
+    },
+    {
+      "slug": "voie-tramway",
+      "family": "obligation",
+      "fr": "Voie réservée aux tramways",
+      "ar": "مسلك مخصص للترامواي",
+      "doFr": "Voie réservée aux tramways : je n’y circule pas et je n’y stationne pas.",
+      "doAr": "مسلك مخصص للترامواي: لا أسير فيه ولا أقف فيه."
+    },
+    {
+      "slug": "fin-chemin-pietons",
+      "family": "obligation",
+      "fr": "Fin de chemin obligatoire pour piétons",
+      "ar": "نهاية الطريق الإجباري للراجلين",
+      "doFr": "Le chemin réservé aux piétons prend fin : je fais attention aux piétons sur la chaussée.",
+      "doAr": "ينتهي الطريق المخصص للراجلين: أنتبه للراجلين على الطريق.",
+      "shapeFr": "Disque bleu barré de rouge : la fin d’une obligation.",
+      "shapeAr": "قرص أزرق مشطوب بالأحمر: نهاية إجبار."
+    },
+    {
+      "slug": "parking-handicapes",
+      "family": "indication",
+      "fr": "Stationnement réservé aux personnes handicapées",
+      "ar": "موقف مخصص للأشخاص ذوي الإعاقة",
+      "doFr": "Places réservées aux véhicules des personnes handicapées : je n’y stationne pas sans y avoir droit.",
+      "doAr": "أماكن مخصصة لمركبات الأشخاص ذوي الإعاقة: لا أقف فيها إن لم يكن لي الحق."
+    },
+    {
+      "slug": "arret-tramway",
+      "family": "indication",
+      "fr": "Station de tramway",
+      "ar": "محطة الترامواي",
+      "doFr": "Station de tramway : je fais attention aux voyageurs qui montent et descendent.",
+      "doAr": "محطة الترامواي: أنتبه للمسافرين الذين يصعدون وينزلون."
+    },
+    {
+      "slug": "information",
+      "family": "indication",
+      "fr": "Point d’information",
+      "ar": "مكتب الاستعلامات",
+      "doFr": "Point d’information à proximité : renseignements touristiques et pratiques.",
+      "doAr": "مكتب استعلامات بالقرب: معلومات سياحية وعملية."
+    },
+    {
+      "slug": "appel-urgence",
+      "family": "indication",
+      "fr": "Poste d’appel d’urgence",
+      "ar": "هاتف النجدة",
+      "doFr": "Téléphone d’urgence : en cas d’accident ou de panne, j’appelle les secours d’ici.",
+      "doAr": "هاتف النجدة: في حالة حادث أو عطب، أتصل بالإسعاف من هنا."
+    },
+    {
+      "slug": "fin-route-express",
+      "family": "indication",
+      "fr": "Fin de route pour automobiles",
+      "ar": "نهاية الطريق السريع",
+      "doFr": "La route pour automobiles se termine : ses règles ne s’appliquent plus.",
+      "doAr": "ينتهي الطريق السريع: لا تطبق قواعده بعد الآن."
+    },
+    {
+      "slug": "vitesse-conseillee",
+      "family": "indication",
+      "fr": "Vitesse conseillée : 70 km/h",
+      "ar": "السرعة المنصوح بها 70 كلم/سا",
+      "doFr": "Vitesse conseillée, pas obligatoire : je roule à 70 km/h environ si les conditions le permettent.",
+      "doAr": "سرعة منصوح بها وليست إجبارية: أسير بحوالي 70 كلم/سا إذا سمحت الظروف."
+    },
+    {
+      "slug": "fin-vitesse-conseillee",
+      "family": "indication",
+      "fr": "Fin de vitesse conseillée",
+      "ar": "نهاية السرعة المنصوح بها",
+      "doFr": "La vitesse conseillée prend fin : je respecte la limite de la route.",
+      "doAr": "تنتهي السرعة المنصوح بها: أحترم السرعة القصوى للطريق."
     }
   ]
 }

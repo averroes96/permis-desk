@@ -252,4 +252,69 @@ DESCRIPTIONS = {
                    "منطقة استراحة بالقرب: يمكنني التوقف فيها للراحة."),
     "toilettes": ("Toilettes à proximité.",
                   "دورات مياه بالقرب."),
+    # Batch 5 · passage à niveau
+    "balise-pn-3": ("Premier des trois repères avant un passage à niveau : je commence à ralentir.",
+                    "أول العلامات الثلاث قبل ممر مستو: أبدأ في تخفيف السرعة."),
+    "balise-pn-2": ("Deuxième repère : le passage à niveau se rapproche, je ralentis encore.",
+                    "العلامة الثانية: الممر المستوي يقترب، أواصل تخفيف السرعة."),
+    "balise-pn-1": ("Dernier repère avant le passage à niveau : je suis prêt à m’arrêter.",
+                    "آخر علامة قبل الممر المستوي: أكون مستعدا للتوقف."),
+    # Batch 5 · interdictions et limites
+    "vitesse-30": ("Je ne dépasse pas 30 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+                   "لا أتجاوز 30 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."),
+    "vitesse-100": ("Je ne dépasse pas 100 km/h à partir du panneau, jusqu’à la fin de la limitation.",
+                    "لا أتجاوز 100 كلم/سا ابتداء من الإشارة إلى غاية نهاية التحديد."),
+    "fin-depassement-interdit-poids-lourds": ("Les poids lourds peuvent de nouveau dépasser, quand c’est sans danger.",
+                                              "يمكن للوزن الثقيل التجاوز من جديد، عندما يكون ذلك دون خطر."),
+    "autocars-interdit": ("Les autocars et autobus n’ont pas le droit d’entrer.",
+                          "الحافلات ممنوعة من الدخول."),
+    "cyclomoteurs-interdit": ("Les cyclomoteurs n’ont pas le droit d’entrer.",
+                              "الدراجات بمحرك ممنوعة من الدخول."),
+    "charrettes-bras-interdit": ("Les voitures à bras (charrettes poussées à la main) n’ont pas le droit d’entrer.",
+                                 "العربات اليدوية (التي تدفع باليد) ممنوعة من الدخول."),
+    "arret-police": ("Contrôle de police : je m’arrête obligatoirement et j’attends qu’on me laisse repartir.",
+                     "حاجز الشرطة: أتوقف إجباريا وأنتظر الإذن بمواصلة السير."),
+    # Batch 5 · obligations
+    "voie-tramway": ("Voie réservée aux tramways : je n’y circule pas et je n’y stationne pas.",
+                     "مسلك مخصص للترامواي: لا أسير فيه ولا أقف فيه."),
+    "fin-chemin-pietons": ("Le chemin réservé aux piétons prend fin : je fais attention aux piétons sur la chaussée.",
+                           "ينتهي الطريق المخصص للراجلين: أنتبه للراجلين على الطريق."),
+    # Batch 5 · indications et services
+    "parking-handicapes": ("Places réservées aux véhicules des personnes handicapées : je n’y stationne pas sans y avoir droit.",
+                           "أماكن مخصصة لمركبات الأشخاص ذوي الإعاقة: لا أقف فيها إن لم يكن لي الحق."),
+    "arret-tramway": ("Station de tramway : je fais attention aux voyageurs qui montent et descendent.",
+                      "محطة الترامواي: أنتبه للمسافرين الذين يصعدون وينزلون."),
+    "information": ("Point d’information à proximité : renseignements touristiques et pratiques.",
+                    "مكتب استعلامات بالقرب: معلومات سياحية وعملية."),
+    "appel-urgence": ("Téléphone d’urgence : en cas d’accident ou de panne, j’appelle les secours d’ici.",
+                      "هاتف النجدة: في حالة حادث أو عطب، أتصل بالإسعاف من هنا."),
+    "fin-route-express": ("La route pour automobiles se termine : ses règles ne s’appliquent plus.",
+                          "ينتهي الطريق السريع: لا تطبق قواعده بعد الآن."),
+    "vitesse-conseillee": ("Vitesse conseillée, pas obligatoire : je roule à 70 km/h environ si les conditions le permettent.",
+                           "سرعة منصوح بها وليست إجبارية: أسير بحوالي 70 كلم/سا إذا سمحت الظروف."),
+    "fin-vitesse-conseillee": ("La vitesse conseillée prend fin : je respecte la limite de la route.",
+                               "تنتهي السرعة المنصوح بها: أحترم السرعة القصوى للطريق."),
+}
+
+
+# What a sign's shape means, for the signs whose family's usual shape does not fit them. The others take their family's
+# text (CodeBank.FamilyWhy in CodeLearning.cs).
+END_OF_BAN = ("Disque blanc barré de noir : la fin d’une interdiction.", "قرص أبيض مشطوب بالأسود: نهاية منع.")
+END_OF_DUTY = ("Disque bleu barré de rouge : la fin d’une obligation.", "قرص أزرق مشطوب بالأحمر: نهاية إجبار.")
+CROSS = ("Croix rouge et blanche : un passage à niveau sans barrières, juste après.", "صليب أحمر وأبيض: ممر مستو بدون حواجز مباشرة بعده.")
+POST = ("Balise blanche à bandes rouges : elle compte la distance jusqu’au passage à niveau.", "علامة بيضاء بخطوط حمراء: تحسب المسافة المتبقية إلى الممر المستوي.")
+
+SHAPES = {
+    "fin-interdictions": END_OF_BAN,
+    "fin-limitation": END_OF_BAN,
+    "fin-depassement-interdit": END_OF_BAN,
+    "fin-depassement-interdit-poids-lourds": END_OF_BAN,
+    "fin-vitesse-minimale": END_OF_DUTY,
+    "fin-piste-cyclable": END_OF_DUTY,
+    "fin-chemin-pietons": END_OF_DUTY,
+    "croix-saint-andre": CROSS,
+    "croix-saint-andre-double": CROSS,
+    "balise-pn-3": POST,
+    "balise-pn-2": POST,
+    "balise-pn-1": POST,
 }
