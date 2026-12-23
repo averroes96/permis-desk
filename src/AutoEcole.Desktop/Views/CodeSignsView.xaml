@@ -25,6 +25,15 @@
             <DataTemplate x:Key="Shape.plate">
                 <Border Width="22" Height="12" CornerRadius="2" Background="White" BorderBrush="#111827" BorderThickness="2" />
             </DataTemplate>
+            <DataTemplate x:Key="Shape.light">
+                <Border Width="11" Height="19" CornerRadius="3" Background="#1F2937" Padding="0,2">
+                    <StackPanel>
+                        <Ellipse Width="5" Height="5" Fill="#C8102E" />
+                        <Ellipse Width="5" Height="5" Fill="#F2B705" Margin="0,0.5" />
+                        <Ellipse Width="5" Height="5" Fill="#16A34A" />
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
             <DataTemplate x:Key="Shape.road">
                 <Grid Width="17" Height="17">
                     <Border CornerRadius="3" Background="#3F4652" />
@@ -81,6 +90,9 @@
                     </DataTrigger>
                     <DataTrigger Binding="{Binding Shape}" Value="road">
                         <Setter Property="ContentTemplate" Value="{StaticResource Shape.road}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Shape}" Value="light">
+                        <Setter Property="ContentTemplate" Value="{StaticResource Shape.light}" />
                     </DataTrigger>
                 </Style.Triggers>
             </Style>

@@ -1,5 +1,5 @@
 {
-  "version": "2027.6",
+  "version": "2027.8",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1272,6 +1272,144 @@
       "ar": "أسهم اختيار الاتجاه",
       "doFr": "Avant le carrefour, je me place dans la voie dont la flèche indique ma direction.",
       "doAr": "قبل التقاطع، أتموضع في المسلك الذي يشير سهمه إلى اتجاهي."
+    },
+    {
+      "slug": "feu-rouge",
+      "family": "signal",
+      "fr": "Feu rouge",
+      "ar": "الضوء الأحمر",
+      "doFr": "Je m’arrête avant la ligne d’arrêt et j’attends le vert.",
+      "doAr": "أتوقف قبل خط التوقف وأنتظر الضوء الأخضر."
+    },
+    {
+      "slug": "feu-orange",
+      "family": "signal",
+      "fr": "Feu orange fixe",
+      "ar": "الضوء البرتقالي الثابت",
+      "doFr": "Je m’arrête, sauf si je suis trop près pour m’arrêter sans danger.",
+      "doAr": "أتوقف، إلا إذا كنت قريبا جدا ولا يمكنني التوقف دون خطر."
+    },
+    {
+      "slug": "feu-vert",
+      "family": "signal",
+      "fr": "Feu vert",
+      "ar": "الضوء الأخضر",
+      "doFr": "Je peux passer si le carrefour est dégagé, en laissant finir de traverser les piétons.",
+      "doAr": "يمكنني المرور إذا كان التقاطع خاليا، مع ترك الراجلين يكملون العبور."
+    },
+    {
+      "slug": "feu-orange-clignotant",
+      "family": "signal",
+      "fr": "Feu orange clignotant",
+      "ar": "الضوء البرتقالي الوامض",
+      "doFr": "Feu en panne ou hors service : je passe avec prudence en respectant les panneaux et les règles de priorité.",
+      "doAr": "الضوء معطل أو متوقف: أمر بحذر مع احترام الإشارات وقواعد الأولوية."
+    },
+    {
+      "slug": "feu-rouge-fleche-verte",
+      "family": "signal",
+      "fr": "Feu rouge avec flèche verte à droite",
+      "ar": "ضوء أحمر مع سهم أخضر إلى اليمين",
+      "doFr": "Je peux tourner à droite malgré le rouge, avec prudence, en laissant passer les piétons.",
+      "doAr": "يمكنني الانعطاف إلى اليمين رغم الضوء الأحمر، بحذر، مع ترك الراجلين يمرون."
+    },
+    {
+      "slug": "feu-pietons-rouge",
+      "family": "signal",
+      "fr": "Feu piétons rouge",
+      "ar": "ضوء الراجلين الأحمر",
+      "doFr": "Les piétons ne doivent pas traverser : ils attendent sur le trottoir.",
+      "doAr": "لا يعبر الراجلون: ينتظرون على الرصيف."
+    },
+    {
+      "slug": "feu-pietons-vert",
+      "family": "signal",
+      "fr": "Feu piétons vert",
+      "ar": "ضوء الراجلين الأخضر",
+      "doFr": "Les piétons peuvent traverser : si je tourne, je les laisse passer.",
+      "doAr": "يمكن للراجلين العبور: إذا انعطفت أتركهم يمرون."
+    },
+    {
+      "slug": "feu-passage-niveau",
+      "family": "signal",
+      "fr": "Feux rouges clignotants de passage à niveau",
+      "ar": "أضواء حمراء وامضة عند الممر المستوي",
+      "doFr": "Un train approche : je m’arrête et j’attends que les feux s’éteignent.",
+      "doAr": "قطار يقترب: أتوقف وأنتظر حتى تنطفئ الأضواء."
+    },
+    {
+      "slug": "voie-fermee",
+      "family": "signal",
+      "fr": "Voie fermée (croix rouge)",
+      "ar": "مسلك مغلق (صليب أحمر)",
+      "doFr": "Je ne roule pas dans la voie située sous la croix rouge.",
+      "doAr": "لا أسير في المسلك الموجود تحت الصليب الأحمر."
+    },
+    {
+      "slug": "voie-ouverte",
+      "family": "signal",
+      "fr": "Voie ouverte (flèche verte)",
+      "ar": "مسلك مفتوح (سهم أخضر)",
+      "doFr": "Je peux rouler dans la voie située sous la flèche verte.",
+      "doAr": "يمكنني السير في المسلك الموجود تحت السهم الأخضر."
+    },
+    {
+      "slug": "agent-bras-leve",
+      "family": "signal",
+      "fr": "Agent : bras levé",
+      "ar": "الشرطي: الذراع مرفوعة",
+      "doFr": "Attention, arrêt pour tous, sauf pour ceux déjà engagés dans le carrefour, qui le dégagent.",
+      "doAr": "انتباه، توقف للجميع، إلا لمن دخل التقاطع فعليه إخلاؤه."
+    },
+    {
+      "slug": "agent-bras-tendus",
+      "family": "signal",
+      "fr": "Agent : bras tendus, de face",
+      "ar": "الشرطي: الذراعان ممدودتان، من الأمام",
+      "doFr": "Il me fait face ou me tourne le dos : je m’arrête. Ceux qui le voient de profil peuvent passer.",
+      "doAr": "إذا كان مقابلا لي أو يعطيني ظهره أتوقف. ومن يراه من الجانب يمكنه المرور."
+    }
+  ],
+  "situations": [
+    {
+      "slug": "sit-priorite-droite",
+      "fr": "Carrefour sans panneau : deux voitures",
+      "ar": "تقاطع بدون إشارة: سيارتان"
+    },
+    {
+      "slug": "sit-stop",
+      "fr": "Carrefour : STOP pour B",
+      "ar": "تقاطع: إشارة قف لـ B"
+    },
+    {
+      "slug": "sit-cedez-gauche",
+      "fr": "Carrefour : « Cédez le passage » pour A, B à sa gauche",
+      "ar": "تقاطع: «ترك الأولوية» لـ A، وB على يساره"
+    },
+    {
+      "slug": "sit-trois-voitures",
+      "fr": "Carrefour sans panneau : trois voitures",
+      "ar": "تقاطع بدون إشارة: ثلاث سيارات"
+    },
+    {
+      "slug": "sit-tourner-gauche",
+      "fr": "Carrefour : A tourne à gauche, B arrive en face",
+      "ar": "تقاطع: A تنعطف يسارا وB تأتي من الأمام"
+    },
+    {
+      "slug": "sit-giratoire",
+      "fr": "Giratoire : A entre, B circule sur l’anneau",
+      "ar": "ملتقى دوراني: A تدخل وB تسير في الحلقة"
+    },
+    {
+      "slug": "sit-urgence",
+      "fr": "Carrefour : B est une ambulance en intervention",
+      "ar": "تقاطع: B سيارة إسعاف في مهمة"
+    },
+    {
+      "slug": "sit-pieton",
+      "fr": "Carrefour : A tourne à droite, un piéton traverse",
+      "ar": "تقاطع: A تنعطف يمينا وراجل يعبر"
     }
   ]
 }

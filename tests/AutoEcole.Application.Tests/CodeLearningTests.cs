@@ -112,6 +112,33 @@ public class CodeLearningTests
         Assert.Equal("Que signifie ce panonceau ?", bank.Questions.Single(item => item.Id == "sign.distance-150").French);
         Assert.Equal("Que signifie ce marquage au sol ?", bank.Questions.Single(item => item.Id == "sign.ligne-continue").French);
         Assert.Equal("ماذا تعني هذه العلامة الأرضية؟", bank.Questions.Single(item => item.Id == "sign.ligne-continue").Arabic);
+        Assert.Equal("Que signifie ce signal ?", bank.Questions.Single(item => item.Id == "sign.feu-rouge").French);
+    }
+
+    [Fact]
+    public void Every_junction_situation_is_asked_in_the_priorities_and_is_not_a_sign()
+    {
+        var bank = CodeBank.Load();
+        var signs = bank.Signs.Select(sign => sign.Slug).ToHashSet();
+
+        Assert.True(bank.Situations.Count >= 8);
+        Assert.All(bank.Situations, situation =>
+        {
+            Assert.DoesNotContain(situation.Slug, signs);
+            Assert.NotEmpty(situation.Arabic);
+            Assert.Contains(bank.Questions, question => question.Sign == situation.Slug && question.Theme == CodeThemes.Priorities);
+        });
+    }
+
+    [Fact]
+    public void Lights_and_police_gestures_are_asked_with_the_priorities()
+    {
+        var bank = CodeBank.Load();
+
+        Assert.Equal(CodeThemes.Priorities, bank.Questions.Single(item => item.Id == "sign.feu-rouge").Theme);
+        Assert.Equal(CodeThemes.Priorities, bank.Questions.Single(item => item.Id == "sign.agent-bras-leve").Theme);
+        Assert.Equal(CodeThemes.Priorities, bank.Questions.Single(item => item.Id == "sign.stop").Theme);
+        Assert.Equal(CodeThemes.Signs, bank.Questions.Single(item => item.Id == "sign.ligne-continue").Theme);
     }
 
     [Fact]
@@ -168,7 +195,7 @@ public class CodeLearningTests
     public void Written_questions_point_at_signs_that_exist_and_have_an_explanation()
     {
         var bank = CodeBank.Load();
-        var slugs = bank.Signs.Select(sign => sign.Slug).ToHashSet();
+        var slugs = bank.Signs.Select(sign => sign.Slug).Concat(bank.Situations.Select(situation => situation.Slug)).ToHashSet();
         var written = bank.Questions.Where(question => !question.Id.StartsWith("sign.", StringComparison.Ordinal)).ToList();
 
         Assert.NotEmpty(written);
