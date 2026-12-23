@@ -478,6 +478,29 @@ DESCRIPTIONS = {
                                 "على طول هذا الرصيف، الوقوف ممنوع، والتوقف القصير مسموح."),
     "chevrons-distance": ("Je garde au moins deux chevrons entre moi et le véhicule qui me précède : c’est ma distance de sécurité.",
                           "أترك على الأقل علامتين بيني وبين المركبة التي أمامي: هذه مسافة الأمان."),
+    # Batch 14
+    "travaux-temporaire": ("Chantier sur la route : je ralentis, je respecte les panneaux du chantier et les gestes du personnel.",
+                           "ورشة على الطريق: أخفض السرعة وأحترم إشارات الورشة وإشارات العمال."),
+    "chaussee-retrecie-temporaire": ("La chaussée se rétrécit à cause d’un chantier : je ralentis et je laisse passer si la place manque.",
+                                     "يضيق الطريق بسبب ورشة: أخفض السرعة وأترك المرور إذا كان المكان غير كاف."),
+    "chaussee-glissante-temporaire": ("Chaussée rendue glissante par un chantier (boue, gravillons) : je ralentis et j’évite les gestes brusques.",
+                                      "طريق زلق بسبب ورشة (وحل، حصى): أخفض السرعة وأتجنب الحركات المفاجئة."),
+    "feux-temporaires": ("Des feux de chantier règlent un passage alterné plus loin : je m’arrête au rouge, même si la voie paraît libre.",
+                         "أضواء ورشة تنظم المرور بالتناوب في الأمام: أتوقف عند الأحمر حتى لو بدا الطريق فارغا."),
+    "cone-chantier": ("Les cônes ferment une partie de la chaussée : je ne roule pas entre eux et je suis le passage qu’ils laissent libre.",
+                      "المخاريط تغلق جزءا من الطريق: لا أسير بينها وأتبع الممر الذي تتركه مفتوحا."),
+    "barriere-chantier": ("Barrière de chantier : la chaussée est fermée à cet endroit ; je ne la franchis pas et je suis la déviation.",
+                          "حاجز الورشة: الطريق مغلق في هذا المكان؛ لا أتجاوزه وأتبع التحويلة."),
+    "balise-chantier": ("Elle marque le bout d’un chantier : je passe du côté où descendent les bandes, ici à droite.",
+                        "تحدد طرف الورشة: أمر من الجهة التي تنزل نحوها الخطوط، هنا من اليمين."),
+    "piquet-rouge": ("Le signaleur montre la face rouge : je m’arrête et j’attends qu’il tourne le piquet.",
+                     "يرفع عامل الإشارة الوجه الأحمر: أتوقف وأنتظر حتى يدير اللوحة."),
+    "piquet-vert": ("Le signaleur montre la face verte : je peux passer, lentement et avec prudence.",
+                    "يرفع عامل الإشارة الوجه الأخضر: يمكنني المرور ببطء وبحذر."),
+    "deviation": ("La route est fermée plus loin : je suis l’itinéraire de déviation dans le sens de la flèche.",
+                  "الطريق مغلق في الأمام: أتبع مسار التحويلة في اتجاه السهم."),
+    "marquage-jaune-temporaire": ("Pendant un chantier, les lignes jaunes remplacent les blanches : je suis les jaunes, même si elles croisent les blanches.",
+                                  "أثناء الأشغال، تعوض الخطوط الصفراء الخطوط البيضاء: أتبع الصفراء حتى لو قطعت البيضاء."),
 }
 
 
@@ -488,6 +511,8 @@ END_OF_DUTY = ("Disque bleu barré de rouge : la fin d’une obligation.", "قر
 CROSS = ("Croix rouge et blanche : un passage à niveau sans barrières, juste après.", "صليب أحمر وأبيض: ممر مستو بدون حواجز مباشرة بعده.")
 POST = ("Balise blanche à bandes rouges : elle compte la distance jusqu’au passage à niveau.", "علامة بيضاء بخطوط حمراء: تحسب المسافة المتبقية إلى الممر المستوي.")
 CHEVRON = ("Balise bleue à chevrons blancs : elle montre le sens d’un virage dangereux.", "علامة زرقاء بأسهم بيضاء: تبين اتجاه منعطف خطير.")
+TEMPORARY = ("Triangle à fond jaune : un danger temporaire, le plus souvent un chantier.", "مثلث بخلفية صفراء: خطر مؤقت، غالبا ورشة.")
+WORKSITE = ("Matériel rouge et blanc ou orange : il délimite un chantier.", "عتاد أحمر وأبيض أو برتقالي: يحدد الورشة.")
 
 SHAPES = {
     "fin-interdictions": END_OF_BAN,
@@ -511,4 +536,12 @@ SHAPES = {
     "balise-multichevrons": CHEVRON,
     "borne-delineation": ("Borne blanche à bande noire et catadioptre : elle jalonne le bord de la route.", "عمود أبيض بشريط أسود وعاكس: يحدد حافة الطريق."),
     "borne-kilometrique": ("Borne blanche à tête rouge : un repère kilométrique d’une route nationale.", "علامة بيضاء برأس أحمر: معلم كيلومتري لطريق وطني."),
+    "travaux-temporaire": TEMPORARY,
+    "chaussee-retrecie-temporaire": TEMPORARY,
+    "chaussee-glissante-temporaire": TEMPORARY,
+    "feux-temporaires": TEMPORARY,
+    "cone-chantier": WORKSITE,
+    "barriere-chantier": WORKSITE,
+    "balise-chantier": WORKSITE,
+    "deviation": ("Panneau jaune : un itinéraire provisoire pendant un chantier.", "لوحة صفراء: مسار مؤقت أثناء الأشغال."),
 }

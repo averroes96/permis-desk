@@ -250,6 +250,18 @@ NAMES = {
     "ligne-jaune-continue": "خط أصفر متصل على حافة الرصيف",
     "ligne-jaune-discontinue": "خط أصفر متقطع على حافة الرصيف",
     "chevrons-distance": "علامات مسافة الأمان",
+    # Batch 14
+    "travaux-temporaire": "أشغال (إشارة مؤقتة)",
+    "chaussee-retrecie-temporaire": "ضيق الطريق (مؤقت)",
+    "chaussee-glissante-temporaire": "طريق زلق (مؤقت)",
+    "feux-temporaires": "أضواء الورشة (مؤقتة)",
+    "cone-chantier": "مخروط الورشة",
+    "barriere-chantier": "حاجز الورشة",
+    "balise-chantier": "علامة موقع الورشة",
+    "piquet-rouge": "لوحة عامل الإشارة: الوجه الأحمر",
+    "piquet-vert": "لوحة عامل الإشارة: الوجه الأخضر",
+    "deviation": "تحويلة",
+    "marquage-jaune-temporaire": "علامات أرضية صفراء مؤقتة",
 }
 
 SECTION_NAMES = {

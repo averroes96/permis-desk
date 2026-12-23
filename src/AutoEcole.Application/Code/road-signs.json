@@ -1,5 +1,5 @@
 {
-  "version": "2027.13",
+  "version": "2027.14",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1842,6 +1842,110 @@
       "ar": "علامات مسافة الأمان",
       "doFr": "Je garde au moins deux chevrons entre moi et le véhicule qui me précède : c’est ma distance de sécurité.",
       "doAr": "أترك على الأقل علامتين بيني وبين المركبة التي أمامي: هذه مسافة الأمان."
+    },
+    {
+      "slug": "travaux-temporaire",
+      "family": "danger",
+      "fr": "Travaux (signalisation temporaire)",
+      "ar": "أشغال (إشارة مؤقتة)",
+      "doFr": "Chantier sur la route : je ralentis, je respecte les panneaux du chantier et les gestes du personnel.",
+      "doAr": "ورشة على الطريق: أخفض السرعة وأحترم إشارات الورشة وإشارات العمال.",
+      "shapeFr": "Triangle à fond jaune : un danger temporaire, le plus souvent un chantier.",
+      "shapeAr": "مثلث بخلفية صفراء: خطر مؤقت، غالبا ورشة."
+    },
+    {
+      "slug": "chaussee-retrecie-temporaire",
+      "family": "danger",
+      "fr": "Chaussée rétrécie (temporaire)",
+      "ar": "ضيق الطريق (مؤقت)",
+      "doFr": "La chaussée se rétrécit à cause d’un chantier : je ralentis et je laisse passer si la place manque.",
+      "doAr": "يضيق الطريق بسبب ورشة: أخفض السرعة وأترك المرور إذا كان المكان غير كاف.",
+      "shapeFr": "Triangle à fond jaune : un danger temporaire, le plus souvent un chantier.",
+      "shapeAr": "مثلث بخلفية صفراء: خطر مؤقت، غالبا ورشة."
+    },
+    {
+      "slug": "chaussee-glissante-temporaire",
+      "family": "danger",
+      "fr": "Chaussée glissante (temporaire)",
+      "ar": "طريق زلق (مؤقت)",
+      "doFr": "Chaussée rendue glissante par un chantier (boue, gravillons) : je ralentis et j’évite les gestes brusques.",
+      "doAr": "طريق زلق بسبب ورشة (وحل، حصى): أخفض السرعة وأتجنب الحركات المفاجئة.",
+      "shapeFr": "Triangle à fond jaune : un danger temporaire, le plus souvent un chantier.",
+      "shapeAr": "مثلث بخلفية صفراء: خطر مؤقت، غالبا ورشة."
+    },
+    {
+      "slug": "feux-temporaires",
+      "family": "danger",
+      "fr": "Feux de chantier (temporaires)",
+      "ar": "أضواء الورشة (مؤقتة)",
+      "doFr": "Des feux de chantier règlent un passage alterné plus loin : je m’arrête au rouge, même si la voie paraît libre.",
+      "doAr": "أضواء ورشة تنظم المرور بالتناوب في الأمام: أتوقف عند الأحمر حتى لو بدا الطريق فارغا.",
+      "shapeFr": "Triangle à fond jaune : un danger temporaire, le plus souvent un chantier.",
+      "shapeAr": "مثلث بخلفية صفراء: خطر مؤقت، غالبا ورشة."
+    },
+    {
+      "slug": "cone-chantier",
+      "family": "danger",
+      "fr": "Cône de chantier",
+      "ar": "مخروط الورشة",
+      "doFr": "Les cônes ferment une partie de la chaussée : je ne roule pas entre eux et je suis le passage qu’ils laissent libre.",
+      "doAr": "المخاريط تغلق جزءا من الطريق: لا أسير بينها وأتبع الممر الذي تتركه مفتوحا.",
+      "shapeFr": "Matériel rouge et blanc ou orange : il délimite un chantier.",
+      "shapeAr": "عتاد أحمر وأبيض أو برتقالي: يحدد الورشة."
+    },
+    {
+      "slug": "barriere-chantier",
+      "family": "danger",
+      "fr": "Barrière de chantier",
+      "ar": "حاجز الورشة",
+      "doFr": "Barrière de chantier : la chaussée est fermée à cet endroit ; je ne la franchis pas et je suis la déviation.",
+      "doAr": "حاجز الورشة: الطريق مغلق في هذا المكان؛ لا أتجاوزه وأتبع التحويلة.",
+      "shapeFr": "Matériel rouge et blanc ou orange : il délimite un chantier.",
+      "shapeAr": "عتاد أحمر وأبيض أو برتقالي: يحدد الورشة."
+    },
+    {
+      "slug": "balise-chantier",
+      "family": "danger",
+      "fr": "Balise de position de chantier",
+      "ar": "علامة موقع الورشة",
+      "doFr": "Elle marque le bout d’un chantier : je passe du côté où descendent les bandes, ici à droite.",
+      "doAr": "تحدد طرف الورشة: أمر من الجهة التي تنزل نحوها الخطوط، هنا من اليمين.",
+      "shapeFr": "Matériel rouge et blanc ou orange : il délimite un chantier.",
+      "shapeAr": "عتاد أحمر وأبيض أو برتقالي: يحدد الورشة."
+    },
+    {
+      "slug": "piquet-rouge",
+      "family": "signal",
+      "fr": "Piquet du signaleur : face rouge",
+      "ar": "لوحة عامل الإشارة: الوجه الأحمر",
+      "doFr": "Le signaleur montre la face rouge : je m’arrête et j’attends qu’il tourne le piquet.",
+      "doAr": "يرفع عامل الإشارة الوجه الأحمر: أتوقف وأنتظر حتى يدير اللوحة."
+    },
+    {
+      "slug": "piquet-vert",
+      "family": "signal",
+      "fr": "Piquet du signaleur : face verte",
+      "ar": "لوحة عامل الإشارة: الوجه الأخضر",
+      "doFr": "Le signaleur montre la face verte : je peux passer, lentement et avec prudence.",
+      "doAr": "يرفع عامل الإشارة الوجه الأخضر: يمكنني المرور ببطء وبحذر."
+    },
+    {
+      "slug": "deviation",
+      "family": "indication",
+      "fr": "Déviation",
+      "ar": "تحويلة",
+      "doFr": "La route est fermée plus loin : je suis l’itinéraire de déviation dans le sens de la flèche.",
+      "doAr": "الطريق مغلق في الأمام: أتبع مسار التحويلة في اتجاه السهم.",
+      "shapeFr": "Panneau jaune : un itinéraire provisoire pendant un chantier.",
+      "shapeAr": "لوحة صفراء: مسار مؤقت أثناء الأشغال."
+    },
+    {
+      "slug": "marquage-jaune-temporaire",
+      "family": "marquage",
+      "fr": "Marquage jaune temporaire",
+      "ar": "علامات أرضية صفراء مؤقتة",
+      "doFr": "Pendant un chantier, les lignes jaunes remplacent les blanches : je suis les jaunes, même si elles croisent les blanches.",
+      "doAr": "أثناء الأشغال، تعوض الخطوط الصفراء الخطوط البيضاء: أتبع الصفراء حتى لو قطعت البيضاء."
     }
   ],
   "situations": [
