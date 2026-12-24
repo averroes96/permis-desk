@@ -501,6 +501,30 @@ DESCRIPTIONS = {
                   "الطريق مغلق في الأمام: أتبع مسار التحويلة في اتجاه السهم."),
     "marquage-jaune-temporaire": ("Pendant un chantier, les lignes jaunes remplacent les blanches : je suis les jaunes, même si elles croisent les blanches.",
                                   "أثناء الأشغال، تعوض الخطوط الصفراء الخطوط البيضاء: أتبع الصفراء حتى لو قطعت البيضاء."),
+    # Batch 15
+    "zone-30": ("J’entre dans une zone où la vitesse est limitée à 30 km/h dans toutes les rues, jusqu’au panneau de sortie.",
+                "أدخل منطقة تحدد فيها السرعة بـ 30 كلم/سا في كل الشوارع، إلى غاية لوحة النهاية."),
+    "fin-zone-30": ("Je sors de la zone 30 : la vitesse normale de l’agglomération s’applique de nouveau.",
+                    "أخرج من منطقة 30: تعود السرعة العادية داخل التجمع السكاني."),
+    "pietons-cycles-separes": ("Chemin obligatoire et partagé en deux : les piétons de leur côté, les cycles du leur ; les voitures n’y entrent pas.",
+                               "طريق إجباري مقسم إلى جزأين: الراجلون في جهتهم والدراجات في جهتها؛ ولا تدخله السيارات."),
+    "parking-payant": ("Parking payant : je paie au parcmètre ou au gardien et je respecte la durée payée.",
+                       "موقف بمقابل: أدفع في العداد أو للحارس وأحترم المدة المدفوعة."),
+    "pharmacie": ("Une pharmacie se trouve à proximité.", "توجد صيدلية بالقرب من هنا."),
+    "mosquee": ("Une mosquée ou une salle de prière se trouve à proximité, par exemple sur une aire de repos.",
+                "يوجد مسجد أو مصلى بالقرب من هنا، مثلا في منطقة الاستراحة."),
+    "panonceau-fleche": ("La prescription du panneau vaut du côté de la flèche, par exemple le stationnement interdit à droite.",
+                         "حكم الإشارة يطبق في جهة السهم، مثلا منع الوقوف على اليمين."),
+    "panonceau-sauf-bus": ("Le panneau au-dessus s’applique à tous, sauf aux autobus.",
+                           "الإشارة التي فوقها تطبق على الجميع، ما عدا الحافلات."),
+    "panonceau-pluie": ("Le panneau au-dessus s’applique seulement quand il pleut, par exemple une vitesse plus basse.",
+                        "الإشارة التي فوقها تطبق فقط عند تساقط المطر، مثلا سرعة أقل."),
+    "feu-fleche-gauche": ("La flèche verte me permet d’aller seulement à gauche ; je cède le passage aux piétons qui traversent.",
+                          "السهم الأخضر يسمح لي بالذهاب إلى اليسار فقط؛ وأترك الأولوية للراجلين الذين يعبرون."),
+    "feu-cyclistes": ("Ce feu s’adresse seulement aux cyclistes ; les voitures suivent leur propre feu.",
+                      "هذا الضوء خاص بالدراجين فقط؛ والسيارات تتبع ضوءها الخاص."),
+    "zigzag-arret-bus": ("Zigzag jaune : emplacement d’arrêt de bus ; je ne m’y arrête pas et je n’y stationne pas.",
+                         "خط أصفر متعرج: مكان توقف الحافلات؛ لا أتوقف ولا أقف فيه."),
 }
 
 
@@ -513,6 +537,7 @@ POST = ("Balise blanche à bandes rouges : elle compte la distance jusqu’au pa
 CHEVRON = ("Balise bleue à chevrons blancs : elle montre le sens d’un virage dangereux.", "علامة زرقاء بأسهم بيضاء: تبين اتجاه منعطف خطير.")
 TEMPORARY = ("Triangle à fond jaune : un danger temporaire, le plus souvent un chantier.", "مثلث بخلفية صفراء: خطر مؤقت، غالبا ورشة.")
 WORKSITE = ("Matériel rouge et blanc ou orange : il délimite un chantier.", "عتاد أحمر وأبيض أو برتقالي: يحدد الورشة.")
+ZONE = ("Panneau de zone, rectangulaire et blanc : la règle vaut dans toutes les rues de la zone.", "لوحة منطقة مستطيلة بيضاء: الحكم يطبق في كل شوارع المنطقة.")
 
 SHAPES = {
     "fin-interdictions": END_OF_BAN,
@@ -544,4 +569,6 @@ SHAPES = {
     "barriere-chantier": WORKSITE,
     "balise-chantier": WORKSITE,
     "deviation": ("Panneau jaune : un itinéraire provisoire pendant un chantier.", "لوحة صفراء: مسار مؤقت أثناء الأشغال."),
+    "zone-30": ZONE,
+    "fin-zone-30": ("Panneau de zone grisé et barré : la fin de la zone.", "لوحة منطقة رمادية مشطوبة: نهاية المنطقة."),
 }

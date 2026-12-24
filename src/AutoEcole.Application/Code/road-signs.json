@@ -1,5 +1,5 @@
 {
-  "version": "2027.14",
+  "version": "2027.15",
   "signs": [
     {
       "slug": "virage-droite",
@@ -1946,6 +1946,106 @@
       "ar": "علامات أرضية صفراء مؤقتة",
       "doFr": "Pendant un chantier, les lignes jaunes remplacent les blanches : je suis les jaunes, même si elles croisent les blanches.",
       "doAr": "أثناء الأشغال، تعوض الخطوط الصفراء الخطوط البيضاء: أتبع الصفراء حتى لو قطعت البيضاء."
+    },
+    {
+      "slug": "zone-30",
+      "family": "interdiction",
+      "fr": "Zone 30",
+      "ar": "منطقة 30",
+      "doFr": "J’entre dans une zone où la vitesse est limitée à 30 km/h dans toutes les rues, jusqu’au panneau de sortie.",
+      "doAr": "أدخل منطقة تحدد فيها السرعة بـ 30 كلم/سا في كل الشوارع، إلى غاية لوحة النهاية.",
+      "shapeFr": "Panneau de zone, rectangulaire et blanc : la règle vaut dans toutes les rues de la zone.",
+      "shapeAr": "لوحة منطقة مستطيلة بيضاء: الحكم يطبق في كل شوارع المنطقة."
+    },
+    {
+      "slug": "fin-zone-30",
+      "family": "interdiction",
+      "fr": "Sortie de zone 30",
+      "ar": "نهاية منطقة 30",
+      "doFr": "Je sors de la zone 30 : la vitesse normale de l’agglomération s’applique de nouveau.",
+      "doAr": "أخرج من منطقة 30: تعود السرعة العادية داخل التجمع السكاني.",
+      "shapeFr": "Panneau de zone grisé et barré : la fin de la zone.",
+      "shapeAr": "لوحة منطقة رمادية مشطوبة: نهاية المنطقة."
+    },
+    {
+      "slug": "pietons-cycles-separes",
+      "family": "obligation",
+      "fr": "Chemin obligatoire pour piétons et cycles, séparés",
+      "ar": "طريق إجباري للراجلين والدراجات، منفصل",
+      "doFr": "Chemin obligatoire et partagé en deux : les piétons de leur côté, les cycles du leur ; les voitures n’y entrent pas.",
+      "doAr": "طريق إجباري مقسم إلى جزأين: الراجلون في جهتهم والدراجات في جهتها؛ ولا تدخله السيارات."
+    },
+    {
+      "slug": "parking-payant",
+      "family": "indication",
+      "fr": "Parking payant",
+      "ar": "موقف سيارات بمقابل",
+      "doFr": "Parking payant : je paie au parcmètre ou au gardien et je respecte la durée payée.",
+      "doAr": "موقف بمقابل: أدفع في العداد أو للحارس وأحترم المدة المدفوعة."
+    },
+    {
+      "slug": "pharmacie",
+      "family": "indication",
+      "fr": "Pharmacie",
+      "ar": "صيدلية",
+      "doFr": "Une pharmacie se trouve à proximité.",
+      "doAr": "توجد صيدلية بالقرب من هنا."
+    },
+    {
+      "slug": "mosquee",
+      "family": "indication",
+      "fr": "Mosquée",
+      "ar": "مسجد",
+      "doFr": "Une mosquée ou une salle de prière se trouve à proximité, par exemple sur une aire de repos.",
+      "doAr": "يوجد مسجد أو مصلى بالقرب من هنا، مثلا في منطقة الاستراحة."
+    },
+    {
+      "slug": "panonceau-fleche",
+      "family": "panonceau",
+      "fr": "Panonceau de direction",
+      "ar": "لوحة الاتجاه",
+      "doFr": "La prescription du panneau vaut du côté de la flèche, par exemple le stationnement interdit à droite.",
+      "doAr": "حكم الإشارة يطبق في جهة السهم، مثلا منع الوقوف على اليمين."
+    },
+    {
+      "slug": "panonceau-sauf-bus",
+      "family": "panonceau",
+      "fr": "Panonceau : sauf bus",
+      "ar": "لوحة: ما عدا الحافلات",
+      "doFr": "Le panneau au-dessus s’applique à tous, sauf aux autobus.",
+      "doAr": "الإشارة التي فوقها تطبق على الجميع، ما عدا الحافلات."
+    },
+    {
+      "slug": "panonceau-pluie",
+      "family": "panonceau",
+      "fr": "Panonceau : par temps de pluie",
+      "ar": "لوحة: عند تساقط المطر",
+      "doFr": "Le panneau au-dessus s’applique seulement quand il pleut, par exemple une vitesse plus basse.",
+      "doAr": "الإشارة التي فوقها تطبق فقط عند تساقط المطر، مثلا سرعة أقل."
+    },
+    {
+      "slug": "feu-fleche-gauche",
+      "family": "signal",
+      "fr": "Feu directionnel : flèche verte à gauche",
+      "ar": "ضوء الاتجاه: سهم أخضر إلى اليسار",
+      "doFr": "La flèche verte me permet d’aller seulement à gauche ; je cède le passage aux piétons qui traversent.",
+      "doAr": "السهم الأخضر يسمح لي بالذهاب إلى اليسار فقط؛ وأترك الأولوية للراجلين الذين يعبرون."
+    },
+    {
+      "slug": "feu-cyclistes",
+      "family": "signal",
+      "fr": "Feu pour cyclistes",
+      "ar": "ضوء خاص بالدراجات",
+      "doFr": "Ce feu s’adresse seulement aux cyclistes ; les voitures suivent leur propre feu.",
+      "doAr": "هذا الضوء خاص بالدراجين فقط؛ والسيارات تتبع ضوءها الخاص."
+    },
+    {
+      "slug": "zigzag-arret-bus",
+      "family": "marquage",
+      "fr": "Zigzag jaune d’arrêt de bus",
+      "ar": "خط أصفر متعرج لموقف الحافلات",
+      "doFr": "Zigzag jaune : emplacement d’arrêt de bus ; je ne m’y arrête pas et je n’y stationne pas.",
+      "doAr": "خط أصفر متعرج: مكان توقف الحافلات؛ لا أتوقف ولا أقف فيه."
     }
   ],
   "situations": [
