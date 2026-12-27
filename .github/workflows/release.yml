@@ -2,8 +2,8 @@
 #   AutoEcoleManager-Setup-*   full setup, .NET 4.8 and 4.6.2 and Visual C++ inside (first install)
 #   AutoEcoleManager-Update-*  light setup the application downloads to update itself
 #
-# - Every push to main: tests, builds, and replaces the "main-build" pre-release with the
-#   new setups: a public link, no GitHub account needed (handy for the test VM). The
+# - Every push to main: tests, builds, tries the setups, and replaces the "main-build" pre-release with the
+#   new ones: a public link, no GitHub account needed (handy for the test VM). The
 #   application never offers a pre-release as an update. Also on the run's page.
 # - Push a tag like v1.2.0: the same, attached to a DRAFT release named after the tag.
 #   Schools get it only after tools/sign-release.sh has signed it and published it.
@@ -137,6 +137,82 @@ jobs:
             installer/output/SHA256SUMS.txt
           retention-days: 14
           if-no-files-found: error
+
+      - name: Install each setup and start the program
+        timeout-minutes: 15
+        run: |
+          # No test starts the program itself: a library it cannot load, or a setting Windows refuses, would show only
+          # here. This machine has .NET Framework 4.8, so the setups have nothing to install before the program.
+          $version = '${{ steps.version.outputs.value }}'
+          $programs = @{ x64 = $env:ProgramFiles; x86 = ${env:ProgramFiles(x86)} }
+          $database = 'C:\ProgramData\AutoEcoleManager\Database\autoecole.db'
+          $proof = (New-Item -ItemType Directory -Force installer/proof).FullName
+          $began = Get-Date
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+
+          function Save-Screen($name) {
+            try {
+              $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $picture = [System.Drawing.Bitmap]::new($screen.Width, $screen.Height)
+              [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+              $picture.Save((Join-Path $proof "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+            } catch {
+              Write-Host "No picture of the screen ($name): $_" # a help to understand, never a reason to stop
+            }
+          }
+          # What Windows noted about the program, if it stopped on an error.
+          function Get-Crash {
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime'; StartTime = $began } -ErrorAction SilentlyContinue |
+              Where-Object Message -Match 'AutoEcoleManager'
+          }
+          function Stop-Here($name, $problem) {
+            Save-Screen $name
+            Get-Crash | ForEach-Object { Write-Host $_.Message }
+            throw "$problem. The screen is in $name.png."
+          }
+          function Invoke-ToEnd($name, $file, $arguments) {
+            $process = Start-Process -FilePath $file -ArgumentList $arguments -PassThru
+            $null = $process.Handle # without this, the exit code may be lost
+            if (-not $process.WaitForExit(180000)) { Stop-Here $name "$name is still running after 3 minutes" }
+            if ($process.ExitCode -ne 0) { Stop-Here $name "$name ended with code $($process.ExitCode)" }
+          }
+
+          foreach ($arch in 'x64', 'x86') {
+            $folder = Join-Path $programs[$arch] 'AutoEcoleManager'
+            $exe = Join-Path $folder 'AutoEcoleManager.exe'
+            $setup = (Resolve-Path "installer/output/AutoEcoleManager-Setup-$version-$arch.exe").Path
+            Invoke-ToEnd "setup-$arch" $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$proof\setup-$arch.log`""
+
+            # Without a window: creates or updates the database, then makes a backup.
+            Invoke-ToEnd "backup-$arch" $exe '--pre-upgrade-backup'
+
+            $program = Start-Process -FilePath $exe -PassThru
+            $limit = (Get-Date).AddSeconds(90)
+            do { Start-Sleep 1; $program.Refresh() } until ($program.HasExited -or $program.MainWindowHandle -ne [IntPtr]::Zero -or (Get-Date) -gt $limit)
+            # WPF checks its settings once the window is there, and stops the program if it refuses them.
+            Start-Sleep 10
+            $program.Refresh()
+            if ($program.HasExited -or $program.MainWindowTitle -ne 'AutoEcoleManager' -or (Get-Crash)) {
+              Stop-Here "program-$arch" "The $arch program did not open its window"
+            }
+            Save-Screen "program-$arch"
+            Stop-Process $program
+            $program.WaitForExit()
+
+            Invoke-ToEnd "uninstall-$arch" (Join-Path $folder 'unins000.exe') '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+            if (Test-Path $exe) { throw "The $arch uninstaller left the program behind." }
+            if (-not (Test-Path $database)) { throw "The $arch uninstaller removed the school's data." }
+            Write-Host "$arch installed, made a backup, opened its window, and was uninstalled without losing the data."
+          }
+
+      - name: Keep the screens and logs of that trial on the run's page
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: AutoEcoleManager-${{ steps.version.outputs.value }}-proof
+          path: installer/proof/
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Draft the release
         if: github.ref_type == 'tag'

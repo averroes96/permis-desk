@@ -27,6 +27,7 @@ The main-build pre-release is for test machines. A build of `main` never looks f
 4. Downloads the .NET Framework 4.8, .NET Framework 4.6.2 and Visual C++ redistributables from Microsoft and checks their Microsoft signature. The first-install setups embed them. A machine that already has them skips them.
    The first-install setups also embed Microsoft's 2011 root certificate, kept in `installer/certificates`. A Windows 7 without it refuses the .NET setup, so ours adds it first (ADR 007). The tests of step 2 check that the file is Microsoft's.
 5. Compiles the four setups with Inno Setup 6 and writes `SHA256SUMS.txt` beside them.
+6. Tries the two first-install setups on the build machine: installs, makes a backup with the program, opens its window, uninstalls. If anything fails, the run stops and nothing is released. The screens and the setup logs are on the run's page, in the file ending in `-proof`.
 
 ## Releasing a version
 
