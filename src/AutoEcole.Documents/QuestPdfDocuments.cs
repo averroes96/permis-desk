@@ -52,15 +52,17 @@ namespace AutoEcole.Documents
             }
 
             QuestPDF.Settings.License = LicenseType.Community;
+            // Only the fonts shipped with the app: a document looks the same on every computer.
+            QuestPDF.Settings.UseEnvironmentFonts = false;
             // A name with a character no bundled font has (an emoji…) prints a blank box instead of failing the whole document.
-            QuestPDF.Settings.ThrowOnMissingTextGlyphs = false;
+            QuestPDF.Settings.CheckIfAllTextGlyphsAreAvailable = false;
             lock (Gate)
             {
                 // Once per folder: the app always uses its fonts folder; tests may use another.
                 var directory = Path.GetDirectoryName(Path.GetFullPath(fontPath)) ?? "";
                 if (Registered.Add(directory))
                 {
-                    QuestPDF.Drawing.FontManager.RegisterFontFromFile(fontPath);
+                    Register(fontPath);
                     // The interface faces, when they sit next to the Arabic font (the app's fonts folder).
                     HasOverpass |= RegisterAll(directory, "Overpass-*.ttf");
                     HasKufi |= RegisterAll(directory, "NotoKufiArabic-*.ttf");
@@ -117,10 +119,18 @@ namespace AutoEcole.Documents
             var files = Directory.GetFiles(directory, pattern);
             foreach (var file in files)
             {
-                QuestPDF.Drawing.FontManager.RegisterFontFromFile(file);
+                Register(file);
             }
 
             return files.Length > 0;
+        }
+
+        private static void Register(string file)
+        {
+            using (var stream = File.OpenRead(file))
+            {
+                QuestPDF.Drawing.FontManager.RegisterFont(stream);
+            }
         }
     }
 }

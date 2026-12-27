@@ -8,6 +8,12 @@
     <ProjectReference Include="..\AutoEcole.Application\AutoEcole.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <!--
+      Kept at 2026.6.0 for Windows 7: from 2026.6.1 on, QuestPDF's 32-bit file needs a function that only exists since
+      Windows 8, and on a 32-bit Windows 7 no PDF can be made. Windows7LibraryTests checks this; see docs\adr\005.
+      buildTransitive is private, or the package copies its files for Linux, macOS and every kind of Windows into the
+      program. Building with -r win-x86 or -r win-x64 already puts the right ones next to it.
+    -->
+    <PackageReference Include="QuestPDF" Version="2026.6.0" PrivateAssets="contentfiles;analyzers;build;buildTransitive" />
   </ItemGroup>
 </Project>

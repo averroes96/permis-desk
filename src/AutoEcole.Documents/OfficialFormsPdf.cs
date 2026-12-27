@@ -171,7 +171,7 @@ namespace AutoEcole.Documents
         {
             body.Row(row =>
             {
-                row.ConstantItem(10, Unit.Millimetre).Border(Line).AlignCenter().AlignMiddle().RotateLayoutCounterclockwise()
+                row.ConstantItem(10, Unit.Millimetre).Border(Line).AlignCenter().AlignMiddle().RotateLeft()
                     .Text(page.SideLabel).FontSize(14).Bold();
                 row.RelativeItem().Table(table =>
                 {

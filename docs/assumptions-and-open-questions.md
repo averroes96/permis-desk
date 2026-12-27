@@ -96,7 +96,7 @@ The document list mixes three sources, and the setup screen says so in a short n
 
 | Risk | Owner |
 | --- | --- |
-| QuestPDF native binary fails to load on Windows 7 | M0. Fallback is a different `IDocumentRenderer`. |
+| QuestPDF native binary fails to load on Windows 7 | M0. The 32-bit one does from version 2026.6.1 on, so the version is held at 2026.6.0 ([ADR 005](adr/005-document-generation-and-win7-spike.md)); a PDF made on Windows 7 is still owed. Fallback is a different `IDocumentRenderer`. |
 | .NET Framework 4.8 offline installer refuses a clean Windows 7 SP1 image | M0 names the prerequisite. The installer must detect it offline. |
 | Windows 7 no longer receives security patches | Stated in the installer and in the school-facing setup guide. |
 | Arabic print quality on a specific school printer | Checked during M10 on at least one physical A4 printer, not only a PDF reader. |

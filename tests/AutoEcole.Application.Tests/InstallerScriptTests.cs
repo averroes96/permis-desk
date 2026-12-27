@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Xunit;
@@ -20,6 +21,24 @@ public class InstallerScriptTests
             Assert.False(line.Length > 0 && char.IsWhiteSpace(line[0]) && line.TrimStart().StartsWith("[", StringComparison.Ordinal),
                 "Line " + (index + 1) + " of the installer script starts with '[': " + line.Trim());
         }
+    }
+
+    [Fact]
+    public void An_update_removes_the_earlier_PDF_library_and_nothing_else()
+    {
+        var lines = File.ReadAllLines(ScriptPath());
+        var start = Array.FindIndex(lines, line => line.Trim() == "[InstallDelete]");
+        Assert.True(start >= 0);
+        var removed = lines.Skip(start + 1).TakeWhile(line => !line.StartsWith("[", StringComparison.Ordinal))
+            .Where(line => line.Trim().Length > 0 && !line.StartsWith(";", StringComparison.Ordinal)).ToArray();
+
+        Assert.Equal(new[]
+        {
+            "Type: files; Name: \"{app}\\questpdf_*\"",
+            "Type: files; Name: \"{app}\\runtimes\\win-x86\\native\\questpdf_*\"",
+            "Type: files; Name: \"{app}\\runtimes\\win-x64\\native\\questpdf_*\"",
+            "Type: files; Name: \"{app}\\runtimes\\win-arm64\\native\\questpdf_*\""
+        }, removed);
     }
 
     [Fact]
