@@ -37,7 +37,7 @@ Consequences:
 - This Mac can edit code and run portable tests. It cannot compile or launch the WPF app.
 - Windows 7 itself is out of support. The installer states that running on Windows 7 means the operating system no longer receives security fixes. The application does not require Windows 7; it refuses to drop it.
 
-A clean Windows 7 SP1 image often lacks the SHA-2 servicing update and the Microsoft Root Certificate Authority 2011 certificate. Microsoft documents both as prerequisites for the offline .NET Framework 4.8 installer. Milestone M0 records the exact prerequisite set. The installer detects a machine that cannot accept .NET Framework 4.8 and stops with a French and Arabic message. It does not open a network connection to fetch the missing update.
+A clean Windows 7 SP1 image often lacks the SHA-2 servicing update and the Microsoft Root Certificate Authority 2011 certificate. Microsoft documents both as prerequisites for the offline .NET Framework 4.8 installer. Milestone M0 records the exact prerequisite set. The installer carries the certificate and adds it to a Windows 7 that lacks it (ADR 007). It does not carry the update: on a machine that still cannot accept .NET Framework 4.8, it stops with a French and Arabic message. It does not open a network connection to fetch the missing update.
 
 ## 3. Rejected stacks
 

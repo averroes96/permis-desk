@@ -7,6 +7,7 @@
 ; are embedded. If they are absent, the setup looks beside itself at
 ; redist\ and skips a component that is already installed.
 ; The .NET and Visual C++ redistributables are not stored in the repository.
+; The root certificate Windows 7 needs to accept the .NET one is: certificates\.
 ; /DAppVersion=1.2.0 sets the version shown in Windows (the release workflow
 ; passes the tag's); without it the version is 1.0.0.
 
@@ -21,6 +22,10 @@
 #define AppExe "AutoEcoleManager.exe"
 #define AppId "{{A7C3E1B2-4D58-4F0A-9C6E-2B8F1D0A6E44}"
 #define NetRedist "ndp48-x86-x64-allos-enu.exe"
+; The root of the signature on that .NET setup, and its SHA-1 thumbprint, which names it in Windows' certificate store.
+; A test (InstallerScriptTests) checks that the file is the one Microsoft publishes.
+#define RootCert "MicrosoftRootCertificateAuthority2011.cer"
+#define RootCertThumbprint "8F43288AD272F3103B6FB1428485EA3014C0BCFE"
 
 ; /DUpdatePackage builds the light setup the application downloads to update
 ; itself (AutoEcoleManager-Update-x64): the same program, without the .NET and
@@ -45,7 +50,9 @@
 
 #define HasNetRedist 0
 #define HasVcRedist 0
+#define HasRootCert 0
 #ifndef UpdatePackage
+  #define HasRootCert 1
   #ifexist "redist\\ndp48-x86-x64-allos-enu.exe"
     #define HasNetRedist 1
   #endif
@@ -110,6 +117,9 @@ Source: "{#Payload}"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 #if HasNetRedist == 1
 Source: "redist\{#NetRedist}"; Flags: dontcopy
 #endif
+#if HasRootCert == 1
+Source: "certificates\{#RootCert}"; Flags: dontcopy
+#endif
 #if HasVcRedist == 1
 Source: "redist\{#VcRedist}"; Flags: dontcopy
 #endif
@@ -143,6 +153,35 @@ end;
 function WindowsTooOldForNet48(const Version: TWindowsVersion): Boolean;
 begin
   Result := ((Version.Major = 6) and (Version.Minor = 2)) or ((Version.Major = 10) and (Version.Build < 14393));
+end;
+
+// Windows 7 is older than the root certificate behind the signature of the .NET Framework 4.8 setup. Windows Update brings
+// it, so a computer that stayed offline does not have it, and the .NET setup stops there with 0x800B0109. Microsoft asks
+// for this certificate before an offline installation. Later versions of Windows come with it.
+// Only the certificate inside this setup is ever added: a file lying beside it could be anyone's.
+procedure TrustMicrosoftRoot2011(const Version: TWindowsVersion);
+var
+  ResultCode: Integer;
+begin
+  if (Version.Major <> 6) or (Version.Minor <> 1) then
+    Exit;
+
+  if RegKeyExists(HKLM, 'SOFTWARE\Microsoft\SystemCertificates\ROOT\Certificates\{#RootCertThumbprint}') or
+     RegKeyExists(HKLM, 'SOFTWARE\Microsoft\SystemCertificates\AuthRoot\Certificates\{#RootCertThumbprint}') then
+  begin
+    Log('The Microsoft 2011 root certificate is already trusted.');
+    Exit;
+  end;
+
+#if HasRootCert == 1
+  ExtractTemporaryFile('{#RootCert}');
+  if Exec(ExpandConstant('{sys}\certutil.exe'), '-addstore -f Root "' + ExpandConstant('{tmp}\{#RootCert}') + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Log(Format('The Microsoft 2011 root certificate was missing. certutil -addstore exit %d', [ResultCode]))
+  else
+    Log('The Microsoft 2011 root certificate is missing, and certutil could not be started: ' + SysErrorMessage(ResultCode));
+#else
+  Log('The Microsoft 2011 root certificate is missing and was not bundled. Continuing.');
+#endif
 end;
 
 function InitializeSetup: Boolean;
@@ -186,6 +225,8 @@ begin
       Exit;
     end;
 
+    TrustMicrosoftRoot2011(Version);
+
     if not Exec(Redist, '/q /norestart', '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
     begin
       MsgBox('Français : le programme .NET Framework 4.8 n''a pas pu démarrer.' + #13#10 +
@@ -207,12 +248,27 @@ begin
       Exit;
     end;
 
+    if (ResultCode = -2146762487) or (ResultCode = -2146762486) then
+    begin
+      // 0x800B0109 and 0x800B010A: Windows does not trust, or does not find, the root of the .NET setup's signature.
+      // The message box lays its lines out from left to right, which shuffles an Arabic line holding Latin words: the
+      // command stands on its own line, for both languages.
+      MsgBox('Français : l''installation de .NET Framework 4.8 a échoué avec le code ' + IntToStr(ResultCode) + ' : il manque à Windows le certificat racine Microsoft 2011.' + #13#10 +
+             'Téléchargez-le sur le site de Microsoft, ajoutez-le avec la commande ci-dessous en tant qu''administrateur, puis relancez l''installation.' + #13#10 + #13#10 +
+             'العربية: فشل تثبيت دوت نت 4.8 بالرمز ' + IntToStr(ResultCode) + ': تنقص ويندوز شهادة مايكروسوفت الجذرية 2011.' + #13#10 +
+             'نزّلها من موقع مايكروسوفت، وأضفها بالأمر أدناه بصلاحيات المسؤول، ثم أعد التثبيت.' + #13#10 + #13#10 +
+             'certutil -addstore -f Root {#RootCert}', mbError, MB_OK);
+      Result := False;
+      Exit;
+    end;
+
     if (ResultCode <> 0) and (ResultCode <> 3010) and (ResultCode <> 1641) then
     begin
       MsgBox('Français : l''installation de .NET Framework 4.8 a échoué avec le code ' + IntToStr(ResultCode) + '.' + #13#10 +
-             'Sur un Windows 7 SP1 propre, la cause habituelle est l''absence de la mise à jour SHA-2 ou du certificat racine Microsoft 2011.' + #13#10 +
+             'Sur un Windows 7 SP1 propre, la cause habituelle est l''absence des deux mises à jour ci-dessous (SHA-2).' + #13#10 + #13#10 +
              'العربية: فشل تثبيت دوت نت 4.8 بالرمز ' + IntToStr(ResultCode) + '.' + #13#10 +
-             'على ويندوز 7 SP1 النظيف، السبب المعتاد هو غياب تحديث SHA-2 أو شهادة مايكروسوفت الجذرية 2011.', mbError, MB_OK);
+             'على ويندوز 7 النظيف، السبب المعتاد هو غياب التحديثين أدناه.' + #13#10 + #13#10 +
+             'KB4490628, KB4474419', mbError, MB_OK);
       Result := False;
       Exit;
     end;
@@ -226,10 +282,10 @@ begin
     end;
   end;
 
+  // The runtime of this setup's own architecture: HKLM is the 64-bit registry in the x64 setup, the 32-bit one in the
+  // x86 setup. The x86 runtime does not serve the x64 program.
   if RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\{#Arch}', 'Installed', Installed) and (Installed = 1) then
-    Log('Visual C++ runtime is already installed. The redistributable will not run.')
-  else if RegQueryDWordValue(HKLM, 'SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\x86', 'Installed', Installed) and (Installed = 1) then
-    Log('Visual C++ runtime is already installed. The redistributable will not run.')
+    Log('Visual C++ {#Arch} runtime is already installed. The redistributable will not run.')
   else
   begin
 #if HasVcRedist == 1
