@@ -76,11 +76,11 @@ Backup uses the SQLite backup API so a hot database is copied consistently.
 
 ## 5. PDF and Arabic text
 
-QuestPDF 2026.9.2 runs on .NET Framework 4.6.2 and .NET Standard 2.0, in process, with no licence server and no network call. It documents right-to-left layout, bidirectional text, and HarfBuzz shaping. Arabic pages must embed an Arabic font; the library's default Latin font does not cover Arabic.
+QuestPDF 2026.6.0 runs on .NET Framework 4.6.2 and .NET Standard 2.0, in process, with no licence server and no network call. It documents right-to-left layout, bidirectional text, and HarfBuzz shaping. Arabic pages must embed an Arabic font; the library's default Latin font does not cover Arabic.
 
 Licence: QuestPDF is free for commercial use when the publisher's annual gross revenue is under 1,000,000 USD, and for open-source, charity, and academic use. Above that revenue the published paid tier starts at 1,999 USD per year. There is no per-school royalty. The decision record is [ADR 005](adr/005-document-generation-and-win7-spike.md). If the revenue threshold becomes relevant, the adapter boundary is what makes a later library change local.
 
-QuestPDF ships its own native Skia (m158 as of the 2026.9.2 release). Other Skia builds from the same period fail to start on Windows 7 when they hard-link `d3d12.dll`, which Windows 7 does not have. Vendor documentation does not state a Windows 7 test result for QuestPDF. M0 is the gate:
+QuestPDF ships its own native Skia (m149 in 2026.6.0). The version is held there: from 2026.6.1 on, the 32-bit library needs a Windows 8 function and does not load on a 32-bit Windows 7 ([ADR 005](adr/005-document-generation-and-win7-spike.md)). Other Skia builds from the same period fail to start on Windows 7 when they hard-link `d3d12.dll`, which Windows 7 does not have. Vendor documentation does not state a Windows 7 test result for QuestPDF. M0 is the gate:
 
 1. Load the native library on Windows 7 SP1 x86 and x64.
 2. Write an A4 PDF containing Arabic prose, a mixed Arabic and Latin candidate name, and DZD amounts.

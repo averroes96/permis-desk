@@ -105,6 +105,16 @@ public class SchoolDocumentsPdfTests
         Assert.Equal(1, Pages(path));
     }
 
+    [Fact]
+    public void A_name_with_a_character_no_font_has_still_prints()
+    {
+        var receipt = Receipt("fr");
+        receipt.Name = "Benali Amine 😀";
+        var path = Output("recu-emoji");
+        SchoolDocumentsPdf.WriteReceipt(receipt, Fonts(), path);
+        Assert.Equal(1, Pages(path));
+    }
+
     [Theory]
     [InlineData("fr")]
     [InlineData("ar")]

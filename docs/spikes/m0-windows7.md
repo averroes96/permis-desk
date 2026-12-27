@@ -59,6 +59,8 @@ This shows that the Windows x64 and x86 builds, SQLite, and QuestPDF Arabic outp
 
 ## Windows 7 checklist
 
+The spike still contains QuestPDF 2026.9.2, whose 32-bit library does not load on Windows 7: its PDF check fails on the 32-bit machine. The program itself uses 2026.6.0 since 27 December 2026 ([ADR 005](../adr/005-document-generation-and-win7-spike.md)), so test PDFs there with the program.
+
 Run this on a Windows 7 SP1 32-bit virtual machine and again on a Windows 7 SP1 64-bit virtual machine, with the network adapter disconnected. Record the OS build from `winver` and paste `m0-report.txt`.
 
 On a Windows machine, from `spikes/m0-windows7`:

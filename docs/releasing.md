@@ -5,7 +5,7 @@ The workflow `.github/workflows/release.yml` builds four setups on a GitHub Wind
 | File | What it is for |
 |---|---|
 | `AutoEcoleManager-Setup-<version>-x64.exe`, `-x86.exe` | First install. .NET Framework 4.8 and Visual C++ are inside, so it installs offline |
-| `AutoEcoleManager-Update-<version>-x64.exe`, `-x86.exe` | The update the application downloads by itself. Same program, without .NET and Visual C++ (about 25 MB) |
+| `AutoEcoleManager-Update-<version>-x64.exe`, `-x86.exe` | The update the application downloads by itself. Same program, without .NET and Visual C++ (about 10 MB) |
 
 ## When it runs
 

@@ -38,7 +38,9 @@ Run with the network adapter disconnected. Record `winver`. Do not treat a Windo
 | Start menu and desktop shortcuts | Not run | Not run | Not run |
 | Install log written | Not run | Not run | Not run |
 | First launch reaches the language wizard | Not run | Not run | Not run |
+| A receipt and an exam list open as PDF, in French and in Arabic (needs a PDF reader, which Windows 7 does not include) | Not run | Not run | Not run |
 | Upgrade over an existing school keeps candidates and payments, after a pre-upgrade folder under `Backups\Automatic` | Not run | Not run | Not run |
+| Upgrade from version 0.2.11 or earlier leaves no `questpdf_*` file in the program folder | Not run | Not run | Not run |
 | Running the setup again replaces the program and leaves the data folder | Not run | Not run | Not run |
 | Uninstall removes shortcuts and the program, and leaves `C:\ProgramData\AutoEcoleManager` | Not run | Not run | Not run |
 | A second confirmation is required before that data folder is deleted | Not run | Not run | Not run |

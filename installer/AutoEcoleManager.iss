@@ -112,6 +112,14 @@ Name: "desktopicon"; Description: "Raccourci sur le bureau / اختصار على
 [Dirs]
 Name: "{commonappdata}\AutoEcoleManager"; Permissions: users-modify; Flags: uninsneveruninstall
 
+[InstallDelete]
+; Up to version 0.2.11 the PDF library came with these files (docs\adr\005). The ones used since have other names, so an
+; update would leave 53 MB behind. Only these files: the folder could hold something the school put there.
+Type: files; Name: "{app}\questpdf_*"
+Type: files; Name: "{app}\runtimes\win-x86\native\questpdf_*"
+Type: files; Name: "{app}\runtimes\win-x64\native\questpdf_*"
+Type: files; Name: "{app}\runtimes\win-arm64\native\questpdf_*"
+
 [Files]
 Source: "{#Payload}"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 #if HasNetRedist == 1
