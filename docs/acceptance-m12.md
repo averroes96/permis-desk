@@ -34,6 +34,7 @@ Run with the network adapter disconnected. Record `winver`. Do not treat a Windo
 | x64 setup installs with the network disconnected | Not applicable | Not run | Not run |
 | .NET Framework 4.8 already present, so the redistributable does not run | Not run | Not run | Not run |
 | Missing runtime uses the bundled offline installer, or names the missing file | Not run | Not run | Not run |
+| Without Microsoft's 2011 root certificate, the setup adds it, then .NET Framework 4.8 installs | Not run | Not run | Not applicable |
 | Start menu and desktop shortcuts | Not run | Not run | Not run |
 | Install log written | Not run | Not run | Not run |
 | First launch reaches the language wizard | Not run | Not run | Not run |
