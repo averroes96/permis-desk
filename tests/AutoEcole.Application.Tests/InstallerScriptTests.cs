@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace AutoEcole.Application.Tests;
@@ -138,6 +139,58 @@ public class InstallerScriptTests
         // setup take an x86 runtime for its own, and skip the x64 one.
         Assert.Contains("'SOFTWARE\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\{#Arch}'", script);
         Assert.DoesNotContain("WOW6432Node", script, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Every_Arabic_text_of_the_code_is_marked_so_that_Windows_keeps_its_order()
+    {
+        var script = File.ReadAllText(ScriptPath());
+        var code = script.Substring(script.IndexOf("\n[Code]", StringComparison.Ordinal));
+        var function = Between(code, "function Arabic(const Line: String): String;", "\nend;");
+        Assert.Contains("StringChangeEx(Result, ' ', #$202C' '#$202B, True);", function);
+        Assert.Contains("Result := #$202B + Result + #$202C;", function);
+
+        // A text, or a text with an error code in it: U+200E before the code keeps its minus sign on the left.
+        var call = new Regex(@"Arabic\('([^']*)'(?:#\$200E \+ IntToStr\(ResultCode\) \+ '([^']*)')?\)");
+        var texts = 0;
+        foreach (var line in code.Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)))
+        {
+            Assert.False(FirstArabicLetter(call.Replace(line, "")) >= 0, "This Arabic does not go through Arabic(): " + line.Trim());
+            foreach (Match match in call.Matches(line))
+            {
+                texts++;
+                // Each word is marked on its own, so two Latin words in a row would trade places.
+                Assert.DoesNotMatch(@"[A-Za-z]\S* \S*[A-Za-z]", (match.Groups[1].Value + "0" + match.Groups[2].Value).Replace("%d", "0"));
+            }
+        }
+
+        Assert.True(texts > 0);
+    }
+
+    [Fact]
+    public void The_Arabic_of_the_pages_has_no_Latin_word_and_no_final_full_stop()
+    {
+        // Nothing can mark a text of [Messages]: Windows would put these at the wrong end of the line.
+        var lines = File.ReadAllLines(ScriptPath());
+        var start = Array.FindIndex(lines, line => line.Trim() == "[Messages]");
+        Assert.True(start >= 0);
+        var messages = lines.Skip(start + 1).TakeWhile(line => !line.StartsWith("[", StringComparison.Ordinal))
+            .Where(line => FirstArabicLetter(line) >= 0).ToArray();
+
+        Assert.NotEmpty(messages);
+        foreach (var message in messages)
+        {
+            var arabic = message.Substring(FirstArabicLetter(message));
+            Assert.DoesNotMatch("[A-Za-z]", arabic);
+            Assert.True(FirstArabicLetter(arabic.Substring(arabic.Length - 1)) == 0, "This text does not end with an Arabic letter: " + message);
+        }
+    }
+
+    /// <summary>The place of the first Arabic letter, or -1.</summary>
+    private static int FirstArabicLetter(string text)
+    {
+        var match = Regex.Match(text, "[\u0621-\u064A]");
+        return match.Success ? match.Index : -1;
     }
 
     private static string Between(string text, string start, string end)

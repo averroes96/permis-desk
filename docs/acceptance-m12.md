@@ -37,6 +37,7 @@ Run with the network adapter disconnected. Record `winver`. Do not treat a Windo
 | Without Microsoft's 2011 root certificate, the setup adds it, then .NET Framework 4.8 installs | Not run | Not run | Not applicable |
 | Start menu and desktop shortcuts | Not run | Not run | Not run |
 | Install log written | Not run | Not run | Not run |
+| The Arabic of the setup's pages and of the uninstaller's questions reads in the right order, with the final full stop of a question box on the left | Not run | Not run | Not run |
 | First launch reaches the language wizard | Not run | Not run | Not run |
 | A receipt and an exam list open as PDF, in French and in Arabic (needs a PDF reader, which Windows 7 does not include) | Not run | Not run | Not run |
 | Upgrade over an existing school keeps candidates and payments, after a pre-upgrade folder under `Backups\Automatic` | Not run | Not run | Not run |
