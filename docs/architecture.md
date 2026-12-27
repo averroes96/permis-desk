@@ -236,4 +236,4 @@ tests/AutoEcole.Data.Sqlite.Tests/
 tests/AutoEcole.Documents.Tests/
 ```
 
-Domain, application, and data target `netstandard2.0` so the same binaries load in the .NET Framework 4.8 desktop app and in the cross-platform test host. Desktop targets `net48` and uses WPF. It is built on Windows.
+Domain, application, and data target `netstandard2.0` so the same binaries load in the .NET Framework desktop app and in the cross-platform test host. Desktop targets `net462` and uses WPF ([ADR 001](adr/001-runtime-and-wpf.md)). It is built on Windows.

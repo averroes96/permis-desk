@@ -10,7 +10,7 @@ Status: not signed off. The installer script, the upgrade migration, and both Wi
 
 The .NET Framework and Visual C++ redistributables are not in the repository. Place them in `installer/redist` before compiling if the target machine does not already have them:
 
-- `ndp48-x86-x64-allos-enu.exe`
+- `ndp48-x86-x64-allos-enu.exe` and `ndp462-kb3151800-x86-x64-allos-enu.exe`, both or neither
 - `vc_redist.x86.exe` for the x86 setup
 - `vc_redist.x64.exe` for the x64 setup
 
@@ -46,6 +46,18 @@ Run with the network adapter disconnected. Record `winver`. Do not treat a Windo
 | Uninstall removes shortcuts and the program, and leaves `C:\ProgramData\AutoEcoleManager` | Not run | Not run | Not run |
 | A second confirmation is required before that data folder is deleted | Not run | Not run | Not run |
 | Silent install on a machine that already has .NET Framework 4.8 | Not run | Not run | Not run |
+
+The first two versions of Windows 10, 1507 (build 10240) and 1511 (build 10586), get .NET Framework 4.6.2 instead of 4.8 (ADR 001). One computer is enough:
+
+| Check on Windows 10 1507 or 1511 | Result |
+| --- | --- |
+| OS build from winver | Not run |
+| The setup installs .NET Framework 4.6.2 with the network disconnected, and offers the restart if .NET asks for one | Not run |
+| The program opens, and a school can be created | Not run |
+| The screens look the same as on another computer: the columns, the calendar, the road signs | Not run |
+| A receipt and an exam list open as PDF, in French and in Arabic | Not run |
+| A backup, then its restore, bring the candidates and payments back | Not run |
+| A published version finds the next one (a build of a branch never looks for updates) | Not run |
 
 ## Acceptance criteria
 

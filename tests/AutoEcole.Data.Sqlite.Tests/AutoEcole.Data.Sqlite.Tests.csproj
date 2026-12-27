@@ -11,6 +11,9 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\LibraryBorderTests.cs" Link="LibraryBorderTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\AutoEcole.Data.Sqlite\AutoEcole.Data.Sqlite.csproj" />
     <ProjectReference Include="..\..\src\AutoEcole.Licensing\AutoEcole.Licensing.csproj" />
   </ItemGroup>

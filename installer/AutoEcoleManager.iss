@@ -21,8 +21,10 @@
 #endif
 #define AppExe "AutoEcoleManager.exe"
 #define AppId "{{A7C3E1B2-4D58-4F0A-9C6E-2B8F1D0A6E44}"
+; The .NET Framework setups: 4.8 wherever Windows accepts it, 4.6.2 on the first two versions of Windows 10.
 #define NetRedist "ndp48-x86-x64-allos-enu.exe"
-; The root of the signature on that .NET setup, and its SHA-1 thumbprint, which names it in Windows' certificate store.
+#define Net462Redist "ndp462-kb3151800-x86-x64-allos-enu.exe"
+; The root of the signature on the 4.8 one, and its SHA-1 thumbprint, which names it in Windows' certificate store.
 ; A test (InstallerScriptTests) checks that the file is the one Microsoft publishes.
 #define RootCert "MicrosoftRootCertificateAuthority2011.cer"
 #define RootCertThumbprint "8F43288AD272F3103B6FB1428485EA3014C0BCFE"
@@ -31,7 +33,7 @@
 ; itself (AutoEcoleManager-Update-x64): the same program, without the .NET and
 ; Visual C++ redistributables, which a machine that updates already has.
 #if Arch == "x64"
-  #define Payload "..\\src\\AutoEcole.Desktop\\bin\\Release\\net48\\win-x64\\*"
+  #define Payload "..\\src\\AutoEcole.Desktop\\bin\\Release\\net462\\win-x64\\*"
   #ifdef UpdatePackage
     #define SetupName "AutoEcoleManager-Update-x64"
   #else
@@ -39,7 +41,7 @@
   #endif
   #define VcRedist "vc_redist.x64.exe"
 #else
-  #define Payload "..\\src\\AutoEcole.Desktop\\bin\\Release\\net48\\win-x86\\*"
+  #define Payload "..\\src\\AutoEcole.Desktop\\bin\\Release\\net462\\win-x86\\*"
   #ifdef UpdatePackage
     #define SetupName "AutoEcoleManager-Update-x86"
   #else
@@ -54,7 +56,11 @@
 #ifndef UpdatePackage
   #define HasRootCert 1
   #ifexist "redist\\ndp48-x86-x64-allos-enu.exe"
-    #define HasNetRedist 1
+    #ifexist "redist\\ndp462-kb3151800-x86-x64-allos-enu.exe"
+      #define HasNetRedist 1
+    #else
+      #error installer\redist holds one of the two .NET setups. Place both, or none.
+    #endif
   #endif
   #ifexist "redist\\{#VcRedist}"
     #define HasVcRedist 1
@@ -106,6 +112,7 @@ WelcomeLabel1=Installation / التثبيت
 WelcomeLabel2=Français : installe AutoEcoleManager hors ligne. Les données de l'école restent dans ProgramData et ne sont pas effacées par une mise à jour.%nالعربية: يثبت أوتو إيكول ماناجر دون اتصال. تبقى بيانات المدرسة في مجلد منفصل ولا تُمسح عند التحديث
 WizardSelectDir=Dossier du programme / مجلد البرنامج
 SelectDirDesc=Français : choisissez le dossier du programme. Les candidats et les paiements ne sont pas rangés ici.%nالعربية: اختر مجلد البرنامج. المترشحون والمدفوعات لا تُحفظ هنا
+FinishedRestartLabel=Français : l'ordinateur doit redémarrer pour terminer l'installation. Le faire maintenant ?%nالعربية: هل تريد إعادة تشغيل الحاسوب الآن لإكمال التثبيت؟
 FinishedLabel=Français : l'installation est terminée. Au premier lancement, choisissez le français ou l'arabe.%nالعربية: اكتمل التثبيت. عند أول تشغيل، اختر الفرنسية أو العربية
 ConfirmUninstall=Français : désinstaller le programme ? Les données de l'école sont conservées, sauf confirmation séparée.%nالعربية: إزالة البرنامج؟ تُحفظ بيانات المدرسة ما لم يُؤكد حذفها بشكل منفصل
 
@@ -127,6 +134,7 @@ Type: files; Name: "{app}\runtimes\win-arm64\native\questpdf_*"
 Source: "{#Payload}"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 #if HasNetRedist == 1
 Source: "redist\{#NetRedist}"; Flags: dontcopy
+Source: "redist\{#Net462Redist}"; Flags: dontcopy
 #endif
 #if HasRootCert == 1
 Source: "certificates\{#RootCert}"; Flags: dontcopy
@@ -163,20 +171,40 @@ begin
   Result := #$202B + Result + #$202C;
 end;
 
-function Net48Installed: Boolean;
+var
+  // The .NET Framework setup asks for a restart when Windows is using the files it replaces.
+  DotNetNeedsRestart: Boolean;
+
+// Microsoft's numbers for the installed .NET Framework: 394802 is the first of 4.6.2, 528040 the first of 4.8.
+function DotNetInstalled(const FirstRelease: Cardinal): Boolean;
 var
   Release: Cardinal;
 begin
-  Result := RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release', Release) and (Release >= 528040);
+  Result := RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release', Release) and (Release >= FirstRelease);
 end;
 
-// .NET Framework 4.8 installs on Windows 7 SP1, Windows 8.1, and Windows 10 from version 1607 (build 14393), so
-// Windows 11 too. It does not install on Windows 8 (6.2) nor on Windows 10 1507 (build 10240) or 1511 (10586):
-// its installer stops there with code 5100.
+// The program needs .NET Framework 4.6.2. This setup installs 4.8 wherever Windows accepts it: Windows 7 SP1, Windows 8.1,
+// and Windows 10 from version 1607 (build 14393), so Windows 11 too. The first two versions of Windows 10, 1507 (build
+// 10240) and 1511 (10586), stop at 4.6.2: they get that one. Windows 8 (6.2) accepts neither.
 // Note: in [Code], a line must never start with "[" (even indented): Inno Setup reads it as a new section.
-function WindowsTooOldForNet48(const Version: TWindowsVersion): Boolean;
+function FirstWindows10(const Version: TWindowsVersion): Boolean;
 begin
-  Result := ((Version.Major = 6) and (Version.Minor = 2)) or ((Version.Major = 10) and (Version.Build < 14393));
+  Result := (Version.Major = 10) and (Version.Build < 14393);
+end;
+
+function Windows8(const Version: TWindowsVersion): Boolean;
+begin
+  Result := (Version.Major = 6) and (Version.Minor = 2);
+end;
+
+// True when the .NET Framework already there will do. The light package has none to offer: what the program needs is enough.
+function DotNetIsReady(const Version: TWindowsVersion): Boolean;
+begin
+#ifdef UpdatePackage
+  Result := DotNetInstalled(394802);
+#else
+  Result := DotNetInstalled(528040) or (FirstWindows10(Version) and DotNetInstalled(394802));
+#endif
 end;
 
 // Windows 7 is older than the root certificate behind the signature of the .NET Framework 4.8 setup. Windows Update brings
@@ -208,6 +236,84 @@ begin
 #endif
 end;
 
+// Runs the .NET Framework setup that this one carries, or that lies in a redist folder beside it, and explains a failure.
+// True when the program can start, at once or after a restart.
+function InstallDotNet(const Number, FileName: String; const FirstRelease: Cardinal; const Version: TWindowsVersion): Boolean;
+var
+  ResultCode: Integer;
+  Redist: String;
+begin
+  Result := False;
+#if HasNetRedist == 1
+  ExtractTemporaryFile(FileName);
+  Redist := ExpandConstant('{tmp}\') + FileName;
+#else
+  Redist := ExpandConstant('{src}\redist\') + FileName;
+#endif
+  if not FileExists(Redist) then
+  begin
+    MsgBox(Format('Français : .NET Framework %s est absent, et le programme d''installation hors ligne n''est pas inclus.', [Number]) + #13#10 +
+           Arabic(Format('العربية: إطار دوت نت %s غير مثبت، وملف التثبيت دون اتصال غير مرفق.', [Number])), mbError, MB_OK);
+    Exit;
+  end;
+
+  TrustMicrosoftRoot2011(Version);
+
+  if not Exec(Redist, '/q /norestart', '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
+  begin
+    MsgBox(Format('Français : le programme .NET Framework %s n''a pas pu démarrer.', [Number]) + #13#10 +
+           Arabic(Format('العربية: تعذر تشغيل برنامج تثبيت دوت نت %s.', [Number])), mbError, MB_OK);
+    Exit;
+  end;
+  Log(Format('The .NET Framework %s setup returned %d', [Number, ResultCode]));
+
+  if ResultCode = 5100 then
+  begin
+    // The .NET installer's own verdict: this computer does not meet its requirements.
+    MsgBox(Format('Français : .NET Framework %s refuse de s''installer sur cet ordinateur (code 5100 : configuration requise non remplie).', [Number]) + #13#10 +
+           'Causes habituelles : espace disque insuffisant sur C:, ou sous Windows 7 SP1 les mises à jour KB4474419 et KB4490628 absentes.' + #13#10 +
+           'Le journal ci-dessous indique la raison exacte.' + #13#10 + #13#10 +
+           Arabic(Format('العربية: يرفض دوت نت %s التثبيت على هذا الحاسوب (الرمز 5100: المتطلبات غير متوفرة).', [Number])) + #13#10 +
+           Arabic('الأسباب المعتادة: مساحة غير كافية على القرص C، أو على ويندوز 7 SP1 غياب التحديثين KB4474419 و KB4490628.') + #13#10 +
+           Arabic('يذكر السجل أدناه السبب بالضبط.') + #13#10 + #13#10 +
+           '%TEMP%\Microsoft .NET Framework ' + Number + ' Setup_*.html', mbError, MB_OK);
+    Exit;
+  end;
+
+  if (ResultCode = -2146762487) or (ResultCode = -2146762486) then
+  begin
+    // 0x800B0109 and 0x800B010A: Windows does not trust, or does not find, the root of the .NET setup's signature.
+    MsgBox(Format('Français : l''installation de .NET Framework %s a échoué avec le code %d : il manque à Windows le certificat racine Microsoft 2011.', [Number, ResultCode]) + #13#10 +
+           'Téléchargez-le sur le site de Microsoft, ajoutez-le avec la commande ci-dessous en tant qu''administrateur, puis relancez l''installation.' + #13#10 + #13#10 +
+           Arabic(Format('العربية: فشل تثبيت دوت نت %s بالرمز '#$200E'%d: تنقص ويندوز شهادة مايكروسوفت الجذرية 2011.', [Number, ResultCode])) + #13#10 +
+           Arabic('نزّلها من موقع مايكروسوفت، وأضفها بالأمر أدناه بصلاحيات المسؤول، ثم أعد التثبيت.') + #13#10 + #13#10 +
+           'certutil -addstore -f Root {#RootCert}', mbError, MB_OK);
+    Exit;
+  end;
+
+  if (ResultCode <> 0) and (ResultCode <> 3010) and (ResultCode <> 1641) then
+  begin
+    MsgBox(Format('Français : l''installation de .NET Framework %s a échoué avec le code %d.', [Number, ResultCode]) + #13#10 +
+           'Sur un Windows 7 SP1 propre, la cause habituelle est l''absence des deux mises à jour ci-dessous (SHA-2).' + #13#10 + #13#10 +
+           Arabic(Format('العربية: فشل تثبيت دوت نت %s بالرمز '#$200E'%d.', [Number, ResultCode])) + #13#10 +
+           Arabic('على ويندوز 7 النظيف، السبب المعتاد هو غياب التحديثين أدناه.') + #13#10 + #13#10 +
+           'KB4490628, KB4474419', mbError, MB_OK);
+    Exit;
+  end;
+
+  DotNetNeedsRestart := ResultCode <> 0;
+  Result := DotNetNeedsRestart or DotNetInstalled(FirstRelease);
+  if not Result then
+    MsgBox(Format('Français : .NET Framework %s n''est toujours pas détecté après l''installation.', [Number]) + #13#10 +
+           Arabic(Format('العربية: لم يتم العثور على دوت نت %s بعد التثبيت.', [Number])), mbError, MB_OK);
+end;
+
+// Asked by Inno Setup at the end: it then offers to restart, instead of starting a program that cannot run yet.
+function NeedRestart: Boolean;
+begin
+  Result := DotNetNeedsRestart;
+end;
+
 function InitializeSetup: Boolean;
 var
   ResultCode: Integer;
@@ -218,91 +324,28 @@ begin
   GetWindowsVersionEx(Version);
   Log(Format('Windows %d.%d.%d service pack %d, 64-bit=%d, arch={#Arch}', [Version.Major, Version.Minor, Version.Build, Version.ServicePackMajor, Integer(IsWin64)]));
 
-  if Net48Installed then
+  if DotNetIsReady(Version) then
   begin
-    Log('.NET Framework 4.8 is already installed. The redistributable will not run.');
+    Log('The .NET Framework is already installed. The redistributable will not run.');
   end
-  else if WindowsTooOldForNet48(Version) then
+  else if Windows8(Version) then
   begin
-    Log(Format('Windows %d.%d build %d cannot install .NET Framework 4.8. Setup stops.', [Version.Major, Version.Minor, Version.Build]));
-    MsgBox(Format('Français : cette version de Windows (%d.%d, build %d) ne peut pas installer .NET Framework 4.8, nécessaire à AutoEcoleManager.' + #13#10 +
-                  'Mettez d''abord Windows à jour : Windows 10 version 1607 ou plus récente (build 14393 et suivants), Windows 11, Windows 8.1 ou Windows 7 SP1.' + #13#10 + #13#10 +
-                  Arabic('العربية: هذا الإصدار من ويندوز (%d.%d، البناء %d) لا يمكنه تثبيت دوت نت 4.8 الضروري لـ AutoEcoleManager.') + #13#10 +
-                  Arabic('حدّث ويندوز أولا: ويندوز 10 الإصدار 1607 أو أحدث (البناء 14393 فما فوق)، أو ويندوز 11، أو ويندوز 8.1، أو ويندوز 7 SP1.'), [
-                  Version.Major, Version.Minor, Version.Build, Version.Major, Version.Minor, Version.Build]), mbError, MB_OK);
+    Log(Format('Windows %d.%d build %d cannot install the .NET Framework. Setup stops.', [Version.Major, Version.Minor, Version.Build]));
+    MsgBox('Français : Windows 8 ne peut pas installer .NET Framework 4.8, nécessaire à AutoEcoleManager.' + #13#10 +
+           'Mettez d''abord Windows à jour : Windows 8.1, Windows 10 ou Windows 11.' + #13#10 + #13#10 +
+           Arabic('العربية: لا يمكن لويندوز 8 تثبيت دوت نت 4.8 الضروري لـ AutoEcoleManager.') + #13#10 +
+           Arabic('حدّث ويندوز أولا: ويندوز 8.1 أو ويندوز 10 أو ويندوز 11.'), mbError, MB_OK);
     Result := False;
     Exit;
   end
   else
   begin
-#if HasNetRedist == 1
-    ExtractTemporaryFile('{#NetRedist}');
-    Redist := ExpandConstant('{tmp}\{#NetRedist}');
-#else
-    Redist := ExpandConstant('{src}\redist\{#NetRedist}');
-#endif
-    if not FileExists(Redist) then
-    begin
-      MsgBox('Français : .NET Framework 4.8 est absent, et le programme d''installation hors ligne n''est pas inclus.' + #13#10 +
-             Arabic('العربية: إطار دوت نت 4.8 غير مثبت، وملف التثبيت دون اتصال غير مرفق.'), mbError, MB_OK);
-      Result := False;
-      Exit;
-    end;
-
-    TrustMicrosoftRoot2011(Version);
-
-    if not Exec(Redist, '/q /norestart', '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
-    begin
-      MsgBox('Français : le programme .NET Framework 4.8 n''a pas pu démarrer.' + #13#10 +
-             Arabic('العربية: تعذر تشغيل برنامج تثبيت دوت نت 4.8.'), mbError, MB_OK);
-      Result := False;
-      Exit;
-    end;
-
-    if ResultCode = 5100 then
-    begin
-      // The .NET installer's own verdict: this computer does not meet its requirements.
-      MsgBox('Français : .NET Framework 4.8 refuse de s''installer sur cet ordinateur (code 5100 : configuration requise non remplie).' + #13#10 +
-             'Causes habituelles : espace disque insuffisant sur C:, ou sous Windows 7 SP1 les mises à jour KB4474419 et KB4490628 absentes.' + #13#10 +
-             'Le journal ci-dessous indique la raison exacte.' + #13#10 + #13#10 +
-             Arabic('العربية: يرفض دوت نت 4.8 التثبيت على هذا الحاسوب (الرمز 5100: المتطلبات غير متوفرة).') + #13#10 +
-             Arabic('الأسباب المعتادة: مساحة غير كافية على القرص C، أو على ويندوز 7 SP1 غياب التحديثين KB4474419 و KB4490628.') + #13#10 +
-             Arabic('يذكر السجل أدناه السبب بالضبط.') + #13#10 + #13#10 +
-             '%TEMP%\Microsoft .NET Framework 4.8 Setup_*.html', mbError, MB_OK);
-      Result := False;
-      Exit;
-    end;
-
-    if (ResultCode = -2146762487) or (ResultCode = -2146762486) then
-    begin
-      // 0x800B0109 and 0x800B010A: Windows does not trust, or does not find, the root of the .NET setup's signature.
-      MsgBox('Français : l''installation de .NET Framework 4.8 a échoué avec le code ' + IntToStr(ResultCode) + ' : il manque à Windows le certificat racine Microsoft 2011.' + #13#10 +
-             'Téléchargez-le sur le site de Microsoft, ajoutez-le avec la commande ci-dessous en tant qu''administrateur, puis relancez l''installation.' + #13#10 + #13#10 +
-             Arabic('العربية: فشل تثبيت دوت نت 4.8 بالرمز '#$200E + IntToStr(ResultCode) + ': تنقص ويندوز شهادة مايكروسوفت الجذرية 2011.') + #13#10 +
-             Arabic('نزّلها من موقع مايكروسوفت، وأضفها بالأمر أدناه بصلاحيات المسؤول، ثم أعد التثبيت.') + #13#10 + #13#10 +
-             'certutil -addstore -f Root {#RootCert}', mbError, MB_OK);
-      Result := False;
-      Exit;
-    end;
-
-    if (ResultCode <> 0) and (ResultCode <> 3010) and (ResultCode <> 1641) then
-    begin
-      MsgBox('Français : l''installation de .NET Framework 4.8 a échoué avec le code ' + IntToStr(ResultCode) + '.' + #13#10 +
-             'Sur un Windows 7 SP1 propre, la cause habituelle est l''absence des deux mises à jour ci-dessous (SHA-2).' + #13#10 + #13#10 +
-             Arabic('العربية: فشل تثبيت دوت نت 4.8 بالرمز '#$200E + IntToStr(ResultCode) + '.') + #13#10 +
-             Arabic('على ويندوز 7 النظيف، السبب المعتاد هو غياب التحديثين أدناه.') + #13#10 + #13#10 +
-             'KB4490628, KB4474419', mbError, MB_OK);
-      Result := False;
-      Exit;
-    end;
-
-    Result := Net48Installed or (ResultCode = 3010) or (ResultCode = 1641);
+    if FirstWindows10(Version) then
+      Result := InstallDotNet('4.6.2', '{#Net462Redist}', 394802, Version)
+    else
+      Result := InstallDotNet('4.8', '{#NetRedist}', 528040, Version);
     if not Result then
-    begin
-      MsgBox('Français : .NET Framework 4.8 n''est toujours pas détecté après l''installation.' + #13#10 +
-             Arabic('العربية: لم يتم العثور على دوت نت 4.8 بعد التثبيت.'), mbError, MB_OK);
       Exit;
-    end;
   end;
 
   // The runtime of this setup's own architecture: HKLM is the 64-bit registry in the x64 setup, the 32-bit one in the

@@ -6,7 +6,7 @@ Status: 30 November 2026. Technical recommendations in the architecture set are 
 
 These were accepted for the first release:
 
-- .NET Framework 4.8 and WPF. The UI is built on Windows. Portable tests run on macOS and in Linux Docker. Docker is not a host for the desktop application or for the Windows 7 spike.
+- .NET Framework and WPF: 4.8 wherever Windows accepts it, 4.6.2 on the first two versions of Windows 10 (ADR 001). The UI is built on Windows. Portable tests run on macOS and in Linux Docker. Docker is not a host for the desktop application or for the Windows 7 spike.
 - QuestPDF is the PDF adapter if, and only if, the M0 Windows 7 spike passes. The revenue-based QuestPDF licence is accepted.
 - Installers are produced for x86 and x64. The x86 package is the one file that also runs on 64-bit Windows.
 - Money is an integer number of centimes. The ledger is append-only, including a database trigger.

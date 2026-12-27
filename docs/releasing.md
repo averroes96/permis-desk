@@ -4,7 +4,7 @@ The workflow `.github/workflows/release.yml` builds four setups on a GitHub Wind
 
 | File | What it is for |
 |---|---|
-| `AutoEcoleManager-Setup-<version>-x64.exe`, `-x86.exe` | First install. .NET Framework 4.8 and Visual C++ are inside, so it installs offline |
+| `AutoEcoleManager-Setup-<version>-x64.exe`, `-x86.exe` | First install. .NET Framework (4.8, and 4.6.2 for the first Windows 10) and Visual C++ are inside, so it installs offline |
 | `AutoEcoleManager-Update-<version>-x64.exe`, `-x86.exe` | The update the application downloads by itself. Same program, without .NET and Visual C++ (about 10 MB) |
 
 ## When it runs
@@ -24,7 +24,7 @@ The main-build pre-release is for test machines. A build of `main` never looks f
 1. Refuses to go on if `src/AutoEcole.Desktop/Licensing/licence-public.json` is the development key.
 2. Runs every test. A failing test stops the run, and no setup is made.
 3. Builds the program in Release mode for x64 and x86, with the product licence key and the update key.
-4. Downloads the .NET Framework 4.8 and Visual C++ redistributables from Microsoft and checks their Microsoft signature. The first-install setups embed them. A machine that already has them skips them.
+4. Downloads the .NET Framework 4.8, .NET Framework 4.6.2 and Visual C++ redistributables from Microsoft and checks their Microsoft signature. The first-install setups embed them. A machine that already has them skips them.
    The first-install setups also embed Microsoft's 2011 root certificate, kept in `installer/certificates`. A Windows 7 without it refuses the .NET setup, so ours adds it first (ADR 007). The tests of step 2 check that the file is Microsoft's.
 5. Compiles the four setups with Inno Setup 6 and writes `SHA256SUMS.txt` beside them.
 
@@ -82,7 +82,7 @@ Back up both private halves outside this Mac.
 
 ## Limits
 
-- Supported Windows: what .NET Framework 4.8 installs on. That means Windows 7 SP1, Windows 8.1, Windows 10 version 1607 (build 14393) or later, and Windows 11. On Windows 8 and on Windows 10 1507 (build 10240, also LTSB 2015) or 1511 (build 10586), the setup stops at once and asks to update Windows first.
+- Supported Windows: Windows 7 SP1, Windows 8.1, Windows 10 and Windows 11. The setup installs .NET Framework 4.8 if it is missing, or 4.6.2 on Windows 10 1507 (build 10240, also LTSB 2015) and 1511 (build 10586), which refuse 4.8. On Windows 8, the setup stops at once and asks to update Windows first.
 - The setups are not code-signed. Windows SmartScreen shows "Windows protected your PC" when a setup is run by hand: "More info", then "Run anyway". Updates started from the application go through the Windows administrator prompt. Signing needs a code-signing certificate.
-- Embedding the .NET Framework makes each first-install setup about 110 MB bigger. To drop it, remove its line from the download step. The setup then looks for it in a `redist` folder beside itself.
+- Embedding the .NET Framework makes each first-install setup about 170 MB bigger. To drop it, remove its two lines from the download step (the script refuses only one of the two files). The setup then looks for them in a `redist` folder beside itself.
 - Someone in control of the GitHub account could change what the workflow builds. Such a build reaches schools only if you sign it, so look at what you sign.

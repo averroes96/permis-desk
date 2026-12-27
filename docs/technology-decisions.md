@@ -9,7 +9,7 @@ Windows 7 SP1 compatibility is a hard constraint. Library choices below are comp
 | Concern | Choice |
 | --- | --- |
 | Language | C# |
-| Runtime | .NET Framework 4.8 (`net48` only; never `net481`) |
+| Runtime | .NET Framework 4.8 wherever Windows accepts it, otherwise 4.6.2. The program targets `net462`; never `net481` |
 | UI | WPF, with `FlowDirection` for Arabic |
 | Database | SQLite, accessed only through `Microsoft.Data.Sqlite` 8.0.x |
 | SQL mapping | Dapper, inside the SQLite adapter |
@@ -19,7 +19,7 @@ Windows 7 SP1 compatibility is a hard constraint. Library choices below are comp
 | Logging | Serilog, file sink under ProgramData |
 | Installer | Inno Setup 6, Unicode, offline |
 | Tests | xUnit on `net8.0` for portable projects; WPF and installer tests on Windows |
-| Desktop composition | `Microsoft.Extensions.DependencyInjection` and CommunityToolkit.Mvvm, pinned to versions that still support `netstandard2.0` / `net48` |
+| Desktop composition | `Microsoft.Extensions.DependencyInjection` and CommunityToolkit.Mvvm, pinned to versions that still support `netstandard2.0` / `net462` |
 
 ## 2. Why .NET Framework 4.8
 
@@ -29,11 +29,13 @@ Microsoft's system requirements list .NET Framework 4.8 as installable on Window
 
 .NET 6 was the last modern .NET release that supported Windows 7, and that support ended on 12 November 2024. .NET 7 and later do not support Windows 7. WinUI 3 and the Windows App SDK require Windows 10 version 1809 or later. Current Avalonia releases target modern .NET and inherit the same operating-system floor, and their Skia stack has already broken Windows 7 in the field.
 
+The first two versions of Windows 10, 1507 and 1511, refuse 4.8 and stop at 4.6.2. Since 27 December 2026 the program targets 4.6.2, to run there too: the setup installs that version on them, and 4.8 everywhere else ([ADR 001](adr/001-runtime-and-wpf.md)).
+
 WPF on .NET Framework 4.8 is the UI stack that still has an official Windows 7 runtime and a real right-to-left layout model. WinForms can set `RightToLeft`, but its mirroring is incomplete for dense data-entry screens. Arabic is a first-release requirement, so WPF is the UI.
 
 Consequences:
 
-- The desktop project builds on Windows. Visual Studio 2022 on Windows 10 or 11 is the expected IDE. It can target `net48` while running on a current Windows version.
+- The desktop project builds on Windows. Visual Studio 2022 on Windows 10 or 11 is the expected IDE. It can target `net462` while running on a current Windows version.
 - This Mac can edit code and run portable tests. It cannot compile or launch the WPF app.
 - Windows 7 itself is out of support. The installer states that running on Windows 7 means the operating system no longer receives security fixes. The application does not require Windows 7; it refuses to drop it.
 
@@ -57,7 +59,7 @@ A clean Windows 7 SP1 image often lacks the SHA-2 servicing update and the Micro
 
 SQLite is public domain, embedded, and transactional. One school on one computer does not need a server.
 
-`Microsoft.Data.Sqlite` 8.0.x is pinned because that line still targets `netstandard2.0`. The same project then runs inside .NET Framework 4.8 and inside the `net8.0` test host used on macOS and in Docker. Newer major versions also still advertise `netstandard2.0` as of November 2026, but the 8.0 line is the one the Windows 7 spike will freeze if its native SQLite binary is the one that loads.
+`Microsoft.Data.Sqlite` 8.0.x is pinned because that line still targets `netstandard2.0`. The same project then runs inside .NET Framework and inside the `net8.0` test host used on macOS and in Docker. Newer major versions also still advertise `netstandard2.0` as of November 2026, but the 8.0 line is the one the Windows 7 spike will freeze if its native SQLite binary is the one that loads.
 
 The native `e_sqlite3` binary must match the process architecture. The installer also bundles the Visual C++ redistributable that this native binary needs, for x86 and for x64. Whether that binary loads on Windows 7 SP1 is part of M0, not an assumption.
 
@@ -94,7 +96,7 @@ PDFsharp alone is not sufficient: typical PDF consumers do not shape Arabic. Gly
 
 Inno Setup 6 is Unicode, so French and Arabic strings can appear on any code page. Its default minimum OS is Windows 7 SP1. The script sets that minimum explicitly and also refuses anything older.
 
-The package name is `AutoEcoleManager-Setup.exe`. It contains the application, both architecture builds' native assets for the selected installer, fonts, the offline .NET Framework 4.8 redistributable, and the Visual C++ redistributable. Nothing is downloaded.
+The package name is `AutoEcoleManager-Setup.exe`. It contains the application, both architecture builds' native assets for the selected installer, fonts, the offline .NET Framework 4.8 and 4.6.2 redistributables, and the Visual C++ redistributable. Nothing is downloaded.
 
 Two installers are produced from one codebase:
 
@@ -109,7 +111,7 @@ The installer also:
 
 - checks Windows version and architecture
 - checks free disk space
-- installs the bundled runtime only when the release key for .NET Framework 4.8 is absent
+- installs .NET Framework 4.8 only when it is absent, and 4.6.2 instead on Windows 10 versions 1507 and 1511
 - creates Start Menu and desktop shortcuts
 - writes an installation log
 - supports a silent switch
@@ -122,7 +124,7 @@ Repair is implemented as a reinstall of binaries that does not touch the data di
 
 | Component | Licence situation | Redistribution |
 | --- | --- | --- |
-| .NET Framework 4.8 offline installer | Microsoft redistributable | Bundled |
+| .NET Framework 4.8 and 4.6.2 offline installers | Microsoft redistributables | Bundled |
 | Visual C++ redistributable | Microsoft redistributable | Bundled |
 | SQLite | Public domain | Bundled native binary |
 | Microsoft.Data.Sqlite, Dapper, FluentMigrator, Serilog, xUnit, CommunityToolkit.Mvvm, DI extensions | MIT or Apache 2.0 | Normal NuGet use; notices in the about box |
@@ -161,7 +163,7 @@ QuestPDF's Linux native build can be smoke-tested in Docker later, as a check th
 
 ### 8.2 Where the desktop application is tested
 
-Daily UI development uses a Windows 10 or Windows 11 machine, or a Windows virtual machine hosted on the Mac (Parallels, VMware Fusion, or UTM). The build uses the .NET Framework 4.8 targeting pack.
+Daily UI development uses a Windows 10 or Windows 11 machine, or a Windows virtual machine hosted on the Mac (Parallels, VMware Fusion, or UTM). The build uses the .NET Framework 4.6.2 targeting pack.
 
 Windows 7 SP1 x86 and x64 virtual machines are mandatory for M0 and for acceptance criteria AC-01, AC-11, and AC-12. On an Apple silicon Mac, a Windows 7 x86 or x64 guest runs under emulation and is slower; it is still the right guest for that spike. A Windows 11 ARM guest does not stand in for Windows 7.
 

@@ -54,10 +54,8 @@ public class InstallerScriptTests
         Assert.Contains("ArchitecturesAllowed=x64compatible", script);
         Assert.Contains("SetupLogging=yes", script);
         Assert.Contains("ExtraDiskSpaceRequired=314572800", script);
-        Assert.Contains("Release >= 528040", script);
-        // Windows 8 and Windows 10 before 1607 cannot install .NET 4.8: said plainly before trying, and code 5100 explained.
-        Assert.Contains("WindowsTooOldForNet48", script);
-        Assert.Contains("Version.Build < 14393", script);
+        // Windows 8 cannot install the .NET Framework the program needs: said plainly before trying, and code 5100 explained.
+        Assert.Contains("else if Windows8(Version) then", script);
         Assert.Contains("ResultCode = 5100", script);
         Assert.Contains("skipifsilent", script);
         Assert.Contains("uninsneveruninstall", script);
@@ -69,14 +67,52 @@ public class InstallerScriptTests
         Assert.Contains("العربية", script);
         Assert.Contains("Français", script);
 
-        var runtimeCheck = script.IndexOf("if Net48Installed then", System.StringComparison.Ordinal);
-        var runtimeExec = script.IndexOf("'/q /norestart'", System.StringComparison.Ordinal);
-        Assert.True(runtimeCheck >= 0 && runtimeCheck < runtimeExec);
-
         var silentKeep = script.IndexOf("if UninstallSilent then", System.StringComparison.Ordinal);
         var secondConfirm = script.IndexOf("confirmation définitive", System.StringComparison.Ordinal);
         var deleteData = script.IndexOf("DelTree(Dir, True, True, True);", System.StringComparison.Ordinal);
         Assert.True(silentKeep >= 0 && silentKeep < secondConfirm && secondConfirm < deleteData);
+    }
+
+    [Fact]
+    public void The_first_versions_of_Windows_10_get_the_runtime_they_accept_and_the_others_get_4_8()
+    {
+        var script = File.ReadAllText(ScriptPath()).Replace("\r\n", "\n");
+        var start = Between(script, "function InitializeSetup: Boolean;", "\nend;");
+
+        // Microsoft's numbers: 394802 is the first release of .NET Framework 4.6.2, 528040 the first of 4.8, and build
+        // 14393 the first Windows 10 that accepts 4.8.
+        Assert.Contains("Result := (Version.Major = 10) and (Version.Build < 14393);", Between(script, "function FirstWindows10(", "\nend;"));
+        // The light package carries no runtime, so it goes wherever the program runs.
+        Assert.Contains("#ifdef UpdatePackage\n  Result := DotNetInstalled(394802);\n#else\n  Result := DotNetInstalled(528040) or (FirstWindows10(Version) and DotNetInstalled(394802));\n#endif",
+            Between(script, "function DotNetIsReady(", "\nend;"));
+        var installed = start.IndexOf("if DotNetIsReady(Version) then", StringComparison.Ordinal);
+        var oldWindows = start.IndexOf("if FirstWindows10(Version) then\n      Result := InstallDotNet('4.6.2', '{#Net462Redist}', 394802, Version)", StringComparison.Ordinal);
+        var others = start.IndexOf("else\n      Result := InstallDotNet('4.8', '{#NetRedist}', 528040, Version);", StringComparison.Ordinal);
+        Assert.True(installed >= 0 && installed < oldWindows && oldWindows < others);
+    }
+
+    [Fact]
+    public void A_restart_asked_by_the_runtime_is_offered_at_the_end()
+    {
+        // Until then the program cannot start: Inno Setup must not offer to launch it.
+        var script = File.ReadAllText(ScriptPath());
+
+        Assert.Contains("DotNetNeedsRestart := ResultCode <> 0;", Between(script, "function InstallDotNet(", "\nend;"));
+        Assert.Contains("Result := DotNetNeedsRestart;", Between(script, "function NeedRestart: Boolean;", "\nend;"));
+    }
+
+    [Fact]
+    public void The_setup_packs_the_folder_the_program_is_built_in()
+    {
+        var project = File.ReadAllText(Path.Combine(InstallerFolder(), "..", "src", "AutoEcole.Desktop", "AutoEcole.Desktop.csproj"));
+        var target = Regex.Match(project, "<TargetFramework>(net[0-9]+)</TargetFramework>").Groups[1].Value;
+        var script = File.ReadAllText(ScriptPath());
+
+        Assert.Equal("net462", target);
+        foreach (var platform in new[] { "win-x64", "win-x86" })
+        {
+            Assert.Contains("#define Payload \"..\\\\src\\\\AutoEcole.Desktop\\\\bin\\\\Release\\\\" + target + "\\\\" + platform + "\\\\*\"", script);
+        }
     }
 
     [Fact]
@@ -106,10 +142,10 @@ public class InstallerScriptTests
         // Only the certificate inside the setup: a file lying beside it could be anyone's.
         Assert.DoesNotContain("{src}", procedure);
 
-        var call = script.IndexOf("TrustMicrosoftRoot2011(Version);", StringComparison.Ordinal);
-        var runtimeCheck = script.IndexOf("if Net48Installed then", StringComparison.Ordinal);
-        var runtimeExec = script.IndexOf("'/q /norestart'", StringComparison.Ordinal);
-        Assert.True(runtimeCheck < call && call < runtimeExec);
+        var install = Between(script, "function InstallDotNet(", "\nend;");
+        var call = install.IndexOf("TrustMicrosoftRoot2011(Version);", StringComparison.Ordinal);
+        var runtimeExec = install.IndexOf("'/q /norestart'", StringComparison.Ordinal);
+        Assert.True(call >= 0 && call < runtimeExec);
     }
 
     [Fact]
@@ -123,9 +159,9 @@ public class InstallerScriptTests
         Assert.Contains("certificat racine Microsoft 2011", refused);
         Assert.Contains("شهادة مايكروسوفت الجذرية 2011", refused);
         Assert.Contains("certutil -addstore -f Root {#RootCert}", refused);
-        Assert.Contains("Result := False;", refused);
+        Assert.Contains("Exit;", refused);
 
-        var others = Between(script, otherFailures, "Result := Net48Installed or");
+        var others = Between(script, otherFailures, "DotNetNeedsRestart := ResultCode <> 0;");
         Assert.DoesNotContain("certificat", others);
         Assert.DoesNotContain("شهادة", others);
     }
@@ -150,8 +186,8 @@ public class InstallerScriptTests
         Assert.Contains("StringChangeEx(Result, ' ', #$202C' '#$202B, True);", function);
         Assert.Contains("Result := #$202B + Result + #$202C;", function);
 
-        // A text, or a text with an error code in it: U+200E before the code keeps its minus sign on the left.
-        var call = new Regex(@"Arabic\('([^']*)'(?:#\$200E \+ IntToStr\(ResultCode\) \+ '([^']*)')?\)");
+        // A text, alone, with the version number, or with an error code too: U+200E keeps the code's minus sign on the left.
+        var call = new Regex(@"Arabic\((?:'([^']*)'|Format\('([^']*)', \[Number\]\)|Format\('([^']*)'#\$200E'(%d[^']*)', \[Number, ResultCode\]\))\)");
         var texts = 0;
         foreach (var line in code.Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)))
         {
@@ -160,7 +196,8 @@ public class InstallerScriptTests
             {
                 texts++;
                 // Each word is marked on its own, so two Latin words in a row would trade places.
-                Assert.DoesNotMatch(@"[A-Za-z]\S* \S*[A-Za-z]", (match.Groups[1].Value + "0" + match.Groups[2].Value).Replace("%d", "0"));
+                var text = string.Concat(match.Groups.Cast<Group>().Skip(1).Select(part => part.Value)).Replace("%d", "0").Replace("%s", "0");
+                Assert.DoesNotMatch(@"[A-Za-z]\S* \S*[A-Za-z]", text);
             }
         }
 
@@ -182,7 +219,9 @@ public class InstallerScriptTests
         {
             var arabic = message.Substring(FirstArabicLetter(message));
             Assert.DoesNotMatch("[A-Za-z]", arabic);
-            Assert.True(FirstArabicLetter(arabic.Substring(arabic.Length - 1)) == 0, "This text does not end with an Arabic letter: " + message);
+            // The Arabic question mark counts as a letter for the order of a line, unlike the full stop.
+            Assert.True(arabic.EndsWith("؟", StringComparison.Ordinal) || FirstArabicLetter(arabic.Substring(arabic.Length - 1)) == 0,
+                "This text does not end with an Arabic letter: " + message);
         }
     }
 
