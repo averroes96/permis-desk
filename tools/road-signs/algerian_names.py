@@ -262,6 +262,19 @@ NAMES = {
     "piquet-vert": "لوحة عامل الإشارة: الوجه الأخضر",
     "deviation": "تحويلة",
     "marquage-jaune-temporaire": "علامات أرضية صفراء مؤقتة",
+    # Batch 15
+    "zone-30": "منطقة 30",
+    "fin-zone-30": "نهاية منطقة 30",
+    "pietons-cycles-separes": "طريق إجباري للراجلين والدراجات، منفصل",
+    "parking-payant": "موقف سيارات بمقابل",
+    "pharmacie": "صيدلية",
+    "mosquee": "مسجد",
+    "panonceau-fleche": "لوحة الاتجاه",
+    "panonceau-sauf-bus": "لوحة: ما عدا الحافلات",
+    "panonceau-pluie": "لوحة: عند تساقط المطر",
+    "feu-fleche-gauche": "ضوء الاتجاه: سهم أخضر إلى اليسار",
+    "feu-cyclistes": "ضوء خاص بالدراجات",
+    "zigzag-arret-bus": "خط أصفر متعرج لموقف الحافلات",
 }
 
 SECTION_NAMES = {
