@@ -66,17 +66,30 @@ public class Windows7LibraryTests
         {
             var needs = Needs(file);
             Assert.NotEmpty(needs);
-            var unknown = needs.Where(need => !known.Contains(need) && !IsCRuntime(need)).ToList();
+            var unknown = needs.Where(need => !known.Contains(need) && !IsCRuntime(Path.GetFileName(file), need)).ToList();
             Assert.True(unknown.Count == 0,
                 Path.GetFileName(file) + " (" + platform + ") needs functions that may be missing from Windows 7: " + string.Join(", ", unknown)
                 + ". If one is, no PDF can be made there: stay on the previous QuestPDF version (docs/adr/005).");
         }
     }
 
-    /// <summary>msvcrt.dll is part of Windows 7; the setup's Visual C++ package brings the api-ms-win-crt files.</summary>
-    private static bool IsCRuntime(string need)
+    [Fact]
+    public void The_program_never_loads_the_library_that_needs_more_than_Windows_7_has()
     {
-        return need.StartsWith("msvcrt.dll ", StringComparison.Ordinal) || need.StartsWith("api-ms-win-crt-", StringComparison.Ordinal);
+        // The 64-bit qpdf.dll needs the api-ms-win-crt files. A Windows 7 that stayed offline may not have them, and the setup
+        // does not bring them. QuestPDF loads that library for DocumentOperation only, which merges or changes finished PDFs.
+        var source = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src"));
+        var files = Directory.GetFiles(source, "*.cs", SearchOption.AllDirectories);
+
+        Assert.NotEmpty(files);
+        Assert.DoesNotContain(files, file => File.ReadAllText(file).Contains("DocumentOperation", StringComparison.Ordinal));
+    }
+
+    /// <summary>msvcrt.dll is part of Windows 7. The api-ms-win-crt files are not: only the library never loaded may need them.</summary>
+    private static bool IsCRuntime(string file, string need)
+    {
+        return need.StartsWith("msvcrt.dll ", StringComparison.Ordinal) ||
+               (file == "qpdf.dll" && need.StartsWith("api-ms-win-crt-", StringComparison.Ordinal));
     }
 
     /// <summary>The import table of a Windows library: "kernel32.dll CreateFileW", or "library #12" for a function known by number.</summary>

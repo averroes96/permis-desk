@@ -86,8 +86,8 @@ public class InstallerScriptTests
         Assert.Contains("#ifdef UpdatePackage\n  Result := DotNetInstalled(394802);\n#else\n  Result := DotNetInstalled(528040) or (FirstWindows10(Version) and DotNetInstalled(394802));\n#endif",
             Between(script, "function DotNetIsReady(", "\nend;"));
         var installed = start.IndexOf("if DotNetIsReady(Version) then", StringComparison.Ordinal);
-        var oldWindows = start.IndexOf("if FirstWindows10(Version) then\n      Result := InstallDotNet('4.6.2', '{#Net462Redist}', 394802, Version)", StringComparison.Ordinal);
-        var others = start.IndexOf("else\n      Result := InstallDotNet('4.8', '{#NetRedist}', 528040, Version);", StringComparison.Ordinal);
+        var oldWindows = start.IndexOf("if FirstWindows10(Version) then\n    Result := InstallDotNet('4.6.2', '{#Net462Redist}', 394802, Version)", StringComparison.Ordinal);
+        var others = start.IndexOf("else\n    Result := InstallDotNet('4.8', '{#NetRedist}', 528040, Version);", StringComparison.Ordinal);
         Assert.True(installed >= 0 && installed < oldWindows && oldWindows < others);
     }
 
@@ -167,14 +167,14 @@ public class InstallerScriptTests
     }
 
     [Fact]
-    public void The_Visual_C_runtime_is_looked_up_for_the_programs_own_architecture()
+    public void No_directive_holds_a_name_in_braces_which_Inno_Setup_leaves_as_it_is()
     {
-        var script = File.ReadAllText(ScriptPath());
-
-        // HKLM is already the registry view of the setup's architecture. A second look under WOW6432Node made the x64
-        // setup take an x86 runtime for its own, and skip the x64 one.
-        Assert.Contains("'SOFTWARE\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\{#Arch}'", script);
-        Assert.DoesNotContain("WOW6432Node", script, StringComparison.OrdinalIgnoreCase);
+        // #ifexist "redist\\{#Name}" is false whatever the name holds, and nothing says so. A file meant for the setup was
+        // left out that way from the first version on. Everywhere else in the script, {#Name} gives what the name holds.
+        foreach (var line in File.ReadAllLines(ScriptPath()).Where(line => line.TrimStart().StartsWith("#", StringComparison.Ordinal)))
+        {
+            Assert.DoesNotContain("{#", line);
+        }
     }
 
     [Fact]

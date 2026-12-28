@@ -8,11 +8,10 @@ Status: not signed off. The installer script, the upgrade migration, and both Wi
 - `installer/AutoEcoleManager.iss` requires Windows 7 SP1, builds separate x86 and x64 setup names, shows French and Arabic together, logs the install, asks for extra disk space, creates shortcuts, skips the .NET Framework 4.8 redistributable when release `528040` is already present, copies a verified pre-upgrade backup before replacing files, and leaves `C:\ProgramData\AutoEcoleManager` in place unless a second confirmation deletes it. Silent uninstall does not ask and does not delete that folder.
 - `AutoEcoleManager.exe` builds for win-x64 and win-x86.
 
-The .NET Framework and Visual C++ redistributables are not in the repository. Place them in `installer/redist` before compiling if the target machine does not already have them:
+The .NET Framework redistributables are not in the repository. Place them in `installer/redist` before compiling if the target machine does not already have .NET. The script takes both or neither:
 
-- `ndp48-x86-x64-allos-enu.exe` and `ndp462-kb3151800-x86-x64-allos-enu.exe`, both or neither
-- `vc_redist.x86.exe` for the x86 setup
-- `vc_redist.x64.exe` for the x64 setup
+- `ndp48-x86-x64-allos-enu.exe`
+- `ndp462-kb3151800-x86-x64-allos-enu.exe`
 
 Compile on Windows with Inno Setup 6, from the repository root, after the Release builds:
 

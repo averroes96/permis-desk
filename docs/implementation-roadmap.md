@@ -22,7 +22,7 @@ Status: Windows 11 ARM run recorded on 30 November 2026. SQLite and the Arabic P
 | --- | --- |
 | Offline .NET Framework 4.8 install | Succeeds with the network adapter disabled, or the missing prerequisite is named |
 | WPF window | Arabic `FlowDirection` right-to-left renders mixed Arabic and Latin text |
-| SQLite | `Microsoft.Data.Sqlite` 8.0.x reads and writes a file on both bitnesses, with the VC++ redistributable the installer would bundle |
+| SQLite | `Microsoft.Data.Sqlite` 8.0.x reads and writes a file on both bitnesses |
 | QuestPDF | An A4 Arabic PDF opens on the same VM with correct joining and direction |
 | Installer shell | An Inno Setup page that shows French and Arabic launches on the VM offline |
 

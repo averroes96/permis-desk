@@ -22,4 +22,4 @@ Every connection enables foreign keys and WAL mode. Application services depend 
 - Use cases are tested with in-memory fakes or with a temporary SQLite file. They do not require WPF.
 - A future shared-database adapter can implement the same interfaces. That adapter is not built now.
 - Authors of migrations must remember SQLite rebuild rules. FluentMigrator covers the common cases; unusual migrations need a test against a copy of a populated file.
-- The native SQLite library and the Visual C++ redistributable are part of the installer, per architecture.
+- The native SQLite library is part of the installer, per architecture. It does not need the Visual C++ redistributable (corrected on 28 December 2026, [ADR 007](007-installer-and-bitness.md)).

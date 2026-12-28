@@ -61,7 +61,7 @@ SQLite is public domain, embedded, and transactional. One school on one computer
 
 `Microsoft.Data.Sqlite` 8.0.x is pinned because that line still targets `netstandard2.0`. The same project then runs inside .NET Framework and inside the `net8.0` test host used on macOS and in Docker. Newer major versions also still advertise `netstandard2.0` as of November 2026, but the 8.0 line is the one the Windows 7 spike will freeze if its native SQLite binary is the one that loads.
 
-The native `e_sqlite3` binary must match the process architecture. The installer also bundles the Visual C++ redistributable that this native binary needs, for x86 and for x64. Whether that binary loads on Windows 7 SP1 is part of M0, not an assumption.
+The native `e_sqlite3` binary must match the process architecture. It needs only Windows' own libraries, so the installer carries no Visual C++ redistributable ([ADR 007](adr/007-installer-and-bitness.md)). Whether that binary loads on Windows 7 SP1 is part of M0, not an assumption.
 
 Dapper stays inside the SQLite adapter. Application services receive domain objects. They never receive `IDbConnection`, `SqliteConnection`, or open SQL.
 
@@ -96,7 +96,7 @@ PDFsharp alone is not sufficient: typical PDF consumers do not shape Arabic. Gly
 
 Inno Setup 6 is Unicode, so French and Arabic strings can appear on any code page. Its default minimum OS is Windows 7 SP1. The script sets that minimum explicitly and also refuses anything older.
 
-The package name is `AutoEcoleManager-Setup.exe`. It contains the application, both architecture builds' native assets for the selected installer, fonts, the offline .NET Framework 4.8 and 4.6.2 redistributables, and the Visual C++ redistributable. Nothing is downloaded.
+The package name is `AutoEcoleManager-Setup.exe`. It contains the application, both architecture builds' native assets for the selected installer, fonts, and the offline .NET Framework 4.8 and 4.6.2 redistributables. Nothing is downloaded.
 
 Two installers are produced from one codebase:
 
@@ -125,7 +125,6 @@ Repair is implemented as a reinstall of binaries that does not touch the data di
 | Component | Licence situation | Redistribution |
 | --- | --- | --- |
 | .NET Framework 4.8 and 4.6.2 offline installers | Microsoft redistributables | Bundled |
-| Visual C++ redistributable | Microsoft redistributable | Bundled |
 | SQLite | Public domain | Bundled native binary |
 | Microsoft.Data.Sqlite, Dapper, FluentMigrator, Serilog, xUnit, CommunityToolkit.Mvvm, DI extensions | MIT or Apache 2.0 | Normal NuGet use; notices in the about box |
 | QuestPDF | Free under 1,000,000 USD revenue, otherwise a paid yearly licence | In-process, no phone-home |

@@ -3,10 +3,10 @@
 ; the product licence key: docs\licence-keys.md):
 ;   ISCC.exe /DArch=x86 installer\AutoEcoleManager.iss
 ;   ISCC.exe /DArch=x64 installer\AutoEcoleManager.iss
-; Optional redistributables, placed in installer\redist before compiling,
-; are embedded. If they are absent, the setup looks beside itself at
-; redist\ and skips a component that is already installed.
-; The .NET and Visual C++ redistributables are not stored in the repository.
+; The .NET Framework redistributables, placed in installer\redist before
+; compiling, are embedded. If they are absent, the setup looks beside itself at
+; redist\. It runs neither when .NET is already installed.
+; They are not stored in the repository.
 ; The root certificate Windows 7 needs to accept the .NET one is: certificates\.
 ; /DAppVersion=1.2.0 sets the version shown in Windows (the release workflow
 ; passes the tag's); without it the version is 1.0.0.
@@ -30,8 +30,8 @@
 #define RootCertThumbprint "8F43288AD272F3103B6FB1428485EA3014C0BCFE"
 
 ; /DUpdatePackage builds the light setup the application downloads to update
-; itself (AutoEcoleManager-Update-x64): the same program, without the .NET and
-; Visual C++ redistributables, which a machine that updates already has.
+; itself (AutoEcoleManager-Update-x64): the same program, without the .NET
+; redistributables, which a machine that updates already has.
 #if Arch == "x64"
   #define Payload "..\\src\\AutoEcole.Desktop\\bin\\Release\\net462\\win-x64\\*"
   #ifdef UpdatePackage
@@ -39,7 +39,6 @@
   #else
     #define SetupName "AutoEcoleManager-Setup-x64"
   #endif
-  #define VcRedist "vc_redist.x64.exe"
 #else
   #define Payload "..\\src\\AutoEcole.Desktop\\bin\\Release\\net462\\win-x86\\*"
   #ifdef UpdatePackage
@@ -47,11 +46,9 @@
   #else
     #define SetupName "AutoEcoleManager-Setup-x86"
   #endif
-  #define VcRedist "vc_redist.x86.exe"
 #endif
 
 #define HasNetRedist 0
-#define HasVcRedist 0
 #define HasRootCert 0
 #ifndef UpdatePackage
   #define HasRootCert 1
@@ -61,9 +58,6 @@
     #else
       #error installer\redist holds one of the two .NET setups. Place both, or none.
     #endif
-  #endif
-  #ifexist "redist\\{#VcRedist}"
-    #define HasVcRedist 1
   #endif
 #endif
 
@@ -138,9 +132,6 @@ Source: "redist\{#Net462Redist}"; Flags: dontcopy
 #endif
 #if HasRootCert == 1
 Source: "certificates\{#RootCert}"; Flags: dontcopy
-#endif
-#if HasVcRedist == 1
-Source: "redist\{#VcRedist}"; Flags: dontcopy
 #endif
 
 [Icons]
@@ -316,10 +307,7 @@ end;
 
 function InitializeSetup: Boolean;
 var
-  ResultCode: Integer;
-  Redist: String;
   Version: TWindowsVersion;
-  Installed: Cardinal;
 begin
   GetWindowsVersionEx(Version);
   Log(Format('Windows %d.%d.%d service pack %d, 64-bit=%d, arch={#Arch}', [Version.Major, Version.Minor, Version.Build, Version.ServicePackMajor, Integer(IsWin64)]));
@@ -327,6 +315,7 @@ begin
   if DotNetIsReady(Version) then
   begin
     Log('The .NET Framework is already installed. The redistributable will not run.');
+    Result := True;
   end
   else if Windows8(Version) then
   begin
@@ -336,39 +325,11 @@ begin
            Arabic('العربية: لا يمكن لويندوز 8 تثبيت دوت نت 4.8 الضروري لـ AutoEcoleManager.') + #13#10 +
            Arabic('حدّث ويندوز أولا: ويندوز 8.1 أو ويندوز 10 أو ويندوز 11.'), mbError, MB_OK);
     Result := False;
-    Exit;
   end
+  else if FirstWindows10(Version) then
+    Result := InstallDotNet('4.6.2', '{#Net462Redist}', 394802, Version)
   else
-  begin
-    if FirstWindows10(Version) then
-      Result := InstallDotNet('4.6.2', '{#Net462Redist}', 394802, Version)
-    else
-      Result := InstallDotNet('4.8', '{#NetRedist}', 528040, Version);
-    if not Result then
-      Exit;
-  end;
-
-  // The runtime of this setup's own architecture: HKLM is the 64-bit registry in the x64 setup, the 32-bit one in the
-  // x86 setup. The x86 runtime does not serve the x64 program.
-  if RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\{#Arch}', 'Installed', Installed) and (Installed = 1) then
-    Log('Visual C++ {#Arch} runtime is already installed. The redistributable will not run.')
-  else
-  begin
-#if HasVcRedist == 1
-    ExtractTemporaryFile('{#VcRedist}');
-    Redist := ExpandConstant('{tmp}\{#VcRedist}');
-#else
-    Redist := ExpandConstant('{src}\redist\{#VcRedist}');
-#endif
-    if not FileExists(Redist) then
-      Log('Visual C++ redistributable was not bundled. Continuing.')
-    else if Exec(Redist, '/install /quiet /norestart', '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
-      Log(Format('vc_redist exit %d', [ResultCode]))
-    else
-      Log('Visual C++ redistributable could not be started.');
-  end;
-
-  Result := True;
+    Result := InstallDotNet('4.8', '{#NetRedist}', 528040, Version);
 end;
 
 function Sha256Of(FileName: String; var Hash: String): Boolean;
