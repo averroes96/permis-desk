@@ -72,6 +72,16 @@ namespace AutoEcole.Application
         public bool Failed => FailedAt.Length > 0;
     }
 
+    /// <summary>How many backups of each kind are kept.</summary>
+    public sealed class BackupRetention
+    {
+        public int Daily { get; set; }
+
+        public int Weekly { get; set; }
+
+        public int Monthly { get; set; }
+    }
+
     public interface IBackupStore
     {
         void SnapshotDatabase(string destinationFile);
@@ -308,10 +318,14 @@ namespace AutoEcole.Application
             };
         }
 
-        /// <summary>How many backups of each kind are kept (daily, weekly, monthly).</summary>
-        public (int Daily, int Weekly, int Monthly) Retention()
+        public BackupRetention Retention()
         {
-            return (Keep(BackupKinds.Daily), Keep(BackupKinds.Weekly), Keep(BackupKinds.Monthly));
+            return new BackupRetention
+            {
+                Daily = Keep(BackupKinds.Daily),
+                Weekly = Keep(BackupKinds.Weekly),
+                Monthly = Keep(BackupKinds.Monthly)
+            };
         }
 
         public const string FailedAtKey = "backup.failed_at";

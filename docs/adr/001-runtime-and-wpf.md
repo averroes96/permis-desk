@@ -1,6 +1,6 @@
 # ADR 001 — .NET Framework 4.8 and WPF
 
-- Status: Accepted
+- Status: Accepted, updated on 27 December 2026
 - Date: 2026-11-30
 
 ## Context
@@ -24,3 +24,15 @@ The UI is built on Windows. A compatibility claim for Windows 7 is made only aft
 - The installer bundles the offline .NET Framework 4.8 redistributable and refuses to download it.
 - Clean Windows 7 images may need SHA-2 and root-certificate prerequisites. The installer detects that case offline.
 - Windows 7 remains an out-of-support operating system. The installer says so.
+
+## Update, 27 December 2026: the program targets 4.6.2
+
+Windows 10 versions 1507 (build 10240) and 1511 (build 10586) refuse .NET Framework 4.8. Version 4.6.2 is the last one they accept. The setup had to refuse such a computer, so the desktop application now targets `net462`.
+
+- The setup installs 4.6.2 on those two versions only. Everywhere else it still installs 4.8, or finds it there, and the same program runs on it.
+- On 4.8, Windows gives a program built for 4.6.2 some older behaviours. `src/AutoEcole.Desktop/App.config` asks for the newer ones, which computers with 4.8 had until now.
+- .NET Framework 4.6.2 has no tuple type, so the program carries one, and 4.8 has its own. A library that gives a tuple to the program, or takes one, fails on 4.8. `LibraryBorderTests` refuses it. Tuples inside a library are fine.
+- About a hundred small Microsoft files (2.6 MB) stand beside the program. They link it to the `netstandard2.0` libraries on 4.6.2.
+- Microsoft ends its support of 4.6.2 on 12 January 2027. It lists no end date for 4.8.
+
+What was checked on 27 December 2026: every call of the program and its libraries, against Microsoft's reference assemblies of both versions. On 4.6.2 one is missing, `AppContext.GetData`. Microsoft.Data.Sqlite uses it only to load SQLite extensions, which the program never does. The program had not yet run on Windows 10 1507 or 1511.

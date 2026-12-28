@@ -129,7 +129,7 @@ namespace AutoEcole.Application
             return TryParseRelease(value, out var release) ? release.ToString(3) : value.Length > 0 ? value : "0.0.0";
         }
 
-        /// <summary>The light setup the application downloads: no .NET or Visual C++ inside, a machine that updates has them.</summary>
+        /// <summary>The light setup the application downloads: no .NET inside, a machine that updates has it.</summary>
         public static string PackageName(Version version, string arch)
         {
             return "AutoEcoleManager-Update-" + version.ToString(3) + "-" + arch + ".exe";

@@ -8,11 +8,10 @@ Status: not signed off. The installer script, the upgrade migration, and both Wi
 - `installer/AutoEcoleManager.iss` requires Windows 7 SP1, builds separate x86 and x64 setup names, shows French and Arabic together, logs the install, asks for extra disk space, creates shortcuts, skips the .NET Framework 4.8 redistributable when release `528040` is already present, copies a verified pre-upgrade backup before replacing files, and leaves `C:\ProgramData\AutoEcoleManager` in place unless a second confirmation deletes it. Silent uninstall does not ask and does not delete that folder.
 - `AutoEcoleManager.exe` builds for win-x64 and win-x86.
 
-The .NET Framework and Visual C++ redistributables are not in the repository. Place them in `installer/redist` before compiling if the target machine does not already have them:
+The .NET Framework redistributables are not in the repository. Place them in `installer/redist` before compiling if the target machine does not already have .NET. The script takes both or neither:
 
 - `ndp48-x86-x64-allos-enu.exe`
-- `vc_redist.x86.exe` for the x86 setup
-- `vc_redist.x64.exe` for the x64 setup
+- `ndp462-kb3151800-x86-x64-allos-enu.exe`
 
 Compile on Windows with Inno Setup 6, from the repository root, after the Release builds:
 
@@ -37,6 +36,7 @@ Run with the network adapter disconnected. Record `winver`. Do not treat a Windo
 | Without Microsoft's 2011 root certificate, the setup adds it, then .NET Framework 4.8 installs | Not run | Not run | Not applicable |
 | Start menu and desktop shortcuts | Not run | Not run | Not run |
 | Install log written | Not run | Not run | Not run |
+| The Arabic of the setup's pages and of the uninstaller's questions reads in the right order, with the final full stop of a question box on the left | Not run | Not run | Not run |
 | First launch reaches the language wizard | Not run | Not run | Not run |
 | A receipt and an exam list open as PDF, in French and in Arabic (needs a PDF reader, which Windows 7 does not include) | Not run | Not run | Not run |
 | Upgrade over an existing school keeps candidates and payments, after a pre-upgrade folder under `Backups\Automatic` | Not run | Not run | Not run |
@@ -45,6 +45,18 @@ Run with the network adapter disconnected. Record `winver`. Do not treat a Windo
 | Uninstall removes shortcuts and the program, and leaves `C:\ProgramData\AutoEcoleManager` | Not run | Not run | Not run |
 | A second confirmation is required before that data folder is deleted | Not run | Not run | Not run |
 | Silent install on a machine that already has .NET Framework 4.8 | Not run | Not run | Not run |
+
+The first two versions of Windows 10, 1507 (build 10240) and 1511 (build 10586), get .NET Framework 4.6.2 instead of 4.8 (ADR 001). One computer is enough:
+
+| Check on Windows 10 1507 or 1511 | Result |
+| --- | --- |
+| OS build from winver | Not run |
+| The setup installs .NET Framework 4.6.2 with the network disconnected, and offers the restart if .NET asks for one | Not run |
+| The program opens, and a school can be created | Not run |
+| The screens look the same as on another computer: the columns, the calendar, the road signs | Not run |
+| A receipt and an exam list open as PDF, in French and in Arabic | Not run |
+| A backup, then its restore, bring the candidates and payments back | Not run |
+| A published version finds the next one (a build of a branch never looks for updates) | Not run |
 
 ## Acceptance criteria
 
