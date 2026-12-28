@@ -58,6 +58,10 @@
     #else
       #error installer\redist holds one of the two .NET setups. Place both, or none.
     #endif
+  #else
+    #ifexist "redist\\ndp462-kb3151800-x86-x64-allos-enu.exe"
+      #error installer\redist holds one of the two .NET setups. Place both, or none.
+    #endif
   #endif
 #endif
 

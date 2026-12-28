@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -89,6 +90,21 @@ public class InstallerScriptTests
         var oldWindows = start.IndexOf("if FirstWindows10(Version) then\n    Result := InstallDotNet('4.6.2', '{#Net462Redist}', 394802, Version)", StringComparison.Ordinal);
         var others = start.IndexOf("else\n    Result := InstallDotNet('4.8', '{#NetRedist}', 528040, Version);", StringComparison.Ordinal);
         Assert.True(installed >= 0 && installed < oldWindows && oldWindows < others);
+    }
+
+    [Fact]
+    public void The_full_setup_carries_both_runtimes_or_does_not_compile()
+    {
+        // With one missing, a setup without any runtime would come out, and nobody would know before a school that needs it.
+        // These are the files the build downloads: a name changed there and not in the script would leave both out.
+        var workflow = File.ReadAllText(Path.Combine(InstallerFolder(), "..", ".github", "workflows", "release.yml"));
+        var files = Regex.Matches(workflow, @"'(ndp[^']+\.exe)'").Select(match => match.Groups[1].Value).ToArray();
+        Assert.Equal(2, files.Length);
+
+        Assert.Equal("both", RuntimesInside(files));
+        Assert.Equal("refused", RuntimesInside(files[0]));
+        Assert.Equal("refused", RuntimesInside(files[1]));
+        Assert.Equal("none", RuntimesInside());
     }
 
     [Fact]
@@ -223,6 +239,38 @@ public class InstallerScriptTests
             Assert.True(arabic.EndsWith("؟", StringComparison.Ordinal) || FirstArabicLetter(arabic.Substring(arabic.Length - 1)) == 0,
                 "This text does not end with an Arabic letter: " + message);
         }
+    }
+
+    /// <summary>What the script decides for the full setup when installer\redist holds these files.</summary>
+    private static string RuntimesInside(params string[] files)
+    {
+        var applies = new Stack<bool>();
+        var lines = Between(File.ReadAllText(ScriptPath()), "#define HasNetRedist 0", "[Setup]").Split('\n').Select(line => line.Trim());
+        foreach (var line in lines)
+        {
+            if (line.StartsWith("#if", StringComparison.Ordinal))
+            {
+                applies.Push(line == "#ifndef UpdatePackage" || files.Any(file => line == "#ifexist \"redist\\\\" + file + "\""));
+            }
+            else if (line == "#else")
+            {
+                applies.Push(!applies.Pop());
+            }
+            else if (line == "#endif")
+            {
+                applies.Pop();
+            }
+            else if (applies.All(one => one) && line.StartsWith("#error", StringComparison.Ordinal))
+            {
+                return "refused";
+            }
+            else if (applies.All(one => one) && line == "#define HasNetRedist 1")
+            {
+                return "both";
+            }
+        }
+
+        return "none";
     }
 
     /// <summary>The place of the first Arabic letter, or -1.</summary>
